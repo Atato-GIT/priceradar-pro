@@ -1,0 +1,1681 @@
+/* PriceRadar Pro / Precios Radar Pro v1.0.0 - Standardized Own Card Identity & Solid Tonal Reference Competitor */
+
+/* Alineación tabular en píldoras de precios, ranking y HUD flotante */
+.brp-ref-price-pill,
+.brp-ref-sug-pill,
+.brp-suggest-pill,
+.brp-meta-pill,
+.brp-orig-price-toggle-btn,
+#brp-hud-toast {
+  font-variant-numeric: tabular-nums !important;
+}
+
+.brp-own-card-accent {
+  border: 2.5px solid var(--brp-card-hl, #00d4ff) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.22), 0 4px 14px rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brp-card-hl, #00d4ff) 28%, transparent), 0 4px 14px rgba(0, 0, 0, 0.08) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+/* Barra superior uniforme en azul oscuro: preserva estructura nativa de Booking.com y destaca estados mediante píldoras */
+.brp-top-ribbon {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px 10px !important;
+  width: 100% !important;
+  flex-basis: 100% !important;
+  grid-column: 1 / -1 !important;
+  box-sizing: border-box !important;
+  margin: 0 0 10px 0 !important;
+  padding: 6px 10px !important;
+  border-radius: 7px !important;
+  background: rgba(15, 23, 42, 0.94) !important;
+  border: 1px solid var(--brp-ribbon-border, rgba(88, 166, 255, 0.45)) !important;
+  color: #f8fafc !important;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+  z-index: 15 !important;
+}
+
+.brp-top-ribbon.brp-ribbon-tag-only {
+  background: rgba(15, 23, 42, 0.88) !important;
+  border-color: rgba(88, 166, 255, 0.4) !important;
+  padding: 4px 8px !important;
+}
+
+.brp-ribbon-group {
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.brp-own-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  border: 1px solid rgba(0, 0, 0, 0.18) !important;
+  white-space: nowrap !important;
+}
+
+.brp-meta-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 2px 7px !important;
+  border-radius: 999px !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  white-space: nowrap !important;
+}
+
+.brp-floor-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  padding: 2px 7px !important;
+  border-radius: 999px !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+}
+
+.brp-floor-pill.brp-floor-low {
+  background: #991b1b !important;
+  color: #fee2e2 !important;
+  border: 1px solid #f87171 !important;
+}
+
+.brp-suggest-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 2px 9px !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+}
+
+.brp-suggest-pill.brp-sug-down {
+  background: #1e3a8a !important;
+  color: #dbeafe !important;
+  border: 1px solid #60a5fa !important;
+}
+
+.brp-suggest-pill.brp-sug-up {
+  background: #064e3b !important;
+  color: #d1fae5 !important;
+  border: 1px solid #34d399 !important;
+}
+
+.brp-suggest-pill.brp-sug-warn {
+  background: #78350f !important;
+  color: #fef3c7 !important;
+  border: 1px solid #fbbf24 !important;
+}
+
+.brp-suggest-pill.brp-sug-danger {
+  background: #991b1b !important;
+  color: #fee2e2 !important;
+  border: 1px solid #fca5a5 !important;
+}
+
+.brp-suggest-pill.brp-sug-optimal {
+  background: #14532d !important;
+  color: #dcfce7 !important;
+  border: 1px solid #86efac !important;
+}
+
+.brp-own-title-mark {
+  display: inline !important;
+  padding: 1px 5px !important;
+  border-radius: 5px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  box-decoration-break: clone !important;
+  -webkit-box-decoration-break: clone !important;
+  transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+
+.brp-kw-mark {
+  padding: 1px 5px !important;
+  border-radius: 4px !important;
+  font-weight: 600 !important;
+  box-decoration-break: clone !important;
+  -webkit-box-decoration-break: clone !important;
+}
+
+/* Controles inline del Modo Marcado 1-Clic dentro de la Barra Superior */
+.brp-tag-controls {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+}
+
+.brp-tag-btn {
+  cursor: pointer !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  background: #1f6feb !important;
+  color: #ffffff !important;
+  border-radius: 4px !important;
+  padding: 2px 8px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+}
+
+.brp-tag-btn:hover {
+  filter: brightness(1.12) !important;
+}
+
+.brp-tag-btn.brp-tag-remove {
+  background: rgba(248, 81, 73, 0.22) !important;
+  border-color: #f85149 !important;
+  color: #ffdcd9 !important;
+}
+
+.brp-tag-swatch {
+  width: 16px !important;
+  height: 16px !important;
+  border-radius: 50% !important;
+  border: 2px solid rgba(255, 255, 255, 0.35) !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  display: inline-block !important;
+  transition: transform 0.1s ease !important;
+}
+
+.brp-tag-swatch:hover {
+  transform: scale(1.18) !important;
+}
+
+.brp-tag-swatch.brp-swatch-active {
+  border-color: #ffffff !important;
+  box-shadow: 0 0 0 2px #1f6feb !important;
+  transform: scale(1.15) !important;
+}
+
+/* Competidor de referencia de precio (🎯 REF. PRECIO) — Borde sólido 1.5px + acento izquierdo 4px + cinta tonal limpia */
+.brp-ref-comp-card {
+  border: 1.5px solid var(--brp-ref-hl, #f97316) !important;
+  border-color: color-mix(in srgb, var(--brp-ref-hl, #f97316) 82%, #0f172a) !important;
+  border-left: 4px solid color-mix(in srgb, var(--brp-ref-hl, #f97316) 85%, #0f172a) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.18), 0 4px 12px rgba(249, 115, 22, 0.1) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--brp-ref-hl, #f97316) 24%, transparent), 0 4px 12px color-mix(in srgb, var(--brp-ref-hl, #f97316) 12%, transparent) !important;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease !important;
+}
+
+.brp-top-ribbon.brp-ribbon-ref {
+  background: #fff7ed !important;
+  background: color-mix(in srgb, var(--brp-ref-hl, #f97316) 14%, #ffffff) !important;
+  border-color: rgba(249, 115, 22, 0.42) !important;
+  border-color: color-mix(in srgb, var(--brp-ref-hl, #f97316) 42%, transparent) !important;
+  color: #0f172a !important;
+  padding: 5px 10px !important;
+}
+
+.brp-ref-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 2px 9px !important;
+  border-radius: 999px !important;
+  background: rgba(15, 23, 42, 0.92) !important;
+  color: #ffffff !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.2px !important;
+  white-space: nowrap !important;
+}
+
+.brp-ref-price-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 2px 9px !important;
+  border-radius: 999px !important;
+  background: var(--brp-ref-hl, #f97316) !important;
+  color: var(--brp-ref-fg, #0f172a) !important;
+  border: 1px solid rgba(15, 23, 42, 0.16) !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+
+.brp-suggest-pill.brp-sug-clickable {
+  cursor: pointer !important;
+  transition: transform 0.12s ease, filter 0.12s ease !important;
+}
+
+.brp-suggest-pill.brp-sug-clickable:hover {
+  filter: brightness(1.14) !important;
+  transform: translateY(-1px) !important;
+}
+
+@keyframes brpRefPulse {
+  0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.78); }
+  50% { box-shadow: 0 0 0 10px rgba(249, 115, 22, 0.18); }
+  100% { box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.22); }
+}
+
+.brp-ref-flash {
+  animation: brpRefPulse 0.9s ease-out 2 !important;
+}
+
+/* Accesibilidad EN 301 549: anillo :focus-visible de alto contraste en controles interactivos inyectados */
+.brp-tag-swatch:focus-visible,
+.brp-tag-btn:focus-visible,
+.brp-suggest-pill.brp-sug-clickable:focus-visible,
+.brp-avail-close:focus-visible,
+.brp-tagging-finish-btn:focus-visible,
+.brp-pattern-dismiss-btn:focus-visible,
+.brp-zone-picker-select:focus-visible,
+.brp-zone-picker-input:focus-visible,
+.brp-hud-btn:focus-visible,
+.brp-hud-close:focus-visible,
+.brp-hol-banner-close:focus-visible,
+.brp-alt-use-btn:focus-visible,
+.brp-unignore-btn:focus-visible,
+.brp-mini-ignore-btn:focus-visible,
+.brp-orig-price-toggle-btn:focus-visible {
+  outline: 2px solid #ffffff !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px #1f6feb !important;
+}
+
+/* Alerta de discrepancia de divisa dentro del Top Ribbon */
+.brp-curr-warn-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 2px 9px !important;
+  border-radius: 999px !important;
+  background: #78350f !important;
+  color: #fef3c7 !important;
+  border: 1px solid #f59e0b !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+
+/* Banner discreto sobre la lista de resultados: Divisa ≠ Configurada, Sold Out / Top 25 y Posible MinLOS (1N vs 2N) */
+.brp-avail-banner {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  margin: 0 0 12px 0 !important;
+  padding: 9px 12px !important;
+  border-radius: 8px !important;
+  background: rgba(15, 23, 42, 0.95) !important;
+  border: 1.5px solid #38bdf8 !important;
+  color: #f8fafc !important;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16) !important;
+}
+
+.brp-avail-banner.brp-avail-has-minlos {
+  border-color: #f59e0b !important;
+}
+
+.brp-avail-banner.brp-avail-has-curr {
+  border-color: #fb923c !important;
+}
+
+.brp-avail-rows {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+  flex: 1 !important;
+}
+
+.brp-avail-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.brp-avail-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 1px 8px !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+
+.brp-avail-badge.is-curr {
+  background: #9a3412 !important;
+  color: #ffedd5 !important;
+  border: 1px solid #fb923c !important;
+}
+
+.brp-avail-badge.is-minlos {
+  background: #78350f !important;
+  color: #fef3c7 !important;
+  border: 1px solid #fbbf24 !important;
+}
+
+.brp-avail-badge.is-soldout {
+  background: #991b1b !important;
+  color: #fee2e2 !important;
+  border: 1px solid #f87171 !important;
+}
+
+.brp-avail-badge.is-top25 {
+  background: #1e3a8a !important;
+  color: #dbeafe !important;
+  border: 1px solid #60a5fa !important;
+}
+
+.brp-avail-names {
+  color: #e2e8f0 !important;
+  font-weight: 600 !important;
+  font-size: 11.5px !important;
+}
+
+.brp-avail-close {
+  cursor: pointer !important;
+  background: transparent !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: #cbd5e1 !important;
+  border-radius: 5px !important;
+  padding: 1px 7px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  flex-shrink: 0 !important;
+}
+
+.brp-avail-close:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+
+/* Iteración 8: Precio objetivo focalizado en caja blanca de alto contraste + desglose por noche 2N */
+.brp-target-price-box {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 0px 7px !important;
+  margin-left: 3px !important;
+  border-radius: 5px !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  font-size: 12.5px !important;
+  font-weight: 900 !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0.15px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25) !important;
+}
+
+.brp-per-night-note {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin-left: 4px !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  opacity: 0.94 !important;
+}
+
+/* Píldora separada y clicable para el competidor de referencia (vs #X: Y€) */
+.brp-ref-link-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  background: rgba(249, 115, 22, 0.2) !important;
+  color: #ffedd5 !important;
+  border: 1px solid rgba(251, 146, 60, 0.72) !important;
+  font-size: 10.8px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: transform 0.12s ease, background-color 0.12s ease !important;
+}
+
+.brp-ref-link-pill:hover {
+  background: rgba(249, 115, 22, 0.38) !important;
+  transform: translateY(-1px) !important;
+}
+
+.brp-ref-link-pill:focus-visible,
+.brp-avail-jump-btn:focus-visible {
+  outline: 2px solid #ffffff !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px #1f6feb !important;
+}
+
+/* Píldora discreta MinLOS 2N en la barra del propio cuando estamos en 2N */
+.brp-minlos-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  padding: 2px 7px !important;
+  border-radius: 999px !important;
+  background: #78350f !important;
+  color: #fef3c7 !important;
+  border: 1px solid #fbbf24 !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+
+/* Iteración 10: Diferenciación cromática clara en competidores ignorados (gris claro vs rojo suave, sin azul marino) */
+.brp-ignored-card-quality {
+  border: 1.5px dashed #94a3b8 !important;
+  border-radius: 10px !important;
+}
+
+.brp-ignored-card-loss {
+  border: 1.5px dashed #f87171 !important;
+  border-radius: 10px !important;
+}
+
+.brp-top-ribbon.brp-ribbon-ignored {
+  background: #e2e8f0 !important;
+  border: 1px solid #cbd5e1 !important;
+  padding: 4px 9px !important;
+  margin-bottom: 8px !important;
+  box-shadow: none !important;
+}
+
+.brp-top-ribbon.brp-ribbon-ignored.is-loss {
+  background: #fee2e2 !important;
+  border: 1px solid #fca5a5 !important;
+}
+
+.brp-ignored-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 1px 9px !important;
+  border-radius: 999px !important;
+  background: #f8fafc !important;
+  color: #334155 !important;
+  border: 1px solid #94a3b8 !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+
+.brp-ignored-pill.is-loss {
+  background: #b91c1c !important;
+  color: #ffffff !important;
+  border-color: #991b1b !important;
+}
+
+/* Botón salto 🎯 Ver ref. (#X) dentro del banner superior de disponibilidad */
+.brp-avail-jump-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 2px 9px !important;
+  border-radius: 999px !important;
+  background: #f97316 !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(15, 23, 42, 0.22) !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  transition: filter 0.12s ease, transform 0.12s ease !important;
+}
+
+.brp-avail-jump-btn:hover {
+  filter: brightness(1.1) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Píldora de precio sugerido en la tarjeta REF. PRECIO cuando no aparece ningún alojamiento propio */
+.brp-ref-sug-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  background: rgba(15, 23, 42, 0.9) !important;
+  color: #f8fafc !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+
+/* Iteración 9: Distribución optimizada en 3 zonas (Izquierda · Centro · Derecha) en 1 sola línea */
+.brp-top-ribbon.brp-ribbon-3zone {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px 10px !important;
+}
+
+.brp-ribbon-zone-left {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  flex: 0 1 auto !important;
+}
+
+.brp-ribbon-zone-center {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  flex: 1 1 auto !important;
+}
+
+.brp-ribbon-zone-right {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  flex: 0 1 auto !important;
+  margin-left: auto !important;
+}
+
+.brp-own-pill.brp-own-leader-ring {
+  box-shadow: 0 0 0 1.5px #fbbf24, 0 0 8px rgba(251, 191, 36, 0.4) !important;
+}
+
+/* Botón de salto inverso desde 🎯 REF. PRECIO hacia el/los alojamiento(s) propio(s) */
+.brp-ref-jump-own-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 2px 9px !important;
+  border-radius: 999px !important;
+  background: rgba(15, 23, 42, 0.9) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: transform 0.12s ease, background-color 0.12s ease !important;
+}
+
+.brp-ref-jump-own-btn:hover {
+  background: #0f172a !important;
+  transform: translateY(-1px) !important;
+}
+
+.brp-ref-jump-own-btn:focus-visible {
+  outline: 2px solid #ffffff !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px #1f6feb !important;
+}
+
+@keyframes brpOwnPulse {
+  0% { box-shadow: 0 0 0 0 var(--brp-card-hl, #00d4ff); }
+  50% { box-shadow: 0 0 0 10px rgba(0, 212, 255, 0.22); }
+  100% { box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.22); }
+}
+
+.brp-own-flash {
+  animation: brpOwnPulse 0.9s ease-out 2 !important;
+}
+
+/* Iteración 10: Píldora central de precio sugerido interactiva para copia en 1 clic */
+button.brp-suggest-pill.brp-sug-copyable,
+button.brp-ref-sug-pill.brp-sug-copyable {
+  cursor: pointer !important;
+  font-family: inherit !important;
+  transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease !important;
+}
+
+button.brp-suggest-pill.brp-sug-copyable:hover,
+button.brp-ref-sug-pill.brp-sug-copyable:hover {
+  filter: brightness(1.08) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28) !important;
+}
+
+button.brp-suggest-pill.brp-sug-copyable:focus-visible,
+button.brp-ref-sug-pill.brp-sug-copyable:focus-visible {
+  outline: 2px solid #ffffff !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px #1f6feb !important;
+}
+
+button.brp-suggest-pill.brp-sug-copied,
+button.brp-ref-sug-pill.brp-sug-copied {
+  background: #14532d !important;
+  color: #dcfce7 !important;
+  border-color: #4ade80 !important;
+}
+
+/* Iteración 14: Botón de sugerencia 1-clic para subir capacidad maxPax cuando el propio aparece en un Pax mayor */
+.brp-maxpax-upgrade-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  background: rgba(217, 119, 6, 0.25) !important;
+  color: #fde68a !important;
+  border: 1px solid #f59e0b !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  font-family: inherit !important;
+}
+
+.brp-maxpax-upgrade-btn:hover {
+  background: rgba(217, 119, 6, 0.42) !important;
+}
+
+.brp-maxpax-upgrade-btn:focus-visible {
+  outline: 2px solid #ffffff !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px #1f6feb !important;
+}
+
+/* Iteración 16: Distribución geométrica en 3 zonas para cinta REF. PRECIO (centra Ref. sugerida en la barra) */
+.brp-top-ribbon.brp-ribbon-ref.brp-ribbon-3zone {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 6px 10px !important;
+}
+
+.brp-top-ribbon.brp-ribbon-ref.brp-ribbon-3zone > .brp-ribbon-zone-left {
+  justify-self: start !important;
+}
+
+.brp-top-ribbon.brp-ribbon-ref.brp-ribbon-3zone > .brp-ribbon-zone-center {
+  justify-self: center !important;
+}
+
+.brp-top-ribbon.brp-ribbon-ref.brp-ribbon-3zone > .brp-ribbon-zone-right {
+  justify-self: end !important;
+  margin-left: 0 !important;
+}
+
+@media (max-width: 680px) {
+  .brp-top-ribbon.brp-ribbon-ref.brp-ribbon-3zone {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: space-between !important;
+  }
+}
+
+/* v0.7.6: Barra flotante para finalizar Marcado 1-Clic sin abrir Popup + sugerencia por patrón + selector de zona */
+#brp-tagging-float-bar {
+  position: fixed !important;
+  left: 18px !important;
+  right: auto !important;
+  bottom: 18px !important;
+  z-index: 2147483000 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 7px 12px !important;
+  border-radius: 999px !important;
+  background: rgba(15, 23, 42, 0.96) !important;
+  color: #f8fafc !important;
+  border: 1.5px solid #38bdf8 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+
+.brp-tagging-finish-btn {
+  cursor: pointer !important;
+  border: none !important;
+  border-radius: 999px !important;
+  padding: 4px 11px !important;
+  background: #22c55e !important;
+  color: #052e16 !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+}
+
+.brp-tagging-finish-btn:hover {
+  filter: brightness(1.08) !important;
+}
+
+.brp-top-ribbon.brp-ribbon-pattern {
+  background: rgba(15, 23, 42, 0.94) !important;
+  border: 1.5px solid var(--brp-pat-hl, #facc15) !important;
+  padding: 5px 9px !important;
+}
+
+.brp-pattern-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 2px 9px !important;
+  border-radius: 999px !important;
+  background: var(--brp-pat-hl, #facc15) !important;
+  color: var(--brp-pat-fg, #0f172a) !important;
+  border: 1px solid rgba(0, 0, 0, 0.22) !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+
+.brp-pattern-dismiss-btn {
+  cursor: pointer !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #cbd5e1 !important;
+  border-radius: 4px !important;
+  padding: 2px 6px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+}
+
+.brp-pattern-dismiss-btn:hover {
+  background: rgba(248, 81, 73, 0.22) !important;
+  border-color: #f85149 !important;
+  color: #ffdcd9 !important;
+}
+.brp-ribbon-ref:not(.brp-ribbon-nearby) .brp-pattern-dismiss-btn {
+  background: rgba(15, 23, 42, 0.08) !important;
+  border-color: #94a3b8 !important;
+  color: #1e293b !important;
+}
+.brp-ribbon-ref:not(.brp-ribbon-nearby) .brp-pattern-dismiss-btn:hover {
+  background: #fee2e2 !important;
+  border-color: #dc2626 !important;
+  color: #991b1b !important;
+}
+.brp-ribbon-ref.brp-ribbon-nearby .brp-pattern-dismiss-btn {
+  background: rgba(15, 23, 42, 0.55) !important;
+  border-color: rgba(255, 255, 255, 0.48) !important;
+  color: #ffffff !important;
+}
+.brp-ribbon-ref.brp-ribbon-nearby .brp-pattern-dismiss-btn:hover {
+  background: #991b1b !important;
+  border-color: #fecaca !important;
+  color: #ffffff !important;
+}
+
+.brp-zone-picker-wrap {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  flex-wrap: wrap !important;
+}
+
+.brp-zone-picker-select,
+.brp-zone-picker-input {
+  height: 22px !important;
+  padding: 1px 6px !important;
+  border-radius: 4px !important;
+  border: 1px solid #38bdf8 !important;
+  background: #0f172a !important;
+  color: #f8fafc !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  max-width: 145px !important;
+}
+
+/* v0.7.6 (A7): Entrada suave acelerada por GPU en controles inyectados en Booking.com */
+@keyframes brpSlideUpIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes brpFadeScaleIn {
+  from { opacity: 0; transform: translateX(4px) scale(0.98); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+#brp-tagging-float-bar {
+  animation: brpSlideUpIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+.brp-zone-picker-wrap {
+  animation: brpFadeScaleIn 160ms ease-out both !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #brp-tagging-float-bar,
+  .brp-zone-picker-wrap {
+    animation: none !important;
+  }
+}
+
+/* v0.7.8 It.2: Propagación de interruptor de animaciones (🎨 Tema) a controles en Booking.com */
+#brp-tagging-float-bar.brp-no-anim,
+.brp-zone-picker-wrap.brp-no-anim {
+  animation: none !important;
+  transition: none !important;
+}
+
+
+/* === Floating HUD Toast (Copy / Holiday / Anomaly / Rate Guard) === */
+@keyframes brpHudIn {
+  0% { opacity: 0; transform: translate3d(0, -10px, 0) scale(0.97); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+html.brp-working-cursor,
+html.brp-working-cursor * {
+  cursor: var(--brp-work-cursor, progress) !important;
+}
+#brp-hud-toast {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 2147483646;
+  max-width: 360px;
+  min-width: 240px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--brp-hud-bg, #161b22);
+  color: var(--brp-hud-fg, #e6edf3);
+  border: 1.5px solid var(--brp-hud-accent, #58a6ff);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.38;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: brpHudIn 0.22s ease-out both;
+}
+#brp-hud-toast.brp-hud-ok { border-color: #3fb950; }
+#brp-hud-toast.brp-hud-warn { border-color: #e3b341; }
+#brp-hud-toast.brp-hud-holiday { border-color: #f59e0b; }
+#brp-hud-toast.brp-hud-err { border-color: #f85149; }
+#brp-hud-toast.brp-no-anim { animation: none; }
+.brp-hud-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 12.5px;
+}
+.brp-hud-close {
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  color: var(--brp-hud-muted, #9ca3af);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 0 2px;
+}
+.brp-hud-close:hover { color: var(--brp-hud-fg, #ffffff); }
+.brp-hud-detail {
+  font-size: 11.5px;
+  color: var(--brp-hud-muted, #c9d1d9);
+}
+.brp-hud-sub {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 6px;
+  border-radius: 5px;
+  margin-top: 2px;
+}
+.brp-hud-sub.is-holiday { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+.brp-hud-sub.is-anomaly { background: rgba(248, 81, 73, 0.16); color: #ff8a80; }
+#brp-hud-toast.is-light .brp-hud-sub.is-holiday { background: rgba(245, 158, 11, 0.18); color: #92400e; }
+#brp-hud-toast.is-light .brp-hud-sub.is-anomaly { background: rgba(220, 38, 38, 0.12); color: #b91c1c; }
+#brp-hud-toast.is-light .brp-hud-btn.is-focus { background: rgba(14, 116, 144, 0.12) !important; border-color: #0e7490 !important; color: #0c4a6e !important; }
+#brp-hud-toast.is-light .brp-hud-btn.is-focus:hover { background: rgba(14, 116, 144, 0.22) !important; color: #082f49 !important; }
+@media (prefers-reduced-motion: reduce) {
+  #brp-hud-toast { animation: none !important; }
+}
+
+.brp-hud-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 5px;
+}
+.brp-hud-btn {
+  cursor: pointer;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--brp-hud-border, #30363d);
+  background: rgba(88, 166, 255, 0.14);
+  color: var(--brp-hud-fg, #e6edf3);
+  font-size: 11px;
+  font-weight: 700;
+}
+.brp-hud-btn:hover { filter: brightness(1.12); border-color: var(--brp-hud-accent, #58a6ff); }
+.brp-hud-btn.is-primary {
+  background: var(--brp-hud-accent, #1f6feb);
+  border-color: var(--brp-hud-accent, #1f6feb);
+  color: var(--brp-hud-accent-fg, #ffffff);
+}
+.brp-hud-sub.is-info { background: rgba(88, 166, 255, 0.14); color: var(--brp-hud-accent, #58a6ff); }
+
+/* T8: Resaltado sutil para competidores #2 y #3 (sin competir con 🎯 REF. PRECIO #1) */
+.brp-alt-comp-card {
+  border-left: 3px solid rgba(148, 163, 184, 0.7) !important;
+  box-shadow: inset 2px 0 0 rgba(88, 166, 255, 0.18) !important;
+}
+.brp-alt-comp-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  padding: 4px 9px;
+  margin-bottom: 4px;
+  border-radius: 5px;
+  background: #f1f5f9 !important;
+  border: 1px dashed #94a3b8 !important;
+  color: #1e293b !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+}
+.brp-alt-comp-bar.is-pat-match {
+  border: 1.5px solid var(--brp-pat-hl, #facc15) !important;
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.16) 0%, #f1f5f9 60%) !important;
+}
+.brp-alt-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.brp-alt-left-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.brp-alt-hol-advice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #fffbeb !important;
+  border: 1px solid #f59e0b !important;
+  color: #78350f !important;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.brp-alt-hol-price-pill {
+  background: #fef3c7 !important;
+  border: 1px solid #d97706 !important;
+  color: #78350f !important;
+  border-radius: 999px !important;
+  padding: 1px 7px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+.brp-alt-hol-reason {
+  color: #92400e !important;
+  font-weight: 700;
+}
+.brp-inline-pat-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.brp-inline-pat-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.brp-inline-pat-pill {
+  font-size: 10.5px !important;
+  padding: 1px 7px !important;
+}
+.brp-inline-pat-add {
+  padding: 1px 6px !important;
+  font-size: 10.5px !important;
+}
+.brp-inline-pat-dismiss {
+  padding: 1px 5px !important;
+  font-size: 10px !important;
+}
+.brp-alt-comp-bar .brp-inline-pat-dismiss {
+  background: rgba(15, 23, 42, 0.08) !important;
+  color: #475569 !important;
+  border-color: #94a3b8 !important;
+}
+.brp-alt-comp-bar .brp-inline-pat-dismiss:hover {
+  background: #fee2e2 !important;
+  border-color: #ef4444 !important;
+  color: #991b1b !important;
+}
+.brp-alt-comp-bar .brp-tag-btn {
+  border-color: #0ea5e9 !important;
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
+}
+.brp-alt-comp-bar .brp-tag-btn:hover {
+  background: #0369a1 !important;
+  color: #ffffff !important;
+}
+.brp-alt-use-btn {
+  cursor: pointer !important;
+  padding: 2px 7px !important;
+  border-radius: 999px !important;
+  border: 1px solid #3b82f6 !important;
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+}
+.brp-alt-use-btn:hover {
+  background: #2563eb !important;
+  color: #ffffff !important;
+  border-color: #1d4ed8 !important;
+}
+
+/* === v0.7.10 It. 3: HUD Countdown Progress Bar + Persistent Holiday Top Banner === */
+.brp-hud-prog-track {
+  width: 100%;
+  height: 3.5px;
+  border-radius: 999px;
+  background: rgba(139, 148, 158, 0.25);
+  overflow: hidden;
+  margin-top: 4px;
+}
+@keyframes brpHudShrink {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+.brp-hud-prog-fill {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: var(--brp-hud-accent, #f59e0b);
+  animation-name: brpHudShrink;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+#brp-hud-toast:hover .brp-hud-prog-fill {
+  animation-play-state: paused;
+}
+#brp-holiday-banner {
+  position: static;
+  margin: 0 auto 10px auto;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1.5px solid #f59e0b;
+  background: linear-gradient(90deg, #1c1917 0%, #292116 100%);
+  color: #fef3c7;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 12.5px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+}
+#brp-holiday-banner.is-light {
+  background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%);
+  color: #78350f;
+}
+.brp-hol-banner-main,
+.brp-hol-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.brp-hol-banner-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.brp-hol-advice-pill {
+  background: rgba(245, 158, 11, 0.22);
+  border: 1px solid rgba(245, 158, 11, 0.62);
+  color: #fef3c7;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+#brp-holiday-banner.is-light .brp-hol-advice-pill {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: #d97706;
+  color: #78350f;
+}
+.brp-hol-banner-tag {
+  background: #f59e0b;
+  color: #111827;
+  font-weight: 800;
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.brp-hol-banner-close {
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  color: inherit;
+  opacity: 0.75;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 0 4px;
+}
+.brp-hol-banner-close:hover { opacity: 1; }
+
+/* === v0.7.10 It. 4: Competidores ignorados manualmente por zona (resaltado sutil) === */
+.brp-ignored-manual-card {
+  opacity: 0.78 !important;
+  border-left: 3px dashed #94a3b8 !important;
+  background-image: linear-gradient(90deg, rgba(148, 163, 184, 0.09), transparent 45%) !important;
+  transition: opacity 0.16s ease;
+}
+.brp-ignored-manual-card:hover {
+  opacity: 0.96 !important;
+}
+.brp-ignored-manual-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 9px;
+  margin-bottom: 4px;
+  border-radius: 5px;
+  background: #e2e8f0 !important;
+  border: 1px dashed #64748b !important;
+  color: #1e293b !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+}
+.brp-unignore-btn {
+  cursor: pointer !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  border: 1px solid #64748b !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #334155 !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+}
+.brp-unignore-btn:hover {
+  background: #334155 !important;
+  color: #ffffff !important;
+}
+.brp-mini-ignore-btn {
+  cursor: pointer !important;
+  padding: 2px 6px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(148, 163, 184, 0.65) !important;
+  background: rgba(15, 23, 42, 0.12) !important;
+  color: inherit !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+}
+.brp-mini-ignore-btn:hover {
+  border-color: #f87171 !important;
+  background: #fee2e2 !important;
+  color: #991b1b !important;
+}
+.brp-ribbon-ref .brp-mini-ignore-btn {
+  background: rgba(15, 23, 42, 0.08) !important;
+  border-color: rgba(15, 23, 42, 0.24) !important;
+  color: #0f172a !important;
+}
+.brp-ribbon-ref .brp-mini-ignore-btn:hover {
+  background: #fee2e2 !important;
+  border-color: #ef4444 !important;
+  color: #991b1b !important;
+}
+.brp-ribbon-ref.brp-ribbon-nearby .brp-mini-ignore-btn {
+  background: rgba(0, 0, 0, 0.22) !important;
+  border-color: rgba(255, 255, 255, 0.42) !important;
+  color: #ffffff !important;
+}
+.brp-ribbon-ref.brp-ribbon-nearby .brp-mini-ignore-btn:hover {
+  background: rgba(0, 0, 0, 0.44) !important;
+  border-color: #ffffff !important;
+  color: #ffffff !important;
+}
+.brp-alt-actions-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* === v0.7.10 It. 5: Animación festiva 3s (Opción A: balanceo + destello suave) & paletas por festividad === */
+@keyframes brpHolSwingGlow {
+  0%   { transform: rotate(0deg) scale(1); filter: drop-shadow(0 0 0 rgba(250, 204, 21, 0)); }
+  22%  { transform: rotate(-14deg) scale(1.18); filter: drop-shadow(0 0 7px rgba(250, 204, 21, 0.85)); }
+  50%  { transform: rotate(12deg) scale(1.12); filter: drop-shadow(0 0 5px rgba(250, 204, 21, 0.65)); }
+  76%  { transform: rotate(-7deg) scale(1.06); filter: drop-shadow(0 0 3px rgba(250, 204, 21, 0.4)); }
+  100% { transform: rotate(0deg) scale(1); filter: drop-shadow(0 0 0 rgba(250, 204, 21, 0)); }
+}
+.brp-hol-emoji {
+  display: inline-block;
+  transform-origin: center bottom;
+  animation: brpHolSwingGlow 1s ease-in-out 3 both;
+}
+.brp-no-anim .brp-hol-emoji {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brp-hol-emoji { animation: none !important; }
+}
+#brp-holiday-banner.brp-hol-christmas,
+#brp-hud-toast.brp-hol-christmas {
+  border-color: #ef4444 !important;
+  background: linear-gradient(95deg, #2a1012 0%, #16261a 100%) !important;
+  color: #fef2f2 !important;
+  --brp-hud-fg: #fef2f2;
+  --brp-hud-muted: #fecaca;
+}
+#brp-holiday-banner.brp-hol-christmas .brp-hol-banner-tag { background: #b91c1c; color: #ffffff; }
+
+#brp-holiday-banner.brp-hol-newyear,
+#brp-hud-toast.brp-hol-newyear {
+  border-color: #facc15 !important;
+  background: linear-gradient(95deg, #0f1b3d 0%, #1e293b 100%) !important;
+  color: #fef9c3 !important;
+  --brp-hud-fg: #fef9c3;
+  --brp-hud-muted: #e2e8f0;
+}
+#brp-holiday-banner.brp-hol-newyear .brp-hol-banner-tag { background: #facc15; color: #0f172a; }
+
+#brp-holiday-banner.brp-hol-epiphany,
+#brp-hud-toast.brp-hol-epiphany {
+  border-color: #a855f7 !important;
+  background: linear-gradient(95deg, #1e1640 0%, #2e1a47 100%) !important;
+  color: #f3e8ff !important;
+  --brp-hud-fg: #f3e8ff;
+  --brp-hud-muted: #e9d5ff;
+}
+#brp-holiday-banner.brp-hol-epiphany .brp-hol-banner-tag { background: #facc15; color: #1e1640; }
+
+#brp-holiday-banner.brp-hol-halloween,
+#brp-hud-toast.brp-hol-halloween {
+  border-color: #f97316 !important;
+  background: linear-gradient(95deg, #27150a 0%, #241333 100%) !important;
+  color: #ffedd5 !important;
+  --brp-hud-fg: #ffedd5;
+  --brp-hud-muted: #fed7aa;
+}
+#brp-holiday-banner.brp-hol-halloween .brp-hol-banner-tag { background: #f97316; color: #111827; }
+
+#brp-holiday-banner.brp-hol-valentine,
+#brp-hud-toast.brp-hol-valentine {
+  border-color: #fb7185 !important;
+  background: linear-gradient(95deg, #33111c 0%, #261426 100%) !important;
+  color: #ffe4e6 !important;
+  --brp-hud-fg: #ffe4e6;
+  --brp-hud-muted: #fecdd3;
+}
+#brp-holiday-banner.brp-hol-valentine .brp-hol-banner-tag { background: #fb7185; color: #111827; }
+
+#brp-holiday-banner.brp-hol-easter,
+#brp-hud-toast.brp-hol-easter,
+#brp-holiday-banner.brp-hol-carnival,
+#brp-hud-toast.brp-hol-carnival {
+  border-color: #c084fc !important;
+  background: linear-gradient(95deg, #221638 0%, #1c2438 100%) !important;
+  color: #f5f3ff !important;
+  --brp-hud-fg: #f5f3ff;
+  --brp-hud-muted: #e9d5ff;
+}
+#brp-holiday-banner.brp-hol-easter .brp-hol-banner-tag,
+#brp-holiday-banner.brp-hol-carnival .brp-hol-banner-tag { background: #c084fc; color: #111827; }
+
+#brp-holiday-banner.is-light.brp-hol-christmas,
+#brp-hud-toast.is-light.brp-hol-christmas { background: linear-gradient(95deg, #fef2f2 0%, #ecfdf5 100%) !important; color: #7f1d1d !important; --brp-hud-fg: #7f1d1d; --brp-hud-muted: #374151; }
+#brp-holiday-banner.is-light.brp-hol-newyear,
+#brp-hud-toast.is-light.brp-hol-newyear { background: linear-gradient(95deg, #eff6ff 0%, #fefce8 100%) !important; color: #1e3a8a !important; --brp-hud-fg: #1e3a8a; --brp-hud-muted: #374151; }
+#brp-holiday-banner.is-light.brp-hol-epiphany,
+#brp-hud-toast.is-light.brp-hol-epiphany { background: linear-gradient(95deg, #eef2ff 0%, #fefce8 100%) !important; color: #312e81 !important; --brp-hud-fg: #312e81; --brp-hud-muted: #374151; }
+#brp-holiday-banner.is-light.brp-hol-halloween,
+#brp-hud-toast.is-light.brp-hol-halloween { background: linear-gradient(95deg, #fff7ed 0%, #faf5ff 100%) !important; color: #7c2d12 !important; --brp-hud-fg: #7c2d12; --brp-hud-muted: #374151; }
+#brp-holiday-banner.is-light.brp-hol-valentine,
+#brp-hud-toast.is-light.brp-hol-valentine { background: linear-gradient(95deg, #fff1f2 0%, #fdf2f8 100%) !important; color: #881337 !important; --brp-hud-fg: #881337; --brp-hud-muted: #374151; }
+#brp-holiday-banner.is-light.brp-hol-easter,
+#brp-hud-toast.is-light.brp-hol-easter { background: linear-gradient(95deg, #f5f3ff 0%, #fdf4ff 100%) !important; color: #4c1d95 !important; --brp-hud-fg: #4c1d95; --brp-hud-muted: #374151; }
+#brp-holiday-banner.is-light.brp-hol-carnival,
+#brp-hud-toast.is-light.brp-hol-carnival { background: linear-gradient(95deg, #faf5ff 0%, #ecfeff 100%) !important; color: #581c87 !important; --brp-hud-fg: #581c87; --brp-hud-muted: #374151; }
+
+.brp-hol-summary-note {
+  font-size: 11.5px;
+  font-weight: 700;
+  opacity: 0.96;
+}
+
+.brp-top-ribbon.brp-ribbon-ref.brp-ribbon-3zone:has(.brp-flat-comp-pill) {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: space-between !important;
+}
+
+.brp-flat-comp-card {
+  box-shadow: 0 0 0 2px #38bdf8, 0 0 14px rgba(56, 189, 248, 0.25) !important;
+}
+
+.brp-flat-comp-card.brp-ref-flash {
+  animation: brpRefPulse 1.3s ease !important;
+}
+
+.brp-flat-comp-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  background: #0f172a !important;
+  color: #38bdf8 !important;
+  border: 1px solid rgba(56, 189, 248, 0.85) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25) !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  cursor: help !important;
+}
+
+.brp-top-ribbon.brp-ribbon-ref.brp-ribbon-nearby {
+  background: linear-gradient(90deg, #4338ca, #4f46e5) !important;
+  color: #ffffff !important;
+  border-color: #818cf8 !important;
+}
+
+.brp-orig-price-toggle-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(15, 23, 42, 0.24) !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease !important;
+}
+.brp-orig-price-toggle-btn:hover:not(:disabled) {
+  background: #f1f5f9 !important;
+  border-color: #0f172a !important;
+}
+.brp-ribbon-nearby .brp-orig-price-toggle-btn {
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  background: rgba(15, 23, 42, 0.38) !important;
+  color: #ffffff !important;
+}
+.brp-ribbon-nearby .brp-orig-price-toggle-btn:hover:not(:disabled) {
+  background: rgba(15, 23, 42, 0.72) !important;
+  border-color: #ffffff !important;
+}
+.brp-orig-price-toggle-btn.is-active {
+  background: #facc15 !important;
+  color: #0f172a !important;
+  border-color: #ca8a04 !important;
+}
+.brp-orig-price-toggle-btn:disabled {
+  opacity: 0.6 !important;
+  cursor: wait !important;
+}
+
+.brp-hud-btn.is-focus {
+  border-color: rgba(56, 189, 248, 0.7) !important;
+  background: rgba(14, 116, 144, 0.28) !important;
+  color: #e0f2fe !important;
+}
+.brp-hud-btn.is-focus:hover {
+  background: rgba(14, 116, 144, 0.48) !important;
+  border-color: #38bdf8 !important;
+}
+
+/* === Resaltado multi-nodo seguro para React (ej. Ordenar por: Precio más bajo primero / chips) === */
+[data-brp-kw-el="1"] {
+  background-color: var(--brp-kw-bg, #00d4ff) !important;
+  color: var(--brp-kw-fg, #0f172a) !important;
+  border-color: var(--brp-kw-fg, #0f172a) !important;
+  box-shadow: 0 0 0 2px var(--brp-kw-bg, #00d4ff) !important;
+  border-radius: 6px !important;
+}
+[data-brp-kw-el="1"] * {
+  color: var(--brp-kw-fg, #0f172a) !important;
+}
+
+/* === Selector visual de palabras clave === */
+#brp-kw-picker-bar {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: min(760px, 94vw);
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #0d1117;
+  color: #f0f6fc;
+  border: 1.5px solid #38bdf8;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+}
+.brp-kw-picker-title {
+  font-weight: 800;
+  color: #38bdf8;
+}
+.brp-kw-picker-preview {
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  font-size: 11px;
+}
+.brp-kw-picker-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.brp-kw-swatch-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  padding: 0;
+}
+.brp-kw-swatch-dot.is-active {
+  transform: scale(1.18);
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px #38bdf8;
+}
+.brp-kw-picker-done {
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid #30363d;
+  background: #1f6feb;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+}
+[data-brp-kw-hover="1"] {
+  outline: 2.5px dashed #38bdf8 !important;
+  outline-offset: 2px !important;
+  cursor: crosshair !important;
+}
+#brp-kw-sel-chip {
+  position: fixed;
+  z-index: 2147483647;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #38bdf8;
+  background: #0f172a;
+  color: #f8fafc;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+  cursor: pointer;
+}
+#brp-kw-sel-chip:hover {
+  background: #1e293b;
+}
+
+/* === Barra interactiva de propagación de filtros === */
+#brp-filter-sync-bar {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483646;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: min(760px, 94vw);
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: #0d1117;
+  color: #f0f6fc;
+  border: 1.5px solid #f59e0b;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.brp-fs-txt {
+  font-weight: 700;
+}
+.brp-fs-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.brp-fs-btn {
+  cursor: pointer;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid #30363d;
+  background: #21262d;
+  color: #e6edf3;
+  font-size: 11px;
+  font-weight: 700;
+}
+.brp-fs-btn.is-primary {
+  background: #1f6feb;
+  border-color: #388bfd;
+  color: #ffffff;
+}
+.brp-fs-btn:hover {
+  filter: brightness(1.12);
+}
+
+.brp-avail-badge.is-sugown {
+  background: rgba(250, 204, 21, 0.16);
+  color: #fde047;
+  border: 1px solid rgba(250, 204, 21, 0.45);
+}
+.brp-avail-badge.is-nodates {
+  background: rgba(56, 189, 248, 0.15);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+.brp-avail-inline-btn {
+  cursor: pointer;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(34, 197, 94, 0.2);
+  color: #bbf7d0;
+  font-size: 10.5px;
+  font-weight: 700;
+  margin-left: 6px;
+}
+.brp-avail-inline-btn.is-dismiss {
+  background: rgba(148, 163, 184, 0.18);
+  color: #e2e8f0;
+}
+.brp-cap-1n-tag {
+  margin-left: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* H8 (EN 301 549): Respetar preferencia del sistema para reducir animaciones */
+@media (prefers-reduced-motion: reduce) {
+  .brp-ref-flash,
+  .brp-own-flash,
+  .brp-flat-comp-card.brp-ref-flash,
+  .brp-hud-prog-fill {
+    animation: none !important;
+  }
+  .brp-ref-link-pill,
+  .brp-avail-jump-btn,
+  .brp-ref-jump-own-btn,
+  button.brp-suggest-pill.brp-sug-copyable,
+  button.brp-ref-sug-pill.brp-sug-copyable,
+  .brp-orig-price-toggle-btn {
+    transition: none !important;
+    transform: none !important;
+  }
+}

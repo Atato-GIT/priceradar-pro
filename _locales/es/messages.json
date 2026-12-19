@@ -1,0 +1,4394 @@
+{
+  "appName": {
+    "message": "Precios Radar Pro"
+  },
+  "appDescription": {
+    "message": "Asistente local de cascada (1N/2N), bóveda cifrada, resaltado visual, paridad de filtros y catálogo propio para Booking.com."
+  },
+  "cmdNextDay": {
+    "message": "Avanzar +1 Noche (1N) en el grupo activo"
+  },
+  "cmdPrevDay": {
+    "message": "Retroceder -1 Noche (1N) en el grupo activo"
+  },
+  "cmdNextBlock": {
+    "message": "Saltar al Siguiente Bloque (2N) en el grupo activo"
+  },
+  "cmdPrevBlock": {
+    "message": "Retroceder al Bloque Anterior (2N) en el grupo activo"
+  },
+  "btnGuideTitle": {
+    "message": "Abrir Inicio Rápido o Centro de Ayuda"
+  },
+  "navControl": {
+    "message": "⚡ Control"
+  },
+  "navProps": {
+    "message": "⭐ Propios"
+  },
+  "navGroups": {
+    "message": "💾 Grupos"
+  },
+  "navTheme": {
+    "message": "🎨 Tema"
+  },
+  "permBannerText": {
+    "message": "🔓 Falta permiso permanente en www.booking.com para resaltar automáticamente al cargar"
+  },
+  "btnGrantPerm": {
+    "message": "✨ Permitir siempre"
+  },
+  "permGrantedPopupMsg": {
+    "message": "✅ Permiso permanente en www.booking.com activado. Recarga o avanza fecha para ver el resaltado automático."
+  },
+  "permGrantedMgrMsg": {
+    "message": "✅ Permiso permanente en www.booking.com activado. Todas tus pestañas resaltarán automáticamente al cargar."
+  },
+  "permDeniedMgrMsg": {
+    "message": "⚠️ El permiso en www.booking.com no fue concedido; sin él, Firefox requiere pulsar el icono del plugin en cada pestaña."
+  },
+  "lblGroup": {
+    "message": "Grupo"
+  },
+  "noActiveGroups": {
+    "message": "Sin grupos activos en barra"
+  },
+  "noPrevDate": {
+    "message": "Sin fecha previa"
+  },
+  "stateNoTabs": {
+    "message": "Sin pestañas"
+  },
+  "stateLoading": {
+    "message": "⏳ {loading}/{total} cargando"
+  },
+  "stateSuspended": {
+    "message": "💤 {count} susp."
+  },
+  "stateReady": {
+    "message": "✅ {count} listas"
+  },
+  "btnWake": {
+    "message": "⚡ Despertar ({count})"
+  },
+  "btnWakeTitle": {
+    "message": "Despertar escalonadamente las pestañas suspendidas y ubicar en la 1ra pestaña"
+  },
+  "syncHealthWarn": {
+    "message": "⚠️ {count} pestaña(s) con fecha distinta"
+  },
+  "btnEqualize": {
+    "message": "🔄 Igualar"
+  },
+  "btnEqualizeTitle": {
+    "message": "Igualar fechas de las pestañas desfasadas"
+  },
+  "btnUnify": {
+    "message": "🔧 Unificar"
+  },
+  "btnUnifyTitle": {
+    "message": "Unificar el destino de las pestañas desviadas con la zona mayoritaria"
+  },
+  "tagModeOn": {
+    "message": "🏷️ Marcado 1-Clic: ON"
+  },
+  "tagModeOff": {
+    "message": "🏷️ Marcado 1-Clic: OFF"
+  },
+  "tagModeTitle": {
+    "message": "Activa botones de 1 clic sobre cada tarjeta en Booking.com para marcar alojamientos propios"
+  },
+  "propsPillCount": {
+    "message": "⭐ {count} propios"
+  },
+  "propsPillTitle": {
+    "message": "Gestionar alojamientos propios y palabras clave"
+  },
+  "btnPrevDayTitle": {
+    "message": "-1 Noche (Alt+Shift+←)"
+  },
+  "btnNextDayTitle": {
+    "message": "+1 Noche (Alt+Shift+→)"
+  },
+  "btnJump1NTitle": {
+    "message": "Aplicar 1 noche en esta fecha"
+  },
+  "btnJump2NTitle": {
+    "message": "Aplicar 2 noches desde esta fecha"
+  },
+  "btnCalOpenTitle": {
+    "message": "Abrir calendario integrado"
+  },
+  "calWdMon": {
+    "message": "Lu"
+  },
+  "calWdTue": {
+    "message": "Ma"
+  },
+  "calWdWed": {
+    "message": "Mi"
+  },
+  "calWdThu": {
+    "message": "Ju"
+  },
+  "calWdFri": {
+    "message": "Vi"
+  },
+  "calWdSat": {
+    "message": "Sá"
+  },
+  "calWdSun": {
+    "message": "Do"
+  },
+  "btnCalToday": {
+    "message": "Ir a Hoy"
+  },
+  "btnCalClose": {
+    "message": "Cerrar"
+  },
+  "btnPrevBlockTitle": {
+    "message": "Bloque Anterior 2N (Alt+Shift+↓)"
+  },
+  "btnNextBlockTitle": {
+    "message": "Siguiente Bloque 2N (Alt+Shift+↑)"
+  },
+  "btnBlock0": {
+    "message": "Dom/Lun"
+  },
+  "btnBlock1": {
+    "message": "Lun/Mar"
+  },
+  "btnBlock3": {
+    "message": "Mié/Jue"
+  },
+  "btnBlock5": {
+    "message": "Vie/Sáb"
+  },
+  "progressUpdating": {
+    "message": "Actualizando {current} de {total} pestañas{eta}..."
+  },
+  "btnStopSync": {
+    "message": "⏹ Detener actualización"
+  },
+  "btnStopping": {
+    "message": "Deteniendo..."
+  },
+  "statusReady": {
+    "message": "Listo para sincronizar"
+  },
+  "warnSelectDate": {
+    "message": "⚠️ Selecciona una fecha en el calendario."
+  },
+  "warnNoPastDate": {
+    "message": "⚠️ No se permiten fechas anteriores a hoy."
+  },
+  "warnOpBusy": {
+    "message": "⚠️ Hay otra operación en curso ({busyBy})."
+  },
+  "lblActiveZonePrefix": {
+    "message": "Zona activa:"
+  },
+  "allZonesLabel": {
+    "message": "Todas las zonas"
+  },
+  "propsZoneCountChip": {
+    "message": "{zoneCount} en zona · {totalCount} total"
+  },
+  "lblTaggingMode": {
+    "message": "🏷️ Modo Marcado 1-Clic en Booking"
+  },
+  "lblToggleOwn": {
+    "message": "🖍️ Propios"
+  },
+  "lblToggleKw": {
+    "message": "🔎 Palabras Clave"
+  },
+  "lblToggleCrossZone": {
+    "message": "🌍 Zonas cercanas"
+  },
+  "lblQuickOwnProps": {
+    "message": "Alojamientos Propios de la Zona Activa"
+  },
+  "phPropName": {
+    "message": "Nombre en Booking.com..."
+  },
+  "btnQuickAddProp": {
+    "message": "+ Añadir"
+  },
+  "emptyPropsInZone": {
+    "message": "Sin alojamientos propios en \"{zone}\". Activa el Modo Marcado 1-Clic o añádelo arriba."
+  },
+  "emptyPropsGlobal": {
+    "message": "Sin alojamientos propios registrados todavía."
+  },
+  "lblQuickKeywords": {
+    "message": "Palabras Clave Globales (Booking.com)"
+  },
+  "phKwInput": {
+    "message": "Ej. Cancelación gratis, Desayuno incluido..."
+  },
+  "btnQuickAddKw": {
+    "message": "+ Resaltar"
+  },
+  "emptyKeywords": {
+    "message": "Sin palabras clave globales (ej. Cancelación gratis, Desayuno incluido, Piscina)."
+  },
+  "titleRotateColor": {
+    "message": "Clic para rotar color de resaltado"
+  },
+  "titleRemoveProp": {
+    "message": "Quitar alojamiento"
+  },
+  "lblPortabilityCenter": {
+    "message": "Centro de Portabilidad y Restauración (Sin Cierres)"
+  },
+  "backupCenterNote": {
+    "message": "Para subir archivos .json o recovery.jsonlz4 sin que Firefox cierre la ventana al abrir el Explorador, utiliza el gestor en pestaña fija:"
+  },
+  "btnOpenFullManager": {
+    "message": "🗂️ Abrir Gestor y Catálogo (Pestaña Fija)"
+  },
+  "btnCaptureOpen": {
+    "message": "🔄 Capturar Abiertos"
+  },
+  "btnExportJson": {
+    "message": "💾 Exportar .JSON"
+  },
+  "lblVaultBacked": {
+    "message": "Grupos Respaldados en Bóveda"
+  },
+  "lblTotalPrefix": {
+    "message": "Total:"
+  },
+  "lblTabsUnit": {
+    "message": "pestañas"
+  },
+  "loadingVault": {
+    "message": "Cargando bóveda..."
+  },
+  "vaultEmptyPopup": {
+    "message": "Aún no hay grupos en la bóveda. Abre un grupo en Firefox o importa tu respaldo desde el Gestor en Pestaña Fija."
+  },
+  "btnRestoreShort": {
+    "message": "Restaurar"
+  },
+  "btnOpenShort": {
+    "message": "📂 Abrir"
+  },
+  "titleRestoredOk": {
+    "message": "Grupo ya restaurado en Firefox"
+  },
+  "titleRestore0Ram": {
+    "message": "Restaurar en modo contraído (0 RAM)"
+  },
+  "titleOpenGroup": {
+    "message": "Abrir y desplegar este grupo en Firefox"
+  },
+  "titleDeleteGroup": {
+    "message": "Eliminar de la bóveda"
+  },
+  "bannerSyncingVault": {
+    "message": "⏳ Sincronizando grupos abiertos con la bóveda local..."
+  },
+  "bannerNoOpenBooking": {
+    "message": "⚠️ No se detectaron grupos abiertos con pestañas de Booking.com."
+  },
+  "bannerVaultUpdated": {
+    "message": "✅ Respaldo actualizado [{time}]: {count} grupos ({tabs} pestañas) en bóveda."
+  },
+  "bannerRestoringGroup": {
+    "message": "⏳ Restaurando grupo contraído en Firefox (0 RAM)..."
+  },
+  "bannerOpeningGroup": {
+    "message": "⏳ Abriendo y desplegando grupo en Firefox..."
+  },
+  "bannerExportingJson": {
+    "message": "⏳ Generando archivo .JSON con huella de integridad SHA-256..."
+  },
+  "bannerExportEmpty": {
+    "message": "❌ No hay grupos ni alojamientos en catálogo para exportar."
+  },
+  "bannerExportDone": {
+    "message": "✅ Respaldo .JSON exportado ({count} grupos, integridad SHA-256) [{time}]."
+  },
+  "confirmDeleteTitle": {
+    "message": "🗑️ Confirmar eliminación"
+  },
+  "confirmDeleteGroupDesc": {
+    "message": "¿Desea eliminar el grupo \"{title}\" de la bóveda local?"
+  },
+  "msgGroupDeleted": {
+    "message": "🗑️ Grupo \"{title}\" eliminado de la bóveda."
+  },
+  "lblLanguageMode": {
+    "message": "Idioma de la Interfaz (Language)"
+  },
+  "langAuto": {
+    "message": "🌐 Auto"
+  },
+  "langEs": {
+    "message": "🇪🇸 Español"
+  },
+  "langEn": {
+    "message": "🇬🇧 English"
+  },
+  "lblAppearanceMode": {
+    "message": "Modo de Apariencia"
+  },
+  "btnThemeDark": {
+    "message": "🌙 Oscuro"
+  },
+  "btnThemeLight": {
+    "message": "☀️ Claro"
+  },
+  "btnThemeCustom": {
+    "message": "🎨 Custom"
+  },
+  "lblQuickPresets": {
+    "message": "Perfiles Personalizados Rápidos"
+  },
+  "presetRadar": {
+    "message": "🔵 Radar"
+  },
+  "presetEmerald": {
+    "message": "🟢 Esmeralda"
+  },
+  "presetPurple": {
+    "message": "🟣 Púrpura"
+  },
+  "presetAmber": {
+    "message": "🟡 Ámbar"
+  },
+  "presetRuby": {
+    "message": "🔴 Rubí"
+  },
+  "presetCyan": {
+    "message": "💠 Cian"
+  },
+  "lblChooseElement": {
+    "message": "1. Elige qué elemento personalizar"
+  },
+  "tabBgDark": {
+    "message": "Fondo Base"
+  },
+  "tabBgPanel": {
+    "message": "Tarjetas"
+  },
+  "tabAccent": {
+    "message": "Acento"
+  },
+  "lblTouchColor": {
+    "message": "2. Toca un color (No cierra la ventana)"
+  },
+  "lblManualHex": {
+    "message": "O ingresa código HEX manual"
+  },
+  "btnApply": {
+    "message": "Aplicar"
+  },
+  "btnResetColors": {
+    "message": "Restaurar colores originales"
+  },
+  "lblSeasonIcon": {
+    "message": "Icono Dinámico por Temporada"
+  },
+  "seasonNote": {
+    "message": "Adapta el icono y la barra de carga según la temporada festiva o elige una vista previa:"
+  },
+  "seasonAuto": {
+    "message": "🗓️ Auto"
+  },
+  "seasonOff": {
+    "message": "🛡️ Clásico"
+  },
+  "seasonChristmas": {
+    "message": "🎄 Navidad"
+  },
+  "seasonCarnival": {
+    "message": "🎭 Carnaval"
+  },
+  "seasonHalloween": {
+    "message": "🎃 Halloween"
+  },
+  "seasonSummer": {
+    "message": "☀️ Verano"
+  },
+  "lblDevAuthor": {
+    "message": "Desarrollador:"
+  },
+  "devPurposeP1": {
+    "message": "Diseñado para analistas que realizan análisis comparativo manual y Revenue Management sobre alojamientos turísticos en Booking.com."
+  },
+  "devSpec1": {
+    "message": "Portabilidad Multi-Equipo (USB / JSON): Respaldo A → Z, huella de integridad SHA-256 e inyección compensada (Z → A) en modo 0-RAM."
+  },
+  "devSpec2": {
+    "message": "Blindaje de 2 Noches: Purga de parámetros parásitos (force_referer, chal_t, sid), guardia post-carga y jitter aleatorio."
+  },
+  "devSpec3": {
+    "message": "Seguridad y Auditoría: Mínimo privilegio en www.booking.com, candado único (Mutex) y bitácora de 500 eventos en ms."
+  },
+  "hkNextDay": {
+    "message": "Avanzar +1 Noche (1N) en el grupo activo."
+  },
+  "hkPrevDay": {
+    "message": "Retroceder -1 Noche (1N) en el grupo activo."
+  },
+  "hkNextBlock": {
+    "message": "Saltar al Siguiente Bloque (2N)."
+  },
+  "hkPrevBlock": {
+    "message": "Retroceder al Bloque Anterior (2N)."
+  },
+  "btnShowLogs": {
+    "message": "🐛 Ver Bitácora (Logs)"
+  },
+  "btnHideLogs": {
+    "message": "🔽 Ocultar Bitácora (Logs)"
+  },
+  "logFilterAll": {
+    "message": "🔍 Filtro: Todos los eventos"
+  },
+  "logFilterWarnErr": {
+    "message": "⚠️ Solo Alertas y Errores"
+  },
+  "logFilterCascade": {
+    "message": "⚡ Cascada, Fechas y Despertar"
+  },
+  "logFilterUI": {
+    "message": "🖱️ Interfaz, Aperturas y Clics"
+  },
+  "logFilterVault": {
+    "message": "💾 Bóveda, SHA-256 y Archivos"
+  },
+  "btnLogRefresh": {
+    "message": "🔄 Act."
+  },
+  "btnLogCopy": {
+    "message": "📋 Copiar"
+  },
+  "btnLogCopied": {
+    "message": "✅ Copiado"
+  },
+  "btnLogClear": {
+    "message": "🗑️ Limpiar"
+  },
+  "logsEmpty": {
+    "message": "Sin registros para la categoría seleccionada."
+  },
+  "rmV070Title": {
+    "message": "Evolución Post-Publicación (v1.1.0+)"
+  },
+  "rmV070Desc": {
+    "message": "Panel comparativo multi-zona (CSV UTF-8 BOM), mini-SVGs vectoriales para la barra de carga, perfiles de tarifa por temporada y estancias extendidas (3N/4N/7N)."
+  },
+  "rmV110Arch": {
+    "message": "Modularización arquitectónica interna de background.js y popup.js tras la publicación de v1.0.0, manteniendo 0 dependencias y compatibilidad MV3."
+  },
+  "legalTitle": {
+    "message": "☕ Desarrollo Independiente & Aviso Legal:"
+  },
+  "legalBody": {
+    "message": "Precios Radar Pro es una herramienta independiente creada por Atato (100% local, sin recolección de datos personales ni telemetría). Extensión no afiliada, patrocinada ni respaldada oficialmente por Booking.com."
+  },
+  "btnObPrev": {
+    "message": "◄ Anterior"
+  },
+  "btnObNext": {
+    "message": "Siguiente ►"
+  },
+  "btnObFinish": {
+    "message": "¡Empezar!"
+  },
+  "btnObSkip": {
+    "message": "Cerrar"
+  },
+  "ob1Step": {
+    "message": "Paso 1 de 3"
+  },
+  "ob1Title": {
+    "message": "1. Agrupa tus pestañas por zona"
+  },
+  "ob1Desc": {
+    "message": "Abre en Booking.com un destino con varias ocupaciones (ej. 6p, 5p, 4p, 3p, 2p) dentro de un Grupo de Pestañas de Firefox. Elige tu divisa base abajo (puedes cambiarla luego en 🎨 Tema)."
+  },
+  "ob2Step": {
+    "message": "Paso 2 de 3"
+  },
+  "ob2Title": {
+    "message": "2. Cambia fechas y revisa festivos en 1 clic"
+  },
+  "ob2Desc": {
+    "message": "Usa la tarjeta Navegación y Bloques (◀ −1 / +1 Noche ▶, calendario 1N/2N con festivos automáticos, bloques 2N) o Alt+Shift+Flechas. Puedes aislar un Pax con 🎯 Solo Xp."
+  },
+  "ob3Step": {
+    "message": "Paso 3 de 3"
+  },
+  "ob3Title": {
+    "message": "3. Marca propios, revisa con 👁️ Ver y copia"
+  },
+  "ob3Desc": {
+    "message": "Concede una vez ✨ Permitir siempre en Booking.com, activa 🏷️ Marcado 1-Clic para tus alojamientos, revisa la columna con 👁️ Ver y pega en Excel/Calc. Abre 📖 Centro de Ayuda ↗ para ver todas las funciones."
+  },
+  "btnCancel": {
+    "message": "Cancelar"
+  },
+  "btnConfirm": {
+    "message": "Confirmar"
+  },
+  "btnSaveChanges": {
+    "message": "💾 Guardar cambios"
+  },
+  "mgrPageTitle": {
+    "message": "Precios Radar Pro v1.0.0 — Gestor de Bóveda y Catálogo"
+  },
+  "mgrTopTitle": {
+    "message": "Precios Radar Pro — Gestor de Bóveda y Restauración"
+  },
+  "mgrTopSubtitle": {
+    "message": "Desarrollado por Atato | Ventana persistente inmune a cierres de foco"
+  },
+  "mgrSec1Title": {
+    "message": "1. Respaldar Grupos (Abiertos y Cerrados)"
+  },
+  "mgrSec1Desc": {
+    "message": "Captura tus grupos abiertos o extrae de golpe tus grupos cerrados del menú de Firefox para guardarlos en un único archivo .json portable en tu memoria USB."
+  },
+  "mgrBtnSyncOpen": {
+    "message": "🔄 Capturar Grupos Abiertos"
+  },
+  "mgrBtnDownloadJson": {
+    "message": "💾 Exportar Respaldo .JSON"
+  },
+  "mgrBtnExtractLz4": {
+    "message": "📥 Extraer Grupos Cerrados desde archivo de Firefox (recovery.jsonlz4)"
+  },
+  "mgrHelpLz4Title": {
+    "message": "💡 Cómo extraer grupos cerrados de Firefox (Windows / macOS / Linux):"
+  },
+  "mgrBtnCopyPath": {
+    "message": "📋 Copiar Ruta"
+  },
+  "mgrBtnCopiedPath": {
+    "message": "✅ ¡Ruta Copiada!"
+  },
+  "mgrHelpLz4Step2": {
+    "message": "2. Copia el archivo recovery.jsonlz4 (o previous.jsonlz4) y pégalo en tu Escritorio."
+  },
+  "mgrHelpLz4Step3": {
+    "message": "3. Haz clic en el botón punteado de arriba y selecciona la copia de tu Escritorio."
+  },
+  "mgrSec2Title": {
+    "message": "2. Restaurar desde un respaldo (Comparar cambios)"
+  },
+  "mgrSec2Desc": {
+    "message": "Selecciona tu archivo .json. El motor comparará tus grupos actuales contra el respaldo: creará solo los grupos nuevos y añadirá únicamente las pestañas nuevas en modo suspendido (0 RAM)."
+  },
+  "mgrBtnSelectJson": {
+    "message": "📂 Seleccionar Archivo de Respaldo .JSON y Analizar Diferencias"
+  },
+  "mgrBtnSelectAll": {
+    "message": "☑️ Marcar todos"
+  },
+  "mgrBtnDeselectAll": {
+    "message": "⬜ Desmarcar todos"
+  },
+  "mgrBtnDeselectShort": {
+    "message": "⬜ Desmarcar"
+  },
+  "mgrBtnRestoreSelected": {
+    "message": "⚡ Restaurar Seleccionados en Firefox (Modo Suspendido 0 RAM)"
+  },
+  "mgrBtnSaveVaultOnly": {
+    "message": "📥 Guardar Seleccionados Solo en Bóveda Local (0 Pestañas en Barra)"
+  },
+  "mgrSec3TitlePrefix": {
+    "message": "3. Visor de Grupos Almacenados en la Bóveda Local"
+  },
+  "mgrSec3Desc": {
+    "message": "Ordenados de la A a la Z. Puedes restaurar, abrir, editar o eliminar grupos individuales o vaciar toda la bóveda."
+  },
+  "mgrBtnDeleteAll": {
+    "message": "🗑️ Eliminar Todo"
+  },
+  "mgrBtnRestoreAll": {
+    "message": "📥 Restaurar Todos los Pendientes"
+  },
+  "mgrBtnAllRestored": {
+    "message": "✅ Todos los Grupos Restaurados"
+  },
+  "mgrBtnInjectPending": {
+    "message": "📥 Inyectar Todos los Pendientes en Firefox ({count})"
+  },
+  "mgrSearchPlaceholder": {
+    "message": "🔍 Buscar grupo por nombre (ej. Costa Norte, Playa Norte)..."
+  },
+  "mgrFilterAll": {
+    "message": "Todos"
+  },
+  "mgrFilterPending": {
+    "message": "⚠️ Pendientes"
+  },
+  "mgrFilterRestored": {
+    "message": "✅ Restaurados"
+  },
+  "mgrFilterGaps": {
+    "message": "👥 Huecos"
+  },
+  "mgrFilterMismatch": {
+    "message": "📍 Destino"
+  },
+  "mgrSelectedCounter": {
+    "message": "Seleccionados: {sel} de {total}"
+  },
+  "mgrBtnRestoreSelCount": {
+    "message": "⚡ Restaurar Seleccionados ({count})"
+  },
+  "mgrBtnDeleteSelCount": {
+    "message": "🗑️ Eliminar Seleccionados ({count})"
+  },
+  "mgrGroupsUnit": {
+    "message": "grupos"
+  },
+  "mgrTabsUnit": {
+    "message": "pestañas"
+  },
+  "mgrBtnRestoreMissing": {
+    "message": "Restaurar ({count})"
+  },
+  "mgrBtnRestoring": {
+    "message": "⏳ Restaurando..."
+  },
+  "mgrBtnCompleteLadder": {
+    "message": "✨ Completar escalera"
+  },
+  "mgrBtnUnifyDest": {
+    "message": "🔧 Unificar destino"
+  },
+  "mgrDestLabel": {
+    "message": "🎯 Destino: {dest}"
+  },
+  "mgrOwnPill": {
+    "message": "⭐ {count} propio(s)"
+  },
+  "mgrNoMatchFilter": {
+    "message": "No hay grupos que coincidan con la búsqueda o el filtro activo."
+  },
+  "mgrVaultEmptyInitial": {
+    "message": "La bóveda local está vacía. Captura grupos abiertos, extrae recovery.jsonlz4 o importa un archivo .JSON."
+  },
+  "mgrVaultEmptyCleared": {
+    "message": "Bóveda local vaciada correctamente. Puedes capturar grupos abiertos o importar un respaldo .JSON cuando quieras."
+  },
+  "mgrSec4CatalogTitle": {
+    "message": "4. Catálogo de Alojamientos Propios y Palabras Clave (Highlight)"
+  },
+  "mgrSec4CatalogDesc": {
+    "message": "Vincula tus alojamientos a cada grupo/zona (Pax 2: {rate50} por defecto) y añade palabras clave globales para resaltar en Booking.com."
+  },
+  "mgrCatalogToggleLabel": {
+    "message": "🖍️ Resaltar alojamientos propios"
+  },
+  "mgrCrossZoneToggleLabel": {
+    "message": "🌍 Mostrar en zonas cercanas (PROPIO (Zona))"
+  },
+  "mgrKeywordsToggleLabel": {
+    "message": "🔎 Resaltar palabras clave globales"
+  },
+  "mgrTaggingToggleLabel": {
+    "message": "🏷️ Modo Marcado (1 clic en Booking)"
+  },
+  "mgrLblZoneGroup": {
+    "message": "Zona / Grupo *"
+  },
+  "mgrLblBookingName": {
+    "message": "Nombre en Booking.com *"
+  },
+  "mgrLblHlColor": {
+    "message": "Color de resaltado"
+  },
+  "mgrCatTip": {
+    "message": "Consejo: activa 🏷️ Modo Marcado para registrar alojamientos en 1 clic directamente en Booking.com (captura el enlace automáticamente)."
+  },
+  "mgrCatalogBtnSave": {
+    "message": "💾 Guardar"
+  },
+  "mgrCatalogBtnUpdate": {
+    "message": "💾 Actualizar"
+  },
+  "mgrCatalogBtnCancelEdit": {
+    "message": "Cancelar"
+  },
+  "mgrCatalogSearchPlaceholder": {
+    "message": "🔍 Filtrar catálogo por zona o nombre de alojamiento..."
+  },
+  "mgrAllZonesCount": {
+    "message": "Todas las zonas ({count})"
+  },
+  "mgrCustomZoneOpt": {
+    "message": "+ Otra zona personalizada..."
+  },
+  "mgrWriteNewZoneOpt": {
+    "message": "+ Escribir nueva zona..."
+  },
+  "mgrPhCustomZone": {
+    "message": "Escribe nombre de zona..."
+  },
+  "mgrEmptyCatalog": {
+    "message": "Aún no tienes alojamientos propios registrados. Activa 🏷️ Modo Marcado en Booking.com o añádelo arriba."
+  },
+  "mgrEmptyCatalogFilter": {
+    "message": "No hay alojamientos que coincidan con el filtro seleccionado."
+  },
+  "mgrBtnEdit": {
+    "message": "✏️ Editar"
+  },
+  "mgrKwTitle": {
+    "message": "🖍️ Palabras Clave Globales en Booking.com"
+  },
+  "mgrKwDesc": {
+    "message": "Se resaltan en cualquier búsqueda u hotel de www.booking.com sin distinguir mayúsculas ni tildes (ej. Cancelación gratis, Desayuno incluido, Piscina, Frente a la playa)."
+  },
+  "mgrKwPh": {
+    "message": "Escribe una palabra o frase clave..."
+  },
+  "mgrKwBtnAdd": {
+    "message": "+ Añadir Palabra"
+  },
+  "mgrKwEmpty": {
+    "message": "Aún no hay palabras clave globales. Añade términos como Cancelación gratis, Desayuno incluido o Piscina."
+  },
+  "mgrSec5LogsTitle": {
+    "message": "5. Auditoría de Rendimiento y Logs de Ejecución"
+  },
+  "mgrSec5LogsDesc": {
+    "message": "Monitor en milisegundos de descompresión, huella de integridad SHA-256, validación Smart Diff y tiempos de respuesta de Firefox."
+  },
+  "mgrBtnDownloadLog": {
+    "message": "💾 Descargar .LOG"
+  },
+  "mgrBtnRefresh": {
+    "message": "🔄 Actualizar"
+  },
+  "mgrEditModalTitle": {
+    "message": "✏️ Editar Grupo en Bóveda Local"
+  },
+  "mgrEditModalHint": {
+    "message": "Si el grupo está abierto en Firefox, su nombre y color se sincronizarán también en la barra."
+  },
+  "mgrEditGroupNameLabel": {
+    "message": "Nombre del grupo"
+  },
+  "mgrEditGroupDestLabel": {
+    "message": "Destino de búsqueda en Booking (opcional)"
+  },
+  "mgrEditGroupDestPh": {
+    "message": "Si queda vacío, se usa el nombre del grupo"
+  },
+  "mgrEditGroupColorLabel": {
+    "message": "Color de etiqueta en Firefox"
+  },
+  "diffHideRestored": {
+    "message": "Ocultar ya restaurados ({count})"
+  },
+  "diffIncludeCatalog": {
+    "message": "⭐ Incluir catálogo del respaldo ({props} propios, {kws} palabras clave)"
+  },
+  "diffAllRestored": {
+    "message": "✅ Todos los grupos del respaldo ({count}) ya están almacenados y restaurados sin cambios."
+  },
+  "diffAllRestoredWithCat": {
+    "message": "✅ Grupos sin cambios ({count}) | ⭐ Catálogo ({summary}) listo para fusionar."
+  },
+  "diffBtnAllRestored": {
+    "message": "✅ Respaldo ya Restaurado (Sin Archivos Pendientes)"
+  },
+  "diffBtnImportCatOnly": {
+    "message": "⭐ Importar Catálogo ({summary})"
+  },
+  "diffSummaryLine": {
+    "message": "📊 Resultado (A → Z): {newCount} nuevos | {updCount} modificados | {restCount} ya restaurados"
+  },
+  "diffSelCounter": {
+    "message": "Seleccionados para restaurar: {sel} de {avail} disponibles"
+  },
+  "diffSelectAtLeastOne": {
+    "message": "⚠️ Selecciona al menos 1 grupo nuevo o modificado"
+  },
+  "diffBtnRestoreN": {
+    "message": "⚡ Restaurar {sel} de {avail} Disponibles en Firefox (0 RAM)"
+  },
+  "diffBtnVaultOnlyN": {
+    "message": "📥 Guardar {sel} Seleccionados Solo en Bóveda (Sin Abrir en Barra)"
+  },
+  "shaOkNotice": {
+    "message": "✅ Integridad de archivo (SHA-256) verificada: sin corrupción ni truncamiento."
+  },
+  "ladderMissing": {
+    "message": "falta:"
+  },
+  "zoneMismatchOne": {
+    "message": "1 pestaña en \"{dest}\"{adTag} ≠ \"{maj}\""
+  },
+  "zoneMismatchMany": {
+    "message": "{count} pestañas en \"{names}\" ≠ \"{maj}\""
+  },
+  "badgeOwnProperty": {
+    "message": "PROPIO"
+  },
+  "badgeMinLabel": {
+    "message": "Mín"
+  },
+  "btnMarkOwnCard": {
+    "message": "☆ Marcar Propio"
+  },
+  "btnUnmarkOwnCard": {
+    "message": "✕ Quitar"
+  },
+  "bgNoBookingTabs": {
+    "message": "⚠️ No hay pestañas de Booking en este grupo."
+  },
+  "bgCascadeDone": {
+    "message": "✅ {updated}/{total} act. ({stay}){guard}."
+  },
+  "bgCascadeStopped": {
+    "message": "⏹ Detenido: {updated} de {total} pestañas actualizadas."
+  },
+  "bgCascadePastBlockedAll": {
+    "message": "⚠️ Tope alcanzado: no se puede retroceder al pasado."
+  },
+  "bgCascadePastBlockedSome": {
+    "message": "✅ {updated} act. ({blocked} omitidas por fecha pasada)."
+  },
+  "bgStay1N": {
+    "message": "1 noche"
+  },
+  "bgStay2N": {
+    "message": "bloque 2 noches"
+  },
+  "bgGuardTag": {
+    "message": " [{count} blindadas]"
+  },
+  "bgAllAwake": {
+    "message": "✅ Todas las pestañas del grupo ya están despiertas."
+  },
+  "bgWokenDone": {
+    "message": "⚡ {count} pestaña(s) despertadas (foco en 1ra pestaña)."
+  },
+  "bgEqualizeAlready": {
+    "message": "✅ Todas las pestañas ya están igualadas."
+  },
+  "bgEqualizeDone": {
+    "message": "✅ Fechas sincronizadas en {count} pestaña(s): {inDate} → {outDate}."
+  },
+  "bgUnifyAlready": {
+    "message": "✅ Todas las pestañas ya comparten el mismo destino."
+  },
+  "bgUnifyDone": {
+    "message": "🔧 {count} pestaña(s) unificada(s) a \"{dest}\"."
+  },
+  "bgOpInProgress": {
+    "message": "⚠️ Hay otra operación en curso ({busyBy}). Espera a que termine."
+  },
+  "btnDevInfoTitle": {
+    "message": "Abrir Dev, Bitácora, Roadmap e Información"
+  },
+  "devInfoViewTitle": {
+    "message": "🛠️ Diagnóstico, Atajos e Información"
+  },
+  "btnBackFromInfo": {
+    "message": "◄ Volver"
+  },
+  "accHotkeys": {
+    "message": "⌨️ Atajos Globales (Alt+Shift+Flechas)"
+  },
+  "accLogs": {
+    "message": "🐛 Bitácora Integral (500 eventos)"
+  },
+  "accRoadmap": {
+    "message": "🗺️ Roadmap y Changelog"
+  },
+  "accDevLegal": {
+    "message": "👨‍💻 Ficha Técnica y Aviso Legal"
+  },
+  "lblToggleFloorCmp": {
+    "message": "💰 Comparar mín. (Pax 2+)"
+  },
+  "mgrFloorCmpToggleLabel": {
+    "message": "💰 Alerta tarifa suelo Pax 2+ (✅ Sobre / 🔻 Bajo mín.)"
+  },
+  "mgrTabVault": {
+    "message": "💾 Bóveda y Respaldo"
+  },
+  "mgrTabCatalog": {
+    "message": "⭐ Catálogo y Keywords"
+  },
+  "mgrTabLogs": {
+    "message": "🐛 Auditoría y Logs"
+  },
+  "mgrOtherWindowPill": {
+    "message": "🪟 Ventana #{num}"
+  },
+  "mgrOtherWindowTitle": {
+    "message": "Este grupo está abierto en otra ventana de Firefox. Pulsa 📂 Abrir para enfocarla automáticamente."
+  },
+  "occDupWithMissing": {
+    "message": "⚠️ Duplicado: {dups} · Falta: {missing}"
+  },
+  "occDupOnly": {
+    "message": "⚠️ {count} pestaña(s) duplicada(s): {dups}"
+  },
+  "btnOccConvertOne": {
+    "message": "🛠️ Ajustar a {target}p"
+  },
+  "btnOccConvertMany": {
+    "message": "🛠️ Ajustar ({count})"
+  },
+  "btnOccConvertTitle": {
+    "message": "Convierte la(s) pestaña(s) duplicada(s) al escalón de adultos faltante heredando fechas y destino del grupo"
+  },
+  "btnOccCloseDup": {
+    "message": "🧹 Cerrar dup."
+  },
+  "btnOccCloseDupShortTitle": {
+    "message": "Cerrar las pestañas con ocupación duplicada"
+  },
+  "mgrDupBadge": {
+    "message": "⚠️ Dup: {dups}"
+  },
+  "mgrDupTitle": {
+    "message": "Se detectaron pestañas abiertas con la misma ocupación y filtros en Firefox"
+  },
+  "mgrConfirmConvertDupTitle": {
+    "message": "🛠️ Ajustar ocupación duplicada"
+  },
+  "mgrConfirmConvertDupDesc": {
+    "message": "Se detectaron pestañas duplicadas ({dups}) en \"{title}\". ¿Desea convertir la copia sobrante a {targets} conservando las fechas del grupo?"
+  },
+  "mgrConfirmCloseDupTitle": {
+    "message": "🧹 Cerrar pestañas duplicadas"
+  },
+  "mgrConfirmCloseDupDesc": {
+    "message": "Se detectaron {count} pestaña(s) duplicada(s) ({dups}) abiertas en \"{title}\". ¿Desea cerrar la(s) copia(s) sobrante(s)?"
+  },
+  "bgOccNoDuplicates": {
+    "message": "✅ No hay pestañas con ocupación duplicada en este grupo."
+  },
+  "bgOccConvertedDone": {
+    "message": "🛠️ {converted} duplicada(s) ajustada(s) ({details}){closedPart}."
+  },
+  "bgOccClosedExtraPart": {
+    "message": " y {count} sobrante(s) cerrada(s)"
+  },
+  "bgOccClosedDone": {
+    "message": "🧹 {count} pestaña(s) duplicada(s) cerrada(s)."
+  },
+  "bgOccFixing": {
+    "message": "Corrigiendo ocupación duplicada..."
+  },
+  "lblToggleRanking": {
+    "message": "🏆 Ranking y sugerencias"
+  },
+  "lblToggleIgnoreNew": {
+    "message": "🛡️ Ignorar Nuevos / <10 com."
+  },
+  "mgrRankingToggleLabel": {
+    "message": "🏆 Posición (#X / 🏆 #1) y tarifa sugerida en Booking.com"
+  },
+  "mgrIgnoreNewToggleLabel": {
+    "message": "🛡️ Ignorar competidores «Nuevo en Booking.com» o <10 comentarios"
+  },
+  "mgrCustomRatesToggle": {
+    "message": "⚙️ Mínimos personalizados Pax 3+ (opcional)"
+  },
+  "mgrCustomRatesPh": {
+    "message": "Ej. 3p: 52, 6p: 60, 8p: 75"
+  },
+  "mgrCustomRatesHint": {
+    "message": "Si queda vacío, aplica +{step1}/adulto hasta Pax 6 y hereda el piso en Pax 7+. Ningún escalón puede bajar del Pax anterior."
+  },
+  "mgrLadderPreviewPrefix": {
+    "message": "Escalera efectiva (1N):"
+  },
+  "mgrCustomRatesCardPrefix": {
+    "message": "Custom:"
+  },
+  "occMissingOnly": {
+    "message": "👥 Faltan {count} ({range}): {missing}"
+  },
+  "btnOccCompleteLive": {
+    "message": "✨ Completar ({count})"
+  },
+  "btnOccCompleteLiveTitle": {
+    "message": "Crea e inserta en orden las pestañas de adultos faltantes y las despierta escalonadamente sin cambiar tu pestaña actual"
+  },
+  "mgrLiveGapBadge": {
+    "message": "👥 En barra faltan: {missing}"
+  },
+  "mgrLiveGapTitle": {
+    "message": "En las pestañas abiertas de Firefox faltan escalones de ocupación respecto al rango activo"
+  },
+  "mgrConfirmCompleteLiveTitle": {
+    "message": "✨ Completar escalera en barra"
+  },
+  "mgrConfirmCompleteLiveDesc": {
+    "message": "Faltan {count} búsquedas por capacidad ({missing}) en «{title}». ¿Abrimos esas pestañas en orden con las mismas fechas y destino?"
+  },
+  "bgOccCompleteAlready": {
+    "message": "✅ La escalera abierta de este grupo ya está completa."
+  },
+  "bgOccCompleting": {
+    "message": "Completando escalera en vivo (0 RAM)..."
+  },
+  "bgOccCompletedLive": {
+    "message": "✨ Escalera completada en \"{title}\": +{count} pestaña(s) ({list}) en orden (0 RAM)."
+  },
+  "mgrEditGroupNamePh": {
+    "message": "Ej. Costa Norte"
+  },
+  "mgrPropNamePh": {
+    "message": "Ej. Apartamento Vista Sol"
+  },
+  "lblRefCompColor": {
+    "message": "🎯 Color competidor referencia"
+  },
+  "mgrRefCompColorLabel": {
+    "message": "🎯 Color del competidor de referencia (REF. PRECIO):"
+  },
+  "btnResetRefColor": {
+    "message": "↺ Naranja"
+  },
+  "chkWakeNewTabs": {
+    "message": "⚡ Despertar las pestañas recién creadas (escalonado 350 ms)"
+  },
+  "bgOccCompletingAwake": {
+    "message": "Completando y despertando escalera..."
+  },
+  "bgOccCompletedLiveAwake": {
+    "message": "✨ Escalera completada en \"{title}\": +{count} pestaña(s) ({list}) en orden y despiertas."
+  },
+  "lblBaseCurrency": {
+    "message": "💱 Divisa Base de Análisis"
+  },
+  "lblObCurrency": {
+    "message": "💱 Selecciona tu divisa base:"
+  },
+  "mgrBaseCurrencyLabel": {
+    "message": "💱 Divisa base del catálogo:"
+  },
+  "lblToggleAvailAlerts": {
+    "message": "🚫 Alertas Sold Out / MinLOS"
+  },
+  "mgrAvailToggleLabel": {
+    "message": "🚫 Alertas Sold Out / Top 25 y MinLOS (1N vs 2N)"
+  },
+  "popupCurrMismatchWarn": {
+    "message": "💱 Divisa Booking ({page}) ≠ Configurada ({cfg}) — comparador en pausa"
+  },
+  "occMisordered": {
+    "message": "⚠️ Orden de escalera desordenado/invertido (esperado {order})"
+  },
+  "btnOccReorder": {
+    "message": "🔃 Ordenar {order}"
+  },
+  "btnOccReorderTitle": {
+    "message": "Reordena automáticamente las pestañas del grupo de mayor a menor ocupación (ej. 10p → 2p)"
+  },
+  "mgrMisorderedBadge": {
+    "message": "⚠️ Orden invertido/desordenado ({order})"
+  },
+  "mgrConfirmReorderTitle": {
+    "message": "🔃 Reordenar escalera ({order})"
+  },
+  "mgrConfirmReorderDesc": {
+    "message": "Las pestañas abiertas de \"{title}\" no siguen el orden descendente ({order}). ¿Desea reordenarlas automáticamente?"
+  },
+  "bgOccReordering": {
+    "message": "Reordenando escalera ({order})..."
+  },
+  "bgOccReordered": {
+    "message": "🔃 Escalera reordenada en \"{title}\" ({order})."
+  },
+  "bgOccAlreadyOrdered": {
+    "message": "✅ Las pestañas de este grupo ya están en orden descendente."
+  },
+  "lblAnalyticsOptionsSummary": {
+    "message": "⚙️ Opciones de análisis competitivo"
+  },
+  "mgrCompRulesToggle": {
+    "message": "🎯 Reglas de competencia por Pax (Posición y Margen)"
+  },
+  "mgrLblTargetRank": {
+    "message": "Competidor de referencia"
+  },
+  "mgrLblDefaultMargin": {
+    "message": "Descuento por noche"
+  },
+  "mgrLblCustomMargins": {
+    "message": "Ajustes por capacidad (personas)"
+  },
+  "mgrCustomMarginsPh": {
+    "message": "Ej. 8p: -5 #1, 6-7p: -5 #2"
+  },
+  "mgrCompRulesHint": {
+    "message": "El margen se aplica por noche (en 2N se multiplica ×2). Define rangos por Pax o déjalo vacío para heredar la regla de zona."
+  },
+  "mgrCompRulesPreviewPrefix": {
+    "message": "Reglas efectivas:"
+  },
+  "popupSavedToast": {
+    "message": "✅ Guardado"
+  },
+  "alertDeckNextTitle": {
+    "message": "Siguiente alerta pendiente"
+  },
+  "btnCopyPrices": {
+    "message": "📋 Copiar precios"
+  },
+  "btnCopyPricesTitle": {
+    "message": "Copia en columna vertical (Pax Máx → Pax 2) los precios recomendados por noche listos para pegar en Excel o Calc"
+  },
+  "copyPricesStatusOk": {
+    "message": "📋 {count} precios ({range}{unit}) copiados en columna para Excel/Calc."
+  },
+  "copyPricesNeedWake": {
+    "message": "⚠️ Hay {count} pestaña(s) dormida(s)/cargando. Despierta el grupo antes de copiar."
+  },
+  "copyPricesDateMismatch": {
+    "message": "⚠️ Hay {count} pestaña(s) con fecha distinta. Pulsa «Igualar» antes de copiar."
+  },
+  "copyPricesNoData": {
+    "message": "⚠️ Sin precios analizados aún. Abre o recarga las pestañas del grupo primero."
+  },
+  "copyPricesPropTitle": {
+    "message": "Seleccionar alojamiento propio a copiar en columna"
+  },
+  "mgrZoneRuleBannerTitle": {
+    "message": "🎯 Regla general de competencia para la zona:"
+  },
+  "mgrZoneRuleSave": {
+    "message": "💾 Guardar regla de zona"
+  },
+  "mgrZoneRuleClear": {
+    "message": "🗑️ Quitar"
+  },
+  "mgrUseCustomCompRule": {
+    "message": "Personalizar regla solo para este alojamiento (sobrescribe la regla de zona)"
+  },
+  "mgrBtnApplyRuleToZone": {
+    "message": "📋 Aplicar a toda la zona"
+  },
+  "mgrRuleChipZone": {
+    "message": "Zona:"
+  },
+  "mgrRuleChipCustom": {
+    "message": "Propio:"
+  },
+  "mgrRuleInheritHint": {
+    "message": "Hereda la regla general de su zona (o #1 y -1/n si la zona no tiene regla)."
+  },
+  "btnThemeAuto": {
+    "message": "🖥️ Auto"
+  },
+  "importLimitsWarn": {
+    "message": "⚠️ Límites de seguridad aplicados al importar (máx. {maxGroups} grupos, {maxTabs} pestañas/grupo, {maxLen} caracteres)."
+  },
+  "popupDupGroupsWarn": {
+    "message": "⚠️ {count} grupo(s) duplicado(s) en barra: {names}"
+  },
+  "btnMergeDupGroups": {
+    "message": "🧹 Fusionar"
+  },
+  "btnMergeDupGroupsTitle": {
+    "message": "Fusiona los grupos abiertos con el mismo nombre conservando todas las pestañas únicas y cerrando las copias repetidas"
+  },
+  "mgrDupGroupsTitle": {
+    "message": "⚠️ Grupos abiertos duplicados detectados en Firefox"
+  },
+  "mgrDupGroupsHint": {
+    "message": "Se conservará el grupo con más pestañas de Booking, se moverán las pestañas únicas y se cerrarán las copias repetidas. (Nota: los grupos guardados y cerrados dentro del menú nativo de Firefox no son accesibles por API; ábrelos primero o elimínalos allí con clic derecho)."
+  },
+  "btnMgrMergeAllDups": {
+    "message": "🧹 Fusionar todos los duplicados"
+  },
+  "btnMgrMergeOneDup": {
+    "message": "🧹 Fusionar ({count}×)"
+  },
+  "mgrConfirmMergeDupTitle": {
+    "message": "🧹 Fusionar grupo duplicado"
+  },
+  "mgrConfirmMergeDupDesc": {
+    "message": "Se unirán los {groups} grupos repetidos de «{title}», manteniendo {unique} pestaña(s) distintas en {master} y cerrando {redundant} repetida(s) (no se puede deshacer). ¿Continuar?"
+  },
+  "mgrConfirmMergeAllDupsTitle": {
+    "message": "🧹 Unir todos los grupos duplicados"
+  },
+  "mgrConfirmMergeAllDupsDesc": {
+    "message": "Se unirán {clusters} grupos repetidos manteniendo las pestañas distintas y cerrando {redundant} repetida(s) (no se puede deshacer). ¿Continuar?"
+  },
+  "bgDedupRunning": {
+    "message": "Fusionando grupos duplicados..."
+  },
+  "bgDedupDone": {
+    "message": "🧹 {clusters} grupo(s) fusionado(s): {removed} copia(s) eliminada(s), {moved} pestaña(s) única(s) rescatada(s) y {closed} repetida(s) cerrada(s)."
+  },
+  "bgDedupNone": {
+    "message": "✅ No se encontraron grupos abiertos duplicados."
+  },
+  "bgEqualizeCityRepaired": {
+    "message": " [{count} /city/ reparadas]"
+  },
+  "btnCopyPricesReady": {
+    "message": "📋 Copiar ({range} · {ready}/{total})"
+  },
+  "btnCopyPricesWaiting": {
+    "message": "⏳ Esperando precios ({ready}/{total})..."
+  },
+  "btnCopyPricesWaitingOp": {
+    "message": "⏳ Proceso en curso..."
+  },
+  "btnCopyPricesWaitingLoad": {
+    "message": "⏳ Cargando pestañas ({ready}/{total})..."
+  },
+  "copyPricesIncomplete": {
+    "message": "⏳ Faltan precios en {missingCount} escalón(es) ({missingList}). Espera a que terminen de analizarse antes de copiar."
+  },
+  "copyPricesMissingTooltip": {
+    "message": "Pendientes de analizar: {missingList}. El botón se activará al completarse {total}/{total}."
+  },
+  "copyPricesOpRunning": {
+    "message": "⏳ Hay un proceso en curso. Espera a que finalice antes de copiar la columna."
+  },
+  "btnReloadPendingTabs": {
+    "message": "🔄 Recargar ({list})"
+  },
+  "btnReloadPendingTabsTitle": {
+    "message": "Recarga la(s) pestaña(s) pendiente(s) de analizar ({list}) para completar los precios de la columna"
+  },
+  "bgReloadingPending": {
+    "message": "Recargando {count} pestaña(s) pendiente(s) ({list})..."
+  },
+  "bgReloadedPendingDone": {
+    "message": "🔄 {count} pestaña(s) pendiente(s) recargada(s) ({list})."
+  },
+  "mgrLblMaxPax": {
+    "message": "👥 Pax máx. (opc.)"
+  },
+  "mgrMaxPaxPh": {
+    "message": "Ej. 6"
+  },
+  "mgrMaxPaxChip": {
+    "message": "👥 Máx. {max}p"
+  },
+  "mgrMaxPaxSuggestBtn": {
+    "message": "⬆️ Subir a {obs}p"
+  },
+  "mgrMaxPaxSuggestTitle": {
+    "message": "Detectado visible en Booking.com hasta {obs}p (configurado en {cfg}p). Clic para actualizar capacidad máxima sin borrar registros de precio."
+  },
+  "lblToggleCopyGreen": {
+    "message": "🎨 Color al copiar (negro nuevo / verde mantenido)"
+  },
+  "mgrToggleCopyGreen": {
+    "message": "🎨 Copiar con color en Excel/Calc (texto negro para precios nuevos, verde si el precio se mantiene)"
+  },
+  "popupZoneRulePrefix": {
+    "message": "🎯 Regla:"
+  },
+  "popupZoneRuleDefault": {
+    "message": "Ref #1 · -1/n (estándar)"
+  },
+  "popupZoneRuleEditTitle": {
+    "message": "Editar regla global de competencia de esta zona sin salir del Popup"
+  },
+  "popupZoneRuleSave": {
+    "message": "💾 Guardar"
+  },
+  "popupZoneRuleReset": {
+    "message": "🗑️ Estándar"
+  },
+  "popupZoneRuleExcTag": {
+    "message": "({count} exc.)"
+  },
+  "popupZoneRuleSavedMsg": {
+    "message": "🎯 Regla global de \"{zone}\" actualizada y aplicada en vivo."
+  },
+  "popupZoneRuleResetMsg": {
+    "message": "🗑️ Regla global de \"{zone}\" restablecida al valor estándar (#1 · -1/n)."
+  },
+  "popupExcessPaxWarn": {
+    "message": "⚠️ Pestaña {adults}p supera máx. de zona ({zoneMax}p). ¿Existe alojamiento {adults}p aquí?"
+  },
+  "btnExcessPaxKeep": {
+    "message": "✅ Conservar"
+  },
+  "btnExcessPaxClose": {
+    "message": "🗑️ Cerrar {adults}p"
+  },
+  "btnExcessPaxKeepTitle": {
+    "message": "Confirma conservar esta pestaña de {adults}p en esta zona"
+  },
+  "btnExcessPaxCloseTitle": {
+    "message": "Cierra la(s) pestaña(s) de {adults}p que superan la capacidad máxima de la zona"
+  },
+  "popupExcessPaxKeptMsg": {
+    "message": "✅ Pestaña(s) de {adults}p conservada(s) en \"{zone}\"."
+  },
+  "popupExcessPaxClosedMsg": {
+    "message": "🗑️ Cerrada(s) {count} pestaña(s) excedente(s) ({adults}p)."
+  },
+  "popupMaxPaxUpgradeWarn": {
+    "message": "💡 \"{name}\" (cfg. {cfg}p) apareció visible en {obs}p."
+  },
+  "btnPopupMaxPaxUpgrade": {
+    "message": "⬆️ Subir a {obs}p"
+  },
+  "popupMaxPaxUpgradedMsg": {
+    "message": "✅ Capacidad de \"{name}\" actualizada a {obs}p."
+  },
+  "copyPricesStatusGreenNote": {
+    "message": " · {green} en verde (sin cambio)"
+  },
+  "mgrLblMarginMode2N": {
+    "message": "En estancias de 2 noches"
+  },
+  "optMarginMode2Nx2": {
+    "message": "Restar cada noche (×2)"
+  },
+  "optMarginMode2Nx1": {
+    "message": "Restar solo una vez al total (×1)"
+  },
+  "btnCopyPricesDay": {
+    "message": "📋 {day} ({ready}/{total})"
+  },
+  "btnCopyPricesDayTitle": {
+    "message": "Copia en columna vertical ({range}) los precios para {day} (negro nuevos / verde mantenidos)"
+  },
+  "copyPricesStatusOkDay": {
+    "message": "📋 {count} precios de {day} ({range}) copiados para Excel/Calc."
+  },
+  "btnReloadStuckTabsTitle": {
+    "message": "Recarga únicamente la(s) pestaña(s) atascada(s) cargando >20s ({list}) sin repetir la cascada completa"
+  },
+  "stateErrors": {
+    "message": "⚠️ {ready} listas · {errors} error ({list})"
+  },
+  "btnCopyPricesPageError": {
+    "message": "⚠️ Error en {list} ({code})"
+  },
+  "copyPricesPageError": {
+    "message": "⚠️ Error de carga ({code}) en {count} pestaña(s) ({list}). Pulsa «🔄 Recargar» antes de copiar."
+  },
+  "btnReloadErrorTabsTitle": {
+    "message": "Recarga escalonadamente (1 a 1) la(s) pestaña(s) con error o en blanco ({list})"
+  },
+  "popupPageErrorAlert": {
+    "message": "⚠️ Error de servidor/página ({code}) en {list} — no se puede copiar hasta recargar."
+  },
+  "btnRefreshGroupTitle": {
+    "message": "Refresca progresivamente (máx. 2 en paralelo) todas las pestañas del grupo para asegurar los últimos precios disponibles sin cambiar de fecha"
+  },
+  "bgRefreshingGroup": {
+    "message": "Refrescando pestañas progresivamente (máx. 2)..."
+  },
+  "bgRefreshGroupDone": {
+    "message": "🔄 {count} pestaña(s) refrescada(s) progresivamente."
+  },
+  "bgRefreshGroupCancelled": {
+    "message": "⏹️ Refresco detenido ({done}/{total})."
+  },
+  "stateReadyDerived": {
+    "message": "✅ {ready} listas (+{derived} calc.)"
+  },
+  "btnLoadDerivedShort": {
+    "message": "🔎 {range}"
+  },
+  "btnLoadDerivedTitle": {
+    "message": "Carga manualmente (de 2 en 2) las pestañas omitidas por regla ({range}) igualándolas a la fecha actual"
+  },
+  "bgLoadingDerived": {
+    "message": "Cargando pestañas opcionales ({range}) progresivamente (máx. 2)..."
+  },
+  "bgLoadDerivedDone": {
+    "message": "🔎 {count} pestaña(s) opcional(es) ({range}) cargada(s) progresivamente."
+  },
+  "bgLoadDerivedCancelled": {
+    "message": "⏹️ Carga manual detenida ({done}/{total})."
+  },
+  "bgLoadDerivedNone": {
+    "message": "ℹ️ No hay pestañas omitidas por regla para cargar en este grupo."
+  },
+  "btnCopyPricesReadyDerived": {
+    "message": "📋 Copiar ({range} · {comp}+{derived} calc.)"
+  },
+  "btnCopyPricesDayDerived": {
+    "message": "📋 {day} ({comp}+{derived}c)"
+  },
+  "seasonEpiphany": {
+    "message": "👑 Reyes"
+  },
+  "seasonEaster": {
+    "message": "✝️ S. Santa"
+  },
+  "lblSeasonalLoaderToggle": {
+    "message": "✨ Animaciones sutiles por temporada"
+  },
+  "btnTestSeasonalLoader": {
+    "message": "▶ Probar"
+  },
+  "btnTestSeasonalLoaderTitle": {
+    "message": "Simula el avance de la barra de carga con la animación de la temporada activa"
+  },
+  "seasonalLoaderPreviewIdle": {
+    "message": "Vista previa de carga"
+  },
+  "seasonalLoaderClassic": {
+    "message": "Barra clásica (sin animación de temporada)"
+  },
+  "mgrChkExportNoRates": {
+    "message": "📋 Exportar solo estructura sin tarifas (plantilla de equipo)"
+  },
+  "mgrChkExportEncrypt": {
+    "message": "🔒 Proteger respaldo con contraseña (AES-256-GCM)"
+  },
+  "popupChkExportNoRates": {
+    "message": "📋 Plantilla sin tarifas"
+  },
+  "popupChkExportNoRatesTitle": {
+    "message": "Omite tarifas suelo y márgenes al exportar para compartir solo grupos, propiedades y palabras clave"
+  },
+  "mgrBtnUndo": {
+    "message": "↩️ Deshacer ({count})"
+  },
+  "mgrBtnUndoEmpty": {
+    "message": "↩️ Deshacer"
+  },
+  "mgrBtnUndoTitle": {
+    "message": "Restaura el estado previo guardado automáticamente ({reason} · {time})"
+  },
+  "mgrBtnUndoEmptyTitle": {
+    "message": "Sin snapshots reversibles aún (se guardan automáticamente antes de borrar, podar o importar)"
+  },
+  "mgrPassModalEncTitle": {
+    "message": "🔒 Cifrar Respaldo .JSON (AES-256-GCM)"
+  },
+  "mgrPassModalEncDesc": {
+    "message": "Introduce una contraseña para cifrar localmente con AES-256-GCM + PBKDF2 (600.000 iteraciones + cabecera autenticada AAD)."
+  },
+  "mgrPassModalDecTitle": {
+    "message": "🔓 Descifrar Respaldo Protegido (.JSON)"
+  },
+  "mgrPassModalDecDesc": {
+    "message": "Este archivo está cifrado con AES-256-GCM. Introduce la contraseña usada al exportarlo para abrirlo en Smart Diff."
+  },
+  "mgrPassLabel": {
+    "message": "Contraseña (8 a 64 caracteres · letras y números)"
+  },
+  "mgrPassConfirmLabel": {
+    "message": "Confirmar contraseña"
+  },
+  "mgrPassPh": {
+    "message": "Introduce contraseña segura..."
+  },
+  "mgrPassConfirmPh": {
+    "message": "Repite la contraseña..."
+  },
+  "mgrPassShowToggle": {
+    "message": "👁️ Mostrar contraseña"
+  },
+  "mgrPassBtnAccept": {
+    "message": "Continuar"
+  },
+  "mgrPassErrShort": {
+    "message": "⚠️ Contraseña demasiado corta (mínimo 8 caracteres; combina letras y números)."
+  },
+  "mgrPassErrMismatch": {
+    "message": "⚠️ Las contraseñas no coinciden."
+  },
+  "mgrPassErrWrong": {
+    "message": "❌ Contraseña incorrecta o archivo cifrado dañado."
+  },
+  "titleEditPropQuick": {
+    "message": "Editar tarifa Pax 2 y Pax máx. sin abrir el Gestor"
+  },
+  "btnSaveInlineProp": {
+    "message": "Guardar"
+  },
+  "btnCancelInlineProp": {
+    "message": "Cancelar"
+  },
+  "lblCustomContrastWarn": {
+    "message": "⚠️ Bajo contraste WCAG AA ({ratio}:1 < 4.5:1) en texto/acento. Ajusta el fondo o el acento para mejor legibilidad."
+  },
+  "accSelfTest": {
+    "message": "🧪 Autotest Local (Salud MV3)"
+  },
+  "btnRunSelfTest": {
+    "message": "🧪 Ejecutar Autotest (8 pruebas)"
+  },
+  "btnCopySelfTest": {
+    "message": "📋 Copiar informe"
+  },
+  "selfTestRunning": {
+    "message": "⏳ Ejecutando diagnóstico local..."
+  },
+  "selfTestCopied": {
+    "message": "✅ Informe copiado"
+  },
+  "selfTestSummaryOk": {
+    "message": "✅ Todo saludable ({ok}/{total} pruebas · {ms} ms)"
+  },
+  "selfTestSummaryWarn": {
+    "message": "⚠️ {warn} aviso(s) detectado(s) ({ok}/{total} OK · {ms} ms)"
+  },
+  "selfTestSummaryErr": {
+    "message": "❌ {err} fallo(s) crítico(s) ({ok}/{total} OK · {ms} ms)"
+  },
+  "mgrLegalFooter": {
+    "message": "Precios Radar Pro v1.0.0 — Herramienta independiente creada por Atato (100 % local, sin telemetría). Extensión no afiliada, patrocinada ni respaldada oficialmente por Booking.com."
+  },
+  "shaJsonSyntaxErr": {
+    "message": "❌ Archivo corrupto o editado manualmente (estructura JSON dañada)."
+  },
+  "shaLegacyOrMissingErr": {
+    "message": "❌ Respaldo sin firma de integridad válida o con formato obsoleto. Genera un respaldo nuevo desde esta versión."
+  },
+  "shaTamperedPlainErr": {
+    "message": "❌ El archivo está dañado o fue editado y no se puede importar. Exporta una copia nueva e inténtalo otra vez."
+  },
+  "shaEncTamperedErr": {
+    "message": "❌ El archivo cifrado está dañado o incompleto. Verifica el archivo o genera una copia nueva."
+  },
+  "mgrPassErrWrongStrict": {
+    "message": "❌ Contraseña incorrecta."
+  },
+  "pastDateAlertText": {
+    "message": "📅 Fecha pasada ({checkin} < hoy)"
+  },
+  "btnGoToday": {
+    "message": "⏩ Ir a Hoy"
+  },
+  "btnGoTodayTitle": {
+    "message": "Actualiza el grupo a la fecha de hoy manteniendo 1N o 2N"
+  },
+  "btnCopyNoZoneProps": {
+    "message": "ℹ️ Sin propios en esta zona"
+  },
+  "btnCopyNoZonePropsTitle": {
+    "message": "No tienes alojamientos propios registrados para esta zona. Añade al menos uno en «⭐ Propios» para evaluar precios."
+  },
+  "btnAddZonePropShortcut": {
+    "message": "➕ Añadir"
+  },
+  "btnAddZonePropShortcutTitle": {
+    "message": "Abrir «⭐ Propios» para añadir un alojamiento en esta zona"
+  },
+  "lblBrandPatterns": {
+    "message": "🏷️ Patrones de marca propia (detección sugerida)"
+  },
+  "phBrandPatterns": {
+    "message": "Ej. MiMarca, Residencial Sol (separados por coma)"
+  },
+  "brandPatternsDesc": {
+    "message": "Opcional. Si un alojamiento no registrado en Booking.com contiene alguno de estos textos, se sugerirá «💡 Posible propio · + Añadir» sin activar Marcado 1-Clic."
+  },
+  "btnSaveBrandPatterns": {
+    "message": "💾 Guardar"
+  },
+  "rankOpt1": {
+    "message": "#1 · Más económico válido"
+  },
+  "rankOpt2": {
+    "message": "#2 · Segundo más económico"
+  },
+  "rankOpt3": {
+    "message": "#3 · Tercero más económico"
+  },
+  "lblPatternColor": {
+    "message": "💡 Color sugerencia «Posible propio»"
+  },
+  "btnResetPatternColor": {
+    "message": "↺ Amarillo"
+  },
+  "mgrLblPatternColor": {
+    "message": "💡 Color de tarjeta «Posible propio» (patrones de marca):"
+  },
+  "lblDetectedBrandPatterns": {
+    "message": "💡 Detectados en tu catálogo:"
+  },
+  "btnAddDetectedPatternTitle": {
+    "message": "Añadir «{pattern}» a tus patrones de marca propia"
+  },
+  "btnDismissDetectedPatternTitle": {
+    "message": "Descartar «{pattern}» para no volver a sugerirlo"
+  },
+  "selfTestFixResetColors": {
+    "message": "🎨 Restablecer colores"
+  },
+  "selfTestFixGoTheme": {
+    "message": "🎨 Ir a Tema"
+  },
+  "selfTestFixGrantPerm": {
+    "message": "🔓 Conceder permiso"
+  },
+  "selfTestFixOpenMgr": {
+    "message": "🗂️ Abrir Gestor"
+  },
+  "selfTestFixReleaseLock": {
+    "message": "🧹 Liberar bloqueo"
+  },
+  "seasonNewYear": {
+    "message": "🎆 Año Nuevo"
+  },
+  "seasonValentine": {
+    "message": "💘 S. Valentín"
+  },
+  "seasonSpring": {
+    "message": "🌸 Primavera"
+  },
+  "seasonAutumn": {
+    "message": "🍂 Otoño"
+  },
+  "seasonTravel": {
+    "message": "✈️ Modo Viajero (Todo el año)"
+  },
+  "popupBtnQuickUndo": {
+    "message": "↩️ Deshacer"
+  },
+  "popupUndoRestored": {
+    "message": "↩️ Acción revertida con éxito."
+  },
+  "popupPropDeletedUndo": {
+    "message": "🗑️ «{name}» eliminado."
+  },
+  "mgrBtnExportSelCount": {
+    "message": "💾 Exportar ({count})"
+  },
+  "mgrBtnExportSelTitle": {
+    "message": "Exportar únicamente los grupos seleccionados a un archivo .JSON"
+  },
+  "mgrBtnEncrypting": {
+    "message": "🔐 Cifrando..."
+  },
+  "lblCustomMixedWarn": {
+    "message": "⚠️ Tema mixto (fondo oscuro con tarjetas claras o viceversa): reduce el contraste fuera de las tarjetas ({ratio}:1). Ajusta los colores en 🎨 Tema."
+  },
+  "stHeader": {
+    "message": "Precios Radar Pro {version} — Diagnóstico ({ms} ms)"
+  },
+  "stCheckPermTitle": {
+    "message": "Permiso en Booking.com"
+  },
+  "stCheckPermOk": {
+    "message": "Acceso concedido a Booking.com"
+  },
+  "stCheckPermErr": {
+    "message": "Falta permiso de acceso en Booking.com"
+  },
+  "stCheckQuotaTitle": {
+    "message": "Espacio usado"
+  },
+  "stCheckQuotaDetail": {
+    "message": "Espacio usado: {pct}% · {groups}/{maxGroups} grupos · {props}/{maxProps} alojamientos · {undo} pasos de deshacer"
+  },
+  "stCheckSessionTitle": {
+    "message": "Memoria temporal de la sesión"
+  },
+  "stCheckSessionOk": {
+    "message": "Funcionando · {tabs} pestañas leídas · {refs} precios de 1 noche guardados"
+  },
+  "stCheckSessionWarn": {
+    "message": "La lectura temporal devolvió un dato distinto al esperado"
+  },
+  "stCheckSessionNoApi": {
+    "message": "Modo temporal no disponible; operando solo en esta sesión activa"
+  },
+  "stCheckVaultTitle": {
+    "message": "Grupos guardados y Catálogo"
+  },
+  "stCheckVaultOk": {
+    "message": "Todo bien · {tabs} pestañas completas · {props} alojamientos · {rules} reglas de zona · divisa {curr}"
+  },
+  "stCheckVaultWarn": {
+    "message": "Detectado: {issues} ({tabs} pestañas · {rules} reglas de zona)"
+  },
+  "stCheckVaultEmptyGrps": {
+    "message": "{count} grupo(s) vacío(s)"
+  },
+  "stCheckVaultCityUrls": {
+    "message": "{count} enlace(s) sin fechas"
+  },
+  "stCheckLocksTitle": {
+    "message": "Tareas en curso y cifrado"
+  },
+  "stCheckLocksDetail": {
+    "message": "Estado: {lock} · Carga simultánea: {maxLoads} pestañas · Cifrado: {crypto}"
+  },
+  "stLockFree": {
+    "message": "libre"
+  },
+  "stCryptoAvail": {
+    "message": "disponible"
+  },
+  "stCryptoUnavail": {
+    "message": "no disponible"
+  },
+  "stCheckVerTitle": {
+    "message": "Versión e Idioma"
+  },
+  "stCheckVerDetail": {
+    "message": "Versión v{ver} ({match}) · Idioma activo: {lang}"
+  },
+  "stVerMatch": {
+    "message": "al día"
+  },
+  "stVerMismatch": {
+    "message": "esperada v{expected}"
+  },
+  "stCheckWcagTitle": {
+    "message": "Contraste y legibilidad"
+  },
+  "stCheckWcagStd": {
+    "message": "Tema estándar «{mode}» — buena legibilidad garantizada"
+  },
+  "stCheckWcagOk": {
+    "message": "Tema personalizado legible (texto {text}:1 · acento {accent}:1)"
+  },
+  "stCheckWcagMixed": {
+    "message": "Tema personalizado con fondo y tarjetas mezclados ({ratio}:1). Corrección automática activa."
+  },
+  "stCheckWcagWarn": {
+    "message": "Tema personalizado con poco contraste ({ratio}:1). Corrección automática activa."
+  },
+  "bgResetLockDone": {
+    "message": "🧹 Cola de tareas restablecida."
+  },
+  "bgInvalidGroupName": {
+    "message": "El nombre del grupo no es válido o está vacío."
+  },
+  "undoTitle": {
+    "message": "↩️ Deshacer última operación"
+  },
+  "undoConfirmPrompt": {
+    "message": "¿Deshacer «{reason}» ({time})? {action}"
+  },
+  "undoOneGroup": {
+    "message": "Se restaurará el grupo «{name}» en la bóveda local."
+  },
+  "undoOneGroupDone": {
+    "message": "Grupo «{name}» restaurado en la bóveda."
+  },
+  "undoOneProp": {
+    "message": "Se restaurará el alojamiento «{name}» en el catálogo."
+  },
+  "undoOnePropDone": {
+    "message": "Alojamiento «{name}» restaurado en el catálogo."
+  },
+  "undoManyGroups": {
+    "message": "Se restaurarán {count} grupo(s) en la bóveda local ({names})."
+  },
+  "undoManyGroupsDone": {
+    "message": "{count} grupo(s) restaurado(s) en la bóveda."
+  },
+  "undoDeltaRestoredGrps": {
+    "message": "+{count} grupo(s) restaurado(s)"
+  },
+  "undoDeltaRemovedGrps": {
+    "message": "-{count} grupo(s) revertido(s)"
+  },
+  "undoDeltaModGrps": {
+    "message": "{count} grupo(s) restaurado(s) a su estado previo"
+  },
+  "undoDeltaRestoredProps": {
+    "message": "+{count} alojamiento(s) restaurado(s)"
+  },
+  "undoDeltaRemovedProps": {
+    "message": "-{count} alojamiento(s) revertido(s)"
+  },
+  "undoFallbackAction": {
+    "message": "Se restaurarán los ajustes previos de bóveda y catálogo a ese punto."
+  },
+  "undoFallbackDone": {
+    "message": "Estado anterior restaurado correctamente."
+  },
+  "undoChangesPrefix": {
+    "message": "Cambios a aplicar: {parts}."
+  },
+  "undoChangesDone": {
+    "message": "Deshacer aplicado: {parts}."
+  },
+  "undoRestoreErr": {
+    "message": "❌ {err}"
+  },
+  "diffBadgeRestored": {
+    "message": "✅ Ya restaurado"
+  },
+  "diffNewTabsNote": {
+    "message": "{count} pestañas nuevas"
+  },
+  "diffModTabsNote": {
+    "message": "modificado: de {prev} a {next} pestañas, +{missing}"
+  },
+  "diffBtnRemove": {
+    "message": "🗑️ Quitar"
+  },
+  "diffCatMergeTagProps": {
+    "message": "+{added} propios nuevos, {updated} actualizados"
+  },
+  "diffCatMergeTagKw": {
+    "message": "+{count} palabras clave"
+  },
+  "diffCatMergeNoChanges": {
+    "message": "sin cambios nuevos"
+  },
+  "diffCatOnlySuccess": {
+    "message": "⭐ Catálogo fusionado con éxito ({tag})."
+  },
+  "diffValidNoPending": {
+    "message": "ℹ️ Validación completada en {dur}{sig}: los {restored} grupos de {file} ya están restaurados sin cambios."
+  },
+  "diffValidPending": {
+    "message": "✅ Validación completada en {dur}{sig}: {pending} grupos nuevos/modificados listos y {restored} ya restaurados."
+  },
+  "mgrExportSyncing": {
+    "message": "Preparando archivo de copia de seguridad..."
+  },
+  "mgrExportEncrypting": {
+    "message": "Protegiendo copia de seguridad con contraseña..."
+  },
+  "mgrExportEmptyErr": {
+    "message": "❌ No hay grupos ni alojamientos en catálogo para exportar."
+  },
+  "mgrExportCancelled": {
+    "message": "ℹ️ Exportación cifrada cancelada por el usuario."
+  },
+  "mgrExportSuccess": {
+    "message": "✅ Copia exportada con éxito ({groups} grupos{catTag}{encTag})."
+  },
+  "mgrExportSelEmptyErr": {
+    "message": "❌ Selecciona al menos un grupo de tus grupos guardados para exportar."
+  },
+  "mgrExportSelSuccess": {
+    "message": "✅ Exportados {count} grupo(s) seleccionado(s){encTag}."
+  },
+  "mgrImportCancelled": {
+    "message": "ℹ️ Importación de copia cifrada cancelada."
+  },
+  "mgrImportEmptyErr": {
+    "message": "❌ El archivo .JSON seleccionado no contiene grupos ni alojamientos válidos."
+  },
+  "mgrImportValidating": {
+    "message": "Comprobando copia de seguridad {file}..."
+  },
+  "mgrUndoCatImportReason": {
+    "message": "Importar catálogo desde .JSON"
+  },
+  "bgStopSyncedIdle": {
+    "message": "⏹ Estado restablecido: listo para sincronizar."
+  },
+  "bgReloadStopped": {
+    "message": "⏹ Recarga detenida ({done}/{total} pestañas recargadas)."
+  },
+  "opLblNextDay": {
+    "message": "⏩ +1 Noche"
+  },
+  "opLblPrevDay": {
+    "message": "⏪ -1 Noche"
+  },
+  "opLblNextBlock": {
+    "message": "⏩ Sig. Bloque (2N)"
+  },
+  "opLblPrevBlock": {
+    "message": "⏪ Bloque Ant. (2N)"
+  },
+  "opLblCustom1N": {
+    "message": "📅 Salto fecha (1N)"
+  },
+  "opLblCustom2N": {
+    "message": "📅 Salto fecha (2N)"
+  },
+  "opLblBlock": {
+    "message": "📆 Bloque 2N"
+  },
+  "opLblWake": {
+    "message": "⚡ Despertando"
+  },
+  "opLblReloadPending": {
+    "message": "🔄 Recargando pendientes"
+  },
+  "opLblDerived": {
+    "message": "🔎 Cargando derivadas"
+  },
+  "opLblEqualize": {
+    "message": "🔄 Igualando fechas"
+  },
+  "opLblUnify": {
+    "message": "🔧 Unificando destino"
+  },
+  "opLblOcc": {
+    "message": "✨ Escalera ocupación"
+  },
+  "opLblDedup": {
+    "message": "🧹 Fusionando grupos"
+  },
+  "progressUpdatingNamed": {
+    "message": "{op} ({current}/{total}){eta}"
+  },
+  "btnOpenFullGuide": {
+    "message": "📖 Centro de Ayuda ↗"
+  },
+  "btnOpenFullGuideTitle": {
+    "message": "Abre el Centro de Ayuda interactivo completo en una pestaña independiente"
+  },
+  "btnDevOpenFullGuide": {
+    "message": "📖 Abrir Centro de Ayuda (Nueva pestaña)"
+  },
+  "lblDensityMode": {
+    "message": "📐 Densidad de interfaz"
+  },
+  "densityStandard": {
+    "message": "Estándar"
+  },
+  "densityCompact": {
+    "message": "Compacto"
+  },
+  "mgrBtnGuide": {
+    "message": "📖 Ayuda"
+  },
+  "mgrBtnGuideTitle": {
+    "message": "Abrir el Centro de Ayuda completo de Precios Radar Pro"
+  },
+  "guidePageTitle": {
+    "message": "Centro de Ayuda — Precios Radar Pro v1.0.0"
+  },
+  "guideSearchPh": {
+    "message": "🔎 Buscar en el Centro de Ayuda (ej. cifrado, verde, atajos, patrones, deshacer)..."
+  },
+  "guideSearchClear": {
+    "message": "Limpiar"
+  },
+  "guideSearchCount": {
+    "message": "{count} sección(es) encontrada(s)"
+  },
+  "guideSearchEmpty": {
+    "message": "No hay secciones que coincidan con «{query}». Prueba con palabras como fechas, copiar, cifrado, patrones o deshacer."
+  },
+  "guideTocTitle": {
+    "message": "Contenido"
+  },
+  "guideOpenManager": {
+    "message": "🗂️ Abrir Gestor"
+  },
+  "guideBackTop": {
+    "message": "↑ Subir"
+  },
+  "btnCopyPricesDone": {
+    "message": "✅ Copiados ({count})"
+  },
+  "mgrPassLevel0": {
+    "message": "Apenas eres un huevo — faltan caracteres (mín. 6)"
+  },
+  "mgrPassLevel2": {
+    "message": "Saliendo del cascarón — mejor, pero aún sencilla. Añade más longitud (12+), mayúsculas o números."
+  },
+  "mgrPassLevel3": {
+    "message": "Astuta — aceptable; llegar a 12+ caracteres y mezclar símbolos la hará mucho más fuerte."
+  },
+  "mgrPassLevel4": {
+    "message": "Fuerte — excelente resistencia frente a fuerza bruta."
+  },
+  "mgrPassLevel5": {
+    "message": "¡Blindada / Nivel Jefe! Fortaleza máxima."
+  },
+  "mgrBtnDownloadAnonLog": {
+    "message": "🧹 Log Anonimizado"
+  },
+  "mgrBtnDownloadAnonLogTitle": {
+    "message": "Descarga la bitácora enmascarando nombres de grupos, alojamientos y destinos para soporte o auditorías"
+  },
+  "mgrAnonLogDownloaded": {
+    "message": "🧹 Bitácora anonimizada descargada (.LOG) sin nombres de zonas ni alojamientos."
+  },
+  "guideBtnPrint": {
+    "message": "🖨️ Imprimir / PDF"
+  },
+  "guideBtnPrintTitle": {
+    "message": "Imprimir o guardar el manual completo en PDF"
+  },
+  "guideQuickChipsLabel": {
+    "message": "Búsquedas rápidas:"
+  },
+  "btnPowerTitleOn": {
+    "message": "Precios Radar Pro ENCENDIDO — Pulsa para apagar y pausar la extensión"
+  },
+  "btnPowerTitleOff": {
+    "message": "Precios Radar Pro APAGADO — Pulsa para encender y reanudar"
+  },
+  "powerOffTitle": {
+    "message": "Modo descanso · Zzz"
+  },
+  "powerOffDesc": {
+    "message": "Booking.com limpio (0 CPU) y atajos en pausa. Pulsa la laptop para un descanso de 30s o ⏻ para encender."
+  },
+  "toastPowerOn": {
+    "message": "⏻ Precios Radar Pro encendido."
+  },
+  "toastPowerOff": {
+    "message": "⏻ Precios Radar Pro apagado."
+  },
+  "emptyControlTitle": {
+    "message": "No hay ningún grupo de Booking.com abierto"
+  },
+  "emptyControlDesc": {
+    "message": "Abre un grupo guardado en tu Bóveda Local o sigue la guía rápida en 3 pasos para crear el primero."
+  },
+  "btnEmptyOpenVault": {
+    "message": "📂 Abrir grupo de la Bóveda"
+  },
+  "btnEmptyStartGuide": {
+    "message": "📖 Inicio rápido (3 pasos)"
+  },
+  "btnCopyPreviewTitle": {
+    "message": "Vista previa de la columna (Pax, tarifa y estado Mantener/Actualizar) antes de pegar"
+  },
+  "copyPreviewColPax": {
+    "message": "Pax"
+  },
+  "copyPreviewColRate": {
+    "message": "Tarifa"
+  },
+  "copyPreviewColState": {
+    "message": "Estado"
+  },
+  "copyPreviewStateKeep": {
+    "message": "Mantener"
+  },
+  "copyPreviewStateUpdate": {
+    "message": "Actualizar"
+  },
+  "copyDaySameNote": {
+    "message": " (Día 1 y Día 2 tienen precios idénticos)"
+  },
+  "copyDayDiffNote": {
+    "message": " (Día 1 y Día 2 tienen precios distintos)"
+  },
+  "badgeCleanMode": {
+    "message": "👁️‍🗨️ Modo limpio"
+  },
+  "badgeCleanModeTitle": {
+    "message": "Resaltado visual oculto en Booking.com; 📋 Copiar sigue activo en segundo plano"
+  },
+  "popupCryptoHint": {
+    "message": "🔒 Para cifrar con contraseña o exportar zonas sueltas, abre el Gestor."
+  },
+  "mgrPassErrTooLong": {
+    "message": "⚠️ Máximo 64 caracteres permitidos."
+  },
+  "mgrPassErrCommon": {
+    "message": "⚠️ Contraseña demasiado común o conocida (diccionario). Elige una combinación personal."
+  },
+  "mgrPassErrSeq": {
+    "message": "⚠️ Secuencia predecible detectada (ej. 123456, abcdefg o teclado). Mezcla caracteres sin orden obvio."
+  },
+  "mgrPassErrInterleaved": {
+    "message": "⚠️ Patrón intercalado o repetitivo detectado (ej. 1a2b3c4d o 121212). Usa una clave menos predecible."
+  },
+  "mgrImportDecrypting": {
+    "message": "🔓 Descifrando respaldo con AES-256-GCM (PBKDF2 600k)..."
+  },
+  "mgrCopyPathFallback": {
+    "message": "ℹ️ Copia manualmente esta ruta: {path}"
+  },
+  "mgrRestoringCollapsed": {
+    "message": "⏳ Restaurando grupo contraído en Firefox (0 RAM)..."
+  },
+  "mgrOpeningGroup": {
+    "message": "⏳ Abriendo y desplegando grupo en Firefox..."
+  },
+  "mgrRestoringSelected": {
+    "message": "⏳ Restaurando {count} grupos seleccionados en modo 0 RAM..."
+  },
+  "mgrSyncingVault": {
+    "message": "⏳ Sincronizando grupos abiertos con la bóveda local..."
+  },
+  "mgrDecompressingLz4": {
+    "message": "⏳ Descomprimiendo y analizando {file}..."
+  },
+  "mgrRestoringDiff": {
+    "message": "⏳ Restaurando {count} grupos nuevos/modificados en orden A → Z (0 RAM)..."
+  },
+  "mgrInjectingAll": {
+    "message": "⏳ Inyectando grupos pendientes de la bóveda en orden A → Z (0 RAM)..."
+  },
+  "mgrSavingVaultOnly": {
+    "message": "⏳ Guardando {count} grupos en la Bóveda Local..."
+  },
+  "mgrUnifyingDest": {
+    "message": "⏳ Unificando destino en «{title}» hacia «{dest}»..."
+  },
+  "guideSkipLink": {
+    "message": "Ir al contenido principal"
+  },
+  "guideNavAria": {
+    "message": "Índice del Centro de Ayuda"
+  },
+  "guideExpandAll": {
+    "message": "Expandir todo"
+  },
+  "guideCollapseAll": {
+    "message": "Contraer todo"
+  },
+  "guideTocToggle": {
+    "message": "Índice de secciones"
+  },
+  "guideWizardDone": {
+    "message": "Marcar como hecho"
+  },
+  "guideWizardPrev": {
+    "message": "Anterior"
+  },
+  "guideWizardNext": {
+    "message": "Siguiente"
+  },
+  "guideTroubleTitle": {
+    "message": "Si algo falla"
+  },
+  "guideShortcutsTitle": {
+    "message": "Atajos rápidos"
+  },
+  "guideRefHeading": {
+    "message": "Referencia rápida (haz clic para abrir)"
+  },
+  "btnGuideLabel": {
+    "message": "Ayuda"
+  },
+  "devLastUpdatedLabel": {
+    "message": "Última actualización: {date} ({version})"
+  },
+  "devLastUpdatedUnknown": {
+    "message": "Última actualización: sesión actual ({version})"
+  },
+  "gameNameDino": {
+    "message": "Salta el Calendario"
+  },
+  "gameHintDino": {
+    "message": "Clic o Espacio para saltar"
+  },
+  "gameBestLbl": {
+    "message": "Récord"
+  },
+  "gamePtsLbl": {
+    "message": "Pts"
+  },
+  "gameSwitchTitle": {
+    "message": "Cambiar al otro minijuego"
+  },
+  "gameBackTitle": {
+    "message": "Volver a la escena de descanso"
+  },
+  "gameDoneMsg": {
+    "message": "🎆 {msg} ({score} pts · Récord: {best})"
+  },
+  "gamePlayAgain": {
+    "message": "↻ Otros 30s"
+  },
+  "sleepLaptopTitle": {
+    "message": "Clic en la laptop para un minijuego de descanso (30s)"
+  },
+  "gameNameDesk": {
+    "message": "Ordena el Escritorio"
+  },
+  "gameHintDesk": {
+    "message": "Arrastra cada objeto a su silueta"
+  },
+  "gameHitReset": {
+    "message": "¡Choque! Puntos a 0 (Récord intacto)"
+  },
+  "gameQuotaWait": {
+    "message": "⏳ Nuevo descanso disponible en {mins} min (1 Pomodoro)."
+  },
+  "lblHolidayRegion": {
+    "message": "📅 Festivos en Calendario (alta demanda)"
+  },
+  "holOptAuto": {
+    "message": "🌐 Auto (según ubicación de búsqueda)"
+  },
+  "holOptGlobal": {
+    "message": "🌍 Solo festivos globales"
+  },
+  "holOptOff": {
+    "message": "🔕 Ocultar festivos en calendario"
+  },
+  "holCountryES": {
+    "message": "🇪🇸 España"
+  },
+  "holCountryFR": {
+    "message": "🇫🇷 Francia"
+  },
+  "holCountryIT": {
+    "message": "🇮🇹 Italia"
+  },
+  "holCountryPT": {
+    "message": "🇵🇹 Portugal"
+  },
+  "holCountryDE": {
+    "message": "🇩🇪 Alemania"
+  },
+  "holCountryGB": {
+    "message": "🇬🇧 Reino Unido"
+  },
+  "holCountryUS": {
+    "message": "🇺🇸 Estados Unidos"
+  },
+  "holCountryMX": {
+    "message": "🇲🇽 México"
+  },
+  "holCountryAR": {
+    "message": "🇦🇷 Argentina"
+  },
+  "holCountryCO": {
+    "message": "🇨🇴 Colombia"
+  },
+  "holCountryBR": {
+    "message": "🇧🇷 Brasil"
+  },
+  "holCountryCL": {
+    "message": "🇨🇱 Chile"
+  },
+  "holCountryVE": {
+    "message": "🇻🇪 Venezuela"
+  },
+  "calHolidayNotice": {
+    "message": "{emoji} {name} ({date}) · Festivo ({region}) — Ten en cuenta posible alta demanda en precios."
+  },
+  "calRegionAutoTag": {
+    "message": "Auto: {region}"
+  },
+  "calRegionManualTag": {
+    "message": "{region}"
+  },
+  "calRegionBadgeTitle": {
+    "message": "País usado para festivos del calendario. Haz clic para cambiar en Tema."
+  },
+  "stayHolidayTooltip": {
+    "message": "Fecha festiva en la estancia ({region}): {names} — Considera posible alta demanda al fijar precios."
+  },
+  "btnCopyPreviewLabel": {
+    "message": "👁️ Ver"
+  },
+  "btnEditShort": {
+    "message": "✏️ Editar"
+  },
+  "btnDeleteShort": {
+    "message": "🗑️ Eliminar"
+  },
+  "btnRowMoreTitle": {
+    "message": "Más acciones"
+  },
+  "vaultStatusPending": {
+    "message": "Pendiente"
+  },
+  "vaultStatusRestored": {
+    "message": "Restaurado"
+  },
+  "mgrDangerZoneTitle": {
+    "message": "⚠️ Zona de peligro (vaciar bóveda local)"
+  },
+  "mgrDangerZoneDesc": {
+    "message": "Elimina todos los grupos guardados en tu bóveda local. Se guarda siempre un respaldo reversible en Deshacer antes de vaciar."
+  },
+  "mgrHelpLz4Step1Win": {
+    "message": "1. Pulsa 📋 Copiar Ruta y pégala (Ctrl + V) en el Explorador (o abre about:support → Abrir carpeta): %APPDATA%\\Mozilla\\Firefox\\Profiles\\ y entra en ...\\sessionstore-backups\\"
+  },
+  "mgrHelpLz4Step1Mac": {
+    "message": "1. Pulsa 📋 Copiar Ruta y en Finder usa ⌘ + Shift + G (o abre about:support → Mostrar en Finder): ~/Library/Application Support/Firefox/Profiles/ y entra en .../sessionstore-backups/"
+  },
+  "mgrHelpLz4Step1Linux": {
+    "message": "1. Pulsa 📋 Copiar Ruta y ábrela en tu gestor de archivos (o abre about:support → Abrir directorio): ~/.mozilla/firefox/ y entra en .../sessionstore-backups/"
+  },
+  "mgrCopiedPathAlert": {
+    "message": "📋 Ruta «{path}» copiada al portapapeles."
+  },
+  "mgrBtnSelectVisible": {
+    "message": "☑️ Seleccionar"
+  },
+  "mgrLogGroupedTitle": {
+    "message": "Repetido {count} veces consecutivas (último: {ts})"
+  },
+  "guideSearchAria": {
+    "message": "Buscar en el Centro de Ayuda"
+  },
+  "guideTasksAria": {
+    "message": "Tareas principales"
+  },
+  "guideWizardAria": {
+    "message": "Asistente de inicio rápido"
+  },
+  "bgDerivedInterrupted": {
+    "message": "⚠️ Carga opcional interrumpida."
+  },
+  "bgRefreshInterrupted": {
+    "message": "⚠️ Refresco interrumpido."
+  },
+  "bgVaultNoTabs": {
+    "message": "El grupo seleccionado no contiene pestañas en la bóveda."
+  },
+  "bgVaultAlreadyRestored": {
+    "message": "ℹ️ El grupo «{title}» ya estaba restaurado en Firefox ({count} pestañas) [{dur}]."
+  },
+  "bgVaultUpdatedCollapsed": {
+    "message": "✅ Grupo «{title}» actualizado y contraído (+{added} pestañas hibernadas en modo 0 RAM) [{dur}]."
+  },
+  "bgVaultRestoredCollapsed": {
+    "message": "✅ Grupo «{title}» restaurado y contraído en Firefox ({count} pestañas hibernadas, 0 RAM) [{dur}]."
+  },
+  "bgVaultOpenedExpanded": {
+    "message": "📂 Grupo «{title}» abierto y desplegado en Firefox [{dur}]."
+  },
+  "bgDiffPartialErr": {
+    "message": "Restauración parcial en {dur} ({groups} creados, {tabs} pestañas). Errores: {errors}"
+  },
+  "bgDiffAlreadyAll": {
+    "message": "ℹ️ Todos los grupos y pestañas seleccionados ya estaban restaurados en Firefox ({skipped} omitidos sin duplicar) [{dur}]."
+  },
+  "bgUnifyAlreadyGroup": {
+    "message": "✅ Todas las pestañas de «{title}» ya comparten el mismo destino."
+  },
+  "bgUnifyGroupDone": {
+    "message": "🔧 Destino unificado en «{title}» hacia «{dest}» ({count} pestaña(s) corregida(s)) [{dur}]."
+  },
+  "bgLadderAlreadyGroup": {
+    "message": "✅ La escalera de ocupación de «{title}» ya está completa."
+  },
+  "bgLadderNoBaseUrl": {
+    "message": "No se encontró una URL base válida de Booking.com en el grupo."
+  },
+  "bgLadderNoNewSteps": {
+    "message": "ℹ️ No hubo nuevos escalones por añadir en «{title}»."
+  },
+  "bgLadderGroupDone": {
+    "message": "✨ Escalera completada en «{title}»: añadidos {steps} ({liveNote}) [{dur}]."
+  },
+  "bgLadderLiveInjected": {
+    "message": "{count} inyectadas en Firefox en 0 RAM"
+  },
+  "bgLadderVaultSaved": {
+    "message": "guardados en bóveda"
+  },
+  "bgEditGroupMissing": {
+    "message": "El grupo seleccionado ya no existe en la bóveda local."
+  },
+  "bgEditGroupDupName": {
+    "message": "Ya existe otro grupo llamado «{title}» en la bóveda local. Elige un nombre distinto."
+  },
+  "bgEditGroupDone": {
+    "message": "✏️ Grupo actualizado: «{title}» ({color}){liveNote} [{dur}]."
+  },
+  "bgEditGroupLiveSynced": {
+    "message": " y sincronizado en la barra de Firefox"
+  },
+  "mgrVaultDeletedAll": {
+    "message": "🗑️ Se eliminaron los {count} grupos de la bóveda local."
+  },
+  "mgrSyncExactDone": {
+    "message": "✅ Respaldo exacto completado en {dur} (orden A → Z): {count} grupos en bóveda{pruned}{coll}."
+  },
+  "mgrSyncPrunedPart": {
+    "message": " | {count} cierre(s) sincronizados"
+  },
+  "mgrSyncCollPart": {
+    "message": " | ⚠️ Colisión de mayúsculas protegida ({items})"
+  },
+  "mgrConfirmDeleteGroupTitle": {
+    "message": "🗑️ Eliminar grupo de la bóveda"
+  },
+  "mgrConfirmDeleteGroupDesc": {
+    "message": "¿Eliminar «{title}» de tus grupos guardados? Tus pestañas abiertas en Firefox no se cerrarán y podrás usar «Deshacer»."
+  },
+  "mgrGroupDeletedMsg": {
+    "message": "🗑️ Grupo «{title}» eliminado de tus grupos guardados."
+  },
+  "mgrConfirmUnifyTitle": {
+    "message": "🔧 Unificar destino del grupo"
+  },
+  "mgrConfirmUnifyDesc": {
+    "message": "Hay pestañas con otro destino ({affected}) en «{title}». ¿Cambiamos todas a «{dest}» manteniendo fechas y huéspedes?"
+  },
+  "mgrConfirmCompleteLadderDesc": {
+    "message": "¿Desea generar automáticamente las pestañas faltantes ({missing}) para «{title}» usando el destino «{dest}»?"
+  },
+  "mgrErrRestoreGroup": {
+    "message": "❌ Error al restaurar grupo: {error}"
+  },
+  "mgrErrOpenGroup": {
+    "message": "❌ Error al abrir grupo: {error}"
+  },
+  "mgrErrCompleteLadder": {
+    "message": "❌ Error al completar escalera: {error}"
+  },
+  "mgrErrSaveVault": {
+    "message": "❌ Error al guardar en bóveda: {err}"
+  },
+  "guideGlossAria": {
+    "message": "Glosario interactivo"
+  },
+  "opLblRefresh": {
+    "message": "🔄 Refrescando"
+  },
+  "opLockDiff": {
+    "message": "Restauración diferencial"
+  },
+  "opLockRestore": {
+    "message": "Restauración de grupo"
+  },
+  "opLockOpen": {
+    "message": "Apertura de grupo"
+  },
+  "opLockUnify": {
+    "message": "Unificación de destino"
+  },
+  "opLockLadder": {
+    "message": "Autocompletado de escalera"
+  },
+  "opLockRefresh": {
+    "message": "Refresco manual de grupo"
+  },
+  "opLockLiveLadder": {
+    "message": "Autocompletado de escalera en vivo"
+  },
+  "opLockWake": {
+    "message": "Despertar grupo"
+  },
+  "copyPreviewColDay1": {
+    "message": "Día 1"
+  },
+  "copyPreviewColDay2": {
+    "message": "Día 2"
+  },
+  "mgrConfirmDelSelTitle": {
+    "message": "🗑️ Eliminar grupos seleccionados"
+  },
+  "mgrConfirmDelSelDesc": {
+    "message": "¿Eliminar los {count} grupos seleccionados de tus grupos guardados? Tus pestañas abiertas en Firefox no se cerrarán y podrás usar «Deshacer»."
+  },
+  "mgrVaultDeletedSel": {
+    "message": "🗑️ Se eliminaron {count} grupos seleccionados de tus grupos guardados."
+  },
+  "mgrConfirmDelAllTitle": {
+    "message": "🗑️ Eliminar toda la bóveda local"
+  },
+  "mgrConfirmDelAllDesc": {
+    "message": "¿Eliminar los {groups} grupos guardados ({tabs} pestañas)? Tus pestañas abiertas en Firefox no se cerrarán y podrás usar «Deshacer»."
+  },
+  "mgrConfirmRemoveDiffTitle": {
+    "message": "🗑️ Quitar grupo de la lista a restaurar"
+  },
+  "mgrConfirmRemoveDiffDesc": {
+    "message": "¿Quitar «{title}» de la lista para restaurar? Tus pestañas abiertas no cambiarán."
+  },
+  "mgrConfirmDelPropTitle": {
+    "message": "🗑️ Eliminar alojamiento del catálogo"
+  },
+  "mgrConfirmDelPropDesc": {
+    "message": "¿Eliminar «{name}» ({zone}) de tu catálogo? Podrás recuperarlo con «Deshacer»."
+  },
+  "mgrPropDeletedMsg": {
+    "message": "🗑️ Alojamiento «{name}» eliminado del catálogo local."
+  },
+  "popupLblDefaultMargin": {
+    "message": "Descuento por noche"
+  },
+  "btnUpdateGotIt": {
+    "message": "Entendido"
+  },
+  "btnPreviewUpdateNotice": {
+    "message": "✨ Ver aviso de novedades de esta versión"
+  },
+  "updateNoticeTitleFrom": {
+    "message": "✨ Actualizado a {ver} (desde {prev})"
+  },
+  "updateNoticeTitleSimple": {
+    "message": "✨ Novedades en {ver}"
+  },
+  "ruleExamplePrefix": {
+    "message": "Ej."
+  },
+  "rulePresetsLabel": {
+    "message": "Ejemplos (≤{max}p):"
+  },
+  "rulePresetClickHint": {
+    "message": "Clic para cargar esta regla en el campo y poder editarla"
+  },
+  "ruleStepClickHint": {
+    "message": "Clic para añadir o editar {pax}p en el campo de reglas"
+  },
+  "cmdCopyPrices": {
+    "message": "Copiar precios sugeridos a Excel/Calc (con aviso visual)"
+  },
+  "bgRateGuardWait": {
+    "message": "⏳ Pausa anti-bloqueo ({sec}s)..."
+  },
+  "bgRateGuardDetail": {
+    "message": "Ritmo suavizado automáticamente para evitar bloqueos de Booking.com."
+  },
+  "hudHolidayHint": {
+    "message": "Tarifa superior esperada — verifica antes de bajar precios."
+  },
+  "hudCopyErrTitle": {
+    "message": "⚠️ No se pudieron copiar precios"
+  },
+  "anomalyHolidayLow": {
+    "message": "🚩 El festivo está -{pct}% por debajo del {refDate} ({refRate}). Conviene revisarlo manualmente."
+  },
+  "anomalySatValley": {
+    "message": "📉 Bajada atípica en sábado (-{pct}% frente a Viernes {fri} y Domingo {sun}). Conviene revisarlo."
+  },
+  "anomalySatDrop": {
+    "message": "📉 El sábado está un {pct}% más barato que el Viernes ({fri}). Revisa si falta disponibilidad."
+  },
+  "anomalySharpDelta": {
+    "message": "📊 Variación brusca ({sign} frente al {refDate}: {refRate}) — revisa posible evento"
+  },
+  "copyPreviewCapStrictBadge": {
+    "message": "🔒 1N: {sum1n} vs 2N {raw2n}"
+  },
+  "copyPreviewCapWarnBadge": {
+    "message": "⚠️ 2N {raw2n} vs 1N {sum1n}"
+  },
+  "copyPreview2NModeLbl": {
+    "message": "Estancia 2N"
+  },
+  "copyPreviewCapToggleTitle": {
+    "message": "Alterna el Tope 1N en bloques de 2 noches: OFF (sin recorte), Inteligente (recomendado) o Estricto"
+  },
+  "ruleStepRemoveHint": {
+    "message": "Activo en regla — clic para quitar {pax}p y pasarlo a inactivo"
+  },
+  "btnQuickUndoCtrlZ": {
+    "message": "↩️ Deshacer"
+  },
+  "undoRestoredPopupMsg": {
+    "message": "↩️ Deshecho: {reason}"
+  },
+  "cmdShowLastNotice": {
+    "message": "Mostrar última notificación o alerta en Booking.com"
+  },
+  "hudNoLastNoticeTitle": {
+    "message": "ℹ️ Sin avisos recientes"
+  },
+  "hudNoLastNoticeDetail": {
+    "message": "Aún no se ha mostrado ninguna notificación en esta sesión."
+  },
+  "hudNight2WaitTitle": {
+    "message": "⏳ Noche 2 disponible en {sec}s"
+  },
+  "hudNight2WaitDetail": {
+    "message": "Pega la Noche 1 y pulsa Alt+Shift+C en 2 segundos para copiar la Noche 2."
+  },
+  "hud2NSameRatesNote": {
+    "message": "Mismo precio en ambas noches: basta copiar una vez."
+  },
+  "hudCopyDay2Hint2s": {
+    "message": "Noche 2 lista en 2s con Alt+Shift+C"
+  },
+  "hudNo1NBaselineNote": {
+    "message": "ℹ️ Búsqueda 2N sin referencia previa de 1N (sin validación de límite 1N)."
+  },
+  "popupNo1NBaselineInfo": {
+    "message": "ℹ️ Búsqueda 2N sin referencia previa de 1N: los precios se calculan en 2N puro sin validación de límite 1N."
+  },
+  "hudCopyOkWrittenTitle": {
+    "message": "✅ {date} · {count} precios copiados"
+  },
+  "hudBtnCopyNow": {
+    "message": "📋 Copiar ahora"
+  },
+  "hudBtnGrantClipPerm": {
+    "message": "🔓 Conceder permiso"
+  },
+  "hudCopyFailNoFocusTitle": {
+    "message": "📋 Sin foco en Booking.com para copiar"
+  },
+  "hudCopyFailNoFocusDetail": {
+    "message": "Pulsa «Copiar ahora» o concede el permiso de portapapeles para copiar automáticamente sin clics."
+  },
+  "hudBtnFix2N": {
+    "message": "↩️ Avanzar en 2N"
+  },
+  "lblClipPermTitle": {
+    "message": "📋 Permiso de portapapeles (Alt+Shift+C)"
+  },
+  "lblClipPermOff": {
+    "message": "Opcional · permite copiar sin foco en Booking.com"
+  },
+  "lblClipPermOn": {
+    "message": "Activo · Alt+Shift+C copia incluso sin foco en Booking.com"
+  },
+  "btnGrantClipPerm": {
+    "message": "🔓 Conceder"
+  },
+  "msgClipPermGranted": {
+    "message": "✅ Permiso de portapapeles concedido para Alt+Shift+C."
+  },
+  "hudAutoCopyReadyTitle": {
+    "message": "✅ {date} · {count} precios listos para pegar"
+  },
+  "hudAutoCopyQueuedTitle": {
+    "message": "⏳ Carga en curso — copiando al terminar"
+  },
+  "hudAutoCopyQueuedDetail": {
+    "message": "Los precios se copiarán automáticamente en cuanto queden listos para pegar."
+  },
+  "hudBtnCancel": {
+    "message": "✕ Cancelar"
+  },
+  "hudGrace2NTo1NTitle": {
+    "message": "⚠️ Cambiando de 2N a 1N en {sec}s..."
+  },
+  "hudGrace2NTo1NDetail": {
+    "message": "Venías de modo 2 noches. Corrige a 2N, pasa el ratón para pausar o pulsa Esc."
+  },
+  "hudGraceCancelledTitle": {
+    "message": "⏹️ Cambio a 1N cancelado"
+  },
+  "hudGraceCancelledDetail": {
+    "message": "0 pestañas cargadas — sigues en tu estancia actual."
+  },
+  "hudStartingLoadTitle": {
+    "message": "🚀 Iniciando carga..."
+  },
+  "rateReasonErr": {
+    "message": "Error reciente en Booking.com"
+  },
+  "rateReasonVol": {
+    "message": "Alto volumen de consultas en 1 min"
+  },
+  "rateReasonRapid": {
+    "message": "Cambios consecutivos muy rápidos"
+  },
+  "bgEqualizeNoValidDates": {
+    "message": "⚠️ No se encontraron fechas válidas para igualar."
+  },
+  "accPerms": {
+    "message": "🔐 Permisos del navegador"
+  },
+  "lblHostPermTitle": {
+    "message": "🌐 Acceso a www.booking.com"
+  },
+  "lblHostPermHint": {
+    "message": "Necesario para leer precios y resaltar tarjetas"
+  },
+  "lblHostPermOn": {
+    "message": "Activo · lectura y resaltado en www.booking.com"
+  },
+  "btnRevokePerm": {
+    "message": "🚫 Revocar"
+  },
+  "msgClipPermRevoked": {
+    "message": "🔒 Permiso de portapapeles revocado."
+  },
+  "msgHostPermRevoked": {
+    "message": "🔒 Permiso de www.booking.com revocado."
+  },
+  "lblNotifPermTitle": {
+    "message": "🔔 Notificaciones de escritorio"
+  },
+  "lblNotifPermOff": {
+    "message": "Opcional · avisos del sistema al estar listos o copiados los precios"
+  },
+  "lblNotifPermOn": {
+    "message": "Activo · avisos nativos de Firefox habilitados"
+  },
+  "msgNotifPermGranted": {
+    "message": "✅ Permiso de notificaciones de escritorio concedido."
+  },
+  "msgNotifPermRevoked": {
+    "message": "🔒 Permiso de notificaciones de escritorio revocado."
+  },
+  "stayTag2NNight1": {
+    "message": "2N · Noche 1"
+  },
+  "stayTag2NNight2": {
+    "message": "2N · Noche 2"
+  },
+  "hudHolidayDirectTitle": {
+    "message": "{emoji} {name} ({cc})"
+  },
+  "hudHolidayDirectSub": {
+    "message": "Día feriado activo"
+  },
+  "btnAutoCopyTitle": {
+    "message": "Copia automáticamente la columna de precios al terminar cada cambio de fecha"
+  },
+  "btnAutoCopyOn": {
+    "message": "⚡ Auto: ON"
+  },
+  "btnAutoCopyOff": {
+    "message": "⚡ Auto: OFF"
+  },
+  "msgAutoCopyEnabled": {
+    "message": "⚡ Auto-copiado activado: copiará los precios al terminar cada cambio de fecha."
+  },
+  "msgAutoCopyDisabled": {
+    "message": "⚡ Auto-copiado desactivado."
+  },
+  "confirmRevokeHostTitle": {
+    "message": "🔒 Revocar acceso a Booking.com"
+  },
+  "confirmRevokeHostDesc": {
+    "message": "Si revocas el acceso a www.booking.com, el radar no podrá leer precios ni resaltar alojamientos hasta concederlo de nuevo. ¿Continuar?"
+  },
+  "btnHeaderUndoTitle": {
+    "message": "Deshacer última acción (Ctrl+Z)"
+  },
+  "btnHeaderUndoTooltip": {
+    "message": "Deshacer: {reason} (Ctrl+Z)"
+  },
+  "lblIgnoredCompTitle": {
+    "message": "🚫 Competidores ignorados"
+  },
+  "lblIgnoredCompHint": {
+    "message": "Excluidos del cálculo de precios en esta zona. Usa 🚫 en Booking.com para añadir o ↩️ para restaurar."
+  },
+  "ignoredCompEmpty": {
+    "message": "Sin competidores ignorados en esta zona."
+  },
+  "btnUnignoreTitle": {
+    "message": "Dejar de ignorar este competidor"
+  },
+  "msgUnignoredComp": {
+    "message": "↩️ «{name}» volvió a estar activo en el cálculo."
+  },
+  "btnHeaderRedoTitle": {
+    "message": "Rehacer última acción deshecha (Ctrl+Y)"
+  },
+  "btnHeaderRedoTooltip": {
+    "message": "Rehacer: {reason} (Ctrl+Y)"
+  },
+  "redoRestoredPopupMsg": {
+    "message": "↪️ Rehecho: {reason}"
+  },
+  "calHintStep1": {
+    "message": "Clic en un día + ⚡ 1N/2N · o doble clic = 1N · 2 seguidos = 2N"
+  },
+  "calHintStep2": {
+    "message": "Doble clic o ⚡ 1N = 1 noche · Día siguiente o ⚡ 2N = 2 noches"
+  },
+  "anomalyAllFloorNoComp": {
+    "message": "🚨 Sin competidores válidos (se usa tu mínimo {rate}). Revisa si hay estancia mínima de 2 noches."
+  },
+  "anomalyHolidayPaxLow": {
+    "message": "🚩 En {pax} personas el festivo baja un -{pct}% ({cur}) frente al {refDate} ({refRate}). Revísalo en esa pestaña."
+  },
+  "anomalyPaxValley": {
+    "message": "📉 Precio inusualmente bajo para {pax} personas ({cur}, un -{pct}% frente al día anterior {prev} y siguiente {next})."
+  },
+  "anomalySatPaxDrop": {
+    "message": "📉 En {pax} personas el sábado baja un -{pct}% ({cur} frente al Viernes {fri}). Revisa la pestaña."
+  },
+  "anomalyEveAboveHoliday": {
+    "message": "⚠️ Supera en +{pct}% al festivo siguiente ({holiday}: {refRate}). Conviene revisar el festivo."
+  },
+  "hudBtnInspect1N": {
+    "message": "🔎 Ver {date} (1N)"
+  },
+  "hudBtnInspect2N": {
+    "message": "🔎 Probar {date} (2N)"
+  },
+  "hudBtnValidate1N": {
+    "message": "🔎 Validar {date} (1N)"
+  },
+  "hkCopyPrices": {
+    "message": "Copiar precios sugeridos + aviso visual (HUD)."
+  },
+  "hkShowLastNotice": {
+    "message": "Volver a mostrar la última notificación en Booking.com."
+  },
+  "hudCapStrictTag": {
+    "message": "🔒 Tope 1N ({sum1n} vs 2N {raw2n})"
+  },
+  "hudCapPureTag": {
+    "message": "2N puro ({raw2n} vs 1N {sum1n})"
+  },
+  "bgDiffVaultStoredOk": {
+    "message": "✅ Grupos guardados en {dur}. No se abrieron pestañas nuevas."
+  },
+  "bgDiffRestoreFullOk": {
+    "message": "✅ Listo en {dur}: {created} grupos creados y {expanded} actualizados ({tabs} pestañas en espera sin consumir memoria)."
+  },
+  "opLockVaultEdit": {
+    "message": "Edición de grupo en bóveda"
+  },
+  "opLockHotkey": {
+    "message": "Atajo ({mode})"
+  },
+  "opLockCascade": {
+    "message": "Cascada de fechas"
+  },
+  "opLockMergeDups": {
+    "message": "Fusión de grupos duplicados"
+  },
+  "opLockReloadPending": {
+    "message": "Recarga de pestañas pendientes"
+  },
+  "opLockCloseExcess": {
+    "message": "Cierre de pestañas excedentes"
+  },
+  "opLockLiveUnify": {
+    "message": "Unificación de destino en vivo"
+  },
+  "opLockCloseDups": {
+    "message": "Cierre de pestañas duplicadas"
+  },
+  "opLockFixDups": {
+    "message": "Ajuste de ocupación duplicada"
+  },
+  "opLockSortLadder": {
+    "message": "Reordenamiento de escalera"
+  },
+  "opLockLoadDerived": {
+    "message": "Carga manual de pestañas derivadas"
+  },
+  "opLockEqualize": {
+    "message": "Igualación de fechas"
+  },
+  "mgrErrUnifyDest": {
+    "message": "❌ Error al unificar destino: {err}"
+  },
+  "mgrSelAlreadyRestored": {
+    "message": "ℹ️ Los grupos seleccionados ya están restaurados en Firefox."
+  },
+  "mgrErrRestoreSel": {
+    "message": "❌ Error al restaurar seleccionados: {err}"
+  },
+  "mgrErrCaptureOpen": {
+    "message": "❌ Error al capturar grupos abiertos: {err}"
+  },
+  "mgrErrLz4TooBig": {
+    "message": "❌ El archivo supera el límite de seguridad de 25 MB para sesiones recovery.jsonlz4."
+  },
+  "mgrErrLz4NoGroups": {
+    "message": "⚠️ No se encontraron grupos con pestañas válidas de Booking.com dentro de {file}."
+  },
+  "mgrLz4ExtractOk": {
+    "message": "✅ Extracción exitosa en {dur} desde {file}: {groups} grupos detectados (+{tabs} pestañas añadidas a la bóveda)."
+  },
+  "mgrErrJsonTooBig": {
+    "message": "❌ El archivo .JSON supera el límite de seguridad permitido de 4 MB."
+  },
+  "mgrErrDuringRestore": {
+    "message": "❌ Error durante la restauración: {err}"
+  },
+  "mgrErrVaultEmpty": {
+    "message": "⚠️ La bóveda está vacía. Importa un archivo .JSON o extrae recovery.jsonlz4 primero."
+  },
+  "mgrAllVaultRestored": {
+    "message": "ℹ️ Todos los grupos de la bóveda ya están restaurados en Firefox."
+  },
+  "mgrErrInjectGroups": {
+    "message": "❌ Error al inyectar grupos: {err}"
+  },
+  "mgrZoneRuleSavedOk": {
+    "message": "🎯 Regla general guardada para toda la zona \"{zone}\"."
+  },
+  "mgrZoneRuleResetOk": {
+    "message": "ℹ️ Regla de \"{zone}\" restablecida al valor estándar (#1 · -1/n)."
+  },
+  "mgrZoneRuleDeletedOk": {
+    "message": "🗑️ Regla general de \"{zone}\" eliminada."
+  },
+  "mgrErrPickZoneRule": {
+    "message": "⚠️ Selecciona primero una Zona/Grupo válida para aplicar la regla a toda la zona."
+  },
+  "mgrRuleAppliedZoneOk": {
+    "message": "📋 Regla aplicada a toda la zona \"{zone}\"."
+  },
+  "mgrErrSaveCatalog": {
+    "message": "No se pudo guardar el catálogo en almacenamiento local."
+  },
+  "mgrMaxPaxUpdatedOk": {
+    "message": "✅ Capacidad máxima de \"{name}\" actualizada a {pax}p."
+  },
+  "mgrErrInvalidHex1": {
+    "message": "⚠️ Código HEX inválido. Usa formato #RRGGBB (ej. #f97316)."
+  },
+  "mgrPatternAddedOk": {
+    "message": "🏷️ Patrón «{pattern}» añadido a la detección automática."
+  },
+  "mgrErrInvalidHex2": {
+    "message": "❌ Introduce un color HEX válido de 6 dígitos (ej. #facc15)."
+  },
+  "mgrCurrencyUpdatedOk": {
+    "message": "💱 Divisa base actualizada a {curr}. Las tarjetas abiertas en Booking.com se recalcularán automáticamente."
+  },
+  "mgrTaggingOnOk": {
+    "message": "🏷️ Modo Marcado 1-Clic activado."
+  },
+  "mgrTaggingOffOk": {
+    "message": "🏷️ Modo Marcado 1-Clic desactivado."
+  },
+  "mgrErrPropFieldsReq": {
+    "message": "⚠️ Selecciona la Zona/Grupo y escribe el Nombre del alojamiento en Booking.com."
+  },
+  "mgrPropSavedOk": {
+    "message": "⭐ Alojamiento \"{name}\" ({zone}) guardado (Pax 2: {p2} / 2N: {p2n})."
+  },
+  "mgrPatternsSavedOk": {
+    "message": "🏷️ Patrones de marca guardados ({list})."
+  },
+  "mgrPatternsClearedOk": {
+    "message": "🏷️ Patrones de marca limpiados."
+  },
+  "mgrKeywordAddedOk": {
+    "message": "🖍️ Palabra clave \"{phrase}\" añadida al resaltador global de Booking.com."
+  },
+  "ariaColorHex": {
+    "message": "Color {hex}"
+  },
+  "ariaEditPropName": {
+    "message": "Editar {name}"
+  },
+  "ariaRemovePropName": {
+    "message": "Quitar alojamiento {name}"
+  },
+  "baseCurrencyAria": {
+    "message": "Divisa base de análisis"
+  },
+  "brandPatternsAria": {
+    "message": "Patrones de marca propia"
+  },
+  "btnAddZonePropAria": {
+    "message": "Añadir alojamiento en esta zona"
+  },
+  "btnAutoCopyAria": {
+    "message": "Auto-copiar precios al cambiar fecha"
+  },
+  "btnCloseAria": {
+    "message": "Cerrar"
+  },
+  "btnContextHelpTitle": {
+    "message": "Abrir ayuda contextual en el Centro de Ayuda"
+  },
+  "btnCopyPreviewAria": {
+    "message": "Vista previa de columna antes de copiar"
+  },
+  "btnCopyPricesAria": {
+    "message": "Copiar precios recomendados en columna"
+  },
+  "btnCopyPricesDay2Aria": {
+    "message": "Copiar precios del segundo día (2N)"
+  },
+  "btnCopyPricesDay2Title": {
+    "message": "Copia los precios del segundo día de la estancia de 2 noches"
+  },
+  "btnDevInfoAria": {
+    "message": "Dev y Diagnóstico"
+  },
+  "btnEqualizeAria": {
+    "message": "Igualar fechas de las pestañas"
+  },
+  "btnExcessPaxCloseAria": {
+    "message": "Cerrar pestaña excedente"
+  },
+  "btnExcessPaxKeepAria": {
+    "message": "Conservar pestaña excedente"
+  },
+  "btnGoTodayAria": {
+    "message": "Ir a fecha de hoy"
+  },
+  "btnGoToPropsAria": {
+    "message": "Gestionar alojamientos propios"
+  },
+  "btnGuideAria": {
+    "message": "Abrir ayuda interactiva"
+  },
+  "btnHeaderRedoAria": {
+    "message": "Rehacer acción"
+  },
+  "btnHeaderUndoAria": {
+    "message": "Deshacer última acción"
+  },
+  "btnLoadDerivedAria": {
+    "message": "Cargar manualmente pestañas omitidas por regla"
+  },
+  "btnLogDownloadShort": {
+    "message": "💾 .LOG"
+  },
+  "btnMaxPaxUpgradeAria": {
+    "message": "Actualizar capacidad máxima"
+  },
+  "btnMergeDupGroupsAria": {
+    "message": "Fusionar grupos duplicados"
+  },
+  "btnOccCloseDupAria": {
+    "message": "Cerrar pestañas duplicadas"
+  },
+  "btnOccCompleteAria": {
+    "message": "Completar escalones faltantes"
+  },
+  "btnOccConvertAria": {
+    "message": "Ajustar pestañas duplicadas"
+  },
+  "btnOccReorderAria": {
+    "message": "Reordenar escalera de ocupación"
+  },
+  "btnPowerAria": {
+    "message": "Encender o apagar Precios Radar Pro"
+  },
+  "btnQuickTaggingAria": {
+    "message": "Alternar modo marcado 1-clic"
+  },
+  "btnRefreshGroupAria": {
+    "message": "Refrescar pestañas del grupo"
+  },
+  "btnReloadPendingAria": {
+    "message": "Recargar pestañas pendientes"
+  },
+  "btnReloadPendingTitle": {
+    "message": "Recarga las pestañas del grupo que aún están cargando o sin datos de Booking.com"
+  },
+  "btnThemeAutoAria": {
+    "message": "Tema automático del sistema"
+  },
+  "btnThemeDarkAria": {
+    "message": "Tema oscuro"
+  },
+  "btnUnifyAria": {
+    "message": "Unificar destino del grupo"
+  },
+  "btnWakeGroupAria": {
+    "message": "Despertar pestañas suspendidas"
+  },
+  "clV0711Badge": {
+    "message": "v1.0.0 Estable — Lanzamiento Oficial (Estadísticas Pro, Centro de Ayuda y Seguridad Zero-Legacy)"
+  },
+  "clV0711Item1": {
+    "message": "Tope estricto 2N ≤ 1N por noche, Guardia #2/#3 blindada (sin adelantar al #1), Ignorar Pax / 🎯 Solo Xp, paso de cascada (-1/-2/-5) y paridad/propagación de filtros."
+  },
+  "clV0711Item2": {
+    "message": "Alertas proactivas de posibles propios por marca, selector visual «🎯 Elegir en Booking», avisos de precios listos/copiados en HUD o escritorio y Estadísticas Pro (CSV)."
+  },
+  "clV0711Item3": {
+    "message": "Centro de Ayuda ES/EN, 12 perfiles rápidos (WCAG 2.1 AA), cifrado AES-256-GCM sin legado, licencia GPLv3, resiliencia de sesión MV3 y seguridad IPC fail-closed."
+  },
+  "colorBlue": {
+    "message": "Azul"
+  },
+  "colorCian": {
+    "message": "Cian"
+  },
+  "colorEmerald": {
+    "message": "Esmeralda"
+  },
+  "colorFuchsia": {
+    "message": "Fucsia"
+  },
+  "colorOrange": {
+    "message": "Naranja"
+  },
+  "colorRed": {
+    "message": "Rojo"
+  },
+  "colorViolet": {
+    "message": "Violeta"
+  },
+  "colorYellow": {
+    "message": "Amarillo"
+  },
+  "copyPreviewBoxAria": {
+    "message": "Vista previa de columna de precios"
+  },
+  "copyPricesPropAria": {
+    "message": "Alojamiento propio a copiar"
+  },
+  "decimalSepUpdatedOk": {
+    "message": "🔢 Separador decimal actualizado ({sep})."
+  },
+  "decSepAria": {
+    "message": "Separador decimal"
+  },
+  "decSepAuto": {
+    "message": "🌐 Auto (según idioma: ES coma / EN punto)"
+  },
+  "decSepComma": {
+    "message": "Coma (,) — 123,50"
+  },
+  "decSepDot": {
+    "message": "Punto (.) — 123.50"
+  },
+  "densitySelectorAria": {
+    "message": "Densidad de interfaz"
+  },
+  "domCalendarAria": {
+    "message": "Selector de fechas"
+  },
+  "errStorageQuotaExceeded": {
+    "message": "El almacenamiento local superó el límite disponible. Limpia los registros o reduce grupos guardados."
+  },
+  "errVaultSync": {
+    "message": "❌ Error al sincronizar bóveda: {error}"
+  },
+  "globalKwAria": {
+    "message": "Palabra clave global"
+  },
+  "guideGlossLabel": {
+    "message": "Glosario (clic para definir):"
+  },
+  "guideLangAria": {
+    "message": "Idioma"
+  },
+  "holidayRegionAria": {
+    "message": "Región de festivos del calendario"
+  },
+  "kwColorAria": {
+    "message": "Color de palabra clave"
+  },
+  "langSelectorAria": {
+    "message": "Selector de idioma"
+  },
+  "lblColorPrefix": {
+    "message": "Color"
+  },
+  "lblDecimalSep": {
+    "message": "🔢 Separador decimal (precios y Excel)"
+  },
+  "lblInlineMaxPax": {
+    "message": "Máx:"
+  },
+  "lblInlinePax2": {
+    "message": "Pax 2:"
+  },
+  "logAnonHeaderNote": {
+    "message": "# Nombres de zonas, alojamientos y archivos han sido sustituidos por tokens genéricos."
+  },
+  "logAnonHeaderTitle": {
+    "message": "# Precios Radar Pro {version} — Bitácora Anonimizada ({date})"
+  },
+  "logEmptyFallback": {
+    "message": "Sin registros."
+  },
+  "logEmptyFilter": {
+    "message": "Sin registros para este filtro."
+  },
+  "logRawHeaderMeta": {
+    "message": "# Exportado: {date} | Filtro: {category} | Eventos: {count}"
+  },
+  "logRawHeaderTitle": {
+    "message": "# Precios Radar Pro {version} - Bitácora de Auditoría y Rendimiento"
+  },
+  "maxPaxAria": {
+    "message": "Capacidad máxima de Pax"
+  },
+  "maxPaxOptTitle": {
+    "message": "Pax máx. (opcional)"
+  },
+  "mgrBaseCurrencyAria": {
+    "message": "Divisa base de análisis"
+  },
+  "mgrBtnDeleteSelAria": {
+    "message": "Eliminar grupos seleccionados"
+  },
+  "mgrBtnExportSelAria": {
+    "message": "Exportar grupos seleccionados"
+  },
+  "mgrBtnRedo": {
+    "message": "↪️ Rehacer ({count})"
+  },
+  "mgrBtnRedoEmpty": {
+    "message": "↪️ Rehacer"
+  },
+  "mgrBtnRedoEmptyTitle": {
+    "message": "Sin cambios deshechos para rehacer"
+  },
+  "mgrBtnRedoTitle": {
+    "message": "Rehacer: {reason}"
+  },
+  "mgrBtnRestoreSelAria": {
+    "message": "Restaurar grupos seleccionados"
+  },
+  "mgrCatalogDeleteBtnAria": {
+    "message": "Eliminar alojamiento {name}"
+  },
+  "mgrCatalogDeleteBtnTitle": {
+    "message": "Eliminar alojamiento del catálogo"
+  },
+  "mgrCatalogZoneFilterAria": {
+    "message": "Filtrar catálogo por zona"
+  },
+  "mgrCompleteLadderBtnTitle": {
+    "message": "Crear en modo 0 RAM los escalones faltantes ({missing})"
+  },
+  "mgrCustomMarginsAria": {
+    "message": "Márgenes por Pax o rango"
+  },
+  "mgrDeleteGroupTitle": {
+    "message": "Eliminar grupo de la bóveda"
+  },
+  "mgrDupClusterMeta": {
+    "message": "{counts} → {unique}p únicas · {redundant} repetida(s)"
+  },
+  "mgrEditColorAria": {
+    "message": "Color del grupo"
+  },
+  "mgrEditGroupTitle": {
+    "message": "Editar nombre, destino o color del grupo en la bóveda"
+  },
+  "mgrErrInvalidGroupName": {
+    "message": "⚠️ Ingresa un nombre válido para el grupo."
+  },
+  "mgrErrSaveChanges": {
+    "message": "No se pudo guardar el cambio."
+  },
+  "mgrHexInputAria": {
+    "message": "Color HEX personalizado"
+  },
+  "mgrKwColorAria": {
+    "message": "Color de palabra clave"
+  },
+  "mgrKwDeleteAria": {
+    "message": "Eliminar palabra clave {phrase}"
+  },
+  "mgrKwDeleteTitle": {
+    "message": "Eliminar \"{phrase}\""
+  },
+  "mgrKwRotateAria": {
+    "message": "Rotar color de"
+  },
+  "mgrKwRotateTitle": {
+    "message": "Clic para rotar color de resaltado"
+  },
+  "mgrLadderCompleteTitle": {
+    "message": "Escalera completa de ocupación ({values} adultos)"
+  },
+  "mgrLadderMissingTitle": {
+    "message": "Faltan escalones intermedios de huéspedes: {missing} adultos"
+  },
+  "mgrLogFilterAria": {
+    "message": "Filtrar eventos de bitácora"
+  },
+  "mgrMarginMode2NAria": {
+    "message": "Multiplicador de resta en 2 noches"
+  },
+  "mgrOpenGroupTitle": {
+    "message": "Abrir y desplegar este grupo en Firefox"
+  },
+  "mgrOsTablistAria": {
+    "message": "Sistema operativo"
+  },
+  "mgrOwnPillHasTitle": {
+    "message": "Ver los {count} alojamiento(s) propio(s) registrados en \"{title}\""
+  },
+  "mgrOwnPillZeroTitle": {
+    "message": "Sin alojamientos propios registrados en \"{title}\". Clic para añadir en el catálogo."
+  },
+  "mgrPatternColorAria": {
+    "message": "Color de sugerencia de marca propia"
+  },
+  "mgrQuotaTitleDanger": {
+    "message": "Almacenamiento local casi lleno (>90%). Exporta .JSON y limpia grupos antiguos o la bitácora."
+  },
+  "mgrQuotaTitleOk": {
+    "message": "Uso actual de storage.local: {kb} KB ({pct}% de 5 MB)."
+  },
+  "mgrQuotaTitleWarn": {
+    "message": "Almacenamiento local por encima del 75% de la cuota (~5 MB)."
+  },
+  "mgrRefCompColorAria": {
+    "message": "Color del competidor de referencia"
+  },
+  "mgrSelectGroupAria": {
+    "message": "Seleccionar grupo {title}"
+  },
+  "mgrSelectGroupTitle": {
+    "message": "Seleccionar grupo \"{title}\""
+  },
+  "mgrTablistAria": {
+    "message": "Secciones del Gestor"
+  },
+  "mgrUnifyingShort": {
+    "message": "⏳ Unificando..."
+  },
+  "mgrUnifyZoneBtnTitle": {
+    "message": "Corregir pestañas desviadas al destino mayoritario \"{dest}\""
+  },
+  "mgrVaultFiltersAria": {
+    "message": "Filtros de bóveda"
+  },
+  "mgrZoneMismatchBadgeTitle": {
+    "message": "Destino mayoritario: {dest} ({count} pestañas). Detectadas {mismatched} pestaña(s) en otro destino."
+  },
+  "obCurrencyAria": {
+    "message": "Divisa base"
+  },
+  "obDotsAria": {
+    "message": "Pasos de inicio rápido"
+  },
+  "optDecimalAuto": {
+    "message": "🌐 Auto (ES coma / EN punto)"
+  },
+  "optDecimalComma": {
+    "message": "Coma (,) — 123,50"
+  },
+  "optDecimalDot": {
+    "message": "Punto (.) — 123.50"
+  },
+  "patternColorAria": {
+    "message": "Color de sugerencia de marca"
+  },
+  "pax2RateAria": {
+    "message": "Tarifa mínima Pax 2"
+  },
+  "pax2RateTitle": {
+    "message": "Pax 2 (/n)"
+  },
+  "phMaxShort": {
+    "message": "Máx"
+  },
+  "popupMainTablistAria": {
+    "message": "Secciones de Precios Radar Pro"
+  },
+  "popupZoneMarginAria": {
+    "message": "Margen por noche"
+  },
+  "popupZoneRuleEditAria": {
+    "message": "Editar regla global de zona"
+  },
+  "popupZoneRuleMaxPaxTag": {
+    "message": " | 👥 Pax máx.: {caps}"
+  },
+  "popupZoneRuleResetAria": {
+    "message": "Restablecer regla estándar"
+  },
+  "popupZoneRuleSaveAria": {
+    "message": "Guardar regla de zona"
+  },
+  "powerOffPanelAria": {
+    "message": "Modo descanso"
+  },
+  "propHighlightColorAria": {
+    "message": "Color de resaltado"
+  },
+  "propNameAria": {
+    "message": "Nombre del alojamiento en Booking.com"
+  },
+  "refCompColorAria": {
+    "message": "Color de competidor de referencia"
+  },
+  "rulePresetsAria": {
+    "message": "Perfiles rápidos de regla"
+  },
+  "seasonSelectAria": {
+    "message": "Temporada y animación de barra"
+  },
+  "unknownError": {
+    "message": "Desconocido"
+  },
+  "updateBannerV0711Item1": {
+    "message": "Guardia #2/#3 (sin adelantar al #1), Ignorar Pax / 🎯 Solo Xp, paso de cascada (-1, -2, -5) y barra de carga continua."
+  },
+  "updateBannerV0711Item2": {
+    "message": "Estadísticas en 3 categorías (Búsquedas / Config. / Descanso) con fecha exacta, zona y duración media/mín/máx, copiado 0-RAM y banner festivo estático."
+  },
+  "updateBannerV0711Item3": {
+    "message": "Centro de Ayuda, 12 perfiles rápidos Oscura/Clara WCAG AA, cifrado estricto sin legado, licencia GPLv3 y seguridad IPC endurecida."
+  },
+  "calQuickApply1N": {
+    "message": "⚡ 1N ({d1})"
+  },
+  "calQuickApply2N": {
+    "message": "⚡ 2N ({d1}→{d2})"
+  },
+  "stCheckDomTitle": {
+    "message": "Lectura de precios en Booking.com"
+  },
+  "stCheckDomIdle": {
+    "message": "No hay búsquedas abiertas ahora (abre una pestaña de Booking.com para comprobar los precios)."
+  },
+  "stCheckDomWarnZeroPrice": {
+    "message": "{bad}/{total} pestaña(s) muestran alojamientos pero no precios — recarga la pestaña."
+  },
+  "stCheckDomWarnMissing": {
+    "message": "{missing}/{total} pestaña(s) sin lectura reciente — comprueba el permiso o recarga Booking.com."
+  },
+  "stCheckDomOk": {
+    "message": "{ok}/{total} pestañas abiertas leídas correctamente ({priced} alojamientos con precio)."
+  },
+  "guideFontScaleAria": {
+    "message": "Tamaño de lectura"
+  },
+  "guideFontSmTitle": {
+    "message": "Texto compacto"
+  },
+  "guideFontMdTitle": {
+    "message": "Texto normal"
+  },
+  "guideFontLgTitle": {
+    "message": "Texto grande"
+  },
+  "guideCopyLinkTitle": {
+    "message": "Copiar enlace directo a esta sección"
+  },
+  "guideCopySyntaxLbl": {
+    "message": "Copiar sintaxis rápida:"
+  },
+  "guideCopiedShort": {
+    "message": "✓ Copiado"
+  },
+  "mgrCatalogKpiAria": {
+    "message": "Resumen de catálogo"
+  },
+  "mgrCatalogPrefsSummaryLbl": {
+    "message": "🎨 Divisa, decimales y color de referencia"
+  },
+  "mgrBtnNewCatalogItem": {
+    "message": "➕ Nuevo alojamiento"
+  },
+  "mgrBtnHideCatalogForm": {
+    "message": "✕ Ocultar formulario"
+  },
+  "mgrKpiCatTotal": {
+    "message": "🏠 {count} alojamientos"
+  },
+  "mgrKpiCatZones": {
+    "message": "📍 {count} zonas"
+  },
+  "mgrKpiCatCustom": {
+    "message": "🎯 {count} con regla propia"
+  },
+  "mgrDropWrongFile": {
+    "message": "❌ Formato no compatible: «{name}»."
+  },
+  "gameSoundTitle": {
+    "message": "Activar o silenciar sonidos del minijuego"
+  },
+  "gameNewRecordLbl": {
+    "message": "Nuevo récord"
+  },
+  "powerWakingTitle": {
+    "message": "Encendiendo Precios Radar Pro…"
+  },
+  "powerWakingDesc": {
+    "message": "Abriendo Booking.com en tu laptop… (clic en la escena para continuar ya)"
+  },
+  "errGenericAction": {
+    "message": "No se pudo completar la acción. Inténtalo de nuevo."
+  },
+  "errFriendlyQuota": {
+    "message": "El espacio de almacenamiento local está lleno. Elimina copias antiguas e inténtalo de nuevo."
+  },
+  "errFriendlyPerm": {
+    "message": "Falta un permiso del navegador para completar esta acción. Revísalo en Dev & Info o Auditoría."
+  },
+  "errFriendlyFile": {
+    "message": "El archivo no es válido o está incompleto. Exporta una copia nueva e inténtalo de nuevo."
+  },
+  "errFriendlyPass": {
+    "message": "La contraseña no coincide o el archivo cifrado está dañado."
+  },
+  "errFriendlyCrypto": {
+    "message": "El cifrado del navegador no está disponible en esta ventana."
+  },
+  "errCopyClipboard": {
+    "message": "❌ No se pudo copiar al portapapeles. Comprueba el permiso en Dev & Info."
+  },
+  "errUndoRestore": {
+    "message": "No se pudo deshacer el cambio."
+  },
+  "errRedoRestore": {
+    "message": "No se pudo rehacer el cambio."
+  },
+  "errInvalidGroup": {
+    "message": "Grupo no válido."
+  },
+  "errInvalidParams": {
+    "message": "Parámetros no válidos."
+  },
+  "errInvalidCompItem": {
+    "message": "Datos del competidor no válidos."
+  },
+  "errExportJsonShort": {
+    "message": "No se pudo exportar la copia de seguridad."
+  },
+  "mgrErrLz4ReadFriendly": {
+    "message": "❌ No se pudo leer {file}. Recuerda copiar primero recovery.jsonlz4 al Escritorio si Firefox lo está usando."
+  },
+  "mgrErrJsonReadFriendly": {
+    "message": "No se pudo leer el archivo .JSON. Verifica que sea una copia válida."
+  },
+  "diffCatOnlyErrFriendly": {
+    "message": "No se pudo importar el catálogo."
+  },
+  "mgrErrSaveVaultExcFriendly": {
+    "message": "No se pudo guardar los grupos en tus grupos guardados."
+  },
+  "mgrErrDuringRestoreShort": {
+    "message": "No se pudo completar la restauración seleccionada."
+  },
+  "bgDiffRestoreErrFriendly": {
+    "message": "No se pudieron restaurar los grupos. Inténtalo de nuevo."
+  },
+  "bgUnifyProgress": {
+    "message": "Unificando destino..."
+  },
+  "bgWakingProgress": {
+    "message": "Despertando pestañas progresivamente..."
+  },
+  "bgEqualizeProgress": {
+    "message": "Igualando pestañas desfasadas..."
+  },
+  "popupFooterUnaffiliated": {
+    "message": "No afiliada a Booking.com"
+  },
+  "calPrevMonthAria": {
+    "message": "Mes anterior"
+  },
+  "calNextMonthAria": {
+    "message": "Mes siguiente"
+  },
+  "mgrPassErrNumeric": {
+    "message": "⚠️ Por seguridad, no uses solo números; combina letras y números."
+  },
+  "confirmExcessPaxTitle": {
+    "message": "🗑️ Cerrar pestañas de {adults} huéspedes"
+  },
+  "confirmExcessPaxDesc": {
+    "message": "Se cerrarán las pestañas abiertas de {adults} huéspedes en «{zone}». Esta acción cierra pestañas de Firefox y no se puede deshacer."
+  },
+  "undoReasonCaptureSync": {
+    "message": "Captura con sincronización de cierres"
+  },
+  "undoReasonSmartDiff": {
+    "message": "Restauración o importación desde copia"
+  },
+  "undoReasonSetRefRank": {
+    "message": "Fijar referencia #{rank} en {adults}p ({zone})"
+  },
+  "undoReasonUnignoreComp": {
+    "message": "Dejar de ignorar «{name}»"
+  },
+  "undoReasonIgnoreComp": {
+    "message": "Ignorar competidor «{name}» ({zone})"
+  },
+  "undoReasonDeleteGroup": {
+    "message": "Eliminar grupo «{title}»"
+  },
+  "undoReasonDeleteSelGroups": {
+    "message": "Eliminar {count} grupo(s) seleccionado(s)"
+  },
+  "undoReasonDeleteAllVault": {
+    "message": "Eliminar toda la bóveda ({count} grupos)"
+  },
+  "undoReasonExtractLz4": {
+    "message": "Extracción Firefox ({file})"
+  },
+  "undoReasonEditZoneRule": {
+    "message": "Editar regla de zona «{zone}»"
+  },
+  "undoReasonResetZoneRule": {
+    "message": "Restablecer regla de zona «{zone}»"
+  },
+  "undoReasonDeleteZoneRule": {
+    "message": "Eliminar regla de zona «{zone}»"
+  },
+  "undoReasonApplyZoneRule": {
+    "message": "Aplicar regla a zona «{zone}»"
+  },
+  "undoReasonDeleteProp": {
+    "message": "Eliminar alojamiento «{name}»"
+  },
+  "csDomBreakageWarnTitle": {
+    "message": "⚠️ Booking.com cambió su diseño o no muestra precios"
+  },
+  "csDomBreakageWarnDesc": {
+    "message": "Vemos {cards} alojamientos en pantalla, pero 0 precios legibles. Es posible que Booking esté cargando, tenga un bloqueo o haya cambiado su diseño (no necesariamente están agotados). Recarga la pestaña o abre el diagnóstico."
+  },
+  "csDomBreakageReloadBtn": {
+    "message": "🔄 Recargar pestaña"
+  },
+  "csCascadeBotCooldownMsg": {
+    "message": "🛡️ Pausa de protección anti-bloqueo ({sec}s): Booking devolvió error temporal; enfriando antes de seguir ({done}/{total})."
+  },
+  "popupBackupReminderTitle": {
+    "message": "💾 Hace {days} días desde tu última copia de seguridad .JSON"
+  },
+  "popupBackupReminderNeverTitle": {
+    "message": "💾 Aún no has exportado una copia de seguridad .JSON de tus grupos"
+  },
+  "popupBackupReminderExport": {
+    "message": "Exportar ahora"
+  },
+  "popupBackupReminderSnooze": {
+    "message": "Recordar en 3 días"
+  },
+  "popupBackupReminderDisable": {
+    "message": "No recordar"
+  },
+  "mgrBackupReminderEnableLbl": {
+    "message": "🔔 Recordatorio de copia de seguridad cada 14 días"
+  },
+  "errForbiddenScope": {
+    "message": "Esta pestaña no coincide con el grupo o zona indicada."
+  },
+  "errIgnoredLimit": {
+    "message": "Has alcanzado el límite de {max} competidores ignorados."
+  },
+  "errInvalidMaxPax": {
+    "message": "La capacidad máxima indicada no es válida."
+  },
+  "errPropNotFound": {
+    "message": "No se encontró ese alojamiento en tu catálogo."
+  },
+  "errReduceMaxPaxManual": {
+    "message": "Para bajar la capacidad máxima, edita el alojamiento desde el Catálogo."
+  },
+  "lblToggleSmoothFlatComp": {
+    "message": "🛡️ Suavizar tarifa plana multi-Pax (-1)"
+  },
+  "copyPreviewFlatCompBadge": {
+    "message": "🛡️ Tarifa plana: {name} · {price} ({range})"
+  },
+  "copyPreviewFlatToggleOn": {
+    "message": "🛡️ Suavizar -1: ON"
+  },
+  "copyPreviewFlatToggleOff": {
+    "message": "Suavizar -1: OFF"
+  },
+  "copyPreviewFlatToggleTitle": {
+    "message": "Aplica margen -1 cuando un mismo competidor mantiene el mismo precio en varios escalones Pax"
+  },
+  "hudFlatCompSmoothedNote": {
+    "message": "🛡️ Ajuste de seguridad: «{name}» mantiene el mismo precio ({price}) entre {range}. Se ajustó a -1 para evitar bajadas excesivas."
+  },
+  "phInlinePropName": {
+    "message": "Nombre del alojamiento"
+  },
+  "errPropNameEmpty": {
+    "message": "⚠️ El nombre no puede estar vacío."
+  },
+  "errPropNameDuplicate": {
+    "message": "⚠️ Ya existe otro alojamiento con ese nombre en esta zona."
+  },
+  "undoReasonEditProp": {
+    "message": "Editar alojamiento «{name}»"
+  },
+  "copyPreviewCapModeAuto": {
+    "message": "🛡️ Tope 1N: Auto"
+  },
+  "copyPreviewCapModeStrict": {
+    "message": "🔒 Tope 1N: Estricto"
+  },
+  "copyPreviewCapModeOff": {
+    "message": "Tope 1N: OFF"
+  },
+  "copyPreviewCapAutoBadge": {
+    "message": "🔒 Ajustado a 1N: {sum1n} vs 2N {raw2n}"
+  },
+  "copyPreviewCapAnomalyBadge": {
+    "message": "⚠️ 2N {raw2n} (+{pct}%) vs 1N {sum1n}"
+  },
+  "copyPreviewCapAnomalyNote": {
+    "message": "⚠️ 2N supera +{pct}% a 1N: recorte omitido por posible anomalía en 1N. Pulsa «Estricto» si quieres forzar el tope."
+  },
+  "copyPreviewCapOffWarnNote": {
+    "message": "⚠️ Tope 1N desactivado: la tarifa 2N supera a la referencia 1N en caché."
+  },
+  "hudCapAutoTag": {
+    "message": "🔒 Ajustado a 1N ({sum1n} vs 2N {raw2n})"
+  },
+  "hudCapAnomalyTag": {
+    "message": "⚠️ 2N ({raw2n}) +{pct}% vs 1N ({sum1n})"
+  },
+  "hudCapAnomalyNote": {
+    "message": "⚠️ 2N supera +{pct}% a 1N — revisa o activa Tope estricto en 👁️ Ver."
+  },
+  "hudCapOffWarnNote": {
+    "message": "⚠️ Tope 1N desactivado: la tarifa 2N supera a la referencia 1N."
+  },
+  "copyPreviewNoCompGapNote": {
+    "message": "ℹ️ Sin competencia en {range} — tarifa derivada sin hundir escalones inferiores."
+  },
+  "hudNoCompGapNote": {
+    "message": "ℹ️ Sin comp. en {range} — derivado desde mercado activo"
+  },
+  "copyPreviewRowFlatSmoothedTitle": {
+    "message": "Margen suavizado a -1 por competidor con tarifa plana en varios Pax"
+  },
+  "popupCopyFlatCompTag": {
+    "message": "🛡️ Tarifa plana (-1)"
+  },
+  "zoneRuleExcWarn": {
+    "message": "⚠️ {count} alojamiento(s) tienen regla propia e ignoran esta regla de zona."
+  },
+  "zoneRuleClearExcLbl": {
+    "message": "Aplicar también a esos {count} alojamientos (quitar excepciones)"
+  },
+  "popupZoneRuleSavedClearedExcMsg": {
+    "message": "🎯 Regla global de \"{zone}\" aplicada a toda la zona ({count} excepciones unificadas)."
+  },
+  "popupZoneRuleSavedWithExcWarnMsg": {
+    "message": "🎯 Regla de \"{zone}\" guardada · ⚠️ {count} alojamiento(s) mantienen su regla propia y no aplicaron este cambio."
+  },
+  "mgrZoneRuleSavedClearedExcOk": {
+    "message": "🎯 Regla general de \"{zone}\" guardada y aplicada a toda la zona ({count} excepciones unificadas)."
+  },
+  "mgrZoneRuleSavedWithExcWarnOk": {
+    "message": "🎯 Regla general de \"{zone}\" guardada · ⚠️ {count} alojamiento(s) mantienen su regla propia."
+  },
+  "calScanStatusBoth": {
+    "message": "Escaneado hoy (24h): 1N + 2N (Eclipse)"
+  },
+  "calScanStatus2N": {
+    "message": "Escaneado hoy (24h): 2N (Luna)"
+  },
+  "calScanStatus1N": {
+    "message": "Escaneado hoy (24h): 1N (Sol)"
+  },
+  "calLegend1N": {
+    "message": "1N"
+  },
+  "calLegend2N": {
+    "message": "2N"
+  },
+  "calLegendBoth": {
+    "message": "1N+2N (24h)"
+  },
+  "copyPreviewRef1NFull": {
+    "message": "🛡️ Ref 1N: 2/2"
+  },
+  "copyPreviewRef1NPartial": {
+    "message": "⚠️ Ref 1N: 1/2"
+  },
+  "copyPreviewRef1NNone": {
+    "message": "⚠️ Sin Ref 1N"
+  },
+  "btnHeaderUndoMenuTitle": {
+    "message": "Ver historial de últimas 5 acciones y Rehacer"
+  },
+  "btnHeaderUndoMenuAria": {
+    "message": "Historial de deshacer"
+  },
+  "btnHeaderNotifTitle": {
+    "message": "Historial de notificaciones recientes"
+  },
+  "btnHeaderNotifAria": {
+    "message": "Historial de notificaciones"
+  },
+  "hdrUndoMenuTitle": {
+    "message": "↩️ Historial reversible (24h)"
+  },
+  "btnClearShort": {
+    "message": "🗑️ Limpiar"
+  },
+  "hdrUndoHoverHintDefault": {
+    "message": "Clic para deshacer hasta esa acción"
+  },
+  "hdrUndoMenuRedoBtn": {
+    "message": "↪ Rehacer ({count})"
+  },
+  "hdrUndoEmptyMsg": {
+    "message": "Sin acciones recientes en las últimas 24h."
+  },
+  "hdrUndoHoverCount": {
+    "message": "Deshacer {count} acción(es)"
+  },
+  "undoRestoredMultiPopupMsg": {
+    "message": "↩️ Deshechos {steps} pasos hasta: {reason}"
+  },
+  "hdrNotifMenuTitle": {
+    "message": "🔔 Notificaciones"
+  },
+  "notifFilterAll": {
+    "message": "Todas"
+  },
+  "notifFilterAlerts": {
+    "message": "Alertas"
+  },
+  "hdrNotifEmptyMsg": {
+    "message": "Sin notificaciones recientes (24h)."
+  },
+  "hdrNotifOpenLogs": {
+    "message": "📜 Bitácora completa"
+  },
+  "guideReadPctTitle": {
+    "message": "{read}/{total} secciones leídas ({pct}%) · clic para reiniciar progreso"
+  },
+  "guideReadResetConfirm": {
+    "message": "↺ ¿Reiniciar?"
+  },
+  "mgrTabStats": {
+    "message": "📊 Estadísticas"
+  },
+  "mgrStatsTitle": {
+    "message": "📊 Estadísticas de Actividad y Horas Trabajadas"
+  },
+  "mgrStatsSubtitle": {
+    "message": "Seguimiento 100 % local. Se considera inactivo tras 5 minutos sin acciones en Booking.com o el plugin."
+  },
+  "statsPeriodToday": {
+    "message": "Hoy"
+  },
+  "statsPeriod7d": {
+    "message": "7 días"
+  },
+  "statsPeriod30d": {
+    "message": "30 días"
+  },
+  "statsPeriodMonth": {
+    "message": "Este mes"
+  },
+  "statsPeriodAll": {
+    "message": "Todo"
+  },
+  "mgrBtnExportStatsCsv": {
+    "message": "📥 Exportar CSV"
+  },
+  "mgrBtnResetStats": {
+    "message": "🗑️ Reiniciar"
+  },
+  "statsKpiHoursLbl": {
+    "message": "⏱️ Tiempo activo"
+  },
+  "statsKpiSearchesLbl": {
+    "message": "🔎 Búsquedas totales"
+  },
+  "statsKpiZonesLbl": {
+    "message": "📍 Zonas buscadas"
+  },
+  "statsKpiDaysLbl": {
+    "message": "📅 Días buscados"
+  },
+  "statsKpiCopiesLbl": {
+    "message": "📋 Columnas copiadas"
+  },
+  "statsZonesTableTitle": {
+    "message": "📍 Desglose por Zona"
+  },
+  "statsColZone": {
+    "message": "Zona"
+  },
+  "statsColSearches": {
+    "message": "Búsquedas"
+  },
+  "statsColCopies": {
+    "message": "Copias"
+  },
+  "statsColDays1N": {
+    "message": "☀️ 1N"
+  },
+  "statsColDays2N": {
+    "message": "🌙 2N"
+  },
+  "statsDaysTableTitle": {
+    "message": "📆 Resumen por Día"
+  },
+  "statsColDate": {
+    "message": "Fecha"
+  },
+  "statsColActive": {
+    "message": "Tiempo"
+  },
+  "statsColZones": {
+    "message": "Zonas"
+  },
+  "statsColDays1N2N": {
+    "message": "Días (1N/2N)"
+  },
+  "statsNoZoneData": {
+    "message": "Sin actividad registrada en este periodo."
+  },
+  "statsNoDayData": {
+    "message": "Sin jornadas registradas aún."
+  },
+  "mgrStatsExportOk": {
+    "message": "📥 Reporte CSV exportado correctamente."
+  },
+  "confirmResetStatsTitle": {
+    "message": "🗑️ Reiniciar estadísticas de trabajo"
+  },
+  "confirmResetStatsDesc": {
+    "message": "Se borrarán todas las horas activas y contadores diarios/por zona acumulados hasta ahora. ¿Continuar?"
+  },
+  "mgrStatsResetOk": {
+    "message": "🧹 Estadísticas de trabajo reiniciadas."
+  },
+  "mgrStatsResetErr": {
+    "message": "❌ No se pudieron reiniciar las estadísticas de trabajo."
+  },
+  "diffBtnVaultOnlyDefault": {
+    "message": "📥 Guardar Seleccionados Solo en Bóveda Local"
+  },
+  "diffRestoredTabsCount": {
+    "message": "{count} pestañas"
+  },
+  "diffBtnRemoveTitle": {
+    "message": "Quitar este grupo de la lista de restauración"
+  },
+  "mgrRestoringSelectedBtn": {
+    "message": "⏳ Inyectando grupos seleccionados en Firefox (0 RAM)..."
+  },
+  "mgrCatalogMergeTag": {
+    "message": "Catálogo: {tag}"
+  },
+  "mgrRestoringPendingBtn": {
+    "message": "⏳ Restaurando pendientes (0 RAM)..."
+  },
+  "copyPreviewCapNightRebalanceBadge": {
+    "message": "✅ 2N {raw2n} ≤ 1N {sum1n} · Noche {night}: {capRate}"
+  },
+  "copyPreviewCapWithin1NBadge": {
+    "message": "✅ 2N {raw2n} ≤ 1N {sum1n}"
+  },
+  "hudBtnFocusPaxTab": {
+    "message": "↗️ Ver pestaña {pax}p"
+  },
+  "hudCapNightRebalanceTag": {
+    "message": "✅ 2N ({raw2n}) ≤ 1N ({sum1n}) · Noche {night} ajustada a {capRate}"
+  },
+  "hudCapWithin1NTag": {
+    "message": "✅ 2N ({raw2n}) ≤ 1N ({sum1n})"
+  },
+  "lblNearbyFallbackRadius": {
+    "message": "📍 Radio sin competencia local:"
+  },
+  "lblToggleUseOrigPrice": {
+    "message": "🏷️ Usar precio original sin dto. (tachado)"
+  },
+  "optNearbyOff": {
+    "message": "Desactivado"
+  },
+  "optOrigPriceFinal": {
+    "message": "Precio final (con dto.)"
+  },
+  "optOrigPriceOriginal": {
+    "message": "Original tachado (sin dto.)"
+  },
+  "optZoneInheritGlobal": {
+    "message": "Según ajuste global"
+  },
+  "popupRuleChipEditHint": {
+    "message": "Clic para ajustar {pax}p rápidamente"
+  },
+  "popupRuleChipPopoverAria": {
+    "message": "Ajuste rápido por capacidad"
+  },
+  "popupRuleLockedCascadeNotice": {
+    "message": "⏳ Espera a que terminen de cargar las pestañas para modificar las reglas."
+  },
+  "popupRulePresetCons": {
+    "message": "Conservadora (#2)"
+  },
+  "popupRulePresetConsTitle": {
+    "message": "Toma al 2.º competidor como referencia para proteger margen"
+  },
+  "popupRulePresetStd": {
+    "message": "Estándar (-1)"
+  },
+  "popupRulePresetStdTitle": {
+    "message": "Supera al competidor #1 por 1 en todas las capacidades"
+  },
+  "popupRulePresetTiered": {
+    "message": "Escalonada"
+  },
+  "popupRulePresetTieredTitle": {
+    "message": "Mayor descuento en grupos grandes y ajuste fino en grupos pequeños"
+  },
+  "popupRuleQuickStrategiesLbl": {
+    "message": "Estrategia:"
+  },
+  "popupRuleSavedTabsBadge": {
+    "message": "⚡ {count} pestaña(s) ahorrada(s) ({range} en cascada)"
+  },
+  "popupZoneNearbyRadiusLbl": {
+    "message": "Sin comp. local (radio)"
+  },
+  "popupZoneOrigPriceLbl": {
+    "message": "Precio base competidor"
+  },
+  "popupZoneRuleAdvSummary": {
+    "message": "⚙️ Opciones avanzadas"
+  },
+  "previewFocusPaxTabTitle": {
+    "message": "Ir a la pestaña de {pax}p en Booking.com"
+  },
+  "previewRowAnomalyBadgeTitle": {
+    "message": "Anomalía de precio detectada en este escalón"
+  },
+  "previewRowNearbyBadgeTitle": {
+    "message": "Referencia cercana fuera de zona dentro del radio configurado"
+  },
+  "previewRowExtrapolatedBadgeTitle": {
+    "message": "Sin competencia local directa: estimado desde los escalones locales inferiores"
+  },
+  "previewRowOrigPriceBadgeTitle": {
+    "message": "Calculado usando precio original sin descuento"
+  },
+  "undoReasonEnableOrigPrice": {
+    "message": "Usar precio sin descuento en «{zone}»"
+  },
+  "undoReasonDisableOrigPrice": {
+    "message": "Usar precio final con descuento en «{zone}»"
+  },
+  "lblQuickPropName": {
+    "message": "Alojamiento en Booking.com"
+  },
+  "lblQuickPropBaseRate": {
+    "message": "Base {curr}/n"
+  },
+  "lblQuickPropMaxPax": {
+    "message": "Máx. Pax"
+  },
+  "lblNavAndBlocks": {
+    "message": "Navegación y Bloques"
+  },
+  "lblNavShortcutsHint": {
+    "message": "Alt+Shift + ← → ↑ ↓"
+  },
+  "lblNavShortcutsTitle": {
+    "message": "Atajos: Alt+Shift+←/→ (±1N) · ↑/↓ (bloques 2N) · C (copiar)"
+  },
+  "sugRankGuardSuffix": {
+    "message": "🔒 #{rank} > #{prevRank}: {prevPrice}"
+  },
+  "previewRowRankGuardBadgeTitle": {
+    "message": "Precio acotado para mantener #{rank} sin adelantar al #{prevRank} ({prevPrice})"
+  },
+  "popupRuleChipIgnorePax": {
+    "message": "🚫 Ignorar {pax}p"
+  },
+  "popupRuleChipRestorePax": {
+    "message": "✅ Activar {pax}p"
+  },
+  "popupRuleChipOnlyPax": {
+    "message": "🎯 Solo {pax}p"
+  },
+  "popupRuleChipOnlyPaxTitle": {
+    "message": "Ignora el resto de escalones para buscar y copiar únicamente {pax}p"
+  },
+  "popupRuleChipRestoreAll": {
+    "message": "↺ Todos"
+  },
+  "popupRuleChipIgnoredHint": {
+    "message": "Ignorado al buscar y copiar — clic para reactivar {pax}p"
+  },
+  "popupRuleSavedTabsCombinedBadge": {
+    "message": "⚡ {count} pestaña(s) omitida(s) ({range})"
+  },
+  "copyPreviewIgnoredPaxNote": {
+    "message": "🚫 Escalones ignorados (no cargados ni copiados): {range}"
+  },
+  "bgNoPendingTabs": {
+    "message": "✅ Sin pestañas pendientes."
+  },
+  "btnRemoveKwAria": {
+    "message": "Quitar palabra clave {phrase}"
+  },
+  "btnRemoveKwTitle": {
+    "message": "Quitar \"{phrase}\""
+  },
+  "diffBtnVaultOnlySaving": {
+    "message": "⏳ Guardando en Bóveda Local..."
+  },
+  "diffCatKwCount": {
+    "message": "{count} palabra(s) clave"
+  },
+  "diffCatOwnCount": {
+    "message": "{count} propio(s)"
+  },
+  "diffJoinAnd": {
+    "message": " y "
+  },
+  "errInvalidPropData": {
+    "message": "Datos de alojamiento no válidos."
+  },
+  "errReloadPending": {
+    "message": "No se pudieron recargar las pestañas pendientes."
+  },
+  "errUnifyGeneric": {
+    "message": "No se pudo unificar el destino del grupo."
+  },
+  "mgrLblCascadeStep": {
+    "message": "Paso cascada (↓)"
+  },
+  "mgrLblMinPax2Dyn": {
+    "message": "Mín. Pax 2 ({sym}/n)"
+  },
+  "mgrZoneRuleIgnorePaxLbl": {
+    "message": "Ignorar Pax:"
+  },
+  "popupCascadeStepAria": {
+    "message": "Paso de cascada por escalón derivado"
+  },
+  "popupCascadeStepTitle": {
+    "message": "Resta aplicada en cada escalón derivado (ej. 1 → 4p=5p-1, 3p=4p-1, 2p=3p-1)"
+  },
+  "popupLblCascadeStep": {
+    "message": "Cascada (-)"
+  },
+  "popupRuleChipAutoCascadeStep": {
+    "message": "Cascada -{step}"
+  },
+  "popupRuleChipAutoCascadeStepTitle": {
+    "message": "Calcular {pax}p e inferiores automáticamente en cascada (-{step} por escalón) sin abrir sus pestañas"
+  },
+  "popupRuleChipCascadeStepOptTitle": {
+    "message": "Restar {step} en cada escalón derivado"
+  },
+  "rulePreviewCascadeTag": {
+    "message": "{range}: cascada -{step}"
+  },
+  "selfTestRunErr": {
+    "message": "Error al ejecutar el autotest."
+  },
+  "stateReadyDerivedIgnored": {
+    "message": "✅ {ready} listas (+{derived} calc. · 🚫 {ignored})"
+  },
+  "stateReadyIgnored": {
+    "message": "✅ {ready} listas (🚫 {ignored} ign.)"
+  },
+  "vaultOwnPropsCountTitle": {
+    "message": "{count} alojamiento(s) propio(s) registrado(s) en \"{zone}\""
+  },
+  "stateReadySingle": {
+    "message": "✅ 1 lista"
+  },
+  "copyPricesStatusOkSingle": {
+    "message": "📋 {count} precio ({range}{unit}) copiado en columna para Excel/Calc."
+  },
+  "copyPricesStatusOkDaySingle": {
+    "message": "📋 {count} precio de {day} ({range}) copiado para Excel/Calc."
+  },
+  "hudCopyOkWrittenTitleSingle": {
+    "message": "✅ {date} · {count} precio copiado"
+  },
+  "hudAutoCopyReadyTitleSingle": {
+    "message": "✅ {date} · {count} precio listo para pegar"
+  },
+  "mgrZoneRuleDeletedClearedExcOk": {
+    "message": "🗑️ Regla general de «{zone}» eliminada y excepciones unificadas ({count} alojamientos)."
+  },
+  "mgrZoneRuleDeletedWithExcWarnOk": {
+    "message": "🗑️ Regla general de «{zone}» eliminada · ⚠️ {count} alojamiento(s) mantienen su regla propia."
+  },
+  "hudBtnFix2NPrev": {
+    "message": "↩️ Retroceder en 2N"
+  },
+  "btnCopyPricesDay2Label": {
+    "message": "📋 Día 2"
+  },
+  "sleepGameCanvasAria": {
+    "message": "Minijuego relajante interactivo"
+  },
+  "undoReasonRemoveProp": {
+    "message": "Quitar alojamiento «{name}» ({zone})"
+  },
+  "bgCascadeCancelledShort": {
+    "message": "⏹ Operación detenida"
+  },
+  "stayDurationAria": {
+    "message": "Duración de estancia"
+  },
+  "statsPeriodGroupAria": {
+    "message": "Rango de estadísticas"
+  },
+  "statsLblSpecificDate": {
+    "message": "📅 Fecha exacta:"
+  },
+  "statsSpecificDateAria": {
+    "message": "Filtrar estadísticas por una fecha exacta"
+  },
+  "statsBtnYesterday": {
+    "message": "Ayer"
+  },
+  "statsClearDateAria": {
+    "message": "Quitar filtro de fecha exacta"
+  },
+  "statsLblZoneFilter": {
+    "message": "📍 Zona:"
+  },
+  "statsAllZonesOpt": {
+    "message": "Todas las zonas"
+  },
+  "statsAllZonesOptCount": {
+    "message": "Todas las zonas ({count})"
+  },
+  "statsZoneSearchPh": {
+    "message": "Buscar zona..."
+  },
+  "statsBtnClearFilters": {
+    "message": "✖ Limpiar filtros"
+  },
+  "statsKpiZoneShareSub": {
+    "message": "{pct}% del tiempo del rango"
+  },
+  "statsKpiAvgDurLbl": {
+    "message": "Carga media / cascada"
+  },
+  "statsColZoneTime": {
+    "message": "⏱️ Tiempo"
+  },
+  "statsColAvgDur": {
+    "message": "⚡ Media"
+  },
+  "statsColMinMax": {
+    "message": "Mín / Máx"
+  },
+  "statsZoneClickClear": {
+    "message": "Clic para mostrar todas las zonas"
+  },
+  "statsZoneClickFilter": {
+    "message": "Clic para filtrar por esta zona"
+  },
+  "statsDateClickClear": {
+    "message": "Clic para volver al periodo"
+  },
+  "statsDateClickFilter": {
+    "message": "Clic para ver solo este día"
+  },
+  "guideWizDoneAria": {
+    "message": "Marcar este paso como completado"
+  },
+  "guideSidebarSearchHint": {
+    "message": "Sin tarjetas inferiores, pero encontrado en: {areas}."
+  },
+  "statsKpiHoursBreakdown": {
+    "message": "🔍 {search} · ⚙️ {config}"
+  },
+  "statsKpiRestLbl": {
+    "message": "🎮 Descanso / Juegos"
+  },
+  "statsKpiRestGamesSub": {
+    "message": "{count} partida(s)"
+  },
+  "statsColRest": {
+    "message": "🎮 Desc."
+  },
+  "presetBaseGroupAria": {
+    "message": "Base de color para perfiles"
+  },
+  "presetBaseDark": {
+    "message": "🌙 Oscura"
+  },
+  "presetBaseLight": {
+    "message": "☀️ Clara"
+  },
+  "obPermsBoxAria": {
+    "message": "Permisos recomendados del navegador"
+  },
+  "obBtnGrantHost": {
+    "message": "✨ Conceder"
+  },
+  "obBtnGrantClip": {
+    "message": "📋 Conceder"
+  },
+  "obPermGrantedBadge": {
+    "message": "✅ Activo"
+  },
+  "filterMismatchMissing": {
+    "message": "falta «{filter}»"
+  },
+  "filterMismatchExtra": {
+    "message": "extra «{filter}»"
+  },
+  "filterMismatchOrder": {
+    "message": "orden «{order}»"
+  },
+  "opLockFilterSync": {
+    "message": "Sincronizar filtros de grupo"
+  },
+  "filterSyncSavedOnly": {
+    "message": "✅ Filtros guardados (0 recargas en vivo; {deferred} dormida(s)/derivada(s) los heredarán)."
+  },
+  "filterSyncAlreadyOk": {
+    "message": "✅ Todas las pestañas competitivas ya tienen los mismos filtros."
+  },
+  "bgFilterSyncProgress": {
+    "message": "Aplicando filtros a {count} pestaña(s)..."
+  },
+  "filterSyncDoneMsg": {
+    "message": "✅ Filtros aplicados a {updated}/{total} pestaña(s) activas."
+  },
+  "hudPricesReadyTitle": {
+    "message": "✅ Precios listos · {zone}"
+  },
+  "hudPricesReadyLead": {
+    "message": "líder {lead}"
+  },
+  "hudPricesReadyShortcut": {
+    "message": "Pulsa Alt+Shift+C para copiar"
+  },
+  "hudFilterParityShortWarn": {
+    "message": "⚠️ {count} pestaña(s) con filtros/orden distintos"
+  },
+  "hudSuggestedOwnShortWarn": {
+    "message": "💡 Posible propio detectado: {name}"
+  },
+  "hudSuggestedOwnTitle": {
+    "message": "🏠 Posible propio detectado: {name}"
+  },
+  "hudSuggestedOwnDetail": {
+    "message": "{pax}p{rank}{price} · Patrón «{pattern}» — marca como propio para no distorsionar referencias."
+  },
+  "errKwTooShort": {
+    "message": "La frase debe tener al menos 2 caracteres."
+  },
+  "errKwInvalid": {
+    "message": "Palabra clave no válida."
+  },
+  "btnEqualizeFilters": {
+    "message": "🧩 Igualar filtros"
+  },
+  "btnEqualizeFiltersAria": {
+    "message": "Igualar filtros al grupo"
+  },
+  "btnEqualizeFiltersTitle": {
+    "message": "Igualar filtros y orden al de la primera pestaña del grupo"
+  },
+  "btnMarkSuggestedOwn": {
+    "message": "✅ Marcar propio"
+  },
+  "btnMarkSuggestedOwnAria": {
+    "message": "Marcar alojamiento sugerido como propio"
+  },
+  "lblToggleNotifyReady": {
+    "message": "🔔 Avisar cuando precios estén listos"
+  },
+  "lblToggleNotifyCopy": {
+    "message": "📋 Avisar al copiar precios"
+  },
+  "lblToggleDesktopNotif": {
+    "message": "🖥️ Notificación de escritorio (OS)"
+  },
+  "lblToggleNotifySound": {
+    "message": "🔊 Sonido suave al notificar"
+  },
+  "lblToggleFilterPrompt": {
+    "message": "🧩 Preguntar al cambiar filtro en Booking"
+  },
+  "lblToggleSugOwnAlerts": {
+    "message": "🏠 Notificar posibles propios"
+  },
+  "btnKwPickerOff": {
+    "message": "🎯 Elegir en Booking: OFF"
+  },
+  "btnKwPickerOn": {
+    "message": "🎯 Elegir en Booking: ON"
+  },
+  "btnKwPickerTitle": {
+    "message": "Haz clic o subraya cualquier texto en Booking.com para resaltarlo automáticamente"
+  },
+  "popupFilterParityWarn": {
+    "message": "🧩 {count} pestaña(s) con filtros/orden distintos a la 1.ª{detail}."
+  },
+  "popupSuggestedOwnWarn": {
+    "message": "🏠 Posible propio sin marcar: «{name}»{rank}."
+  },
+  "errDesktopNotifPermDenied": {
+    "message": "⚠️ Permiso de notificaciones del sistema no concedido."
+  },
+  "popupFilterSyncStarted": {
+    "message": "🧩 Sincronizando filtros del grupo..."
+  },
+  "popupSuggestedOwnMarkedMsg": {
+    "message": "✅ \"{name}\" marcado como propio."
+  }
+}

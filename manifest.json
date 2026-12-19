@@ -1,0 +1,112 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_appName__",
+  "version": "1.0.0",
+  "default_locale": "es",
+  "author": "Atato",
+  "description": "__MSG_appDescription__",
+  "permissions": [
+    "tabs",
+    "tabGroups",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.booking.com/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'self'; connect-src 'self'; frame-ancestors 'none'; upgrade-insecure-requests;"
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
+  "background": {
+    "scripts": [
+      "shared.js",
+      "background.js"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.booking.com/searchresults*",
+        "https://www.booking.com/hotel/*"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "js": [
+        "shared.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "cmd_next_day": {
+      "suggested_key": {
+        "default": "Alt+Shift+Right"
+      },
+      "description": "__MSG_cmdNextDay__"
+    },
+    "cmd_prev_day": {
+      "suggested_key": {
+        "default": "Alt+Shift+Left"
+      },
+      "description": "__MSG_cmdPrevDay__"
+    },
+    "cmd_next_block": {
+      "suggested_key": {
+        "default": "Alt+Shift+Up"
+      },
+      "description": "__MSG_cmdNextBlock__"
+    },
+    "cmd_prev_block": {
+      "suggested_key": {
+        "default": "Alt+Shift+Down"
+      },
+      "description": "__MSG_cmdPrevBlock__"
+    },
+    "cmd_copy_prices": {
+      "suggested_key": {
+        "default": "Alt+Shift+C"
+      },
+      "description": "__MSG_cmdCopyPrices__"
+    },
+    "cmd_show_last_notice": {
+      "suggested_key": {
+        "default": "Alt+Shift+N"
+      },
+      "description": "__MSG_cmdShowLastNotice__"
+    }
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "__MSG_appName__",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "96": "icons/icon-96.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "priceradar-pro@atato.dev",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "optional_permissions": [
+    "clipboardWrite",
+    "notifications"
+  ]
+}

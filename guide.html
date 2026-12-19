@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Centro de Ayuda — Precios Radar Pro</title>
+  <style>
+    :root {
+      --bg-dark: #0d1117;
+      --bg-panel: #161b22;
+      --bg-card: #21262d;
+      --text-main: #e6edf3;
+      --text-muted: #9ca3af;
+      --blue-accent: #58a6ff;
+      --btn-primary-bg: #1f6feb;
+      --btn-primary-text: #ffffff;
+      --border-color: #30363d;
+      --success-text: #3fb950;
+      --warning-text: #e3b341;
+      --danger-text: #ff6e67;
+      --vault-own-accent: #00d4ff;
+      --ref-accent: #fb923c;
+      --season-track: linear-gradient(90deg, #1f6feb, #58a6ff, #1f6feb);
+      color-scheme: dark;
+    }
+    /* Alineación tabular en tablas, badges, atajos y simulador */
+    .badge-ver,
+    .diagram-tag,
+    table,
+    td,
+    input[type="number"] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    html.guide-font-sm { font-size: 13.5px; }
+    html.guide-font-lg { font-size: 19px; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.55;
+      font-size: 0.875rem;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      z-index: 999;
+      text-decoration: none;
+    }
+    .skip-link:focus { left: 12px; }
+
+    .guide-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-color);
+    }
+    .guide-header::after {
+      content: "";
+      display: block;
+      height: 2px;
+      background: var(--season-track);
+    }
+    .guide-read-progress-track {
+      height: 3px;
+      width: 100%;
+      background: transparent;
+      overflow: hidden;
+    }
+    .guide-read-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--blue-accent);
+      transition: width 90ms linear;
+    }
+    .ref-card-wrap { position: relative; margin-bottom: 10px; }
+    .ref-card-wrap:has(> details.ref-card.hidden) { display: none; }
+    .ref-card-wrap > details.ref-card { margin-bottom: 0; }
+    .ref-card-wrap > details.ref-card > summary { padding-right: 72px; }
+    .ref-card-wrap > .btn-copy-sec-link { position: absolute; top: 12px; right: 34px; z-index: 2; }
+    .font-scale-group {
+      display: inline-flex;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .g-font-btn {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 4px 7px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .g-font-btn:hover { color: var(--text-main); }
+    .g-font-btn.active { background: var(--btn-primary-bg); color: var(--btn-primary-text); }
+    .search-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+      display: flex;
+      align-items: center;
+    }
+    .search-input-wrap .search-input {
+      width: 100%;
+      padding-right: 34px;
+    }
+    .search-kbd-hint {
+      position: absolute;
+      right: 9px;
+      pointer-events: none;
+      padding: 1px 6px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+    }
+    .guide-float-top {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      z-index: 120;
+      cursor: pointer;
+      border: 1px solid var(--blue-accent);
+      background: var(--bg-panel);
+      color: var(--blue-accent);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 180ms ease, transform 180ms ease, background 150ms ease;
+    }
+    .guide-float-top.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .guide-float-top:hover {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+    .btn-copy-sec-link,
+    .btn-copy-snippet {
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: var(--bg-dark);
+      color: var(--text-muted);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: border-color 0.14s ease, color 0.14s ease;
+    }
+    .btn-copy-sec-link:hover,
+    .btn-copy-snippet:hover {
+      border-color: var(--blue-accent);
+      color: var(--blue-accent);
+    }
+    .btn-copy-sec-link.is-copied,
+    .btn-copy-snippet.is-copied {
+      border-color: var(--success-text);
+      color: var(--success-text);
+    }
+    .copy-snippets-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 8px 0 10px 0;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: var(--bg-dark);
+      border: 1px dashed var(--border-color);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .guide-header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .brand-title { margin: 0; font-size: 17px; font-weight: 800; color: var(--blue-accent); }
+    .brand-sub { margin: 0; font-size: 12px; color: var(--text-muted); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lang-pill-group {
+      display: inline-flex;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .g-btn {
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: var(--bg-dark);
+      color: var(--text-main);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 0.15s ease;
+    }
+    .g-btn:hover { border-color: var(--blue-accent); }
+    .g-btn.primary { background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: var(--btn-primary-bg); }
+    .g-lang-btn {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .g-lang-btn.active { background: var(--btn-primary-bg); color: var(--btn-primary-text); }
+    .badge-ver {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      color: var(--blue-accent);
+      background: var(--bg-dark);
+    }
+
+    .g-btn:focus-visible,
+    .g-lang-btn:focus-visible,
+    .g-font-btn:focus-visible,
+    .btn-copy-sec-link:focus-visible,
+    .btn-copy-snippet:focus-visible,
+    .guide-float-top:focus-visible,
+    .toc-link:focus-visible,
+    .search-input:focus-visible,
+    .task-card:focus-visible,
+    .gloss-term:focus-visible,
+    .rule-sim-chip:focus-visible,
+    .quick-chip-btn:focus-visible,
+    .gloss-chip:focus-visible,
+    .wiz-tab-btn:focus-visible,
+    .az-link:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--blue-accent);
+      outline-offset: 2px;
+    }
+
+    .guide-shell {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 18px 18px 40px 18px;
+      animation: brpGuidePageEnter 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes brpGuidePageEnter {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    html.brp-no-anim .guide-shell {
+      animation: none !important;
+    }
+
+    /* Search & Quick Chips */
+    .search-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-bottom: 16px;
+    }
+    .search-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 8px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-size: 0.844rem;
+    }
+    .search-status { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+    .quick-chips-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .quick-chip-lbl { font-size: 0.719rem; color: var(--text-muted); font-weight: 600; }
+    .quick-chip-btn {
+      cursor: pointer;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-size: 0.719rem;
+      font-weight: 600;
+    }
+    .quick-chip-btn:hover { border-color: var(--blue-accent); color: var(--blue-accent); }
+
+    /* Mobile collapsible TOC */
+    .mobile-toc-wrap { display: none; margin-bottom: 14px; }
+    .mobile-toc-wrap > summary {
+      cursor: pointer;
+      list-style: none;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-weight: 700;
+      font-size: 0.813rem;
+      color: var(--blue-accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .mobile-toc-wrap > summary::-webkit-details-marker { display: none; }
+    .mobile-toc-wrap > summary::after { content: "▸"; }
+    .mobile-toc-wrap[open] > summary::after { transform: rotate(90deg); }
+
+    /* Guide Workspace Grid */
+    .tasks-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .task-card {
+      text-align: left;
+      cursor: pointer;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 13px 14px;
+      color: var(--text-main);
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .task-card:hover { border-color: var(--blue-accent); transform: translateY(-2px); }
+    .task-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .task-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: rgba(31, 111, 235, 0.16);
+      color: var(--blue-accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .task-time {
+      font-size: 0.688rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+    }
+    .task-card h2 { margin: 2px 0 0 0; font-size: 0.906rem; color: var(--text-main); }
+    .task-card p { margin: 0; font-size: 0.781rem; color: var(--text-muted); }
+
+    /* Two-column main workspace: Wizard + Reference on left, Always-Visible Troubleshooting + Shortcuts + TOC on right */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      scroll-margin-top: 84px;
+    }
+    .card-box.hidden { display: none; }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .sec-title {
+      margin: 0;
+      font-size: 1.031rem;
+      font-weight: 800;
+      color: var(--blue-accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Interactive 3-step Wizard */
+    .wizard-progress-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .wizard-progress-fill {
+      height: 100%;
+      width: 33%;
+      background: var(--btn-primary-bg);
+      transition: width 220ms ease;
+    }
+    .wizard-step-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .wiz-tab-btn {
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-dark);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .wiz-tab-btn.is-current { border-color: var(--blue-accent); color: var(--blue-accent); background: rgba(31, 111, 235, 0.16); }
+    .wiz-tab-btn.is-done { border-color: var(--success-text); color: var(--success-text); }
+
+    .wizard-diagram {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px;
+      margin: 12px 0;
+    }
+    .tab-group-mock {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tg-label {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+    .tg-pill {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .wizard-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-color);
+    }
+    .wiz-check-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 0.781rem;
+      font-weight: 700;
+      color: var(--success-text);
+    }
+
+    /* Reference <details> cards (collapsed by default) */
+    .ref-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 6px 0 10px 0;
+    }
+    .ref-heading {
+      margin: 0;
+      font-size: 0.813rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+    }
+    details.ref-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin-bottom: 10px;
+      scroll-margin-top: 84px;
+    }
+    details.ref-card.hidden { display: none; }
+    details.ref-card > summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.938rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    details.ref-card > summary::-webkit-details-marker { display: none; }
+    details.ref-card > summary::after {
+      content: "▸";
+      color: var(--blue-accent);
+      transition: transform 0.15s ease;
+    }
+    details.ref-card[open] > summary::after { transform: rotate(90deg); }
+    details.ref-card[open] > summary { color: var(--blue-accent); margin-bottom: 10px; }
+    details.ref-card.is-jump-flash,
+    .card-box.is-jump-flash,
+    .trouble-card.is-jump-flash {
+      box-shadow: 0 0 0 2px var(--blue-accent);
+      transition: box-shadow 0.25s ease;
+    }
+    .ref-lead { margin: 0 0 10px 0; font-size: 0.813rem; color: var(--text-muted); max-width: 72ch; }
+    details.ref-card p, details.ref-card li { max-width: 72ch; }
+
+    /* Always-visible Sidebar: "Si algo falla" + Shortcuts + TOC */
+    .guide-sidebar {
+      position: sticky;
+      top: 74px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scrollbar-width: thin;
+    }
+    @media (min-width: 981px) {
+      .guide-sidebar {
+        max-height: calc(100vh - 90px);
+        overflow-y: auto;
+      }
+    }
+    .trouble-card {
+      background: var(--bg-panel);
+      border: 1px solid rgba(227, 179, 65, 0.5);
+      border-radius: 10px;
+      padding: 13px 14px;
+      scroll-margin-top: 84px;
+    }
+    .trouble-card h2 {
+      margin: 0 0 8px 0;
+      font-size: 0.906rem;
+      color: var(--warning-text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .trouble-item {
+      border-top: 1px dashed var(--border-color);
+      padding: 7px 0;
+    }
+    .trouble-item:first-of-type { border-top: none; padding-top: 2px; }
+    .trouble-item strong { display: block; font-size: 0.781rem; color: var(--text-main); }
+    .trouble-item span { font-size: 0.75rem; color: var(--text-muted); }
+
+    .toc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+    .toc-link {
+      display: block;
+      padding: 5px 8px;
+      border-radius: 5px;
+      text-decoration: none;
+      color: var(--text-main);
+      font-size: 0.781rem;
+      font-weight: 600;
+    }
+    .toc-link:hover, .toc-link.is-active { background: rgba(31, 111, 235, 0.18); color: var(--blue-accent); }
+    .toc-link.is-read::after {
+      content: " ✓";
+      color: var(--success-text);
+      font-weight: 800;
+      font-size: 0.688rem;
+    }
+
+    /* Tables, Keys, Booking Card Mockup, WCAG 1.4.1 Excel Example */
+    .info-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0; }
+    .info-table-wrap > .info-table { margin: 0; }
+    .info-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.813rem; }
+    .info-table th, .info-table td { border: 1px solid var(--border-color); padding: 7px 9px; text-align: left; vertical-align: top; }
+    .info-table th { background: var(--bg-dark); color: var(--blue-accent); font-weight: 700; }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.719rem;
+      font-weight: 700;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      color: var(--text-main);
+    }
+
+    .excel-demo {
+      display: inline-grid;
+      grid-template-columns: 58px 72px 104px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #ffffff;
+      color: #111827;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.781rem;
+      margin: 8px 0;
+    }
+    .excel-demo span { padding: 5px 8px; border-bottom: 1px solid #d0d7de; border-right: 1px solid #d0d7de; }
+    .excel-demo .ex-hdr { background: #f3f4f6; font-weight: 700; color: #374151; }
+    .excel-demo .ex-green { color: #007000; font-weight: 800; }
+    .excel-demo .ex-black { color: #111827; font-weight: 500; }
+
+    .mock-card {
+      border-radius: 9px;
+      border: 2px solid var(--vault-own-accent);
+      background: var(--bg-dark);
+      padding: 11px;
+      margin: 10px 0;
+    }
+    .mock-ribbon {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 6px;
+      padding: 6px 9px;
+      margin-bottom: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .mock-pill { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; font-size: 0.688rem; font-weight: 800; }
+    .mock-pill.own { background: #00d4ff; color: #051622; }
+    .mock-pill.min { background: #334155; color: #f8fafc; }
+    .mock-pill.sug { background: #166534; color: #dcfce7; }
+
+    /* Inline clickable glossary */
+    .gloss-term {
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px dotted var(--blue-accent);
+      color: var(--blue-accent);
+      font: inherit;
+      font-weight: 700;
+      padding: 0 1px;
+    }
+    .gloss-popover {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      max-width: 440px;
+      width: calc(100% - 28px);
+      background: var(--bg-panel);
+      border: 1.5px solid var(--blue-accent);
+      border-radius: 10px;
+      padding: 11px 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      z-index: 200;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .gloss-popover.hidden { display: none; }
+
+    .popup-map-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 9px; margin: 10px 0; }
+    .popup-map-tab { background: var(--bg-dark); border: 1px solid var(--border-color); border-top: 3px solid var(--blue-accent); border-radius: 7px; padding: 9px 11px; }
+    .popup-map-tab h3 { margin: 0 0 4px 0; font-size: 0.813rem; color: var(--blue-accent); }
+    .popup-map-tab p { margin: 0; font-size: 0.75rem; color: var(--text-muted); }
+
+    .tech-subdetails {
+      margin-top: 10px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      padding: 8px 11px;
+      font-size: 0.781rem;
+    }
+    .tech-subdetails > summary { cursor: pointer; font-weight: 700; color: var(--text-muted); }
+
+    mark.guide-hl { background: rgba(250, 204, 21, 0.36); color: inherit; padding: 0 2px; border-radius: 3px; }
+    .empty-search { text-align: center; padding: 20px; background: var(--bg-panel); border: 1px dashed var(--border-color); border-radius: 10px; color: var(--text-muted); }
+    .empty-search.hidden { display: none; }
+
+    .guide-footer {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 14px 18px 26px 18px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 920px) {
+      .tasks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .guide-grid { grid-template-columns: 1fr; }
+      .guide-sidebar { position: static; }
+      .mobile-toc-wrap { display: block; }
+      #desktopTocCard { display: none; }
+    }
+    @media (max-width: 480px) {
+      .tasks-grid { grid-template-columns: 1fr; }
+      .guide-shell { padding: 12px 12px 28px 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; animation: none !important; }
+    }
+    @media print {
+      :root {
+        --bg-dark: #ffffff !important;
+        --bg-panel: #ffffff !important;
+        --bg-card: #f8fafc !important;
+        --text-main: #111827 !important;
+        --text-muted: #4b5563 !important;
+        --blue-accent: #0550ae !important;
+        --border-color: #d1d5db !important;
+        --success-text: #116329 !important;
+        --warning-text: #7d5200 !important;
+        --danger-text: #b91c1c !important;
+        --vault-own-accent: #0369a1 !important;
+        --ref-accent: #9a3412 !important;
+        color-scheme: light !important;
+      }
+      body { background: #ffffff !important; color: #111827 !important; font-size: 12px; }
+      .guide-header, .search-panel, .mobile-toc-wrap, #desktopTocCard, .guide-footer, .skip-link, .gloss-popover, .ref-toolbar button, .wizard-actions, .guide-float-top, .btn-copy-sec-link, .copy-snippets-bar { display: none !important; }
+      .guide-grid { display: block !important; }
+      .card-box, details.ref-card, .trouble-card, .task-card, .guide-diagram-card, .rule-sim-box, .mock-card { background: #ffffff !important; color: #111827 !important; border: 1px solid #d1d5db !important; }
+      .task-card, .trouble-item, .info-table tr, .flow-node { break-inside: avoid; }
+    }
+
+    .gloss-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 9px 12px;
+      margin-bottom: 14px;
+      font-size: 0.75rem;
+    }
+    .gloss-chip {
+      cursor: pointer;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-dark);
+      color: var(--blue-accent);
+      font-size: 0.719rem;
+      font-weight: 700;
+    }
+    .gloss-chip:hover { border-color: var(--blue-accent); background: rgba(31, 111, 235, 0.14); }
+    .az-link {
+      color: var(--blue-accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .az-link:hover { text-decoration: underline; }
+    .mgr-map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    /* Visual Annotated Diagrams & Rule What-If Simulator (v0.8.3) */
+    .guide-diagram-card {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin: 10px 0 12px 0;
+    }
+    .guide-diagram-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.781rem;
+      font-weight: 800;
+      color: var(--blue-accent);
+      margin-bottom: 9px;
+    }
+    .diagram-caption {
+      font-size: 0.719rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .card-anatomy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+    }
+    .diagram-zone-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .diagram-zone-box.is-own { border-left: 3px solid var(--blue-accent); }
+    .diagram-zone-box.is-comp { border-left: 3px solid var(--warning-text); }
+    .diagram-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.688rem;
+      font-weight: 700;
+      border: 1px solid var(--border-color);
+      background: var(--bg-dark);
+      color: var(--text-main);
+    }
+    .diagram-tag.is-own { border-color: rgba(88, 166, 255, 0.55); color: var(--blue-accent); }
+    .diagram-tag.is-sug { border-color: rgba(63, 185, 80, 0.55); color: var(--success-text); }
+    .diagram-tag.is-ref { border-color: color-mix(in srgb, var(--ref-accent) 65%, transparent); color: var(--ref-accent); }
+    .diagram-tag.is-ign { border-color: rgba(248, 81, 73, 0.55); color: var(--danger-text); }
+    .diagram-callouts {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .flow-2n-diagram {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: stretch;
+      gap: 8px;
+    }
+    .flow-node {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-top: 3px solid var(--blue-accent);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .flow-node.is-warn { border-top-color: var(--warning-text); }
+    .flow-node.is-ok { border-top-color: var(--success-text); }
+    .flow-node-title { font-size: 0.781rem; font-weight: 800; color: var(--text-main); }
+    .flow-node-meta { font-size: 0.719rem; color: var(--text-muted); line-height: 1.4; }
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--blue-accent);
+      font-weight: 800;
+      font-size: 0.938rem;
+    }
+    @media (max-width: 720px) {
+      .flow-2n-diagram { grid-template-columns: 1fr; }
+      .flow-arrow { transform: rotate(90deg); height: 18px; }
+    }
+
+    .rule-sim-box {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-left: 3px solid var(--blue-accent);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin: 10px 0 14px 0;
+    }
+    .rule-sim-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .rule-sim-hdr strong { font-size: 0.844rem; color: var(--blue-accent); }
+    .rule-sim-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .rule-sim-chip {
+      cursor: pointer;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px dashed var(--border-color);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-size: 0.719rem;
+      font-weight: 700;
+      transition: border-color 0.14s ease, color 0.14s ease;
+    }
+    .rule-sim-chip:hover { border-style: solid; border-color: var(--blue-accent); color: var(--blue-accent); }
+    .rule-sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .rule-sim-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.719rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .rule-sim-field input,
+    .rule-sim-field select {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      color: var(--text-main);
+      padding: 5px 8px;
+      font-size: 0.781rem;
+      font-family: inherit;
+    }
+    .rule-sim-field input:focus-visible,
+    .rule-sim-field select:focus-visible { outline: 2px solid var(--blue-accent); outline-offset: 1px; }
+    .rule-sim-preview-bar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--blue-accent);
+      margin-bottom: 8px;
+    }
+    .sim-badge-ok { color: var(--success-text); font-weight: 800; }
+    .sim-badge-floor { color: var(--warning-text); font-weight: 800; }
+    .sim-badge-guard { color: var(--warning-text); font-weight: 800; }
+    .sim-badge-derived { color: var(--blue-accent); font-weight: 800; }
+    .sim-badge-ignored { color: var(--text-muted); text-decoration: line-through; }
+
+  </style>
+</head>
+<body>
+  <a href="#guideMain" class="skip-link" data-i18n="guideSkipLink">Ir al contenido principal</a>
+
+  <header id="top" class="guide-header">
+    <div class="guide-header-inner">
+      <div class="brand-wrap">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="30" height="30" aria-hidden="true">
+          <rect x="6" y="6" width="116" height="116" rx="26" style="fill: var(--bg-dark); stroke: var(--blue-accent);" stroke-width="8"/>
+          <rect x="24" y="32" width="80" height="72" rx="12" style="fill: var(--bg-panel); stroke: var(--border-color);" stroke-width="5"/>
+          <path d="M24 44 C24 37.37 29.37 32 36 32 H92 C98.63 32 104 37.37 104 44 V52 H24 Z" style="fill: var(--btn-primary-bg);"/>
+          <rect x="40" y="16" width="10" height="22" rx="4" style="fill: var(--blue-accent);"/>
+          <rect x="78" y="16" width="10" height="22" rx="4" style="fill: var(--blue-accent);"/>
+          <path d="M46 75 A18 18 0 0 1 78 64" fill="none" style="stroke: var(--blue-accent);" stroke-width="8" stroke-linecap="round"/>
+          <path d="M82 81 A18 18 0 0 1 50 92" fill="none" style="stroke: var(--btn-primary-bg);" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <h1 class="brand-title" data-i18n="appName">Precios Radar Pro</h1>
+          <p id="guideDynamicSubtitle" class="brand-sub" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="font-scale-group" role="group" data-i18n-aria-label="guideFontScaleAria" aria-label="Tamaño de lectura">
+          <button type="button" class="g-font-btn" data-fscale="sm" data-i18n-title="guideFontSmTitle" title="Texto compacto">A-</button>
+          <button type="button" class="g-font-btn active" data-fscale="md" data-i18n-title="guideFontMdTitle" title="Texto normal">A</button>
+          <button type="button" class="g-font-btn" data-fscale="lg" data-i18n-title="guideFontLgTitle" title="Texto grande">A+</button>
+        </div>
+        <div class="lang-pill-group" role="group" data-i18n-aria-label="guideLangAria" aria-label="Idioma">
+          <button type="button" class="g-lang-btn" data-lang="auto" aria-pressed="false" data-i18n="langAuto">🌐 Auto</button>
+          <button type="button" class="g-lang-btn" data-lang="es" aria-pressed="false">🇪🇸 ES</button>
+          <button type="button" class="g-lang-btn" data-lang="en" aria-pressed="false">🇬🇧 EN</button>
+        </div>
+        <button type="button" id="btnGuidePrint" class="g-btn" data-i18n="guideBtnPrint" data-i18n-title="guideBtnPrintTitle" title="Imprimir o guardar el manual completo en PDF">Imprimir / PDF</button>
+        <button type="button" id="btnGuideOpenManager" class="g-btn primary" data-i18n="guideOpenManager">Abrir Gestor</button>
+        <button type="button" id="btnGuideReadPct" class="badge-ver" style="cursor: pointer; background: rgba(63, 185, 80, 0.14); color: var(--success-text); border: 1px solid rgba(63, 185, 80, 0.4);" data-i18n-title="guideReadPctTitle" title="Progreso de lectura · clic para reiniciar">📖 0%</button>
+        <span class="badge-ver" id="guideVersionBadge">v1.0.0</span>
+      </div>
+    </div>
+    <div class="guide-read-progress-track" aria-hidden="true">
+      <div id="guideReadProgressFill" class="guide-read-progress-fill"></div>
+    </div>
+  </header>
+
+  <div class="guide-shell">
+    <div class="search-panel" role="search">
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <input type="search" id="guideSearchInput" class="search-input" data-i18n-placeholder="guideSearchPh" placeholder="Buscar en el Centro de Ayuda (ej. bajar precio, verde, cifrado, atajos, dormir)..." data-i18n-aria-label="guideSearchAria" aria-label="Buscar en el Centro de Ayuda">
+          <kbd class="search-kbd-hint" aria-hidden="true">/</kbd>
+        </div>
+        <button type="button" id="btnGuideClearSearch" class="g-btn" data-i18n="guideSearchClear">Limpiar</button>
+        <span id="guideSearchStatus" class="search-status" role="status" aria-live="polite"></span>
+      </div>
+      <div id="guideQuickChips" class="quick-chips-row"></div>
+    </div>
+
+    <details class="mobile-toc-wrap" id="mobileTocDetails">
+      <summary data-i18n="guideTocToggle">Índice de secciones</summary>
+      <nav data-i18n-aria-label="guideNavAria" aria-label="Índice del Centro de Ayuda" style="padding: 8px 4px 2px 4px;">
+        <ul id="guideMobileTocList" class="toc-list"></ul>
+      </nav>
+    </details>
+
+    <div id="guideTasksGrid" class="tasks-grid" role="region" data-i18n-aria-label="guideTasksAria" aria-label="Tareas principales"></div>
+
+    <div class="guide-grid">
+      <main id="guideMain">
+        <section id="sec-wizard" class="card-box" data-i18n-aria-label="guideWizardAria" aria-label="Asistente de primeros pasos"></section>
+
+        <div id="guideGlossaryStrip" class="gloss-strip" role="region" data-i18n-aria-label="guideGlossAria" aria-label="Glosario interactivo"></div>
+
+        <div class="ref-toolbar">
+          <h2 class="ref-heading" data-i18n="guideRefHeading">Referencia rápida (haz clic para abrir)</h2>
+          <button type="button" id="btnGuideExpandToggle" class="g-btn" aria-expanded="false" data-i18n="guideExpandAll">Expandir todo</button>
+        </div>
+
+        <div id="guideSectionsRoot"></div>
+        <div id="guideSidebarSearchHint" class="empty-search hidden" style="margin-bottom: 10px;"></div>
+        <div id="guideEmptySearch" class="empty-search hidden"></div>
+      </main>
+
+      <aside class="guide-sidebar">
+        <section id="sec-trouble" class="trouble-card"></section>
+        <section id="sec-shortcuts-card" class="card-box" style="margin-bottom: 0;"></section>
+        <nav id="desktopTocCard" class="card-box" style="margin-bottom: 0;" data-i18n-aria-label="guideNavAria" aria-label="Índice del Centro de Ayuda">
+          <h2 class="ref-heading" style="margin-bottom: 8px;" data-i18n="guideTocTitle">Contenido</h2>
+          <ul id="guideTocList" class="toc-list"></ul>
+        </nav>
+      </aside>
+    </div>
+  </div>
+
+  <div id="guideGlossPopover" class="gloss-popover hidden" role="dialog" aria-labelledby="glossPopTitle" aria-live="polite">
+    <div>
+      <strong id="glossPopTitle" style="display: block; color: var(--blue-accent); margin-bottom: 3px;"></strong>
+      <span id="glossPopText" style="font-size: 0.813rem; color: var(--text-main);"></span>
+    </div>
+    <button type="button" id="btnCloseGloss" class="g-btn" data-i18n-aria-label="btnCloseAria" aria-label="Cerrar">×</button>
+  </div>
+
+  <button type="button" id="btnGuideFloatTop" class="guide-float-top" data-i18n="guideBackTop" data-i18n-aria-label="guideBackTop" aria-label="Subir al inicio">↑ Subir</button>
+
+  <footer class="guide-footer">
+    <span data-i18n="mgrLegalFooter">Precios Radar Pro v1.0.0 — Herramienta independiente creada por Atato (100 % local, sin telemetría). Extensión no afiliada, patrocinada ni respaldada oficialmente por Booking.com.</span>
+    <a href="#top" class="g-btn" style="text-decoration: none;" data-i18n="guideBackTop">↑ Subir</a>
+  </footer>
+
+  <script src="shared.js"></script>
+  <script src="guide.js"></script>
+</body>
+</html>

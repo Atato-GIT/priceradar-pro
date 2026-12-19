@@ -1,0 +1,4662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title data-i18n="appName">Precios Radar Pro</title>
+  <style>
+    :root {
+      --bg-dark: #0d1117;
+      --bg-panel: #161b22;
+      --bg-card: #21262d;
+      --text-main: #c9d1d9;
+      --text-muted: #9ca3af;
+      --blue-accent: #58a6ff;
+      --blue-hover: #1f6feb;
+      --btn-primary-bg: #1f6feb;
+      --btn-primary-text: #ffffff;
+      --danger: #f85149;
+      --danger-solid-bg: #da3633;
+      --danger-bg: rgba(248, 81, 73, 0.15);
+      --success: #2ea043;
+      --success-bg: rgba(46, 160, 67, 0.15);
+      --warning: #d29922;
+      --warning-bg: rgba(210, 153, 34, 0.15);
+      --success-text: #3fb950;
+      --warning-text: #e3b341;
+      --danger-text: #ff6e67;
+      --vault-own-accent: #00d4ff;
+      --border-color: #30363d;
+      --border-subtle: rgba(139, 148, 158, 0.22);
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      color-scheme: dark;
+    }
+    /* Alineación tabular global en tarifas, contadores, fechas y KPIs */
+    .copy-prev-table,
+    .copy-preview-box,
+    .rule-chip,
+    .vault-item-count,
+    .vault-stats,
+    .badge-ver,
+    .date-trigger-btn,
+    .progress-top,
+    #popupPax2Preview,
+    #currentDateLabel,
+    .dev-last-updated-line,
+    .btn-hdr-svg,
+    input[type="number"] {
+      font-variant-numeric: tabular-nums;
+    }
+    * { box-sizing: border-box; }
+    button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible,
+    .action-btn:focus-visible, .btn-nav-view:focus-visible, .mini-btn:focus-visible,
+    .ob-dot:focus-visible, .preset-chip:focus-visible, .color-swatch:focus-visible {
+      outline: 2px solid var(--blue-accent);
+      outline-offset: 2px;
+    }
+    .alert-deck-wrap, .status-row-wrap { user-select: text; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      width: 392px;
+      padding: 10px 13px;
+      margin: 0;
+      overflow-x: hidden;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      user-select: none;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding-top: 3px;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .brand svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 12px;
+      color: var(--blue-accent);
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hdr-count-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      font-size: 9.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 2px;
+      line-height: 1;
+    }
+    .hdr-count-badge.is-undo {
+      left: -4px;
+      right: auto;
+      border-color: var(--warning-text);
+      color: var(--warning-text);
+    }
+    .hdr-count-badge.is-redo {
+      border-color: var(--success-text);
+      color: var(--success-text);
+    }
+    .hdr-count-badge.is-notif {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border-color: var(--bg-dark);
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .badge-ver {
+      font-size: 10.5px;
+      background: rgba(88, 166, 255, 0.15);
+      color: var(--blue-accent);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(88, 166, 255, 0.35);
+      font-weight: 700;
+    }
+
+    /* Barra de navegación de 4 pestañas principales */
+    .nav-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-bottom: 10px;
+      background: var(--bg-panel);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+    .btn-nav-view {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 5px 2px;
+      font-size: 10.5px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .btn-nav-view:hover {
+      color: var(--text-main);
+      background: var(--bg-card);
+    }
+    .btn-nav-view.active {
+      color: var(--btn-primary-text);
+      background: var(--btn-primary-bg);
+      border-color: var(--blue-accent);
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    select, input[type="date"], input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 7px 8px;
+      margin-bottom: 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-size: 12px;
+      outline: none;
+    }
+    select:focus, input[type="date"]:focus, input[type="text"]:focus, input[type="number"]:focus {
+      border-color: var(--blue-accent);
+    }
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    button.action-btn {
+      cursor: pointer;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      color: var(--blue-accent);
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      transition: all 0.15s ease;
+      font-size: 11.5px;
+    }
+    button.action-btn:hover:not(:disabled) {
+      background: var(--blue-hover);
+      color: var(--btn-primary-text);
+      border-color: var(--blue-accent);
+    }
+    button.action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      color: var(--text-muted);
+    }
+    button.primary {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border-color: var(--blue-accent);
+      font-weight: 700;
+    }
+    button.primary:hover:not(:disabled) {
+      filter: brightness(1.12);
+    }
+
+    /* Barra de progreso y botón Detener */
+    .progress-wrap {
+      margin-top: 0;
+      margin-bottom: 8px;
+      padding: 8px;
+      border-radius: 5px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 11px;
+      color: var(--blue-accent);
+      font-weight: 600;
+    }
+    .progress-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-card);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--blue-accent);
+      transition: width 0.42s linear;
+    }
+    .progress-bar-fill.is-active-sync:not(.has-seasonal-trail) {
+      background: linear-gradient(90deg, var(--blue-accent) 0%, var(--blue-hover) 50%, var(--blue-accent) 100%);
+      background-size: 200% 100%;
+      animation: brpTrailFlow 1.6s linear infinite;
+    }
+    .progress-seasonal-stage {
+      position: relative;
+      height: 22px;
+      margin-bottom: 4px;
+      overflow: hidden;
+      user-select: none;
+      pointer-events: none;
+    }
+    .progress-bar-fill.has-seasonal-trail {
+      background-size: 200% 100%;
+      animation: brpTrailFlow 1.8s linear infinite;
+    }
+    .progress-season-mover {
+      position: absolute;
+      bottom: 0;
+      left: 0%;
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 1px;
+      font-size: 14px;
+      line-height: 1;
+      white-space: nowrap;
+      transition: left 0.42s linear;
+      will-change: left, transform;
+      animation: brpSeasonStride 0.65s ease-in-out infinite alternate;
+      z-index: 2;
+    }
+    .progress-season-glyph {
+      display: inline-block;
+      line-height: 1;
+    }
+    .progress-season-glyph.is-flipped {
+      transform: scaleX(-1);
+    }
+    .progress-season-companion {
+      display: inline-block;
+      font-size: 11px;
+      line-height: 1;
+      margin-bottom: 1px;
+    }
+    .progress-season-target {
+      position: absolute;
+      right: 2px;
+      bottom: 0;
+      font-size: 15px;
+      line-height: 1;
+      z-index: 1;
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+    .progress-season-target.is-arrived {
+      animation: brpTargetArrive 0.65s ease-out 1;
+      filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.85));
+    }
+    @keyframes brpSeasonStride {
+      from { transform: translateY(0px) rotate(-2deg); }
+      to { transform: translateY(-2.5px) rotate(3deg); }
+    }
+    @keyframes brpTrailFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    @keyframes brpTargetArrive {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.28); }
+      100% { transform: scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .progress-season-mover,
+      .progress-bar-fill.has-seasonal-trail,
+      .progress-season-target.is-arrived {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+    .theme-loader-preview-box {
+      margin-top: 8px;
+      padding: 7px 8px;
+      border-radius: 5px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+    }
+    .theme-loader-preview-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .btn-stop {
+      width: 100%;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 11px;
+      padding: 6px;
+      border-radius: 4px;
+      border: 1px solid var(--danger);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      transition: all 0.15s ease;
+    }
+    .btn-stop:hover {
+      background: var(--danger-solid-bg);
+      color: #ffffff;
+      border-color: var(--danger-solid-bg);
+    }
+
+    #status {
+      margin-top: 4px;
+      padding: 5px 6px;
+      border-radius: 0;
+      background: transparent;
+      border: none;
+      border-top: 1px dashed var(--border-color);
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: left;
+      min-height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 600;
+      cursor: default;
+      user-select: text;
+    }
+    #status::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success-text, #3fb950);
+      flex-shrink: 0;
+      transition: background-color 0.16s ease;
+    }
+    #status.is-warn { color: var(--warning-text); }
+    #status.is-warn::before { background: var(--warning-text, #e3b341); }
+    #status.is-err { color: var(--danger-text); }
+    #status.is-err::before { background: var(--danger-text, #f85149); }
+    #status.is-sync { color: var(--blue-accent); }
+    #status.is-sync::before { background: var(--blue-accent, #58a6ff); }
+    /* Menú compacto ⋯ en filas de Grupos (Anexo D P0) */
+    .vault-status-txt {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .vault-status-txt.is-ok {
+      color: var(--success-text);
+      background: rgba(63, 185, 80, 0.12);
+    }
+    .vault-status-txt.is-pend {
+      color: var(--text-muted);
+      background: rgba(139, 148, 158, 0.14);
+    }
+    .mini-btn.primary-rest {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border-color: var(--btn-primary-bg);
+      font-weight: 700;
+    }
+    .mini-btn.primary-rest:hover { filter: brightness(1.1); }
+    .row-more-menu {
+      position: relative;
+      display: inline-block;
+    }
+    .row-more-menu > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-dark);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.3;
+      user-select: none;
+    }
+    .row-more-menu > summary::-webkit-details-marker { display: none; }
+    .row-more-menu > summary:hover,
+    .row-more-menu[open] > summary {
+      border-color: var(--blue-accent);
+      color: var(--blue-accent);
+    }
+    .vault-item:nth-child(n+3):nth-last-child(-n+2) .row-more-pop {
+      top: auto;
+      bottom: calc(100% + 3px);
+    }
+    .row-more-pop {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 3px);
+      z-index: 45;
+      min-width: 112px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 4px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .row-more-pop button {
+      width: 100%;
+      text-align: left;
+      padding: 4px 7px;
+      border-radius: 4px;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .row-more-pop button:hover { background: var(--bg-card); }
+    .row-more-pop button.is-danger { color: var(--danger-text); }
+    .row-more-pop button.is-danger:hover { background: rgba(248, 81, 73, 0.14); }
+    .log-repeat-pill {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(88, 166, 255, 0.18);
+      color: var(--blue-accent);
+      vertical-align: middle;
+    }
+    .debug-log-line.lvl-warn {
+      background: rgba(227, 179, 65, 0.12);
+      border-left: 2px solid var(--warning-text);
+      padding-left: 4px;
+    }
+    .debug-log-line.lvl-err {
+      background: rgba(248, 81, 73, 0.14);
+      border-left: 2px solid var(--danger-text);
+      padding-left: 4px;
+      font-weight: 700;
+    }
+
+    /* Contenedores de vistas secundarias */
+    .view-scroll {
+      max-height: 465px;
+      overflow-y: auto;
+      padding-right: 3px;
+    }
+    input[type="number"].popup-mini-input {
+      -moz-appearance: textfield;
+      appearance: textfield;
+      padding-left: 4px;
+      padding-right: 4px;
+    }
+    .btn-guide-cta {
+      padding: 3px 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid var(--blue-accent);
+      background: rgba(31, 111, 235, 0.22);
+      color: var(--blue-accent);
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-guide-cta:hover {
+      background: rgba(31, 111, 235, 0.34);
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(31, 111, 235, 0.25);
+    }
+    .btn-guide-cta:focus-visible {
+      outline: 2px solid var(--blue-accent);
+      outline-offset: 2px;
+    }
+    .backup-reminder-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(88, 166, 255, 0.38);
+      background: rgba(31, 111, 235, 0.12);
+      color: var(--text-main);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+    .backup-reminder-bar.hidden { display: none; }
+    .backup-reminder-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    /* Formulario alta rápida con etiquetas visibles en ⭐ Propios */
+    .quick-prop-form {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .quick-prop-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .quick-prop-field-lbl {
+      display: block;
+      margin: 0;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: none;
+      letter-spacing: 0.15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .quick-prop-row-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+      align-items: end;
+    }
+    .quick-prop-form .popup-mini-input {
+      margin-bottom: 0;
+    }
+    .date-jump-row-dual {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 5px;
+      margin-bottom: 9px;
+      align-items: center;
+    }
+    .date-trigger-btn {
+      width: 100%;
+      text-align: left;
+      padding: 7px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .date-trigger-btn:hover:not(:disabled) {
+      border-color: var(--blue-accent);
+    }
+    .date-trigger-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .dom-calendar-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--blue-accent);
+      border-radius: 7px;
+      padding: 8px;
+      margin-bottom: 9px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    .dom-cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .dom-cal-nav {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--blue-accent);
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dom-cal-nav:hover {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+    .dom-cal-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      text-transform: capitalize;
+    }
+    .dom-cal-weekdays, .dom-cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      text-align: center;
+    }
+    .dom-cal-weekdays span {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 2px 0;
+    }
+    .dom-cal-day {
+      position: relative;
+      padding: 5px 0 4px 0;
+      font-size: 11px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .dom-cal-day.is-holiday:not(:disabled) {
+      border-bottom: 1.5px dotted var(--warning-text);
+      background: rgba(227, 179, 65, 0.08);
+    }
+    .dom-cal-day.is-holiday.selected {
+      border-bottom-color: var(--btn-primary-text);
+    }
+    .cal-hol-icon {
+      position: absolute;
+      top: 0px;
+      right: 1px;
+      font-size: 8.5px;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .cal-scan-icon {
+      position: absolute;
+      top: 1px;
+      left: 1px;
+      width: 9px;
+      height: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      line-height: 1;
+    }
+    .dom-cal-scan-legend {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 9px;
+      margin-top: 3px;
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+    .dom-cal-scan-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .dom-cal-holiday-notice {
+      margin-top: 6px;
+      padding: 5px 7px;
+      border-radius: 5px;
+      background: rgba(227, 179, 65, 0.13);
+      border: 1px solid rgba(227, 179, 65, 0.45);
+      color: var(--warning-text);
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      text-align: left;
+    }
+    .dom-cal-holiday-notice.hidden { display: none; }
+    .dom-cal-region-chip {
+      cursor: pointer;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .dom-cal-region-chip:hover {
+      border-color: var(--blue-accent);
+      color: var(--blue-accent);
+    }
+    .dom-cal-region-chip.hidden { display: none; }
+    .dom-cal-day:hover:not(:disabled):not(.empty) {
+      background: var(--bg-card);
+      border-color: var(--blue-accent);
+    }
+    .dom-cal-day.today {
+      border-color: var(--blue-accent);
+      font-weight: 700;
+    }
+    .dom-cal-day.selected {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      font-weight: 700;
+      --cal-sun: var(--cal-sun-selected, #fde047);
+      --cal-moon: var(--cal-moon-selected, #ffffff);
+    }
+    .dom-cal-day.is-next-2n-hint {
+      border-color: var(--blue-accent);
+      background: rgba(88, 166, 255, 0.14);
+    }
+    .dom-cal-interactive-hint {
+      margin-top: 5px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.3;
+    }
+    .dom-cal-quick-apply {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .dom-cal-apply-btn {
+      cursor: pointer;
+      padding: 5px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 10.8px;
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
+      transition: border-color 0.14s ease, filter 0.14s ease;
+    }
+    .dom-cal-apply-btn.primary {
+      background: var(--btn-primary-bg);
+      border-color: var(--blue-accent);
+      color: var(--btn-primary-text);
+    }
+    .dom-cal-apply-btn:hover:not(:disabled) {
+      border-color: var(--blue-accent);
+      filter: brightness(1.08);
+    }
+    .dom-cal-day:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+    .dom-cal-day.empty {
+      cursor: default;
+    }
+    .dom-cal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px dashed var(--border-color);
+    }
+    button.action-btn.active-block {
+      background: var(--btn-primary-bg);
+      border-color: var(--blue-accent);
+      color: var(--btn-primary-text);
+      box-shadow: 0 0 0 1px var(--blue-accent), 0 2px 8px rgba(31, 111, 235, 0.25);
+      font-weight: 800;
+    }
+    button.action-btn.is-block-inactive {
+      color: var(--text-muted);
+      border-style: dashed;
+    }
+    button.action-btn.is-block-inactive:hover:not(:disabled) {
+      color: var(--text-main);
+      border-style: solid;
+    }
+    .popup-holiday-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      margin: -4px 0 7px 0;
+      border-radius: 5px;
+      background: rgba(245, 158, 11, 0.13);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--warning-text, #f59e0b);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .copy-prev-info-bar {
+      margin-bottom: 5px;
+      padding: 4px 6px;
+      border-radius: 5px;
+      background: rgba(88, 166, 255, 0.1);
+      border: 1px dashed rgba(88, 166, 255, 0.45);
+      color: var(--blue-accent);
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.32;
+    }
+    .clip-perm-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      margin: 8px 0;
+      border-radius: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      font-size: 10.5px;
+    }
+    .sync-health-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      background: var(--warning-bg);
+      border: 1px solid var(--warning);
+      color: var(--warning-text);
+      border-radius: 5px;
+      padding: 5px 8px;
+      margin-bottom: 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+    .group-select-row {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      margin-bottom: 9px;
+    }
+    .group-select-row select {
+      margin-bottom: 0;
+      flex: 1;
+    }
+    .group-select-row select.hidden {
+      display: none;
+    }
+    .single-group-readout {
+      flex: 1;
+      min-height: 31px;
+      padding: 6px 10px;
+      border-radius: 5px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: default;
+      user-select: text;
+      overflow: hidden;
+    }
+    .single-group-readout.hidden {
+      display: none;
+    }
+    .single-group-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blue-accent);
+      flex-shrink: 0;
+    }
+    #singleGroupName {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .btn-wake-grp {
+      cursor: pointer;
+      background: var(--bg-panel);
+      border: 1px solid var(--blue-accent);
+      color: var(--blue-accent);
+      border-radius: 5px;
+      padding: 7px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn-wake-grp:hover:not(:disabled) {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+    .btn-wake-grp:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-refresh-grp {
+      cursor: pointer;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      flex: 0 0 auto;
+    }
+    .btn-refresh-grp:hover:not(:disabled) {
+      border-color: var(--blue-accent);
+      color: var(--blue-accent);
+    }
+    .btn-refresh-grp:focus-visible {
+      outline: 2px solid var(--blue-accent);
+      outline-offset: 1px;
+    }
+    .btn-refresh-grp:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .live-state-pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      margin-left: 4px;
+      text-transform: none;
+    }
+    .live-state-pill.st-loading {
+      color: var(--warning-text);
+      border-color: var(--warning);
+      background: var(--warning-bg);
+    }
+    .live-state-pill.st-error {
+      background: rgba(248, 81, 73, 0.16);
+      color: var(--danger-text);
+      border-color: var(--danger);
+    }
+    .live-state-pill.st-ready {
+      color: var(--success-text);
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+    .btn-equalize {
+      cursor: pointer;
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border: 1px solid var(--warning);
+      border-radius: 4px;
+      padding: 3px 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .btn-equalize:hover {
+      filter: brightness(1.1);
+    }
+    .zone-mismatch-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger);
+      color: var(--danger-text);
+      border-radius: 5px;
+      padding: 5px 8px;
+      margin-bottom: 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+    .btn-unify-zone {
+      cursor: pointer;
+      background: var(--danger-solid-bg);
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      padding: 3px 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .btn-unify-zone:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+    .btn-unify-zone:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .occ-health-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 5px;
+      background: var(--warning-bg);
+      border: 1px solid var(--warning);
+      color: var(--warning-text);
+      border-radius: 5px;
+      padding: 5px 7px;
+      margin-bottom: 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+    .occ-health-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .btn-occ-convert {
+      cursor: pointer;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border: none;
+      border-radius: 4px;
+      padding: 3px 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .btn-occ-convert:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+    .btn-occ-close {
+      cursor: pointer;
+      background: var(--danger-solid-bg);
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      padding: 3px 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .btn-occ-close:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+    .btn-occ-convert:disabled,
+    .btn-occ-close:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .debug-log-box {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      padding: 6px 8px;
+      max-height: 150px;
+      overflow-y: auto;
+      font-family: Consolas, monospace;
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: var(--text-main);
+      margin-top: 6px;
+      user-select: text;
+    }
+    .debug-log-line {
+      padding: 2px 0;
+      border-bottom: 1px dashed rgba(139, 148, 158, 0.2);
+      word-break: break-word;
+    }
+    .debug-log-line:last-child { border-bottom: none; }
+    .debug-log-line.lvl-err { color: var(--danger-text); }
+    .debug-log-line.lvl-warn { color: var(--warning-text); }
+    .debug-log-line.lvl-perf { color: var(--success-text); }
+    .info-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 9px 10px;
+      margin-bottom: 9px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      user-select: text;
+    }
+    .info-card p {
+      margin: 4px 0;
+      color: var(--text-main);
+    }
+    .hl { color: var(--blue-accent); font-weight: 600; }
+    .muted-note { font-size: 10.5px; color: var(--text-muted); }
+
+    /* Banners de Notificación de Respaldo / Restauración / Error */
+    .notify-banner {
+      padding: 7px 9px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      border: 1px solid var(--border-color);
+      line-height: 1.35;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .btn-banner-close {
+      background: transparent;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
+      padding: 0 3px;
+      opacity: 0.75;
+      flex-shrink: 0;
+    }
+    .btn-banner-close:hover {
+      opacity: 1;
+    }
+    .notify-banner.success {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success-text);
+    }
+    .notify-banner.error {
+      background: var(--danger-bg);
+      border-color: var(--danger-text);
+      color: var(--danger-text);
+    }
+    .notify-banner.sync {
+      background: var(--warning-bg);
+      border-color: var(--warning);
+      color: var(--warning-text);
+    }
+
+    /* Visor de Grupos en la Bóveda Local */
+    .vault-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      padding: 6px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      font-size: 11px;
+    }
+    .vault-list {
+      max-height: none;
+      overflow-y: visible;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--bg-dark);
+      padding: 4px;
+    }
+    .vault-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 11px;
+    }
+    .vault-item:last-child { border-bottom: none; }
+    .vault-item-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+    }
+    .color-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .vault-item-title {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 118px;
+    }
+    .vault-item-count {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+    .vault-item-own {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 1px 5px;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .vault-item-own.has-own {
+      color: var(--blue-accent);
+      background: rgba(0, 212, 255, 0.14);
+      border-color: var(--vault-own-accent);
+    }
+    .vault-item-actions {
+      display: flex;
+      gap: 4px;
+    }
+    .mini-btn {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 10.5px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      border-color: var(--blue-accent);
+      color: var(--blue-accent);
+    }
+    .mini-btn.del:hover {
+      border-color: var(--danger-text);
+      color: var(--danger-text);
+    }
+    .mini-btn.warn {
+      border-color: var(--warning);
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      font-weight: 700;
+    }
+    .mini-btn.warn:hover {
+      background: var(--warning);
+      color: var(--warning-solid-fg, #0d1117);
+    }
+    /* Modal de Confirmación para Eliminar */
+    .confirm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 19, 0.88);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: brpGuideOverlayIn 150ms ease-out both;
+    }
+    .confirm-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--danger);
+      border-radius: 8px;
+      padding: 14px;
+      width: 100%;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    }
+    .confirm-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--danger-text);
+      margin: 0 0 6px 0;
+    }
+    .confirm-desc {
+      font-size: 11.5px;
+      color: var(--text-main);
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+    .btn-danger-confirm {
+      cursor: pointer;
+      font-weight: 700;
+      border: 1px solid var(--danger-solid-bg);
+      background: var(--danger-solid-bg);
+      color: #ffffff;
+      padding: 7px 9px;
+      border-radius: 5px;
+      font-size: 11.5px;
+    }
+    .btn-danger-confirm:hover {
+      filter: brightness(1.1);
+    }
+
+    /* Paleta de Colores Integrada sin cierre de Popup */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+    .preset-chip {
+      cursor: pointer;
+      padding: 5px 4px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 10px;
+      font-weight: 600;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .preset-chip:hover {
+      border-color: var(--blue-accent);
+    }
+    .preset-hdr-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .preset-base-switch {
+      display: inline-flex;
+      gap: 4px;
+    }
+    .preset-base-btn.active {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border-color: var(--btn-primary-bg);
+    }
+    .ob-perms-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-dark);
+      margin-bottom: 10px;
+      text-align: left;
+    }
+    .ob-perm-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .ob-perm-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .ob-perm-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .ob-perm-sub {
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+    .target-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    .target-tab-btn {
+      padding: 5px 3px;
+      font-size: 10px;
+      font-weight: 600;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .target-tab-btn.active {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border-color: var(--blue-accent);
+    }
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .color-swatch {
+      width: 100%;
+      height: 24px;
+      padding: 0;
+      border-radius: 4px;
+      border: 2px solid var(--border-color);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    .color-swatch:focus-visible, .preset-chip:focus-visible {
+      outline: 2px solid var(--blue-accent);
+      outline-offset: 1px;
+    }
+    .color-swatch:hover {
+      transform: scale(1.08);
+      border-color: #ffffff;
+    }
+    .hex-input-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+    .hex-preview {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+    }
+
+    /* Modal Onboarding (Guía Interactiva Primeros Pasos) */
+    .onboarding-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 19, 0.92);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      animation: brpGuideOverlayIn 380ms ease-out both;
+    }
+    @keyframes brpGuideOverlayIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes brpGuideCardIn {
+      from { opacity: 0; transform: translateY(7px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .onboarding-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--blue-accent);
+      border-radius: 8px;
+      padding: 14px;
+      width: 100%;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      animation: brpGuideCardIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .onboarding-step-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--btn-primary-text);
+      background: var(--btn-primary-bg);
+      padding: 2px 7px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+    }
+    .onboarding-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--blue-accent);
+      margin: 0 0 6px 0;
+    }
+    .onboarding-desc {
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+    .onboarding-dots {
+      display: flex;
+      justify-content: center;
+      gap: 2px;
+      margin-bottom: 10px;
+    }
+    .ob-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ob-dot::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border-color);
+      transition: all 0.15s ease;
+    }
+    .ob-dot:hover::after {
+      background: var(--text-muted);
+    }
+    .host-perm-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 7px;
+      background: var(--warning-bg);
+      border: 1px solid var(--warning);
+      color: var(--warning-text);
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .btn-grant-perm {
+      cursor: pointer;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border: 1px solid var(--blue-accent);
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-grant-perm:hover {
+      filter: brightness(1.1);
+    }
+    .ob-dot.active::after {
+      background: var(--blue-accent);
+      width: 18px;
+      border-radius: 4px;
+    }
+
+    /* Estilos Changelog y Donaciones */
+    .donate-box {
+      background: rgba(88, 166, 255, 0.08);
+      border: 1px dashed var(--blue-accent);
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 9px;
+      font-size: 11px;
+      color: var(--text-main);
+      user-select: text;
+    }
+    .ver-block {
+      margin-bottom: 9px;
+      padding-bottom: 7px;
+      border-bottom: 1px dashed var(--border-color);
+    }
+    .ver-block:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .ver-title {
+      color: var(--blue-accent);
+      font-weight: 700;
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+    }
+    .ver-list {
+      margin: 0;
+      padding-left: 15px;
+      color: var(--text-main);
+      line-height: 1.38;
+      font-size: 10.8px;
+    }
+
+    .footer {
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-color);
+      display: grid;
+      grid-template-columns: 28px 1fr 28px;
+      gap: 6px;
+      align-items: center;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .footer-center {
+      min-width: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      row-gap: 1px;
+      text-align: center;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+    /* Opción H1: Botones SVG uniformes (26px) en cabecera superior derecha */
+    .hdr-undo-split {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 6px;
+      overflow: visible;
+      position: relative;
+    }
+    .hdr-undo-split.hidden { display: none !important; }
+    .btn-hdr-svg.btn-hdr-undo {
+      color: var(--warning-text);
+      border-color: rgba(210, 153, 34, 0.5);
+      background: rgba(210, 153, 34, 0.08);
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+      padding: 0 5px;
+      min-width: 24px;
+    }
+    .btn-hdr-svg.btn-hdr-undo:hover {
+      background: var(--blue-hover);
+      border-color: var(--blue-accent);
+      color: var(--btn-primary-text);
+    }
+    .btn-hdr-undo-caret {
+      height: 26px;
+      width: 14px;
+      padding: 0;
+      margin-left: -1px;
+      border-radius: 0 6px 6px 0;
+      border: 1px solid rgba(210, 153, 34, 0.5);
+      background: rgba(210, 153, 34, 0.08);
+      color: var(--warning-text);
+      font-size: 9px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .btn-hdr-undo-caret:hover {
+      background: var(--blue-hover);
+      border-color: var(--blue-accent);
+      color: var(--btn-primary-text);
+    }
+    .hdr-popover {
+      position: absolute;
+      top: 44px;
+      right: 10px;
+      width: 292px;
+      max-width: calc(100vw - 20px);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      z-index: 980;
+      overflow: hidden;
+    }
+    .hdr-popover-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 9px;
+      background: var(--bg-dark);
+      border-bottom: 1px solid var(--border-color);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .hdr-popover-list {
+      max-height: 260px;
+      overflow-y: auto;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .hdr-undo-item {
+      width: 100%;
+      text-align: left;
+      padding: 5px 7px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+    }
+    .hdr-undo-item.is-batch-hover {
+      background: rgba(88, 166, 255, 0.16);
+      border-color: rgba(88, 166, 255, 0.45);
+    }
+    .hdr-undo-item-reason {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+    .hdr-undo-item-age {
+      flex-shrink: 0;
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+    .hdr-popover-ftr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-dark);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .hdr-notif-row {
+      padding: 6px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      font-size: 10.5px;
+      line-height: 1.3;
+    }
+    .hdr-notif-row.is-warn { border-left: 3px solid var(--warning-text); }
+    .hdr-notif-row.is-holiday { border-left: 3px solid #a855f7; }
+    .hdr-notif-row.is-ok { border-left: 3px solid var(--success-text); }
+    .hdr-notif-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .hdr-notif-det {
+      margin-top: 2px;
+      color: var(--text-muted);
+      font-size: 10px;
+      word-break: break-word;
+    }
+    .hdr-notif-filter-btn {
+      padding: 2px 6px;
+      font-size: 9.5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .hdr-notif-filter-btn.active {
+      background: var(--btn-primary-bg);
+      border-color: var(--blue-accent);
+      color: var(--btn-primary-text);
+      font-weight: 700;
+    }
+    .btn-hdr-svg.btn-hdr-redo {
+      color: var(--success-text);
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+    .btn-hdr-svg.btn-hdr-redo:hover {
+      background: #1f7a34;
+      border-color: #1f7a34;
+      color: #ffffff;
+    }
+    .btn-hdr-svg {
+      position: relative;
+      height: 25px;
+      min-width: 25px;
+      padding: 0 5px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
+    }
+    .btn-hdr-svg.btn-hdr-guide {
+      color: var(--blue-accent);
+      padding: 0 7px;
+      gap: 4px;
+      font-size: 10.5px;
+    }
+    .btn-hdr-svg:hover,
+    .btn-hdr-svg.active {
+      border-color: var(--blue-accent);
+      color: var(--btn-primary-text);
+      background: var(--btn-primary-bg);
+    }
+    .btn-hdr-svg:focus-visible {
+      outline: 2px solid var(--blue-accent);
+      outline-offset: 2px;
+    }
+    .hdr-warn-dot {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--warning-text);
+      border: 1.5px solid var(--bg-dark);
+    }
+    .hdr-warn-dot.hidden { display: none; }
+    .dev-last-updated-line {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 5px 8px;
+      margin-bottom: 8px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    /* Botón Único ⏻: Verde discreto en ON (busca el cursor) · Evasivo sutil en OFF · Fuegos artificiales al apagar */
+    .btn-power {
+      --pwr-prox: 0;
+      --pwr-mx: 0px;
+      --pwr-my: 0px;
+      --pwr-rot: 0deg;
+      --pwr-scale-k: 0.08;
+      position: relative;
+      justify-self: end;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transform: translate3d(var(--pwr-mx), var(--pwr-my), 0) rotate(var(--pwr-rot)) scale(calc(1 + var(--pwr-prox) * var(--pwr-scale-k)));
+      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 110ms ease-out, box-shadow 140ms ease-out;
+    }
+    .btn-power::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(63, 185, 80, 0.65);
+      opacity: 0;
+      transform: scale(0.9);
+      pointer-events: none;
+      transition: opacity 150ms ease-out, transform 150ms ease-out;
+    }
+    .btn-power.is-on {
+      color: var(--success-text, #3fb950);
+      border-color: rgba(63, 185, 80, 0.48);
+      background: rgba(63, 185, 80, 0.09);
+      --pwr-scale-k: 0.08;
+      box-shadow: 0 0 calc(var(--pwr-prox) * 14px) rgba(63, 185, 80, 0.45);
+    }
+    .btn-power.is-on::before {
+      opacity: calc(var(--pwr-prox) * 0.6);
+      transform: scale(calc(0.88 + var(--pwr-prox) * 0.18));
+    }
+    .btn-power:not(.is-on) {
+      --pwr-scale-k: 0.06;
+      color: var(--text-muted);
+      border-color: var(--border-color);
+      background: var(--bg-panel);
+      box-shadow: none;
+    }
+    .btn-power.is-on:hover,
+    .btn-power.is-on:focus-visible {
+      color: var(--success-text, #3fb950);
+      border-color: var(--success-text, #3fb950);
+      background: rgba(63, 185, 80, 0.18);
+      box-shadow: 0 0 11px rgba(63, 185, 80, 0.45);
+    }
+    .btn-power:not(.is-on):hover,
+    .btn-power:not(.is-on):focus-visible {
+      color: var(--blue-accent);
+      border-color: var(--blue-accent);
+      background: rgba(88, 166, 255, 0.14);
+      box-shadow: 0 0 10px color-mix(in srgb, var(--blue-accent) 45%, transparent);
+    }
+    .btn-power:focus-visible {
+      outline: 2px solid var(--blue-accent);
+      outline-offset: 3px;
+    }
+    /* Fuegos artificiales efímeros al apagar el plugin */
+    .pwr-fw-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      overflow: hidden;
+    }
+    .pwr-fw-spark {
+      position: fixed;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(1);
+      animation: brpFwBurst 680ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes brpFwBurst {
+      0% { opacity: 1; transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(1.1); }
+      75% { opacity: 0.9; }
+      100% { opacity: 0; transform: translate(-50%, -50%) translate3d(var(--fx), var(--fy), 0) scale(0.2); }
+    }
+    .power-off-panel.is-waking {
+      transition: opacity 220ms ease-out;
+    }
+    .power-off-panel.is-waking-fade {
+      opacity: 0;
+    }
+    .slp-laptop-trigger {
+      cursor: pointer;
+      transition: filter 0.18s ease;
+    }
+    .slp-laptop-trigger:hover {
+      filter: drop-shadow(0 0 5px var(--season-accent));
+    }
+    .slp-laptop-trigger:focus-visible {
+      outline: 2px solid var(--blue-accent);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+    .slp-breathe { animation: brpCharBreathe 3.4s ease-in-out infinite; transform-origin: 142px 86px; }
+    @keyframes brpCharBreathe {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(1.025); }
+    }
+    .sleep-quota-bubble {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--bg-dark);
+      border: 1px solid color-mix(in srgb, var(--season-accent) 55%, var(--border-color));
+      font-size: 10.8px;
+      line-height: 1.4;
+      color: var(--text-main);
+      text-align: left;
+      animation: brpViewIn 240ms ease-out both;
+    }
+    .sleep-quota-bubble.hidden { display: none; }
+    .sleep-quota-wait {
+      display: block;
+      margin-top: 4px;
+      font-size: 10px;
+      color: var(--warning-text);
+      font-weight: 700;
+    }
+    .btn-power:focus-visible::before,
+    .btn-power:hover::before {
+      opacity: 0.9;
+      animation: brpPowerPulseRing 1.25s ease-out infinite;
+    }
+    .btn-power.is-pop {
+      animation: brpPowerBounce 300ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+    }
+    @keyframes brpPowerPulseRing {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      100% { transform: scale(1.38); opacity: 0; }
+    }
+    @keyframes brpPowerBounce {
+      0% { transform: scale(0.86); }
+      55% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    /* Escena de Descanso Temática (D5+D2) y Minijuegos 60s */
+    .sleep-scene-stage {
+      width: 100%;
+      height: 118px;
+      border-radius: 8px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sleep-scene-stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .slp-zzz-1 { animation: brpZzzFloat 2.8s ease-in-out infinite; }
+    .slp-zzz-2 { animation: brpZzzFloat 2.8s ease-in-out 0.9s infinite; }
+    .slp-zzz-3 { animation: brpZzzFloat 2.8s ease-in-out 1.8s infinite; }
+    .slp-steam { animation: brpSteamRise 2.4s ease-in-out infinite; }
+    .slp-screen-glow { animation: brpScreenGlow 3.2s ease-in-out infinite; }
+    .slp-season-bob { animation: brpSeasonBob 3.0s ease-in-out infinite; }
+    .slp-wake-char { animation: brpWakeCharSit 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .slp-lap-boot { animation: brpLapFadeIn 320ms ease-out 260ms both; }
+    .slp-bk-header { animation: brpLapSlideDown 380ms cubic-bezier(0.22, 1, 0.36, 1) 560ms both; }
+    .slp-bk-progress { transform-box: fill-box; transform-origin: left center; animation: brpLapProgress 620ms ease-in-out 780ms both; }
+    .slp-bk-card-1 { animation: brpLapCardPop 280ms ease-out 1240ms both; }
+    .slp-bk-card-2 { animation: brpLapCardPop 300ms ease-out 1480ms both; }
+    .slp-bk-card-3 { animation: brpLapCardPop 280ms ease-out 1720ms both; }
+    .slp-bk-radar-ok { animation: brpLapRadarOk 420ms cubic-bezier(0.22, 1, 0.36, 1) 1900ms both; }
+    @keyframes brpWakeCharSit {
+      0% { opacity: 0.75; transform: translate(-5px, 3px); }
+      100% { opacity: 1; transform: translate(0, 0); }
+    }
+    @keyframes brpLapFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes brpLapSlideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes brpLapProgress {
+      0% { opacity: 1; transform: scaleX(0.05); }
+      80% { opacity: 1; transform: scaleX(1); }
+      100% { opacity: 0.25; transform: scaleX(1); }
+    }
+    @keyframes brpLapCardPop {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes brpLapRadarOk {
+      0% { opacity: 0; transform: scale(0.5); }
+      70% { opacity: 1; transform: scale(1.15); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes brpZzzFloat {
+      0% { opacity: 0; transform: translate(0, 6px) scale(0.85); }
+      35% { opacity: 0.95; }
+      100% { opacity: 0; transform: translate(8px, -14px) scale(1.1); }
+    }
+    @keyframes brpSteamRise {
+      0%, 100% { opacity: 0.25; transform: translateY(2px); }
+      50% { opacity: 0.75; transform: translateY(-4px); }
+    }
+    @keyframes brpScreenGlow {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 0.95; }
+    }
+    @keyframes brpSeasonBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .sleep-game-wrap.hidden { display: none; }
+    .sleep-game-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 10.5px;
+    }
+    .sleep-game-badge {
+      font-weight: 800;
+      color: var(--blue-accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sleep-game-stats {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .sleep-game-timer {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(88, 166, 255, 0.16);
+      color: var(--blue-accent);
+    }
+    .sleep-game-canvas {
+      width: 100%;
+      height: 114px;
+      display: block;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-dark);
+      cursor: pointer;
+      outline: none;
+      touch-action: none;
+    }
+    .sleep-game-canvas:focus-visible { outline: 2px solid var(--blue-accent); outline-offset: 1px; }
+    .sleep-game-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      min-height: 20px;
+    }
+    html.brp-no-anim .btn-power,
+    html.brp-no-anim .btn-power::before,
+    html.brp-no-anim .slp-zzz-1,
+    html.brp-no-anim .slp-zzz-2,
+    html.brp-no-anim .slp-zzz-3,
+    html.brp-no-anim .slp-steam,
+    html.brp-no-anim .slp-screen-glow,
+    html.brp-no-anim .slp-season-bob,
+    html.brp-no-anim .slp-breathe,
+    html.brp-no-anim .slp-wake-char,
+    html.brp-no-anim .slp-lap-boot,
+    html.brp-no-anim .slp-bk-header,
+    html.brp-no-anim .slp-bk-progress,
+    html.brp-no-anim .slp-bk-card-1,
+    html.brp-no-anim .slp-bk-card-2,
+    html.brp-no-anim .slp-bk-card-3,
+    html.brp-no-anim .slp-bk-radar-ok,
+    html.brp-no-anim .onboarding-overlay,
+    html.brp-no-anim .onboarding-card,
+    html.brp-no-anim .pwr-fw-spark,
+    html.brp-no-anim .popup-toast,
+    html.brp-no-anim .sleep-quota-bubble,
+    html.brp-no-anim .update-notice-card,
+    html.brp-no-anim .update-notice-card::before {
+      animation: none !important;
+      transform: none !important;
+    }
+    .power-off-panel,
+    .empty-control-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 16px 14px;
+      text-align: center;
+      margin: 6px 0 8px 0;
+    }
+    .power-off-panel.hidden,
+    .empty-control-panel.hidden,
+    #controlActiveBody.hidden { display: none; }
+    .btn-copy-eye {
+      flex: 0 0 auto;
+      padding: 5px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-size: 11px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .btn-copy-eye:hover,
+    .btn-copy-eye[aria-expanded="true"] { border-color: var(--blue-accent); color: var(--blue-accent); }
+    .btn-copy-eye.hidden { display: none; }
+    .copy-preview-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 6px 8px;
+      margin: -4px 0 7px 0;
+      font-size: 10.5px;
+    }
+    .copy-preview-box.hidden { display: none; }
+    .copy-prev-table { width: 100%; border-collapse: collapse; }
+    .copy-prev-table th,
+    .copy-prev-table td { padding: 3px 5px; border-bottom: 1px solid var(--border-subtle); text-align: left; }
+    .copy-prev-table th { color: var(--text-muted); font-size: 10px; text-transform: uppercase; }
+    .copy-prev-state-keep { color: var(--success-text); font-weight: 700; }
+    .copy-prev-state-upd { color: var(--text-main); font-weight: 600; }
+    .preview-pax-focus-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-wrap: wrap;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .preview-pax-focus-btn:hover {
+      background: rgba(88, 166, 255, 0.14);
+      border-color: rgba(88, 166, 255, 0.45);
+      color: var(--blue-accent);
+    }
+    .preview-pax-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 3px;
+      border-radius: 3px;
+      font-size: 9.5px;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.18);
+      color: var(--text-main);
+    }
+    .preview-pax-badge.is-nearby {
+      background: rgba(88, 166, 255, 0.16);
+      color: var(--blue-accent);
+    }
+    .preview-pax-badge.is-anom {
+      background: rgba(248, 81, 73, 0.22);
+      color: var(--danger-text);
+    }
+    .preview-pax-badge.is-rank-guard {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--warning-text);
+    }
+    .rule-step-btn.is-ignored {
+      border-style: dashed;
+      text-decoration: line-through;
+      color: var(--text-muted);
+      background: transparent;
+    }
+    .rule-step-btn.is-ignored:hover:not(:disabled) {
+      border-color: var(--blue-accent);
+      color: var(--text-main);
+    }
+    /* Tarjeta unificada compacta de Navegación y Bloques (2 filas) */
+    .nav-unified-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px 9px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .nav-unified-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+    }
+    .nav-unified-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-unified-shortcuts {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      line-height: 1.25;
+      color: var(--text-muted);
+      background: var(--bg-dark);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 1px 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .nav-row-primary {
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr) 30px auto;
+      gap: 5px;
+      align-items: stretch;
+    }
+    .nav-arrow-btn {
+      padding: 0 !important;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px !important;
+      line-height: 1;
+    }
+    .nav-unified-card .date-trigger-btn {
+      height: 30px;
+      padding: 0 8px;
+      font-size: 11.2px;
+      gap: 4px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-dark);
+      overflow: hidden;
+    }
+    .nav-unified-card #selectedDateDisplay {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stay-segmented {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+      height: 30px;
+    }
+    .stay-segmented .action-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 0 7px;
+      height: 24px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stay-segmented .action-btn:hover:not(:disabled):not(.primary) {
+      color: var(--text-main);
+      background: var(--bg-card);
+      border-color: transparent;
+    }
+    .stay-segmented .action-btn.primary {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border-color: transparent;
+    }
+    .stay-segmented .action-btn.primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+    .nav-row-blocks {
+      display: grid;
+      grid-template-columns: 26px repeat(4, minmax(0, 1fr)) 26px;
+      gap: 4px;
+      align-items: stretch;
+    }
+    .nav-row-blocks .nav-arrow-btn {
+      height: 28px;
+      font-size: 10px !important;
+    }
+    .nav-block-chip {
+      height: 28px;
+      padding: 0 3px !important;
+      font-size: 10.2px !important;
+      font-weight: 700 !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-dark) !important;
+      color: var(--text-main) !important;
+    }
+    .nav-block-chip:hover:not(:disabled):not(.active-block) {
+      background: var(--bg-card) !important;
+      border-color: var(--blue-accent) !important;
+      color: var(--blue-accent) !important;
+    }
+    .nav-block-chip.active-block {
+      background: var(--btn-primary-bg) !important;
+      color: var(--btn-primary-text) !important;
+      border-color: var(--blue-accent) !important;
+    }
+    .nav-block-chip.active-block:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+    .nav-block-chip:disabled,
+    .nav-block-chip.active-block:disabled {
+      opacity: 0.45 !important;
+    }
+    .rule-chips-wrap { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; max-width: 100%; }
+    .rule-chip {
+      display: inline-block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+    .rule-chip.accent { border-color: rgba(88, 166, 255, 0.45); color: var(--blue-accent); }
+    .btn-props-pill.is-autocopy-on {
+      border-color: var(--success-text, #3fb950);
+      background: rgba(63, 185, 80, 0.16);
+      color: var(--success-text, #3fb950);
+      font-weight: 800;
+    }
+    .clean-mode-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid rgba(227, 179, 65, 0.5);
+      background: rgba(210, 153, 34, 0.12);
+      color: var(--warning-text);
+      white-space: nowrap;
+    }
+    .clean-mode-pill.hidden { display: none; }
+    .popup-toast {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 42px;
+      z-index: 90;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--blue-accent);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      animation: brpViewIn 150ms ease-out both;
+    }
+    .popup-toast.hidden { display: none; }
+    .popup-fold-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 6px 8px;
+    }
+    .popup-fold-card > summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--blue-accent);
+      user-select: none;
+    }
+    .popup-fold-card > summary::-webkit-details-marker { display: none; }
+    .popup-fold-card > summary::after { content: "▸"; color: var(--text-muted); transition: transform 0.15s ease; }
+    .popup-fold-card[open] > summary::after { transform: rotate(90deg); }
+    .quick-hl-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .btn-tag-toggle {
+      flex: 1;
+      cursor: pointer;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      border-radius: 5px;
+      padding: 5px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .btn-tag-toggle:hover {
+      border-color: var(--blue-accent);
+      color: var(--text-main);
+    }
+    .btn-tag-toggle.is-on {
+      background: rgba(0, 212, 255, 0.14);
+      border-color: var(--vault-own-accent);
+      color: var(--blue-accent);
+    }
+    .btn-props-pill {
+      cursor: pointer;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      color: var(--blue-accent);
+      border-radius: 5px;
+      padding: 5px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .btn-props-pill:hover {
+      border-color: var(--blue-accent);
+    }
+    .mini-swatch-row {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 5px 0 6px 0;
+    }
+    .hl-swatch-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--border-color);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.12s ease;
+    }
+    .hl-swatch-btn:hover { transform: scale(1.15); }
+    .hl-swatch-btn.selected {
+      border-color: var(--text-main);
+      box-shadow: 0 0 0 2px var(--blue-accent);
+      transform: scale(1.15);
+    }
+    .hl-swatch-btn:focus-visible {
+      outline: 2px solid var(--text-main);
+      outline-offset: 1px;
+      box-shadow: 0 0 0 4px var(--blue-accent);
+    }
+    .ob-currency-box {
+      margin-top: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .ob-currency-box select {
+      margin-bottom: 0;
+      padding: 4px 6px;
+      font-size: 11px;
+      width: auto;
+      min-width: 108px;
+    }
+    .avail-status-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--blue-accent);
+      color: var(--text-main);
+      border-radius: 5px;
+      padding: 5px 7px;
+      margin-bottom: 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .avail-status-bar.is-warn {
+      background: var(--warning-bg);
+      border-color: var(--warning);
+      color: var(--warning-text);
+    }
+    .alert-deck-wrap {
+      display: flex;
+      align-items: stretch;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .alert-deck-wrap > .sync-health-bar,
+    .alert-deck-wrap > .zone-mismatch-bar,
+    .alert-deck-wrap > .occ-health-bar,
+    .alert-deck-wrap > .avail-status-bar,
+    .alert-deck-wrap > .dup-groups-bar {
+      flex: 1;
+      margin-bottom: 0;
+    }
+    .btn-alert-deck-next {
+      flex: 0 0 auto;
+      padding: 4px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      color: var(--blue-accent);
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: filter 0.12s ease;
+    }
+    .btn-alert-deck-next:hover {
+      filter: brightness(1.15);
+    }
+    .btn-alert-deck-next:focus-visible {
+      outline: 2px solid var(--blue-accent);
+      outline-offset: 1px;
+    }
+    .popup-analytics-details {
+      margin-top: 6px;
+      padding: 5px 7px;
+      border-radius: 5px;
+      background: var(--bg-dark);
+      border: 1px dashed var(--border-color);
+    }
+    .popup-analytics-details > summary {
+      cursor: pointer;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--blue-accent);
+      user-select: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .popup-analytics-grid {
+      margin-top: 6px;
+      display: flex;
+      gap: 7px 10px;
+      flex-wrap: wrap;
+    }
+    .popup-saved-toast {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #14532d;
+      color: #dcfce7;
+      border: 1px solid #4ade80;
+      font-size: 9.8px;
+      font-weight: 800;
+    }
+    .copy-prices-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .copy-prices-bar select {
+      flex: 1;
+      margin-bottom: 0;
+      padding: 4px 6px;
+      font-size: 10.5px;
+      min-width: 0;
+    }
+    .btn-copy-prices {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: filter 0.12s ease, border-color 0.12s ease;
+    }
+    .btn-copy-prices:hover:not(:disabled) {
+      border-color: var(--blue-accent);
+      filter: brightness(1.08);
+    }
+    .btn-copy-prices:focus-visible {
+      outline: 2px solid var(--blue-accent);
+      outline-offset: 1px;
+    }
+    .btn-copy-prices.is-copied {
+      background: #14532d;
+      color: #dcfce7;
+      border-color: #4ade80;
+    }
+    .popup-prop-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 7px;
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      background: var(--bg-dark);
+      margin-bottom: 5px;
+      font-size: 11px;
+    }
+    .popup-prop-color-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.3);
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .popup-kw-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .popup-kw-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+    }
+    .popup-kw-del {
+      background: transparent;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 0 2px;
+      line-height: 1;
+    }
+    .popup-mini-input {
+      padding: 6px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-size: 11px;
+      outline: none;
+    }
+    .popup-mini-input:focus {
+      border-color: var(--blue-accent);
+    }
+    .popup-chk-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      margin-bottom: 4px;
+    }
+    .hidden { display: none !important; }
+      .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .lang-mode-btn.active {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border-color: var(--blue-accent);
+    }
+    .devinfo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .devinfo-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--blue-accent);
+    }
+    .acc-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      margin-bottom: 7px;
+      overflow: hidden;
+    }
+    .acc-card > summary {
+      cursor: pointer;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+    .acc-card > summary::-webkit-details-marker {
+      display: none;
+    }
+    .acc-card > summary::after {
+      content: "▸";
+      color: var(--blue-accent);
+      font-size: 11px;
+      transition: transform 0.15s ease;
+    }
+    .acc-card[open] > summary::after {
+      transform: rotate(90deg);
+    }
+    .acc-card[open] > summary {
+      border-bottom: 1px solid var(--border-color);
+      color: var(--blue-accent);
+    }
+    .acc-body {
+      padding: 8px 9px;
+      font-size: 11px;
+      color: var(--text-main);
+    }
+    .acc-body p {
+      margin: 0 0 6px 0;
+      line-height: 1.4;
+      user-select: text;
+    }
+    .acc-body p:last-child {
+      margin-bottom: 0;
+    }
+    .cal-open-collapsed {
+      display: none !important;
+    }
+
+    .dup-groups-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--warning-bg);
+      border: 1px solid var(--warning);
+      color: var(--warning-text);
+      border-radius: 5px;
+      padding: 5px 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .btn-merge-dups {
+      flex: 0 0 auto;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--warning);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-merge-dups:hover:not(:disabled) {
+      filter: brightness(1.12);
+    }
+    .btn-merge-dups:focus-visible {
+      outline: 2px solid var(--blue-accent);
+      outline-offset: 1px;
+    }
+    @media (max-width: 390px) {
+      body {
+        width: 100%;
+        min-width: 310px;
+        box-sizing: border-box;
+        padding: 10px;
+      }
+      .theme-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    .zone-rule-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 8px;
+      margin-bottom: 8px;
+      border-radius: 5px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      font-size: 10.5px;
+    }
+    .zone-rule-summary-text {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+    .btn-zone-rule-edit {
+      flex: 0 0 auto;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-zone-rule-edit:hover:not(:disabled) {
+      border-color: var(--blue-accent);
+    }
+    .btn-zone-rule-edit:disabled,
+    .rule-preset-chip:disabled,
+    .rule-step-btn:disabled,
+    .popup-chip-opt-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    .btn-zone-rule-edit:focus-visible {
+      outline: 2px solid var(--blue-accent);
+      outline-offset: 1px;
+    }
+    .btn-load-derived {
+      flex: 0 0 auto;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--blue-accent);
+      background: rgba(88, 166, 255, 0.12);
+      color: var(--blue-accent);
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .btn-load-derived:hover:not(:disabled) {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+    .btn-load-derived:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .popup-zone-rule-editor {
+      background: var(--bg-panel);
+      border: 1.5px solid #f97316;
+      border-radius: 6px;
+      padding: 8px;
+      margin-bottom: 8px;
+      font-size: 10.5px;
+    }
+    .popup-zone-rule-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 74px 92px;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: end;
+    }
+    .popup-zone-rule-grid > div {
+      min-width: 0;
+    }
+    .popup-zone-rule-grid input,
+    .popup-zone-rule-grid select {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+    .popup-zone-rule-grid label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rule-presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin-top: 5px;
+    }
+    .rule-presets-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+    .rule-preset-chip {
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px dashed var(--border-color);
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-size: 10.5px;
+      font-weight: 600;
+      transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+    }
+    .rule-preset-chip:hover:not(:disabled) {
+      border-style: solid;
+      border-color: var(--warning-text);
+      color: var(--warning-text);
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .rule-step-btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 5px;
+      margin: 1px 2px 1px 0;
+      border-radius: 4px;
+      border: 1px dashed var(--border-color);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease, transform 0.12s ease;
+    }
+    .rule-step-btn.is-active {
+      border-style: solid;
+      border-color: rgba(88, 166, 255, 0.72);
+      background: rgba(31, 111, 235, 0.18);
+      color: var(--blue-accent);
+    }
+    .rule-step-btn.is-active:hover {
+      border-color: var(--danger-text);
+      background: rgba(248, 81, 73, 0.12);
+      color: var(--danger-text);
+    }
+    .copy-prev-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 5px;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed var(--border-color);
+      font-size: 10.5px;
+    }
+    .copy-prev-cap-badge {
+      font-weight: 700;
+      color: var(--warning-text);
+    }
+    .copy-prev-cap-badge.is-strict {
+      color: var(--danger-text);
+    }
+    .copy-prev-cap-toggle {
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .copy-prev-cap-toggle.is-on {
+      border-color: var(--warning-text);
+      color: var(--warning-text);
+      background: rgba(227, 179, 65, 0.12);
+    }
+    .copy-prev-anomaly-bar {
+      margin-bottom: 5px;
+      padding: 4px 6px;
+      border-radius: 5px;
+      background: rgba(248, 81, 73, 0.12);
+      border: 1px solid rgba(248, 81, 73, 0.4);
+      color: var(--danger-text);
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .status-row-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .rule-step-btn:hover {
+      border-color: var(--blue-accent);
+      background: rgba(88, 166, 255, 0.22);
+      transform: translateY(-1px);
+    }
+    .rule-step-btn.is-derived {
+      border-style: dashed;
+      border-color: var(--border-color);
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .rule-step-btn.is-derived:hover {
+      border-color: var(--blue-accent);
+      color: var(--blue-accent);
+    }
+    /* Aviso animado de actualización ("Novedades") */
+    @keyframes brpUpdateBannerIn {
+      0% { opacity: 0; transform: translateY(-8px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes brpUpdateGlowSweep {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    .update-notice-card {
+      position: relative;
+      overflow: hidden;
+      margin: 0 0 8px 0;
+      padding: 9px 10px 8px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(88, 166, 255, 0.55);
+      background: linear-gradient(135deg, rgba(31, 111, 235, 0.14), rgba(63, 185, 80, 0.08));
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      animation: brpUpdateBannerIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .update-notice-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      background: linear-gradient(90deg, var(--blue-accent), var(--success-text, #3fb950), #f97316, var(--blue-accent));
+      background-size: 200% 100%;
+      animation: brpUpdateGlowSweep 2.6s linear 2;
+    }
+    .update-notice-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+    .update-notice-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--blue-accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .update-notice-list {
+      margin: 0 0 7px 14px;
+      padding: 0;
+      font-size: 10.6px;
+      line-height: 1.4;
+      color: var(--text-main);
+    }
+    .update-notice-list li {
+      margin-bottom: 2px;
+    }
+    .update-notice-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .popup-zone-rule-editor input,
+    .popup-zone-rule-editor select {
+      margin-bottom: 0;
+      padding: 4px 6px;
+      font-size: 10.8px;
+    }
+    .popup-zone-rule-steps {
+      font-size: 10.5px;
+      color: var(--blue-accent);
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 4px 6px;
+      margin: 6px 0;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .popup-chip-popover {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 6px;
+      margin-bottom: 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(88, 166, 255, 0.55);
+      background: var(--bg-dark);
+    }
+    .popup-chip-popover.hidden { display: none; }
+    .popup-chip-opt-btn {
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .popup-chip-opt-btn:hover:not(:disabled) {
+      border-color: var(--blue-accent);
+      color: var(--blue-accent);
+    }
+    .popup-chip-opt-btn.is-active {
+      border-color: var(--blue-accent);
+      background: rgba(31, 111, 235, 0.22);
+      color: var(--blue-accent);
+    }
+    .popup-rule-summary-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin: 5px 0 6px 0;
+      padding: 5px 7px;
+      border-radius: 5px;
+      background: rgba(88, 166, 255, 0.08);
+      border: 1px solid rgba(88, 166, 255, 0.28);
+    }
+    .popup-rule-natural-summary {
+      font-size: 10.5px;
+      line-height: 1.35;
+      color: var(--text-main);
+    }
+    .popup-rule-saved-pill {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(63, 185, 80, 0.16);
+      border: 1px solid rgba(63, 185, 80, 0.45);
+      color: var(--success-text, #3fb950);
+      font-size: 9.8px;
+      font-weight: 700;
+    }
+    .popup-rule-saved-pill.hidden { display: none; }
+    .popup-rule-adv-details {
+      margin: 6px 0;
+    }
+    .popup-rule-adv-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .popup-rule-lock-notice {
+      margin-bottom: 6px;
+      padding: 5px 7px;
+      border-radius: 5px;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--warning-text, #f59e0b);
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .popup-rule-lock-notice.hidden { display: none; }
+    .excess-pax-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+    .rule-editor-collapsed { display: none !important; }
+    .popup-prop-inline-edit {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px dashed var(--border-color);
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .popup-inline-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+      min-width: 0;
+    }
+    .popup-inline-name-input {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      flex: 1 1 auto;
+      margin: 0;
+      padding: 3px 6px;
+      font-size: 11px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-dark);
+      color: var(--text-main);
+    }
+    .popup-prop-inline-edit input[type="number"] {
+      width: 58px;
+      margin: 0;
+      padding: 2px 5px;
+      font-size: 10.5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-dark);
+      color: var(--text-main);
+    }
+    .popup-inline-err {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--danger-text);
+      line-height: 1.3;
+    }
+    .contrast-warn-box {
+      margin-top: 7px;
+      padding: 6px 8px;
+      border-radius: 5px;
+      background: rgba(227, 179, 65, 0.14);
+      border: 1px solid var(--warning-text);
+      color: var(--warning-text);
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .selftest-list {
+      margin-top: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.6px;
+    }
+    .selftest-row {
+      padding: 5px 7px;
+      border-radius: 4px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      line-height: 1.35;
+    }
+    .selftest-row.st-ok { border-left: 3px solid var(--success-text); }
+    .selftest-row.st-warn { border-left: 3px solid var(--warning-text); }
+    .selftest-row.st-err { border-left: 3px solid var(--danger); }
+    .copy-prices-bar {
+      max-width: 100%;
+      overflow: hidden;
+    }
+    .copy-prices-bar .btn-copy-prices {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #btnReloadPendingTabs {
+      max-width: 145px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 0 1 auto;
+    }
+    .brand h3, .badge-ver {
+      white-space: nowrap;
+    }
+    .pat-suggest-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+    .pat-suggest-chip {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      border: 1px solid var(--blue-accent);
+      background: rgba(88, 166, 255, 0.12);
+      overflow: hidden;
+    }
+    .pat-suggest-add,
+    .pat-suggest-dismiss {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--blue-accent);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      line-height: 1.2;
+    }
+    .pat-suggest-add:hover {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+    .pat-suggest-dismiss {
+      color: var(--text-muted);
+      border-left: 1px solid rgba(88, 166, 255, 0.35);
+      padding: 2px 5px;
+    }
+    .pat-suggest-dismiss:hover {
+      background: rgba(248, 81, 73, 0.2);
+      color: var(--danger-text);
+    }
+    .selftest-fix-row {
+      margin-top: 4px;
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .past-date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 5px;
+      background: rgba(248, 81, 73, 0.14);
+      border: 1px solid var(--danger);
+      color: var(--danger-text);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    /* === Animaciones Sutiles Temáticas (GPU, 0 CPU en reposo) y Jerarquía Visual === */
+    :root {
+      --season-accent: var(--blue-accent);
+      --season-track: linear-gradient(90deg, var(--btn-primary-bg), var(--blue-accent), var(--btn-primary-bg));
+    }
+
+    /* A3: Línea viva de 2px bajo la cabecera (estática en reposo, fluye solo en body.is-syncing) */
+    .header {
+      position: relative;
+      border-bottom: none;
+      padding-bottom: 9px;
+    }
+    .header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--season-track);
+      background-size: 200% 100%;
+      opacity: 0.55;
+      transition: opacity 0.2s ease;
+    }
+    body.is-syncing .header::after {
+      opacity: 1;
+      animation: brpTrailFlow 1.6s linear infinite;
+    }
+
+    /* A1: Shimmer mientras espera precios / carga + destello breve al completarse */
+    .btn-copy-prices {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-copy-prices.is-waiting-shimmer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 25%, var(--season-accent) 50%, transparent 75%);
+      opacity: 0.16;
+      transform: translateX(-100%);
+      animation: brpBtnShimmer 1.65s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .btn-copy-prices.is-ready-flash {
+      animation: brpReadyFlash 420ms ease-out 1;
+    }
+    @keyframes brpBtnShimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    @keyframes brpReadyFlash {
+      0% { box-shadow: 0 0 0 0 var(--season-accent); border-color: var(--season-accent); }
+      60% { box-shadow: 0 0 0 4px rgba(88, 166, 255, 0.28); border-color: var(--season-accent); }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+
+    /* A4: Feedback táctil + brillo rápido al copiar precios */
+    .btn-copy-prices.is-copied {
+      animation: brpCopyPop 260ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+    }
+    .btn-copy-prices.is-copied::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.35) 50%, transparent 80%);
+      transform: translateX(-100%);
+      animation: brpBtnShimmer 460ms ease-out 1;
+      pointer-events: none;
+    }
+    @keyframes brpCopyPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    /* Respiración sutil de opacidad en píldora cargando + giro único al iniciar/finalizar en 🔄 Refrescar */
+    .live-state-pill.st-loading {
+      animation: brpPillBreath 2.4s ease-in-out infinite;
+    }
+    @keyframes brpPillBreath {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+    .btn-refresh-grp.is-spin-start {
+      animation: brpSpinOnce 480ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+      border-color: var(--season-accent);
+    }
+    .btn-refresh-grp.is-spin-end {
+      animation: brpRefreshDone 380ms ease-out 1;
+    }
+    @keyframes brpSpinOnce {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes brpRefreshDone {
+      0% { transform: scale(1); border-color: var(--season-accent); }
+      45% { transform: scale(1.08); border-color: var(--success-text); }
+      100% { transform: scale(1); }
+    }
+
+    /* U5: Tarjetas más compactas en ⭐ Propios del Popup */
+    #propsView .popup-prop-item,
+    #popupPropsList > div {
+      padding: 5px 7px !important;
+      gap: 4px !important;
+    }
+
+    /* U6: Modo de densidad Compacto (ideal para pantallas 14" / 1366x768) */
+    .density-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    html.brp-compact body {
+      padding: 9px 11px;
+    }
+    html.brp-compact .header {
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+    }
+    html.brp-compact .nav-bar {
+      margin-bottom: 6px;
+      padding: 2px;
+    }
+    html.brp-compact .btn-nav-view {
+      padding: 4px 2px;
+      font-size: 10.5px;
+    }
+    html.brp-compact .nav-unified-card {
+      padding: 6px 7px;
+      margin-bottom: 6px;
+      gap: 5px;
+    }
+    html.brp-compact button.action-btn {
+      padding: 5px 7px;
+      font-size: 11px;
+    }
+    html.brp-compact .stay-segmented .action-btn {
+      padding: 0 7px;
+      height: 24px;
+      font-size: 10.5px;
+    }
+    html.brp-compact .btn-group {
+      margin-bottom: 6px;
+    }
+    html.brp-compact label {
+      margin-bottom: 3px;
+      font-size: 10.2px;
+    }
+    html.brp-compact .copy-prices-bar,
+    html.brp-compact .zone-rule-bar {
+      margin-bottom: 6px;
+    }
+    html.brp-compact .footer {
+      margin-top: 6px;
+      padding-top: 5px;
+    }
+
+    /* A5: Transiciones fluidas de vistas, editor de zona y deck de alertas (140ms) */
+    .view-section:not(.hidden),
+    #popupZoneRuleEditor:not(.hidden),
+    #alertDeckWrap:not(.hidden) > :not(.hidden) {
+      animation: brpViewIn 140ms ease-out both;
+    }
+    @keyframes brpViewIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* U1: Desactivación unificada de todas las animaciones temáticas (checkbox o prefers-reduced-motion) */
+    html.brp-no-anim body.is-syncing .header::after,
+    html.brp-no-anim .progress-bar-fill.is-active-sync,
+    html.brp-no-anim .progress-bar-fill.has-seasonal-trail,
+    html.brp-no-anim .progress-season-mover,
+    html.brp-no-anim .progress-season-target.is-arrived,
+    html.brp-no-anim .confirm-overlay,
+    html.brp-no-anim .btn-copy-prices.is-waiting-shimmer::after,
+    html.brp-no-anim .btn-copy-prices.is-ready-flash,
+    html.brp-no-anim .btn-copy-prices.is-copied,
+    html.brp-no-anim .btn-copy-prices.is-copied::after,
+    html.brp-no-anim .live-state-pill.st-loading,
+    html.brp-no-anim .btn-refresh-grp.is-spin-start,
+    html.brp-no-anim .btn-refresh-grp.is-spin-end,
+    html.brp-no-anim .view-section:not(.hidden),
+    html.brp-no-anim #popupZoneRuleEditor:not(.hidden),
+    html.brp-no-anim #alertDeckWrap:not(.hidden) > :not(.hidden) {
+      animation: none !important;
+      transition: none !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body.is-syncing .header::after,
+      .progress-bar-fill.is-active-sync,
+      .progress-bar-fill.has-seasonal-trail,
+      .progress-season-mover,
+      .progress-season-target.is-arrived,
+      .confirm-overlay,
+      .btn-copy-prices.is-waiting-shimmer::after,
+      .btn-copy-prices.is-ready-flash,
+      .btn-copy-prices.is-copied,
+      .btn-copy-prices.is-copied::after,
+      .live-state-pill.st-loading,
+      .btn-refresh-grp.is-spin-start,
+      .btn-refresh-grp.is-spin-end,
+      .view-section:not(.hidden),
+      #popupZoneRuleEditor:not(.hidden),
+      #alertDeckWrap:not(.hidden) > :not(.hidden) {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+</style>
+</head>
+<body>
+  <!-- MODAL DE ONBOARDING (INICIO RÁPIDO DE 3 PASOS — EN 301 549 FOCUS TRAP) -->
+  <div id="onboardingModal" class="onboarding-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="obTitle">
+    <div class="onboarding-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+        <span id="obStepBadge" class="onboarding-step-badge" style="margin-bottom: 0;">Paso 1 de 3</span>
+        <div style="display: flex; align-items: center; gap: 6px;"><button type="button" id="btnObOpenFullGuide" class="btn-guide-cta" data-i18n="btnOpenFullGuide" data-i18n-title="btnOpenFullGuideTitle" title="Abre el Centro de Ayuda completo en una pestaña independiente">📖 Centro de Ayuda ↗</button><button type="button" id="btnObSkip" class="btn-banner-close" style="font-size: 11px; font-weight: 700; color: var(--text-muted);" data-i18n="btnObSkip">Cerrar inicio rápido</button></div>
+      </div>
+      <h2 id="obTitle" class="onboarding-title" data-i18n="appName">Precios Radar Pro</h2>
+      <div id="obDesc" class="onboarding-desc"></div>
+      <div id="obCurrencyBox" class="ob-currency-box">
+        <label for="obCurrencySelect" style="margin: 0; font-size: 10.5px; color: var(--text-main);" data-i18n="lblObCurrency">💱 Selecciona tu divisa base:</label>
+        <select id="obCurrencySelect" data-i18n-aria-label="obCurrencyAria" aria-label="Divisa base">
+          <option value="EUR">EUR (€)</option>
+          <option value="USD">USD ($)</option>
+          <option value="GBP">GBP (£)</option>
+          <option value="PLN">PLN (zł)</option>
+          <option value="CHF">CHF</option>
+          <option value="SEK">SEK (kr)</option>
+          <option value="DKK">DKK (kr)</option>
+          <option value="CZK">CZK (Kč)</option>
+          <option value="HUF">HUF (Ft)</option>
+          <option value="RON">RON (lei)</option>
+        </select>
+      </div>
+      <div id="obPermsBox" class="ob-perms-box hidden" role="group" data-i18n-aria-label="obPermsBoxAria" aria-label="Permisos recomendados">
+        <div class="ob-perm-row">
+          <div class="ob-perm-info">
+            <span class="ob-perm-title" data-i18n="lblHostPermTitle">🌐 Acceso a www.booking.com</span>
+            <span id="obHostPermStatus" class="ob-perm-sub">...</span>
+          </div>
+          <button type="button" id="btnObGrantHostPerm" class="mini-btn primary-rest" data-i18n="obBtnGrantHost">✨ Conceder</button>
+        </div>
+        <div class="ob-perm-row">
+          <div class="ob-perm-info">
+            <span class="ob-perm-title" data-i18n="lblClipPermTitle">📋 Permiso de portapapeles (Alt+Shift+C)</span>
+            <span id="obClipPermStatus" class="ob-perm-sub">...</span>
+          </div>
+          <button type="button" id="btnObGrantClipPerm" class="mini-btn" data-i18n="obBtnGrantClip">📋 Opcional</button>
+        </div>
+      </div>
+      <div class="onboarding-dots" role="tablist" data-i18n-aria-label="obDotsAria" aria-label="Pasos de inicio rápido">
+        <button type="button" class="ob-dot active" data-dot="0" role="tab" aria-selected="true" aria-label="1"></button>
+        <button type="button" class="ob-dot" data-dot="1" role="tab" aria-selected="false" aria-label="2"></button>
+        <button type="button" class="ob-dot" data-dot="2" role="tab" aria-selected="false" aria-label="3"></button>
+      </div>
+      <div class="btn-group" style="margin-bottom: 0;">
+        <button type="button" id="btnObPrev" class="action-btn" data-i18n="btnObPrev">◄ Anterior</button>
+        <button type="button" id="btnObNext" class="action-btn primary" data-i18n="btnObNext">Siguiente ►</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN PARA ACCIONES DE BORRADO (EN 301 549 FOCUS TRAP) -->
+  <div id="confirmModal" class="confirm-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="confirm-card">
+      <h2 id="confirmTitle" class="confirm-title" data-i18n="confirmDeleteTitle">🗑️ Confirmar eliminación</h2>
+      <div id="confirmDesc" class="confirm-desc"></div>
+      <div class="btn-group" style="margin-bottom: 0;">
+        <button type="button" id="btnConfirmCancel" class="action-btn" data-i18n="btnCancel">Cancelar</button>
+        <button type="button" id="btnConfirmAccept" class="btn-danger-confirm" data-i18n="btnConfirm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CABECERA CON ACCESOS SECUNDARIOS DISCRETOS -->
+  <header class="header">
+    <div class="brand">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="22" height="22" aria-hidden="true">
+        <rect x="6" y="6" width="116" height="116" rx="26" style="fill: var(--bg-dark); stroke: var(--blue-accent);" stroke-width="8"/>
+        <rect x="24" y="32" width="80" height="72" rx="12" style="fill: var(--bg-panel); stroke: var(--border-color);" stroke-width="5"/>
+        <path d="M24 44 C24 37.37 29.37 32 36 32 H92 C98.63 32 104 37.37 104 44 V52 H24 Z" style="fill: var(--btn-primary-bg);"/>
+        <rect x="40" y="16" width="10" height="22" rx="4" style="fill: var(--blue-accent);"/>
+        <rect x="78" y="16" width="10" height="22" rx="4" style="fill: var(--blue-accent);"/>
+        <path d="M46 75 A18 18 0 0 1 78 64" fill="none" style="stroke: var(--blue-accent);" stroke-width="8" stroke-linecap="round"/>
+        <path d="M82 81 A18 18 0 0 1 50 92" fill="none" style="stroke: var(--btn-primary-bg);" stroke-width="8" stroke-linecap="round"/>
+      </svg>
+      <h1 data-i18n="appName">Precios Radar Pro</h1>
+    </div>
+    <div class="header-right">
+      <div id="hdrUndoSplitWrap" class="hdr-undo-split hidden">
+        <button type="button" id="btnHeaderQuickUndo" class="btn-hdr-svg btn-hdr-undo" data-i18n-title="btnHeaderUndoTitle" data-i18n-aria-label="btnHeaderUndoAria" aria-label="Deshacer última acción" title="Deshacer última acción (Ctrl+Z)" style="position: relative;">
+          <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>
+          </svg>
+          <span id="hdrUndoCountBadge" class="hdr-count-badge is-undo">1</span>
+        </button>
+        <button type="button" id="btnHeaderUndoMenu" class="btn-hdr-undo-caret" data-i18n-title="btnHeaderUndoMenuTitle" data-i18n-aria-label="btnHeaderUndoMenuAria" aria-label="Historial de deshacer" aria-expanded="false" title="Ver historial de últimas 5 acciones y Rehacer">▾</button>
+      </div>
+      <button type="button" id="btnHeaderQuickRedo" class="btn-hdr-svg btn-hdr-redo hidden" data-i18n-title="btnHeaderRedoTitle" data-i18n-aria-label="btnHeaderRedoAria" aria-label="Rehacer acción" title="Rehacer última acción deshecha (Ctrl+Y)" style="position: relative;">
+        <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>
+        </svg>
+        <span id="hdrRedoCountBadge" class="hdr-count-badge is-redo">1</span>
+      </button>
+      <button type="button" id="btnHeaderNotifHistory" class="btn-hdr-svg" data-i18n-title="btnHeaderNotifTitle" data-i18n-aria-label="btnHeaderNotifAria" aria-label="Historial de notificaciones" aria-expanded="false" title="Historial de notificaciones recientes" style="position: relative;">
+        <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span id="hdrNotifUnreadBadge" class="hdr-count-badge is-notif hidden">0</span>
+      </button>
+      <button type="button" id="btnOpenDevInfo" class="btn-hdr-svg" data-i18n-title="btnDevInfoTitle" data-i18n-aria-label="btnDevInfoAria" aria-label="Dev &amp; Info" title="Abrir Dev, Bitácora, Novedades e Información">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+        </svg>
+        <span id="devInfoWarnDot" class="hdr-warn-dot hidden" aria-hidden="true"></span>
+      </button>
+      <button type="button" id="btnOpenOnboarding" data-i18n-aria-label="btnGuideAria" aria-label="Abrir inicio rápido y ayuda" class="btn-hdr-svg btn-hdr-guide" data-i18n-title="btnGuideTitle" title="Ver inicio rápido en 3 pasos">
+        <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+        </svg>
+        <span data-i18n="btnGuideLabel">Ayuda</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MENÚ DESPLEGABLE DE DESHACER (ESTILO WORD/EXCEL, MÁX. 5 ACCIONES, TTL 24H) -->
+  <div id="hdrUndoDropdown" class="hdr-popover hidden" role="menu" data-i18n-aria-label="hdrUndoMenuTitle" aria-label="Historial de deshacer">
+    <div class="hdr-popover-hdr">
+      <span data-i18n="hdrUndoMenuTitle">↩️ Historial reversible (24h)</span>
+      <button type="button" id="btnHdrUndoDropClear" class="hdr-notif-filter-btn" data-i18n="btnClearShort">🗑️ Limpiar</button>
+    </div>
+    <div id="hdrUndoList" class="hdr-popover-list"></div>
+    <div class="hdr-popover-ftr">
+      <span id="hdrUndoHoverHint" data-i18n="hdrUndoHoverHintDefault">Clic para deshacer hasta esa acción</span>
+      <button type="button" id="btnHdrUndoDropRedo" class="hdr-notif-filter-btn">↪ Rehacer (0)</button>
+    </div>
+  </div>
+
+  <!-- HISTORIAL DE NOTIFICACIONES (ÚLTIMAS 9 VISIBLES / 15 EN MEMORIA) -->
+  <div id="hdrNotifDropdown" class="hdr-popover hidden" role="region" data-i18n-aria-label="hdrNotifMenuTitle" aria-label="Historial de notificaciones">
+    <div class="hdr-popover-hdr">
+      <span data-i18n="hdrNotifMenuTitle">🔔 Notificaciones</span>
+      <div style="display: inline-flex; gap: 4px; align-items: center;">
+        <button type="button" id="btnHdrNotifFilterAll" class="hdr-notif-filter-btn active" data-i18n="notifFilterAll">Todas</button>
+        <button type="button" id="btnHdrNotifFilterAlerts" class="hdr-notif-filter-btn" data-i18n="notifFilterAlerts">Alertas</button>
+      </div>
+    </div>
+    <div id="hdrNotifList" class="hdr-popover-list"></div>
+    <div class="hdr-popover-ftr">
+      <button type="button" id="btnHdrNotifClear" class="hdr-notif-filter-btn" data-i18n="btnClearShort">🗑️ Limpiar</button>
+      <button type="button" id="btnHdrNotifOpenLogs" class="hdr-notif-filter-btn" data-i18n="hdrNotifOpenLogs">📜 Bitácora completa</button>
+    </div>
+  </div>
+
+  <!-- AVISO ANIMADO DE ACTUALIZACIÓN ("NOVEDADES") -->
+  <div id="updateNoticeBanner" class="update-notice-card hidden" role="status" aria-live="polite">
+    <div class="update-notice-hdr">
+      <span id="updateNoticeTitle" class="update-notice-title">✨ Actualizado a v1.0.0</span>
+      <button type="button" id="btnUpdateNoticeClose" class="btn-banner-close" data-i18n-aria-label="btnCloseAria" aria-label="Cerrar">×</button>
+    </div>
+    <ul class="update-notice-list">
+      <li data-i18n="updateBannerV0711Item1">Guardia #2/#3 (sin adelantar al #1), Ignorar Pax / 🎯 Solo Xp y paso de cascada configurable (-1, -2, -5) por zona.</li>
+      <li data-i18n="updateBannerV0711Item2">Tarjeta compacta Navegación y Bloques (2 filas), copiado 0-RAM desde caché y banner festivo estático en Booking.com.</li>
+      <li data-i18n="updateBannerV0711Item3">Estadísticas por fecha, zona y tiempo por zona, contraste WCAG 2.1 AA, AES-256-GCM estricto y Centro de Ayuda ES/EN.</li>
+    </ul>
+    <div class="update-notice-actions">
+      <button type="button" id="btnUpdateNoticeGuide" class="mini-btn" style="padding: 3px 8px; font-size: 10px;" data-i18n="btnOpenFullGuide">📖 Centro de Ayuda ↗</button>
+      <button type="button" id="btnUpdateNoticeDismiss" class="mini-btn primary-rest" style="padding: 3px 10px; font-size: 10px;" data-i18n="btnUpdateGotIt">Entendido</button>
+    </div>
+  </div>
+
+  <!-- BARRA DE NAVEGACIÓN PRINCIPAL HOLGADA DE 4 PESTAÑAS (WAI-ARIA TABLIST) -->
+  <main>
+  <div id="popupMainTablist" class="nav-bar" role="tablist" data-i18n-aria-label="popupMainTablistAria" aria-label="Secciones de Precios Radar Pro">
+    <button type="button" id="popupTabControl" class="btn-nav-view active" data-target="mainView" role="tab" aria-selected="true" aria-controls="mainView" tabindex="0" data-i18n="navControl">⚡ Control</button>
+    <button type="button" id="popupTabProps" class="btn-nav-view" data-target="propsView" role="tab" aria-selected="false" aria-controls="propsView" tabindex="-1" data-i18n="navProps">⭐ Propios</button>
+    <button type="button" id="popupTabGroups" class="btn-nav-view" data-target="backupView" role="tab" aria-selected="false" aria-controls="backupView" tabindex="-1" data-i18n="navGroups">💾 Grupos</button>
+    <button type="button" id="popupTabTheme" class="btn-nav-view" data-target="themeView" role="tab" aria-selected="false" aria-controls="themeView" tabindex="-1" data-i18n="navTheme">🎨 Tema</button>
+  </div>
+
+  <!-- BANNER DE PERMISO PERMANENTE EN WWW.BOOKING.COM (FIREFOX MV3) -->
+  <div id="hostPermBanner" class="host-perm-banner hidden" role="alert">
+    <span data-i18n="permBannerText">🔓 Falta permiso permanente en www.booking.com para resaltar automáticamente al cargar</span>
+    <button type="button" id="btnGrantBookingPerm" class="btn-grant-perm" data-i18n="btnGrantPerm">✨ Permitir siempre</button>
+  </div>
+
+  <!-- 1. VISTA PRINCIPAL: CONTROL DE 1 NOCHE Y BLOQUES DE 2 NOCHES -->
+  <div id="mainView" class="view-section" role="tabpanel" aria-labelledby="popupTabControl">
+    <div id="powerOffPanel" class="power-off-panel hidden" role="region" data-i18n-aria-label="powerOffPanelAria" aria-label="Modo descanso">
+      <div id="sleepSceneWrap">
+        <div id="sleepSceneStage" class="sleep-scene-stage"></div>
+        <h2 id="powerOffTitleEl" data-i18n="powerOffTitle" style="margin: 8px 0 3px 0; font-size: 13.5px; color: var(--text-main);">Modo descanso · Zzz</h2>
+        <p id="powerOffDescEl" data-i18n="powerOffDesc" style="margin: 0; font-size: 10.8px; color: var(--text-muted); line-height: 1.4;">Booking.com limpio (0 CPU) y atajos en pausa. Pulsa la laptop para un descanso de 30s o ⏻ para encender.</p>
+        <div id="sleepQuotaBubble" class="sleep-quota-bubble hidden" role="status" aria-live="polite">
+          <span id="sleepQuotaText"></span>
+          <span id="sleepQuotaWait" class="sleep-quota-wait"></span>
+        </div>
+      </div>
+
+      <div id="sleepGameWrap" class="sleep-game-wrap hidden">
+        <div class="sleep-game-hud">
+          <span id="sleepGameTitleBadge" class="sleep-game-badge">Salta el Calendario</span>
+          <div class="sleep-game-stats">
+            <span id="sleepGameTimer" class="sleep-game-timer">30s</span>
+            <span id="sleepGameScore">0</span>
+            <span id="sleepGameBest" style="color: var(--text-muted);">Best: 0</span>
+          </div>
+          <div style="display: inline-flex; gap: 4px;">
+            <button type="button" id="btnSleepGameSound" class="mini-btn" style="padding: 1px 6px; font-size: 10.5px;" aria-pressed="false" data-i18n-title="gameSoundTitle" data-i18n-aria-label="gameSoundTitle" aria-label="Activar o silenciar sonidos del minijuego" title="Activar o silenciar sonidos del minijuego">🔇</button>
+            <button type="button" id="btnSleepGameSwitch" class="mini-btn" style="padding: 1px 6px; font-size: 10.5px;" data-i18n-title="gameSwitchTitle" data-i18n-aria-label="gameSwitchTitle" aria-label="Cambiar al otro minijuego" title="Cambiar al otro minijuego">🔀</button>
+            <button type="button" id="btnSleepGameExit" class="mini-btn" style="padding: 1px 6px; font-size: 10.5px;" data-i18n-title="gameBackTitle" data-i18n-aria-label="gameBackTitle" aria-label="Volver a la escena de descanso" title="Volver a la escena de descanso">✕</button>
+          </div>
+        </div>
+        <canvas id="sleepGameCanvas" width="336" height="114" class="sleep-game-canvas" tabindex="0" role="application" data-i18n-aria-label="sleepGameCanvasAria" aria-label="Minijuego relajante interactivo"></canvas>
+        <div class="sleep-game-foot">
+          <span id="sleepGameHint" style="font-size: 10px; color: var(--text-muted);"></span>
+          <button type="button" id="btnSleepGameReplay" class="mini-btn hidden" style="padding: 2px 7px; font-size: 10px; border-color: var(--blue-accent); color: var(--blue-accent);" data-i18n="gamePlayAgain">↻ Otros 30s</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="emptyControlPanel" class="empty-control-panel hidden">
+      <h2 data-i18n="emptyControlTitle" style="margin: 0 0 4px 0; font-size: 12.5px; color: var(--blue-accent);">No hay ningún grupo de Booking.com abierto</h2>
+      <p data-i18n="emptyControlDesc" style="margin: 0 0 10px 0; font-size: 10.8px; color: var(--text-muted); line-height: 1.4;">Abre un grupo guardado en tu Bóveda Local o sigue el inicio rápido en 3 pasos para crear el primero.</p>
+      <div class="btn-group" style="margin-bottom: 0;">
+        <button type="button" id="btnEmptyOpenVault" class="action-btn primary" data-i18n="btnEmptyOpenVault">📂 Abrir grupo de la Bóveda</button>
+        <button type="button" id="btnEmptyStartGuide" class="action-btn" data-i18n="btnEmptyStartGuide">📖 Empezar en 3 pasos</button>
+      </div>
+    </div>
+
+    <div id="controlActiveBody" class="view-scroll">
+    <label for="groupSelect">
+      <span><span data-i18n="lblGroup">Grupo</span> (<span id="tabCountLabel">0</span>p)<span id="liveGroupStateBadge" class="live-state-pill">✅</span></span>
+      <span id="currentDateLabel" style="color: var(--blue-accent);"></span>
+    </label>
+    <div class="group-select-row">
+      <select id="groupSelect"></select>
+      <div id="singleGroupReadout" class="single-group-readout hidden" role="status" aria-live="polite">
+        <span id="singleGroupDot" class="single-group-dot" aria-hidden="true"></span>
+        <span id="singleGroupName"></span>
+      </div>
+      <button type="button" id="btnRefreshGroup" data-i18n-aria-label="btnRefreshGroupAria" aria-label="Refrescar pestañas del grupo" class="btn-refresh-grp hidden" data-i18n-title="btnRefreshGroupTitle" title="Refresca progresivamente (máx. 2 en paralelo) todas las pestañas del grupo para asegurar los últimos precios disponibles sin cambiar de fecha">🔄</button>
+      <button type="button" id="btnWakeGroup" data-i18n-aria-label="btnWakeGroupAria" aria-label="Despertar pestañas suspendidas" class="btn-wake-grp hidden" data-i18n-title="btnWakeTitle" title="Despertar escalonadamente las pestañas suspendidas y ubicar en la 1ra pestaña">⚡ Despertar</button>
+    </div>
+    <div id="popupHolidayBanner" class="popup-holiday-pill hidden" role="status"></div>
+
+    <div id="alertDeckWrap" class="alert-deck-wrap hidden">
+      <div id="pastDateAlertBar" class="past-date-bar hidden" role="alert">
+        <span id="pastDateAlertText"></span>
+        <button type="button" id="btnGoToday" data-i18n-aria-label="btnGoTodayAria" aria-label="Ir a fecha de hoy" class="btn-equalize" data-i18n="btnGoToday" data-i18n-title="btnGoTodayTitle" title="Actualiza el grupo a la fecha de hoy manteniendo 1N o 2N">⏩ Ir a Hoy</button>
+      </div>
+
+      <div id="syncHealthBar" class="sync-health-bar hidden" role="status" aria-live="polite">
+        <span id="syncHealthText"></span>
+        <button type="button" id="btnEqualizeTabs" data-i18n-aria-label="btnEqualizeAria" aria-label="Igualar fechas de las pestañas" class="btn-equalize" data-i18n="btnEqualize" data-i18n-title="btnEqualizeTitle" title="Igualar fechas de las pestañas desfasadas">🔄 Igualar</button>
+      </div>
+
+      <div id="zoneMismatchBar" class="zone-mismatch-bar hidden" role="alert">
+        <span id="zoneMismatchText"></span>
+        <button type="button" id="btnUnifyDestination" data-i18n-aria-label="btnUnifyAria" aria-label="Unificar destino del grupo" class="btn-unify-zone" data-i18n="btnUnify" data-i18n-title="btnUnifyTitle" title="Unificar el destino de las pestañas desviadas con la zona mayoritaria">🔧 Unificar</button>
+      </div>
+
+      <div id="occupancyHealthBar" class="occ-health-bar hidden" role="alert">
+        <span id="occupancyHealthText"></span>
+        <div class="occ-health-actions">
+          <button type="button" id="btnFixOccupancyReorder" data-i18n-aria-label="btnOccReorderAria" aria-label="Reordenar escalera de ocupación" class="btn-occ-convert hidden" data-i18n-title="btnOccReorderTitle" title="Reordena automáticamente las pestañas del grupo de mayor a menor ocupación (ej. 10p → 2p)">🔃 Ordenar</button>
+          <button type="button" id="btnFixOccupancyComplete" data-i18n-aria-label="btnOccCompleteAria" aria-label="Completar escalones faltantes" class="btn-occ-convert hidden" data-i18n-title="btnOccCompleteLiveTitle" title="Crea e inserta en orden las pestañas de adultos faltantes y las despierta escalonadamente sin cambiar tu pestaña actual">✨ Completar</button>
+          <button type="button" id="btnFixOccupancyConvert" data-i18n-aria-label="btnOccConvertAria" aria-label="Ajustar pestañas duplicadas" class="btn-occ-convert hidden" data-i18n-title="btnOccConvertTitle" title="Convierte la(s) pestaña(s) duplicada(s) al escalón de adultos faltante">🛠️ Ajustar</button>
+          <button type="button" id="btnFixOccupancyClose" data-i18n-aria-label="btnOccCloseDupAria" aria-label="Cerrar pestañas duplicadas" class="btn-occ-close hidden" data-i18n-title="btnOccCloseDupShortTitle" title="Cerrar las pestañas con ocupación duplicada">🧹 Cerrar dup.</button>
+        </div>
+      </div>
+
+      <div id="availabilityStatusBar" class="avail-status-bar hidden" role="status" aria-live="polite">
+        <span id="availabilityStatusText"></span>
+      </div>
+
+      <div id="dupGroupsAlertBar" class="dup-groups-bar hidden" role="alert">
+        <span id="dupGroupsAlertText"></span>
+        <button type="button" id="btnMergeDupGroups" class="btn-merge-dups" data-i18n="btnMergeDupGroups" data-i18n-title="btnMergeDupGroupsTitle" data-i18n-aria-label="btnMergeDupGroupsAria" aria-label="Fusionar grupos duplicados" title="Fusiona los grupos abiertos con el mismo nombre conservando todas las pestañas únicas y cerrando las copias repetidas">🧹 Fusionar</button>
+      </div>
+
+      <div id="excessPaxAlertBar" class="dup-groups-bar hidden" role="alert">
+        <span id="excessPaxAlertText"></span>
+        <div class="excess-pax-actions">
+          <button type="button" id="btnExcessPaxKeep" class="btn-merge-dups" data-i18n="btnExcessPaxKeep" data-i18n-aria-label="btnExcessPaxKeepAria" aria-label="Conservar pestaña excedente">✅ Conservar</button>
+          <button type="button" id="btnExcessPaxClose" class="btn-occ-close" data-i18n-aria-label="btnExcessPaxCloseAria" aria-label="Cerrar pestaña excedente">🗑️ Cerrar</button>
+        </div>
+      </div>
+
+      <div id="maxPaxUpgradeAlertBar" class="dup-groups-bar hidden" role="status" aria-live="polite">
+        <span id="maxPaxUpgradeAlertText"></span>
+        <button type="button" id="btnPopupMaxPaxUpgrade" class="btn-merge-dups" data-i18n-aria-label="btnMaxPaxUpgradeAria" aria-label="Actualizar capacidad máxima">⬆️ Subir</button>
+      </div>
+
+      <div id="filterParityAlertBar" class="dup-groups-bar hidden" role="alert">
+        <span id="filterParityAlertText"></span>
+        <button type="button" id="btnEqualizeFilters" class="btn-equalize" data-i18n="btnEqualizeFilters" data-i18n-aria-label="btnEqualizeFiltersAria" aria-label="Igualar filtros al grupo" data-i18n-title="btnEqualizeFiltersTitle" title="Igualar filtros y orden al de la primera pestaña del grupo">🧩 Igualar filtros</button>
+      </div>
+
+      <div id="suggestedOwnAlertBar" class="dup-groups-bar hidden" role="status" aria-live="polite">
+        <span id="suggestedOwnAlertText"></span>
+        <button type="button" id="btnMarkSuggestedOwn" class="btn-merge-dups" data-i18n="btnMarkSuggestedOwn" data-i18n-aria-label="btnMarkSuggestedOwnAria" aria-label="Marcar alojamiento sugerido como propio">✅ Marcar propio</button>
+      </div>
+
+      <button type="button" id="btnAlertDeckNext" data-i18n-aria-label="alertDeckNextTitle" aria-label="Siguiente alerta pendiente" class="btn-alert-deck-next hidden" data-i18n-title="alertDeckNextTitle" title="Siguiente alerta pendiente">1/2 ▸</button>
+    </div>
+
+    <div id="quickHlBar" class="quick-hl-bar">
+      <button type="button" id="btnQuickTaggingToggle" data-i18n-aria-label="btnQuickTaggingAria" aria-label="Alternar modo marcado 1-clic" class="btn-tag-toggle" data-i18n-title="tagModeTitle" title="Activa botones de 1 clic sobre cada tarjeta en Booking.com para marcar alojamientos propios">🏷️ Marcado 1-Clic: OFF</button>
+      <button type="button" id="btnQuickAutoCopyToggle" data-i18n-aria-label="btnAutoCopyAria" aria-label="Auto-copiar precios al cambiar fecha" aria-pressed="false" class="btn-props-pill" data-i18n-title="btnAutoCopyTitle" title="Copia automáticamente la columna de precios al terminar cada cambio de fecha">⚡ Auto: OFF</button>
+      <button type="button" id="btnGoToPropsView" data-i18n-aria-label="btnGoToPropsAria" aria-label="Gestionar alojamientos propios" class="btn-props-pill" data-i18n-title="propsPillTitle" title="Gestionar alojamientos propios y palabras clave">⭐ 0 propios</button>
+      <span id="cleanModePill" class="clean-mode-pill hidden" data-i18n="badgeCleanMode" data-i18n-title="badgeCleanModeTitle" title="Resaltado visual oculto en Booking.com; 📋 Copiar sigue activo en segundo plano">👁️‍🗨️ Modo limpio</span>
+    </div>
+
+    <div id="copyPricesBar" class="copy-prices-bar hidden">
+      <select id="copyPricesPropSelect" class="hidden" data-i18n-title="copyPricesPropTitle" title="Seleccionar alojamiento propio a copiar en columna" data-i18n-aria-label="copyPricesPropAria" aria-label="Alojamiento a copiar"></select>
+      <button type="button" id="btnCopyGroupPrices" data-i18n-aria-label="btnCopyPricesAria" aria-label="Copiar precios recomendados en columna" class="btn-copy-prices" data-i18n="btnCopyPrices" data-i18n-title="btnCopyPricesTitle" title="Copia en columna vertical (Pax Máx → Pax 2) los precios recomendados por noche listos para pegar en Excel o Calc">📋 Copiar precios</button>
+      <button type="button" id="btnCopyGroupPricesDay2" data-i18n="btnCopyPricesDay2Label" data-i18n-aria-label="btnCopyPricesDay2Aria" aria-label="Copiar precios del segundo día (2N)" class="btn-copy-prices hidden" data-i18n-title="btnCopyPricesDay2Title" title="Copia los precios del segundo día de la estancia de 2 noches">📋 Día 2</button>
+      <button type="button" id="btnToggleCopyPreview" data-i18n-aria-label="btnCopyPreviewAria" aria-label="Vista previa de columna antes de copiar" aria-expanded="false" class="btn-copy-eye hidden" data-i18n="btnCopyPreviewLabel" data-i18n-title="btnCopyPreviewTitle" title="Vista previa de la columna (Pax, tarifa y estado Mantener/Actualizar) antes de pegar">👁️ Ver</button>
+      <button type="button" id="btnReloadPendingTabs" data-i18n-aria-label="btnReloadPendingAria" aria-label="Recargar pestañas pendientes" class="btn-merge-dups hidden" data-i18n-title="btnReloadPendingTitle" title="Recargar pestañas pendientes">🔄 Recargar</button>
+      <button type="button" id="btnAddZonePropShortcut" data-i18n-aria-label="btnAddZonePropAria" aria-label="Añadir alojamiento en esta zona" class="btn-merge-dups hidden" data-i18n="btnAddZonePropShortcut" data-i18n-title="btnAddZonePropShortcutTitle" title="Abrir «⭐ Propios» para añadir un alojamiento en esta zona">➕ Añadir</button>
+    </div>
+
+    <!-- BARRA DE PROGRESO PERSISTENTE (OPCIÓN A: EN RANURA SUPERIOR DURANTE CARGA) -->
+    <div id="progressContainer" class="progress-wrap hidden">
+      <div class="progress-top">
+        <span id="progressText">...</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div id="progressSeasonStage" class="progress-seasonal-stage hidden" aria-hidden="true">
+        <span id="progressSeasonMover" class="progress-season-mover">🦌</span>
+        <span id="progressSeasonTarget" class="progress-season-target">🏠</span>
+      </div>
+      <div class="progress-bar-bg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="progressText">
+        <div id="progressBarFill" class="progress-bar-fill"></div>
+      </div>
+      <button type="button" id="btnStop" class="btn-stop" data-i18n="btnStopSync">⏹ Detener actualización</button>
+    </div>
+
+    <div id="copyPricesPreviewBox" class="copy-preview-box hidden" role="region" data-i18n-aria-label="copyPreviewBoxAria" aria-label="Vista previa de columna de precios"></div>
+    <div id="zoneRuleSummaryBar" class="zone-rule-bar hidden">
+      <span id="zoneRuleSummaryText" class="zone-rule-summary-text">🎯 Regla: Ref #1 · -1/n</span>
+      <button type="button" id="btnLoadDerivedTabs" class="btn-load-derived hidden" data-i18n-aria-label="btnLoadDerivedAria" data-i18n-title="btnLoadDerivedTitle" aria-label="Cargar manualmente pestañas omitidas por regla" title="Carga manualmente (de 2 en 2) las pestañas omitidas por regla">🔎 Cargar</button>
+      <button type="button" id="btnTogglePopupZoneRule" class="btn-zone-rule-edit" data-i18n-title="popupZoneRuleEditTitle" data-i18n-aria-label="popupZoneRuleEditAria" aria-label="Editar regla global de zona" title="Editar regla global de competencia de esta zona sin salir del Popup">✏️</button>
+    </div>
+
+    <div id="popupZoneRuleEditor" class="popup-zone-rule-editor hidden">
+      <div id="popupZoneRuleSyncLockNotice" class="popup-rule-lock-notice hidden" role="status" aria-live="polite" data-i18n="popupRuleLockedCascadeNotice">⏳ Espera a que terminen de cargar las pestañas para modificar las reglas.</div>
+      <div id="popupZoneRulePresetsRow" class="rule-presets-row" style="margin-top: 0;" data-i18n-aria-label="rulePresetsAria" aria-label="Rule presets"></div>
+      <div id="popupZoneRuleStepsPreview" class="popup-zone-rule-steps"></div>
+      <div id="popupZoneRuleChipPopover" class="popup-chip-popover hidden" role="group" data-i18n-aria-label="popupRuleChipPopoverAria" aria-label="Ajuste rápido por capacidad"></div>
+      <div class="popup-rule-summary-wrap">
+        <div id="popupZoneRuleNaturalSummary" class="popup-rule-natural-summary"></div>
+        <span id="popupZoneRuleSavedTabsPill" class="popup-rule-saved-pill hidden"></span>
+      </div>
+      <details id="popupZoneRuleAdvDetails" class="popup-fold-card popup-rule-adv-details">
+        <summary data-i18n="popupZoneRuleAdvSummary">⚙️ Opciones avanzadas</summary>
+        <div style="padding-top: 6px;">
+          <div class="popup-zone-rule-grid">
+            <div>
+              <label for="popupZoneRankSelect" style="margin-bottom: 2px;" data-i18n="mgrLblTargetRank">Competidor de referencia</label>
+              <select id="popupZoneRankSelect" data-i18n-aria-label="mgrLblTargetRank" aria-label="Competidor de referencia">
+                <option value="1" data-i18n="rankOpt1">#1 · Más económico válido</option>
+                <option value="2" data-i18n="rankOpt2">#2 · Segundo más económico</option>
+                <option value="3" data-i18n="rankOpt3">#3 · Tercero más económico</option>
+              </select>
+            </div>
+            <div>
+              <label for="popupZoneMarginInput" style="margin-bottom: 2px;" data-i18n="popupLblDefaultMargin">Descuento por noche</label>
+              <input type="number" id="popupZoneMarginInput" min="0" step="0.5" value="1" data-i18n-aria-label="popupZoneMarginAria" aria-label="Descuento por noche">
+            </div>
+            <div>
+              <label for="popupZoneMarginMode2NSelect" style="margin-bottom: 2px;" data-i18n="mgrLblMarginMode2N">En estancias de 2 noches</label>
+              <select id="popupZoneMarginMode2NSelect" data-i18n-aria-label="mgrMarginMode2NAria" aria-label="Descuento en estancias de 2 noches">
+                <option value="per_night" data-i18n="optMarginMode2Nx2">Restar cada noche (×2)</option>
+                <option value="per_stay" data-i18n="optMarginMode2Nx1">Restar solo una vez al total (×1)</option>
+              </select>
+            </div>
+          </div>
+          <div class="popup-rule-adv-grid-2">
+            <div>
+              <label for="popupZoneOrigPriceSelect" style="margin-bottom: 2px;" data-i18n="popupZoneOrigPriceLbl">Precio base competidor</label>
+              <select id="popupZoneOrigPriceSelect" data-i18n-aria-label="popupZoneOrigPriceLbl" aria-label="Precio base competidor">
+                <option value="inherit" data-i18n="optZoneInheritGlobal">Según ajuste global</option>
+                <option value="false" data-i18n="optOrigPriceFinal">Precio final (con dto.)</option>
+                <option value="true" data-i18n="optOrigPriceOriginal">Original tachado (sin dto.)</option>
+              </select>
+            </div>
+            <div>
+              <label for="popupZoneNearbyRadiusSelect" style="margin-bottom: 2px;" data-i18n="popupZoneNearbyRadiusLbl">Sin comp. local (radio)</label>
+              <select id="popupZoneNearbyRadiusSelect" data-i18n-aria-label="popupZoneNearbyRadiusLbl" aria-label="Radio sin competencia local">
+                <option value="inherit" data-i18n="optZoneInheritGlobal">Según ajuste global</option>
+                <option value="0" data-i18n="optNearbyOff">Desactivado</option>
+                <option value="5">≤ 5 km</option>
+                <option value="10">≤ 10 km</option>
+                <option value="15">≤ 15 km</option>
+                <option value="20">≤ 20 km</option>
+              </select>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: minmax(0, 1fr) 86px; gap: 6px; align-items: end; margin-bottom: 6px;">
+            <div>
+              <label for="popupZoneCustomMarginsInput" style="margin-bottom: 2px;" data-i18n="mgrLblCustomMargins">Ajustes por capacidad (personas)</label>
+              <input type="text" id="popupZoneCustomMarginsInput" data-i18n-placeholder="mgrCustomMarginsPh" placeholder="Ej. 8p: -5 #1, 6-7p: -5 #2" data-i18n-aria-label="mgrCustomMarginsAria" aria-label="Ajustes por capacidad">
+            </div>
+            <div>
+              <label for="popupZoneCascadeStepInput" style="margin-bottom: 2px;" data-i18n="popupLblCascadeStep">Cascada (-)</label>
+              <input type="number" id="popupZoneCascadeStepInput" min="0.5" max="500" step="0.5" value="1" data-i18n-title="popupCascadeStepTitle" data-i18n-aria-label="popupCascadeStepAria" title="Resta aplicada en cada escalón derivado (ej. 1 → 4p=5p-1, 3p=4p-1, 2p=3p-1)" aria-label="Paso de cascada por escalón derivado">
+            </div>
+          </div>
+          <div id="popupZoneRuleExamplesRow" class="rule-presets-row" data-i18n-aria-label="rulePresetsAria" aria-label="Rule syntax examples"></div>
+        </div>
+      </details>
+      <div id="popupZoneRuleExcBox" class="hidden" style="margin: 6px 0; padding: 6px 8px; border-radius: 5px; border: 1px solid rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.10); font-size: 10.5px; line-height: 1.35;">
+        <div id="popupZoneRuleExcWarnText" style="color: var(--warning-text, #f59e0b); font-weight: 600; margin-bottom: 4px;"></div>
+        <label style="display: flex; align-items: flex-start; gap: 6px; margin: 0; cursor: pointer; font-weight: 500; color: var(--text-main);">
+          <input type="checkbox" id="popupZoneRuleClearExcChk" style="width: auto; margin: 2px 0 0 0; flex-shrink: 0;">
+          <span id="popupZoneRuleClearExcLabel"></span>
+        </label>
+      </div>
+      <div style="display: flex; justify-content: space-between; gap: 6px;">
+        <button type="button" id="btnPopupZoneRuleReset" class="action-btn" style="padding: 4px 8px; font-size: 10.5px;" data-i18n="popupZoneRuleReset" data-i18n-aria-label="popupZoneRuleResetAria" aria-label="Restablecer regla estándar">🗑️ Estándar</button>
+        <button type="button" id="btnPopupZoneRuleSave" class="action-btn primary" style="padding: 4px 10px; font-size: 10.5px;" data-i18n="popupZoneRuleSave" data-i18n-aria-label="popupZoneRuleSaveAria" aria-label="Guardar regla de zona">💾 Guardar</button>
+      </div>
+    </div>
+
+    <div class="nav-unified-card">
+      <div class="nav-unified-head">
+        <span class="nav-unified-title" data-i18n="lblNavAndBlocks">Navegación y Bloques</span>
+        <span class="nav-unified-shortcuts" data-i18n="lblNavShortcutsHint" data-i18n-title="lblNavShortcutsTitle" title="Atajos: Alt+Shift+←/→ (±1N) · ↑/↓ (bloques 2N) · C (copiar)">Alt+Shift + ← → ↑ ↓</span>
+      </div>
+      <div class="nav-row-primary">
+        <button type="button" id="btnPrevDay" class="action-btn nav-arrow-btn" data-i18n-title="btnPrevDayTitle" data-i18n-aria-label="btnPrevDayTitle" title="-1 Noche (Alt+Shift+←)" aria-label="-1 Noche (Alt+Shift+←)">◀</button>
+        <button type="button" id="btnToggleDomCal" class="date-trigger-btn" data-i18n-title="btnCalOpenTitle" title="Abrir calendario integrado" aria-expanded="false" aria-controls="domCalendarPanel">
+          <span id="selectedDateDisplay">📅</span>
+          <span style="font-size: 8.5px; color: var(--text-muted); flex-shrink: 0;">▼</span>
+        </button>
+        <button type="button" id="btnNextDay" class="action-btn primary nav-arrow-btn" data-i18n-title="btnNextDayTitle" data-i18n-aria-label="btnNextDayTitle" title="+1 Noche (Alt+Shift+→)" aria-label="+1 Noche (Alt+Shift+→)">▶</button>
+        <div class="stay-segmented" role="group" data-i18n-aria-label="stayDurationAria" aria-label="Duración de estancia">
+          <button type="button" id="btnJumpDate" class="action-btn primary" data-i18n-title="btnJump1NTitle" title="Aplicar 1 noche en esta fecha">1N</button>
+          <button type="button" id="btnJumpDate2N" class="action-btn" data-i18n-title="btnJump2NTitle" title="Aplicar 2 noches desde esta fecha">2N</button>
+        </div>
+      </div>
+      <div class="nav-row-blocks">
+        <button type="button" id="btnPrevBlock" class="action-btn nav-arrow-btn" data-i18n-title="btnPrevBlockTitle" data-i18n-aria-label="btnPrevBlockTitle" title="Bloque Anterior 2N (Alt+Shift+↓)" aria-label="Bloque Anterior 2N (Alt+Shift+↓)">◀</button>
+        <button type="button" class="action-btn nav-block-chip" data-mode="block-0" data-i18n="btnBlock0">Dom/Lun</button>
+        <button type="button" class="action-btn nav-block-chip" data-mode="block-1" data-i18n="btnBlock1">Lun/Mar</button>
+        <button type="button" class="action-btn nav-block-chip" data-mode="block-3" data-i18n="btnBlock3">Mié/Jue</button>
+        <button type="button" class="action-btn nav-block-chip" data-mode="block-5" data-i18n="btnBlock5">Vie/Sáb</button>
+        <button type="button" id="btnNextBlock" class="action-btn nav-arrow-btn" data-i18n-title="btnNextBlockTitle" data-i18n-aria-label="btnNextBlockTitle" title="Siguiente Bloque 2N (Alt+Shift+↑)" aria-label="Siguiente Bloque 2N (Alt+Shift+↑)">▶</button>
+      </div>
+    </div>
+
+    <div id="domCalendarPanel" class="dom-calendar-card hidden" role="dialog" aria-modal="false" data-i18n-aria-label="domCalendarAria" aria-label="Selector de fechas">
+      <div class="dom-cal-header">
+        <button type="button" id="btnCalPrevMonth" class="dom-cal-nav" data-i18n-aria-label="calPrevMonthAria" data-i18n-title="calPrevMonthAria" aria-label="Mes anterior" title="Mes anterior">◄</button>
+        <span id="domCalMonthTitle" class="dom-cal-title"></span>
+        <button type="button" id="btnCalNextMonth" class="dom-cal-nav" data-i18n-aria-label="calNextMonthAria" data-i18n-title="calNextMonthAria" aria-label="Mes siguiente" title="Mes siguiente">►</button>
+      </div>
+      <div class="dom-cal-weekdays">
+        <span data-i18n="calWdMon">Lu</span><span data-i18n="calWdTue">Ma</span><span data-i18n="calWdWed">Mi</span><span data-i18n="calWdThu">Ju</span><span data-i18n="calWdFri">Vi</span><span data-i18n="calWdSat">Sá</span><span data-i18n="calWdSun">Do</span>
+      </div>
+      <div id="domCalDaysGrid" class="dom-cal-days"></div>
+      <div id="domCalHolidayNotice" class="dom-cal-holiday-notice hidden" role="status" aria-live="polite"></div>
+      <div class="dom-cal-quick-apply">
+        <button type="button" id="btnCalApply1N" class="dom-cal-apply-btn primary" data-i18n-title="btnJump1NTitle" title="Aplicar 1 noche en esta fecha">⚡ 1N</button>
+        <button type="button" id="btnCalApply2N" class="dom-cal-apply-btn" data-i18n-title="btnJump2NTitle" title="Aplicar 2 noches desde esta fecha">⚡ 2N</button>
+      </div>
+      <div class="dom-cal-footer">
+        <button type="button" id="btnCalToday" class="dom-cal-nav" data-i18n="btnCalToday">Ir a Hoy</button>
+        <button type="button" id="domCalRegionBadge" class="dom-cal-region-chip" data-i18n-title="calRegionBadgeTitle" title="País usado para festivos del calendario. Haz clic para cambiar en Tema.">🌍 Auto: Global</button>
+        <button type="button" id="btnCalClose" class="dom-cal-nav" data-i18n="btnCalClose">Cerrar</button>
+      </div>
+    </div>
+
+    <div class="status-row-wrap">
+      <div id="status" style="flex: 1;" role="status" aria-live="polite" data-i18n="statusReady">Listo para sincronizar</div>
+      <button type="button" id="btnQuickUndoRule" class="mini-btn hidden" style="padding: 2px 6px; font-size: 10px; white-space: nowrap;" data-i18n="btnQuickUndoCtrlZ" title="Ctrl+Z">↩️ Deshacer</button>
+    </div>
+    </div>
+  </div>
+
+  <!-- 2. VISTA RÁPIDA: ALOJAMIENTOS PROPIOS POR ZONA, ALERTA MÍN. PAX 2 Y PALABRAS CLAVE -->
+  <div id="propsView" class="view-section hidden" role="tabpanel" aria-labelledby="popupTabProps">
+    <div class="view-scroll">
+      <div id="propsUndoBanner" class="notify-banner success hidden" role="status" aria-live="polite"><span id="propsUndoBannerText"></span><button type="button" id="btnPopupQuickUndoProp" class="mini-btn" style="margin-left: auto; padding: 1px 6px; font-size: 10px; white-space: nowrap;" data-i18n="popupBtnQuickUndo">↩️ Deshacer</button></div>
+      <div class="info-card" style="padding: 7px 9px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+          <strong style="font-size: 11px; color: var(--blue-accent);"><span data-i18n="lblActiveZonePrefix">Zona activa:</span> <span id="popupPropsActiveZone">—</span></strong>
+          <span id="popupPropsCountChip" style="font-size: 10px; color: var(--text-muted);">0</span>
+        </div>
+        <label class="popup-chk-row">
+          <input type="checkbox" id="chkPopupTaggingMode">
+          <span data-i18n="lblTaggingMode">🏷️ Modo Marcado 1-Clic en Booking</span>
+        </label>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <label class="popup-chk-row" style="margin-bottom: 0;">
+            <input type="checkbox" id="chkPopupHighlightOwn" checked>
+            <span data-i18n="lblToggleOwn">🖍️ Propios</span>
+          </label>
+          <label class="popup-chk-row" style="margin-bottom: 0;">
+            <input type="checkbox" id="chkPopupHighlightKw" checked>
+            <span data-i18n="lblToggleKw">🔎 Palabras Clave</span>
+          </label>
+        </div>
+        <details id="popupAnalyticsDetails" class="popup-analytics-details">
+          <summary>
+            <span data-i18n="lblAnalyticsOptionsSummary">⚙️ Opciones de análisis competitivo</span>
+            <span id="popupAnalyticsCount" style="font-size: 9.5px; color: var(--text-muted);">(11/14)</span>
+          </summary>
+          <div class="popup-analytics-grid">
+            <label class="popup-chk-row" style="margin-bottom: 0;">
+              <input type="checkbox" id="chkPopupCrossZone" checked>
+              <span data-i18n="lblToggleCrossZone">🌍 Zonas cercanas</span>
+            </label>
+            <label class="popup-chk-row" style="margin-bottom: 0;">
+              <input type="checkbox" id="chkPopupFloorCmp" checked>
+              <span data-i18n="lblToggleFloorCmp">💰 Comparar mín. (Pax 2+)</span>
+            </label>
+            <label class="popup-chk-row" style="margin-bottom: 0;">
+              <input type="checkbox" id="chkPopupRanking" checked>
+              <span data-i18n="lblToggleRanking">🏆 Ranking y sugerencias</span>
+            </label>
+            <label class="popup-chk-row" style="margin-bottom: 0;">
+              <input type="checkbox" id="chkPopupIgnoreNew" checked>
+              <span data-i18n="lblToggleIgnoreNew">🛡️ Ignorar Nuevos / &lt;10 com.</span>
+            </label>
+            <label class="popup-chk-row" style="margin-bottom: 0;">
+              <input type="checkbox" id="chkPopupAvailAlerts" checked>
+              <span data-i18n="lblToggleAvailAlerts">🚫 Alertas Sold Out / MinLOS</span>
+            </label>
+            <label class="popup-chk-row" style="margin-bottom: 0;">
+              <input type="checkbox" id="chkPopupCopyGreen" checked>
+              <span data-i18n="lblToggleCopyGreen">🎨 Pegar en verde precios sin cambio</span>
+            </label>
+            <label class="popup-chk-row" style="margin-bottom: 0;">
+              <input type="checkbox" id="chkPopupSmoothFlatComp" checked>
+              <span data-i18n="lblToggleSmoothFlatComp">🛡️ Suavizar tarifa plana multi-Pax (-1)</span>
+            </label>
+            <label class="popup-chk-row" style="margin-bottom: 0;">
+              <input type="checkbox" id="chkPopupUseOrigPrice">
+              <span data-i18n="lblToggleUseOrigPrice">🏷️ Usar precio original sin dto. (tachado)</span>
+            </label>
+            <label class="popup-chk-row" style="margin-bottom: 0;">
+              <input type="checkbox" id="chkPopupNotifyReady" checked>
+              <span data-i18n="lblToggleNotifyReady">🔔 Avisar cuando precios estén listos</span>
+            </label>
+            <label class="popup-chk-row" style="margin-bottom: 0;">
+              <input type="checkbox" id="chkPopupNotifyCopy" checked>
+              <span data-i18n="lblToggleNotifyCopy">📋 Avisar al copiar precios</span>
+            </label>
+            <label class="popup-chk-row" style="margin-bottom: 0;">
+              <input type="checkbox" id="chkPopupDesktopNotif">
+              <span data-i18n="lblToggleDesktopNotif">🖥️ Notificación de escritorio (OS)</span>
+            </label>
+            <label class="popup-chk-row" style="margin-bottom: 0;">
+              <input type="checkbox" id="chkPopupNotifySound">
+              <span data-i18n="lblToggleNotifySound">🔊 Sonido suave al notificar</span>
+            </label>
+            <label class="popup-chk-row" style="margin-bottom: 0;">
+              <input type="checkbox" id="chkPopupFilterPrompt" checked>
+              <span data-i18n="lblToggleFilterPrompt">🧩 Preguntar al cambiar filtro en Booking</span>
+            </label>
+            <label class="popup-chk-row" style="margin-bottom: 0;">
+              <input type="checkbox" id="chkPopupSugOwnAlerts" checked>
+              <span data-i18n="lblToggleSugOwnAlerts">🏠 Notificar posibles propios</span>
+            </label>
+            <div style="grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 3px; border-top: 1px dashed var(--border-color);">
+              <label for="selPopupNearbyRadius" style="margin: 0; font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: none; letter-spacing: 0;" data-i18n="lblNearbyFallbackRadius">📍 Radio sin competencia local:</label>
+              <select id="selPopupNearbyRadius" style="width: auto; min-width: 105px; margin: 0; padding: 2px 6px; font-size: 10.5px;">
+                <option value="0" data-i18n="optNearbyOff">Desactivado</option>
+                <option value="5">5 km</option>
+                <option value="10" selected>10 km</option>
+                <option value="15">15 km</option>
+                <option value="20">20 km</option>
+              </select>
+            </div>
+          </div>
+        </details>
+        <div style="margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <span style="font-size: 10.5px; font-weight: 700; color: var(--text-muted);" data-i18n="lblRefCompColor">🎯 Color competidor referencia</span>
+          <div style="display: flex; align-items: center; gap: 4px;">
+            <div id="popupRefColorRow" class="mini-swatch-row" style="margin-top: 0;" role="group" data-i18n-aria-label="refCompColorAria" aria-label="Color de competidor de referencia"></div>
+            <button type="button" id="btnPopupResetRefColor" class="mini-btn" style="padding: 1px 5px; font-size: 10px;" data-i18n="btnResetRefColor" title="#f97316">↺ Naranja</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center;"><label data-i18n="lblQuickOwnProps" style="margin-bottom: 4px;">Alojamientos Propios de la Zona Activa</label><span id="popupPropSavedToast" class="popup-saved-toast hidden" data-i18n="popupSavedToast">✅ Guardado</span></div>
+      <div class="info-card">
+        <form id="popupPropForm" class="quick-prop-form" autocomplete="off">
+          <div class="quick-prop-field">
+            <label for="popupPropNameInput" class="quick-prop-field-lbl" data-i18n="lblQuickPropName">Alojamiento en Booking.com</label>
+            <input type="text" id="popupPropNameInput" class="popup-mini-input" data-i18n-placeholder="phPropName" placeholder="Nombre en Booking.com..." data-i18n-aria-label="propNameAria" aria-label="Nombre en Booking.com">
+          </div>
+          <div class="quick-prop-row-bottom">
+            <div class="quick-prop-field">
+              <label for="popupPropPax2Input" id="lblPopupPropPax2" class="quick-prop-field-lbl">Base /n</label>
+              <input type="number" id="popupPropPax2Input" class="popup-mini-input" style="text-align: center;" min="1" step="1" value="50" data-i18n-title="pax2RateTitle" title="Pax 2 (/n)" data-i18n-aria-label="pax2RateAria" aria-label="Tarifa mínima Pax 2">
+            </div>
+            <div class="quick-prop-field">
+              <label for="popupPropMaxPaxInput" class="quick-prop-field-lbl" data-i18n="lblQuickPropMaxPax">Máx. Pax</label>
+              <input type="number" id="popupPropMaxPaxInput" class="popup-mini-input" style="text-align: center;" min="1" max="30" step="1" data-i18n-placeholder="phMaxShort" placeholder="Máx" data-i18n-title="maxPaxOptTitle" title="Pax máx. (opcional)" data-i18n-aria-label="maxPaxAria" aria-label="Capacidad máxima Pax">
+            </div>
+            <button type="submit" id="btnPopupAddProp" class="action-btn primary" style="padding: 6px 10px; white-space: nowrap;" data-i18n="btnQuickAddProp">+ Añadir</button>
+          </div>
+        </form>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 3px;">
+          <div id="popupPropColorRow" class="mini-swatch-row" role="group" data-i18n-aria-label="propHighlightColorAria" aria-label="Color de resaltado"></div>
+          <span id="popupPax2Preview" style="font-size: 10.5px; color: var(--text-muted);">1N: 50€ · 2N: 100€</span>
+        </div>
+        <div id="popupPropsList" style="margin-top: 6px;"></div>
+      </div>
+
+      <details class="popup-fold-card" style="margin-bottom: 7px;">
+        <summary><span><span data-i18n="lblBrandPatterns">🏷️ Patrones de marca propia (detección sugerida)</span> (<span id="popupBrandPatternsCount">0</span>)</span></summary>
+        <div style="padding-top: 6px;">
+        <div style="display: flex; gap: 5px;">
+          <input type="text" id="popupBrandPatternsInput" class="popup-mini-input" style="flex: 1;" data-i18n-placeholder="phBrandPatterns" placeholder="Ej. MiMarca, Residencial Sol (separados por coma)" data-i18n-aria-label="brandPatternsAria" aria-label="Patrones de marca propia">
+          <button type="button" id="btnPopupSaveBrandPatterns" class="action-btn primary" style="padding: 4px 8px; flex: 0 0 auto;" data-i18n="btnSaveBrandPatterns">💾 Guardar</button>
+        </div>
+        <div id="popupBrandPatternsSuggestions" class="pat-suggest-wrap hidden"></div>
+        <div style="margin-top: 7px; padding-top: 6px; border-top: 1px dashed var(--border-color);">
+          <div style="font-size: 10.5px; color: var(--text-muted); margin-bottom: 4px;" data-i18n="lblPatternColor">💡 Color sugerencia «Posible propio»</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+            <div id="popupPatternColorRow" class="mini-swatch-row" style="margin-top: 0; flex-wrap: nowrap;" role="group" data-i18n-aria-label="patternColorAria" aria-label="Color sugerencia patrón de marca"></div>
+            <button type="button" id="btnPopupResetPatternColor" class="mini-btn" style="padding: 2px 6px; font-size: 10px; white-space: nowrap; flex-shrink: 0;" data-i18n="btnResetPatternColor" title="#facc15">↺ Amarillo</button>
+          </div>
+        </div>
+        </div>
+      </details>
+
+      <details class="popup-fold-card" style="margin-bottom: 6px;">
+        <summary><span><span data-i18n="lblQuickKeywords">Palabras Clave Globales (Booking.com)</span> (<span id="popupKwCount">0</span>)</span><span id="popupKwSavedToast" class="popup-saved-toast hidden" data-i18n="popupSavedToast">✅ Guardado</span></summary>
+        <div style="padding-top: 6px;">
+        <form id="popupKwForm" style="display: flex; gap: 5px;" autocomplete="off">
+          <input type="text" id="popupKwInput" class="popup-mini-input" style="flex: 1;" data-i18n-placeholder="phKwInput" placeholder="Ej. Cancelación gratis, Desayuno incluido..." data-i18n-aria-label="globalKwAria" aria-label="Palabra clave global">
+          <button type="submit" id="btnPopupAddKw" class="action-btn primary" style="padding: 5px 8px; flex: 0 0 auto;" data-i18n="btnQuickAddKw">+ Resaltar</button>
+        </form>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 5px;">
+          <button type="button" id="btnPopupKwPicker" class="btn-tag-toggle" style="flex: 1; padding: 4px 8px; font-size: 11px;" data-i18n="btnKwPickerOff" data-i18n-title="btnKwPickerTitle" title="Haz clic o subraya cualquier texto en Booking.com para resaltarlo automáticamente">🎯 Elegir en Booking: OFF</button>
+        </div>
+        <div id="popupKwColorRow" class="mini-swatch-row" role="group" data-i18n-aria-label="kwColorAria" aria-label="Color palabra clave"></div>
+        <div id="popupKwList" class="popup-kw-list"></div>
+        </div>
+      </details>
+
+      <details class="popup-fold-card" id="popupIgnoredCompDetails" style="margin-top: 7px;">
+        <summary><span><span data-i18n="lblIgnoredCompTitle">🚫 Competidores ignorados</span> (<span id="popupIgnoredCompCount">0</span>)</span></summary>
+        <div style="padding-top: 6px;">
+          <div style="font-size: 10.5px; color: var(--text-muted); margin-bottom: 5px;" data-i18n="lblIgnoredCompHint">Excluidos del cálculo de precios en esta zona. Usa 🚫 en Booking.com para añadir o ↩️ para restaurar.</div>
+          <div id="popupIgnoredCompList" class="popup-kw-list"></div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- 3. VISTA DE BÓVEDA LOCAL Y ACCESO AL GESTOR DEDICADO -->
+  <div id="backupView" class="view-section hidden" role="tabpanel" aria-labelledby="popupTabGroups">
+    <div class="view-scroll">
+      <div id="popupBackupReminderBar" class="backup-reminder-bar hidden" role="status">
+        <span id="popupBackupReminderText"></span>
+        <div class="backup-reminder-actions">
+          <button type="button" id="btnPopupReminderExport" class="mini-btn" style="padding: 3px 8px; font-size: 10.5px; border-color: var(--blue-accent); color: var(--blue-accent);" data-i18n="popupBackupReminderExport">Exportar ahora</button>
+          <button type="button" id="btnPopupReminderDismiss" class="mini-btn" style="padding: 3px 8px; font-size: 10.5px;" data-i18n="popupBackupReminderSnooze">Recordar en 3 días</button>
+          <button type="button" id="btnPopupReminderDisable" class="mini-btn" style="padding: 3px 8px; font-size: 10.5px;" data-i18n="popupBackupReminderDisable">No recordar</button>
+        </div>
+      </div>
+      <div id="backupBanner" class="notify-banner hidden" role="status" aria-live="polite"><span id="backupBannerText"></span><button type="button" id="btnPopupQuickUndoVault" class="mini-btn hidden" style="margin-left: auto; padding: 1px 6px; font-size: 10px; white-space: nowrap;" data-i18n="popupBtnQuickUndo">↩️ Deshacer</button><button type="button" id="btnCloseBackupBanner" class="btn-banner-close" data-i18n-aria-label="btnCloseAria" aria-label="Cerrar">×</button></div>
+
+      <label data-i18n="lblPortabilityCenter">Centro de Portabilidad y Restauración (Sin Cierres)</label>
+      <div class="info-card">
+        <p class="muted-note" style="margin-bottom: 7px;" data-i18n="backupCenterNote">
+          Para subir archivos .json o recovery.jsonlz4 sin que Firefox cierre la ventana al abrir el Explorador, utiliza el gestor en pestaña fija:
+        </p>
+        <button type="button" id="btnOpenFullManager" class="action-btn primary" style="width: 100%; padding: 8px; margin-bottom: 6px;" data-i18n="btnOpenFullManager">
+          🗂️ Abrir Gestor y Catálogo (Pestaña Fija)
+        </button>
+        <div class="btn-group" style="margin-bottom: 0;">
+          <button type="button" id="btnCaptureOpen" class="action-btn" data-i18n="btnCaptureOpen">🔄 Capturar Abiertos</button>
+          <button type="button" id="btnExportJson" class="action-btn" data-i18n="btnExportJson">💾 Exportar .JSON</button>
+        </div>
+        <label class="popup-chk-row" style="margin-top: 6px; margin-bottom: 0; font-size: 10.6px;" data-i18n-title="popupChkExportNoRatesTitle" title="Omite tarifas suelo y márgenes al exportar para compartir solo grupos, propiedades y palabras clave">
+          <input type="checkbox" id="chkPopupExportNoRates">
+          <span data-i18n="popupChkExportNoRates">📋 Plantilla sin tarifas</span>
+        </label>
+        <p class="muted-note" style="margin: 5px 0 0 0; font-size: 10.5px;" data-i18n="popupCryptoHint">🔒 Para cifrar con contraseña o exportar zonas sueltas, abre el Gestor.</p>
+      </div>
+
+      <label>
+        <span><span data-i18n="lblVaultBacked">Grupos Respaldados en Bóveda</span> (<span id="vaultGroupCount">0</span>)</span>
+        <span><span data-i18n="lblTotalPrefix">Total:</span> <span id="vaultTabCount" class="hl">0</span> <span data-i18n="lblTabsUnit">pestañas</span></span>
+      </label>
+      <div id="vaultListContainer" class="vault-list">
+        <div class="muted-note" style="text-align: center; padding: 12px;" data-i18n="loadingVault">Cargando bóveda...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. VISTA DE PERSONALIZACIÓN, IDIOMA Y TEMAS -->
+  <div id="themeView" class="view-section hidden" role="tabpanel" aria-labelledby="popupTabTheme">
+    <div class="view-scroll">
+      <label data-i18n="lblLanguageMode">Idioma de la Interfaz (Language)</label>
+      <div class="lang-grid" role="group" data-i18n-aria-label="langSelectorAria" aria-label="Selector de idioma">
+        <button type="button" class="action-btn lang-mode-btn" data-lang="auto" data-i18n="langAuto">🌐 Auto</button>
+        <button type="button" class="action-btn lang-mode-btn" data-lang="es" data-i18n="langEs">🇪🇸 Español</button>
+        <button type="button" class="action-btn lang-mode-btn" data-lang="en" data-i18n="langEn">🇬🇧 English</button>
+      </div>
+
+      <label data-i18n="lblDensityMode">📐 Densidad de interfaz</label>
+      <div class="density-grid" role="group" data-i18n-aria-label="densitySelectorAria" aria-label="Densidad de interfaz">
+        <button type="button" class="action-btn density-mode-btn primary" data-density="standard" data-i18n="densityStandard">Estándar</button>
+        <button type="button" class="action-btn density-mode-btn" data-density="compact" data-i18n="densityCompact">Compacto</button>
+      </div>
+
+      <label for="popupCurrencySelect" data-i18n="lblBaseCurrency">💱 Divisa Base de Análisis</label>
+      <select id="popupCurrencySelect" style="margin-bottom: 10px;" data-i18n-aria-label="baseCurrencyAria" aria-label="Divisa base">
+        <option value="EUR">EUR (€)</option>
+        <option value="USD">USD ($)</option>
+        <option value="GBP">GBP (£)</option>
+        <option value="PLN">PLN (zł)</option>
+        <option value="CHF">CHF</option>
+        <option value="SEK">SEK (kr)</option>
+        <option value="DKK">DKK (kr)</option>
+        <option value="CZK">CZK (Kč)</option>
+        <option value="HUF">HUF (Ft)</option>
+        <option value="RON">RON (lei)</option>
+      </select>
+
+      <label for="popupDecimalSepSelect" data-i18n="lblDecimalSep">🔢 Separador decimal (precios y Excel)</label>
+      <select id="popupDecimalSepSelect" style="margin-bottom: 10px;" data-i18n-aria-label="decSepAria" aria-label="Separador decimal">
+        <option value="auto" data-i18n="decSepAuto">🌐 Auto (según idioma: ES coma / EN punto)</option>
+        <option value="," data-i18n="decSepComma">Coma (,) — 123,50</option>
+        <option value="." data-i18n="decSepDot">Punto (.) — 123.50</option>
+      </select>
+
+      <label for="popupHolidayRegionSelect" data-i18n="lblHolidayRegion">📅 Festivos en Calendario (alta demanda)</label>
+      <select id="popupHolidayRegionSelect" style="margin-bottom: 10px;" data-i18n-aria-label="holidayRegionAria" aria-label="País para festivos del calendario">
+        <option value="auto" data-i18n="holOptAuto">🌐 Auto (según ubicación de búsqueda)</option>
+        <option value="GLOBAL" data-i18n="holOptGlobal">🌍 Solo festivos globales</option>
+        <option value="ES" data-i18n="holCountryES">🇪🇸 España</option>
+        <option value="FR" data-i18n="holCountryFR">🇫🇷 Francia</option>
+        <option value="IT" data-i18n="holCountryIT">🇮🇹 Italia</option>
+        <option value="PT" data-i18n="holCountryPT">🇵🇹 Portugal</option>
+        <option value="DE" data-i18n="holCountryDE">🇩🇪 Alemania</option>
+        <option value="GB" data-i18n="holCountryGB">🇬🇧 Reino Unido</option>
+        <option value="US" data-i18n="holCountryUS">🇺🇸 Estados Unidos</option>
+        <option value="MX" data-i18n="holCountryMX">🇲🇽 México</option>
+        <option value="AR" data-i18n="holCountryAR">🇦🇷 Argentina</option>
+        <option value="CO" data-i18n="holCountryCO">🇨🇴 Colombia</option>
+        <option value="BR" data-i18n="holCountryBR">🇧🇷 Brasil</option>
+        <option value="CL" data-i18n="holCountryCL">🇨🇱 Chile</option>
+        <option value="VE" data-i18n="holCountryVE">🇻🇪 Venezuela</option>
+        <option value="off" data-i18n="holOptOff">🔕 Ocultar festivos en calendario</option>
+      </select>
+
+      <label data-i18n="lblAppearanceMode">Modo de Apariencia</label>
+      <div class="theme-grid">
+        <button type="button" class="action-btn theme-mode-btn" data-theme="auto" data-i18n="btnThemeAuto" data-i18n-aria-label="btnThemeAutoAria" aria-label="Tema automático del sistema">🖥️ Auto</button>
+        <button type="button" class="action-btn theme-mode-btn" data-theme="dark" data-i18n="btnThemeDark" data-i18n-aria-label="btnThemeDarkAria" aria-label="Tema oscuro">🌙 Oscuro</button>
+        <button type="button" class="action-btn theme-mode-btn" data-theme="light" data-i18n="btnThemeLight">☀️ Claro</button>
+        <button type="button" class="action-btn theme-mode-btn" data-theme="custom" data-i18n="btnThemeCustom">🎨 Custom</button>
+      </div>
+
+      <div id="customColorsPanel" class="info-card hidden">
+        <div class="preset-hdr-row">
+          <label style="margin: 0;" data-i18n="lblQuickPresets">Perfiles Personalizados Rápidos</label>
+          <div class="preset-base-switch" role="group" data-i18n-aria-label="presetBaseGroupAria" aria-label="Base de color">
+            <button type="button" class="mini-btn preset-base-btn active" data-preset-base="dark" aria-pressed="true" data-i18n="presetBaseDark">🌙 Oscura</button>
+            <button type="button" class="mini-btn preset-base-btn" data-preset-base="light" aria-pressed="false" data-i18n="presetBaseLight">☀️ Clara</button>
+          </div>
+        </div>
+        <div class="preset-grid">
+          <button type="button" class="preset-chip" data-preset-key="radar" data-pdark="#0d1117" data-ppanel="#161b22" data-paccent="#58a6ff" data-i18n="presetRadar">🔵 Radar</button>
+          <button type="button" class="preset-chip" data-preset-key="emerald" data-pdark="#0a1914" data-ppanel="#112920" data-paccent="#3fb950" data-i18n="presetEmerald">🟢 Esmeralda</button>
+          <button type="button" class="preset-chip" data-preset-key="purple" data-pdark="#151026" data-ppanel="#20183b" data-paccent="#a371f7" data-i18n="presetPurple">🟣 Púrpura</button>
+          <button type="button" class="preset-chip" data-preset-key="amber" data-pdark="#1c160b" data-ppanel="#292010" data-paccent="#e3b341" data-i18n="presetAmber">🟡 Ámbar</button>
+          <button type="button" class="preset-chip" data-preset-key="ruby" data-pdark="#1f0e13" data-ppanel="#2e151d" data-paccent="#ff7b72" data-i18n="presetRuby">🔴 Rubí</button>
+          <button type="button" class="preset-chip" data-preset-key="cyan" data-pdark="#18202c" data-ppanel="#222d3d" data-paccent="#39c5cf" data-i18n="presetCyan">💠 Cian</button>
+        </div>
+
+        <label style="margin-bottom: 5px;" data-i18n="lblChooseElement">1. Elige qué elemento personalizar</label>
+        <div class="target-tabs">
+          <button type="button" class="target-tab-btn active" data-target-prop="bgDark" data-i18n="tabBgDark">Fondo Base</button>
+          <button type="button" class="target-tab-btn" data-target-prop="bgPanel" data-i18n="tabBgPanel">Tarjetas</button>
+          <button type="button" class="target-tab-btn" data-target-prop="accent" data-i18n="tabAccent">Acento</button>
+        </div>
+
+        <label style="margin-bottom: 5px;" data-i18n="lblTouchColor">2. Toca un color (No cierra la ventana)</label>
+        <div id="swatchGrid" class="swatch-grid"></div>
+
+        <label for="hexCustomInput" style="margin-bottom: 4px;" data-i18n="lblManualHex">O ingresa código HEX manual</label>
+        <div class="hex-input-row">
+          <div id="hexPreviewBox" class="hex-preview"></div>
+          <input type="text" id="hexCustomInput" maxlength="7" placeholder="#58a6ff" style="margin-bottom: 0;" data-i18n-aria-label="mgrHexInputAria" aria-label="Código HEX">
+          <button type="button" id="btnApplyHex" class="action-btn" data-i18n="btnApply">Aplicar</button>
+        </div>
+
+        <div id="customContrastWarning" class="contrast-warn-box hidden" role="status" aria-live="polite"></div>
+        <button type="button" id="btnResetCustomColors" class="action-btn" style="width: 100%; margin-top: 8px;" data-i18n="btnResetColors">Restaurar colores originales</button>
+      </div>
+
+      <label data-i18n="lblSeasonIcon">Icono Dinámico por Temporada</label>
+      <div class="info-card">
+        <p class="muted-note" style="margin-bottom: 6px;" data-i18n="seasonNote">Adapta el icono de la barra según el mes festivo o selecciona una vista previa:</p>
+        <select id="popupSeasonSelect" data-i18n-aria-label="seasonSelectAria" aria-label="Temporada y animación de barra" style="margin-bottom: 6px;">
+          <option value="auto" data-i18n="seasonAuto">🗓️ Auto</option>
+          <option value="off" data-i18n="seasonOff">🛡️ Clásico</option>
+          <option value="christmas" data-i18n="seasonChristmas">🎄 Navidad</option>
+          <option value="newyear" data-i18n="seasonNewYear">🎆 Año Nuevo</option>
+          <option value="epiphany" data-i18n="seasonEpiphany">👑 Reyes</option>
+          <option value="valentine" data-i18n="seasonValentine">💘 S. Valentín</option>
+          <option value="carnival" data-i18n="seasonCarnival">🎭 Carnaval</option>
+          <option value="easter" data-i18n="seasonEaster">✝️ S. Santa</option>
+          <option value="spring" data-i18n="seasonSpring">🌸 Primavera</option>
+          <option value="summer" data-i18n="seasonSummer">☀️ Verano</option>
+          <option value="autumn" data-i18n="seasonAutumn">🍂 Otoño</option>
+          <option value="halloween" data-i18n="seasonHalloween">🎃 Halloween</option>
+          <option value="travel" data-i18n="seasonTravel">✈️ Modo Viajero (Todo el año)</option>
+        </select>
+        <label class="popup-chk-row" style="margin-top: 8px; margin-bottom: 0;">
+          <input type="checkbox" id="chkPopupSeasonalLoader" checked>
+          <span data-i18n="lblSeasonalLoaderToggle">✨ Animaciones sutiles por temporada</span>
+        </label>
+        <div id="themeLoaderPreviewWrap" class="theme-loader-preview-box">
+          <div class="theme-loader-preview-head">
+            <span id="themeLoaderPreviewLabel" data-i18n="seasonalLoaderPreviewIdle">Vista previa de carga</span>
+            <button type="button" id="btnTestSeasonalLoader" class="mini-btn" style="padding: 2px 7px; font-size: 10px;" data-i18n="btnTestSeasonalLoader" data-i18n-title="btnTestSeasonalLoaderTitle" title="Simula el avance de la barra de carga con la animación de la temporada activa">▶ Probar</button>
+          </div>
+          <div id="previewSeasonStage" class="progress-seasonal-stage hidden" aria-hidden="true">
+            <span id="previewSeasonMover" class="progress-season-mover">🦌</span>
+            <span id="previewSeasonTarget" class="progress-season-target">🏠</span>
+          </div>
+          <div class="progress-bar-bg" style="margin-bottom: 0;">
+            <div id="previewBarFill" class="progress-bar-fill" style="width: 42%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. VISTA UNIFICADA SECUNDARIA (BOTÓN 🛠️ EN CABECERA): DEV, LOGS, ROADMAP E INFO -->
+  <div id="devInfoView" class="view-section hidden" role="tabpanel" aria-labelledby="btnOpenDevInfo">
+    <div class="view-scroll">
+      <div class="devinfo-header">
+        <span class="devinfo-title" data-i18n="devInfoViewTitle">🛠️ Diagnóstico, Atajos e Información</span>
+        <button type="button" id="btnBackFromDevInfo" class="mini-btn" data-i18n="btnBackFromInfo">◄ Volver</button>
+      </div>
+
+      <div id="devInfoLastUpdatedLine" class="dev-last-updated-line">Última actualización: —</div>
+      <button type="button" id="btnPreviewUpdateNotice" class="mini-btn" style="width: 100%; margin-bottom: 6px; padding: 4px 8px; font-size: 10.5px;" data-i18n="btnPreviewUpdateNotice">✨ Ver aviso de novedades de esta versión</button>
+      <button type="button" id="btnDevOpenFullGuide" class="action-btn primary" style="width: 100%; margin-bottom: 8px;" data-i18n="btnDevOpenFullGuide" data-i18n-title="btnOpenFullGuideTitle" title="Abre el Centro de Ayuda completo en una pestaña independiente">📖 Abrir Centro de Ayuda (Nueva pestaña)</button>
+
+      <details class="acc-card" id="devPermsCard">
+        <summary data-i18n="accPerms">🔐 Permisos del navegador</summary>
+        <div class="acc-body">
+          <div class="clip-perm-card" style="margin: 0 0 6px 0;">
+            <div style="min-width: 0;">
+              <strong style="display: block; color: var(--text-main);" data-i18n="lblHostPermTitle">🌐 Acceso a www.booking.com</strong>
+              <span id="popupHostPermStatus" style="color: var(--text-muted); font-size: 10.5px;">...</span>
+            </div>
+            <button type="button" id="btnToggleHostPermPopup" class="mini-btn" style="padding: 4px 8px; font-size: 10.5px; white-space: nowrap;">...</button>
+          </div>
+          <div class="clip-perm-card" style="margin: 0 0 6px 0;">
+            <div style="min-width: 0;">
+              <strong style="display: block; color: var(--text-main);" data-i18n="lblClipPermTitle">📋 Permiso de portapapeles (Alt+Shift+C)</strong>
+              <span id="popupClipPermStatus" style="color: var(--text-muted); font-size: 10.5px;">...</span>
+            </div>
+            <button type="button" id="btnToggleClipPermPopup" class="mini-btn primary-rest" style="padding: 4px 8px; font-size: 10.5px; white-space: nowrap;">...</button>
+          </div>
+          <div class="clip-perm-card" style="margin: 0;">
+            <div style="min-width: 0;">
+              <strong style="display: block; color: var(--text-main);" data-i18n="lblNotifPermTitle">🔔 Notificaciones de escritorio</strong>
+              <span id="popupNotifPermStatus" style="color: var(--text-muted); font-size: 10.5px;">...</span>
+            </div>
+            <button type="button" id="btnToggleNotifPermPopup" class="mini-btn primary-rest" style="padding: 4px 8px; font-size: 10.5px; white-space: nowrap;">...</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="acc-card" open>
+        <summary data-i18n="accHotkeys">⌨️ Atajos Globales (Alt+Shift+Flechas)</summary>
+        <div class="acc-body">
+          <ul class="ver-list">
+            <li><code>Alt + Shift + →</code> : <span data-i18n="hkNextDay">Avanzar +1 Noche (1N) en el grupo activo.</span></li>
+            <li><code>Alt + Shift + ←</code> : <span data-i18n="hkPrevDay">Retroceder -1 Noche (1N) en el grupo activo.</span></li>
+            <li><code>Alt + Shift + ↑</code> : <span data-i18n="hkNextBlock">Saltar al Siguiente Bloque (2N).</span></li>
+            <li><code>Alt + Shift + ↓</code> : <span data-i18n="hkPrevBlock">Retroceder al Bloque Anterior (2N).</span></li>
+            <li><code>Alt + Shift + C</code> : <span data-i18n="hkCopyPrices">Copiar precios sugeridos + aviso visual (HUD).</span></li>
+            <li><code>Alt + Shift + N</code> : <span data-i18n="hkShowLastNotice">Volver a mostrar la última notificación en Booking.com.</span></li>
+          </ul>
+        </div>
+      </details>
+
+      <details id="accSelfTestDetails" class="acc-card">
+        <summary data-i18n="accSelfTest">🧪 Autotest Local (Salud MV3)</summary>
+        <div class="acc-body">
+          <div style="display: flex; gap: 5px;">
+            <button type="button" id="btnRunLocalSelfTest" class="action-btn primary" style="flex: 1;" data-i18n="btnRunSelfTest">🧪 Ejecutar Autotest (8 pruebas)</button>
+            <button type="button" id="btnCopySelfTestReport" class="mini-btn hidden" data-i18n="btnCopySelfTest">📋 Copiar informe</button>
+          </div>
+          <div id="selfTestSummaryLine" class="hidden" style="margin-top: 6px; font-size: 10.5px; font-weight: 700;"></div>
+          <div id="selfTestResultsBox" class="selftest-list hidden"></div>
+        </div>
+      </details>
+
+      <details id="accLogsDetails" class="acc-card">
+        <summary data-i18n="accLogs">🐛 Bitácora Integral (500 eventos)</summary>
+        <div class="acc-body">
+          <button type="button" id="btnTogglePopupLogs" class="action-btn" style="width: 100%;" data-i18n="btnShowLogs">🐛 Ver Bitácora (Logs)</button>
+          <div id="popupLogsPanel" class="hidden" style="margin-top: 8px;">
+            <select id="popupLogFilter" data-i18n-aria-label="mgrLogFilterAria" aria-label="Filtrar eventos de bitácora" style="margin-bottom: 6px; padding: 5px 6px; font-size: 11px;">
+              <option value="ALL" data-i18n="logFilterAll">🔍 Filtro: Todos los eventos</option>
+              <option value="WARN_ERR" data-i18n="logFilterWarnErr">⚠️ Solo Alertas y Errores</option>
+              <option value="CASCADE" data-i18n="logFilterCascade">⚡ Cascada, Fechas y Despertar</option>
+              <option value="UI" data-i18n="logFilterUI">🖱️ Interfaz, Aperturas y Clics</option>
+              <option value="VAULT" data-i18n="logFilterVault">💾 Bóveda, SHA-256 y Archivos</option>
+            </select>
+            <div style="display: flex; gap: 4px; justify-content: flex-end; flex-wrap: wrap;">
+              <button type="button" id="btnRefreshPopupLogs" class="mini-btn" data-i18n="btnLogRefresh">🔄 Act.</button>
+              <button type="button" id="btnCopyPopupLogs" class="mini-btn" data-i18n="btnLogCopy">📋 Copiar</button>
+              <button type="button" id="btnDownloadPopupLogs" class="mini-btn" data-i18n="btnLogDownloadShort">💾 .LOG</button>
+              <button type="button" id="btnClearPopupLogs" class="mini-btn del" data-i18n="btnLogClear">🗑️ Limpiar</button>
+            </div>
+            <div id="popupLogsContainer" class="debug-log-box"></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="acc-card">
+        <summary data-i18n="accRoadmap">🗺️ Roadmap y Changelog</summary>
+        <div class="acc-body">
+          <div class="ver-block">
+            <div class="ver-title"><span id="popupRoadmapCurVer">v1.0.0</span><span data-i18n="clV0711Badge">v1.0.0 Estable — Lanzamiento Oficial (Mozilla AMO)</span></div>
+            <ul class="ver-list">
+              <li data-i18n="clV0711Item1">Tope estricto 2N ≤ 1N por noche, Guardia #2/#3 blindada (sin adelantar al #1), Ignorar Pax / 🎯 Solo Xp, paso de cascada (-1/-2/-5) y paridad/propagación de filtros.</li>
+              <li data-i18n="clV0711Item2">Alertas proactivas de posibles propios por marca, selector visual «🎯 Elegir en Booking», avisos de precios listos/copiados en HUD o escritorio y Estadísticas Pro (CSV).</li>
+              <li data-i18n="clV0711Item3">Centro de Ayuda ES/EN, 12 perfiles rápidos (WCAG 2.1 AA), cifrado AES-256-GCM sin legado, licencia GPLv3, resiliencia de sesión MV3 y seguridad IPC fail-closed.</li>
+            </ul>
+          </div>
+          <div class="ver-block">
+            <div class="ver-title"><span>v1.1.0+</span><span data-i18n="rmV070Title">Evolución Post-Publicación</span></div>
+            <ul class="ver-list">
+              <li data-i18n="rmV110Arch">Modularización arquitectónica interna de background.js y popup.js tras la publicación de v1.0.0, manteniendo 0 dependencias y compatibilidad MV3.</li>
+              <li data-i18n="rmV070Desc">Gráficos comparativos multi-zona, mini-SVGs vectoriales para la barra de carga, perfiles de tarifa por temporada y estancias extendidas (3N/4N/7N).</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+
+      <details class="acc-card">
+        <summary data-i18n="accDevLegal">👨‍💻 Ficha Técnica y Aviso Legal</summary>
+        <div class="acc-body">
+          <p><strong data-i18n="lblDevAuthor">Desarrollador:</strong> <span class="hl">Atato</span> · <strong data-i18n="appName">Precios Radar Pro</strong> (Firefox MV3)</p>
+          <p data-i18n="devPurposeP1">Diseñado para analistas que realizan análisis comparativo manual y Revenue Management sobre alojamientos turísticos en Booking.com.</p>
+          <ul class="ver-list" style="margin-bottom: 8px;">
+            <li data-i18n="devSpec1">Portabilidad Multi-Equipo (USB / JSON).</li>
+            <li data-i18n="devSpec2">Blindaje de 2 Noches.</li>
+            <li data-i18n="devSpec3">Seguridad y Auditoría.</li>
+          </ul>
+          <div class="donate-box" style="margin-bottom: 0;">
+            <strong data-i18n="legalTitle">☕ Desarrollo Independiente &amp; Aviso Legal:</strong><br>
+            <span data-i18n="legalBody">Precios Radar Pro es una herramienta independiente creada por Atato (100% local, sin recolección de datos personales ni telemetría). Extensión no afiliada, patrocinada ni respaldada oficialmente por Booking.com.</span>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+  </main>
+
+  <div id="popupToast" class="popup-toast hidden" role="status" aria-live="polite"></div>
+
+  <footer class="footer">
+    <div class="footer-spacer" aria-hidden="true"></div>
+    <div class="footer-center" id="popupFooterCenter">
+      <span>Dev: Atato</span>
+      <span aria-hidden="true">·</span>
+      <span data-i18n="popupFooterUnaffiliated">No afiliada a Booking.com</span>
+    </div>
+    <button type="button" id="btnToggleExtensionPower" class="btn-power is-on" aria-pressed="true" data-i18n-title="btnPowerTitleOn" data-i18n-aria-label="btnPowerAria" aria-label="Encender o apagar Precios Radar Pro" title="Precios Radar Pro ENCENDIDO — Pulsa para apagar y pausar la extensión">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+        <path d="M12 2.5v8.5"/>
+        <path d="M6.4 5.7a8 8 0 1 0 11.2 0"/>
+      </svg>
+    </button>
+  </footer>
+
+  <script src="shared.js"></script>
+  <script src="sleep-games.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

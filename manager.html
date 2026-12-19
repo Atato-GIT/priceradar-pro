@@ -1,0 +1,2638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Precios Radar Pro v1.0.0 — Gestor de Bóveda y Catálogo</title>
+  <style>
+    :root {
+      --bg-dark: #0d1117;
+      --bg-panel: #161b22;
+      --bg-card: #21262d;
+      --text-main: #c9d1d9;
+      --text-muted: #9ca3af;
+      --blue-accent: #58a6ff;
+      --btn-primary-bg: #1f6feb;
+      --btn-primary-text: #ffffff;
+      --danger: #f85149;
+      --danger-solid-bg: #da3633;
+      --danger-bg: rgba(248, 81, 73, 0.15);
+      --success: #2ea043;
+      --success-bg: rgba(46, 160, 67, 0.15);
+      --warning: #d29922;
+      --warning-bg: rgba(210, 153, 34, 0.15);
+      --success-text: #3fb950;
+      --warning-text: #e3b341;
+      --danger-text: #ff6e67;
+      --vault-own-accent: #00d4ff;
+      --border-color: #30363d;
+      --border-subtle: rgba(139, 148, 158, 0.22);
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      color-scheme: dark;
+    }
+    /* v1.0.0: Alineación tabular global en métricas, tablas y tarifas */
+    .badge,
+    .mgr-tab-count,
+    .ladder-pill,
+    .ladder-preview-bar,
+    #mgrPassLenCounter,
+    table,
+    td,
+    input[type="number"] {
+      font-variant-numeric: tabular-nums;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      margin: 0;
+      padding: 24px;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--blue-accent);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .badge {
+      background: rgba(88, 166, 255, 0.15);
+      color: var(--blue-accent);
+      border: 1px solid rgba(88, 166, 255, 0.4);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Banner de Notificaciones Grande */
+    .alert-banner {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 18px;
+      border: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .alert-banner.success {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success-text);
+    }
+    .alert-banner.error {
+      background: var(--danger-bg);
+      border-color: var(--danger-text);
+      color: var(--danger-text);
+    }
+    .alert-banner {
+      position: relative;
+      overflow: hidden;
+    }
+    .alert-banner { transition: opacity 260ms ease; }
+    .alert-banner.is-fading { opacity: 0; }
+    .alert-banner.info {
+      background: rgba(31, 111, 235, 0.12);
+      border-color: rgba(88, 166, 255, 0.45);
+      color: var(--text-main);
+    }
+    .alert-banner.sync,
+    .alert-banner.warning {
+      background: var(--warning-bg);
+      border-color: var(--warning);
+      color: var(--warning-text);
+    }
+    .alert-banner.sync::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 34%;
+      height: 2px;
+      border-radius: 2px;
+      opacity: 0.45;
+      background: var(--season-track, linear-gradient(90deg, var(--btn-primary-bg), var(--blue-accent), var(--btn-primary-bg)));
+      animation: brpMgrSyncBar 2.4s ease-in-out infinite;
+    }
+    @keyframes brpMgrSyncBar {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(260%); }
+    }
+    html.brp-no-anim .alert-banner.sync::after {
+      animation: none !important;
+      width: 100%;
+      opacity: 0.45;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .alert-banner.sync::after {
+        animation: none !important;
+        width: 100%;
+        opacity: 0.45;
+      }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 760px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .panel h2 {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      color: var(--blue-accent);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .panel p {
+      margin: 0 0 12px 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    button.btn, label.file-drop-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12.5px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+    button.btn:hover, label.file-drop-btn:hover {
+      border-color: var(--blue-accent);
+      color: var(--blue-accent);
+    }
+    label.file-drop-btn.is-dragover {
+      border-style: solid;
+      border-color: var(--blue-accent);
+      background: rgba(31, 111, 235, 0.16);
+      color: var(--blue-accent);
+      transform: scale(1.01);
+    }
+    .mgr-kpi-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .mgr-kpi-bar.hidden { display: none; }
+    .mgr-kpi-chip {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 700;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .mgr-kpi-chip:hover,
+    .mgr-kpi-chip.is-active {
+      border-color: var(--blue-accent);
+      background: rgba(31, 111, 235, 0.14);
+      color: var(--blue-accent);
+    }
+    .mgr-kpi-chip.is-warn { border-color: rgba(227, 179, 65, 0.55); color: var(--warning-text); }
+    .mgr-kpi-chip.is-ok { border-color: rgba(63, 185, 80, 0.55); color: var(--success-text); }
+    .catalog-top-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .catalog-form-wrap {
+      margin-bottom: 12px;
+    }
+    .catalog-form-wrap.hidden { display: none; }
+    button.btn.primary, label.file-drop-btn.primary {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border-color: var(--blue-accent);
+      font-weight: 700;
+    }
+    button.btn.primary:hover:not(:disabled), label.file-drop-btn.primary:hover {
+      filter: brightness(1.12);
+    }
+    button.btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    button.btn.danger-outline {
+      border-color: var(--danger-text);
+      color: var(--danger-text);
+      background: var(--danger-bg);
+      font-weight: 700;
+    }
+    button.btn.danger-outline:hover:not(:disabled) {
+      background: var(--danger-solid-bg);
+      color: #ffffff;
+    }
+    button.btn.danger-solid {
+      border-color: var(--danger-solid-bg);
+      background: var(--danger-solid-bg);
+      color: #ffffff;
+      font-weight: 700;
+    }
+    button.btn.danger-solid:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+    button.btn.locked-ok {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success-text);
+      font-weight: 700;
+      opacity: 1;
+      cursor: default;
+    }
+    .alert-banner-close {
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 0 4px;
+      opacity: 0.78;
+      flex-shrink: 0;
+    }
+    .alert-banner-close:hover { opacity: 1; }
+    .vault-card.is-restored {
+      border-color: rgba(46, 160, 67, 0.5);
+    }
+    .vault-card.is-pending {
+      border-color: rgba(210, 153, 34, 0.65);
+    }
+    .vault-card.is-selected {
+      box-shadow: 0 0 0 1px var(--blue-accent);
+    }
+    .vault-check-input {
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+      accent-color: var(--blue-accent);
+      flex-shrink: 0;
+    }
+    .vault-select-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+    .diff-badge-restored {
+      background: var(--success-bg);
+      border: 1px solid var(--success);
+      color: var(--success-text);
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .diff-item-row.already-restored {
+      opacity: 0.72;
+      background: rgba(46, 160, 67, 0.05);
+    }
+    /* Lista seleccionable de restauración JSON */
+    .diff-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 8px 0 6px 0;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border-color);
+      font-size: 11.5px;
+    }
+    .diff-toolbar-btns {
+      display: flex;
+      gap: 6px;
+    }
+    .mini-link-btn {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      color: var(--blue-accent);
+      border-radius: 4px;
+      padding: 3px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-link-btn:hover {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+    .diff-selectable-list {
+      margin: 6px 0 12px 0;
+      padding: 0;
+      list-style: none;
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--bg-dark);
+    }
+    .diff-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-bottom: 1px dashed var(--border-color);
+      font-size: 12px;
+      gap: 8px;
+    }
+    .diff-item-row:last-child {
+      border-bottom: none;
+    }
+    .diff-item-row.unchecked {
+      opacity: 0.5;
+    }
+    .diff-item-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      flex: 1;
+    }
+    .diff-item-label input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+      accent-color: var(--blue-accent);
+    }
+    .btn-remove-diff-item {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--danger-text);
+      border-radius: 4px;
+      padding: 3px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .btn-remove-diff-item:hover {
+      background: var(--danger-solid-bg);
+      color: #ffffff;
+      border-color: var(--danger-solid-bg);
+    }
+    /* Modal de confirmación en Manager */
+    .mgr-confirm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 19, 0.85);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .mgr-confirm-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--danger);
+      border-radius: 10px;
+      padding: 20px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+    .mgr-confirm-title {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      color: var(--danger-text);
+      font-weight: 700;
+    }
+    .mgr-confirm-desc {
+      margin: 0 0 18px 0;
+      font-size: 13px;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+    .mgr-confirm-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .ladder-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .ladder-pill.has-gap {
+      background: var(--warning-bg);
+      border-color: var(--warning);
+      color: var(--warning-text);
+    }
+    .zone-mismatch-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger);
+      color: var(--danger-text);
+      margin-top: 2px;
+    }
+    .vault-diag-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 3px;
+    }
+    .btn-mini-fix {
+      cursor: pointer;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border: 1px solid var(--blue-accent);
+      background: rgba(88, 166, 255, 0.14);
+      color: var(--blue-accent);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn-mini-fix:hover:not(:disabled) {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+    .btn-mini-fix.danger-fix {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+    .btn-mini-fix.danger-fix:hover:not(:disabled) {
+      background: var(--danger-solid-bg);
+      color: #ffffff;
+      border-color: var(--danger-solid-bg);
+    }
+    .btn-mini-fix:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .mgr-log-console {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 10px 12px;
+      max-height: 220px;
+      overflow-y: auto;
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--text-main);
+      margin-top: 10px;
+      user-select: text;
+    }
+    .mgr-log-line {
+      padding: 3px 0;
+      border-bottom: 1px dashed rgba(139, 148, 158, 0.2);
+      word-break: break-word;
+    }
+    .mgr-log-line:last-child { border-bottom: none; }
+    .mgr-log-line.lvl-err { color: var(--danger-text); }
+    .vault-filter-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+    }
+    .vault-search-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 7px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-size: 12.5px;
+      outline: none;
+    }
+    .vault-search-input:focus {
+      border-color: var(--blue-accent);
+    }
+    .vault-filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .vault-filter-btn {
+      cursor: pointer;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border-radius: 5px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+    .vault-filter-btn:hover {
+      border-color: var(--blue-accent);
+      color: var(--text-main);
+    }
+    .vault-filter-btn.active {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border-color: var(--blue-accent);
+    }
+    .quota-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .quota-pill.quota-warn {
+      background: var(--warning-bg);
+      border-color: var(--warning);
+      color: var(--warning-text);
+    }
+    .quota-pill.quota-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: var(--danger-text);
+    }
+    .diff-integrity-notice {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 9px;
+      border-radius: 5px;
+      margin-top: 6px;
+      margin-bottom: 4px;
+      border: 1px solid var(--border-color);
+      line-height: 1.35;
+    }
+    .diff-integrity-notice.int-ok {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success-text);
+    }
+    .diff-integrity-notice.int-warn {
+      background: var(--warning-bg);
+      border-color: var(--warning);
+      color: var(--warning-text);
+    }
+    .edit-color-grid {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 6px;
+      margin: 6px 0 14px 0;
+    }
+    .edit-color-pill {
+      height: 26px;
+      border-radius: 6px;
+      border: 2px solid var(--border-color);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .edit-color-pill:hover {
+      transform: scale(1.08);
+    }
+    .edit-color-pill.selected {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px var(--blue-accent);
+      transform: scale(1.08);
+    }
+    .edit-color-pill:focus-visible {
+      outline: 2px solid var(--blue-accent);
+      outline-offset: 2px;
+    }
+    .mgr-field-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .mgr-text-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .mgr-text-input:focus {
+      border-color: var(--blue-accent);
+    }
+    .catalog-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      padding: 7px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+    }
+    .catalog-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-left: 3px solid #00e5a3;
+      border-radius: 7px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .catalog-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .catalog-zone-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--blue-accent);
+      color: var(--blue-accent);
+      white-space: nowrap;
+    }
+    .catalog-rates-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+    .catalog-rate-chip {
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+    .diff-catalog-toggle {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--blue-accent);
+      background: rgba(88, 166, 255, 0.08);
+      border: 1px dashed var(--blue-accent);
+      border-radius: 6px;
+      padding: 7px 10px;
+      margin: 6px 0 8px 0;
+      cursor: pointer;
+    }
+    .diff-hide-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .mgr-log-line.lvl-warn { color: var(--warning-text); }
+    .mgr-log-line.lvl-perf { color: var(--success-text); }
+    label.file-drop-btn.dashed {
+      width: 100%;
+      border: 2px dashed var(--blue-accent);
+      background: rgba(88, 166, 255, 0.07);
+      color: var(--blue-accent);
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .help-box {
+      background: var(--bg-card);
+      border-left: 3px solid var(--blue-accent);
+      padding: 9px 11px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+    .help-box code {
+      color: var(--blue-accent);
+      word-break: break-all;
+    }
+
+    /* Caja de resultado Smart Diff */
+    .diff-box {
+      background: var(--bg-card);
+      border: 1px solid var(--blue-accent);
+      border-radius: 6px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    /* Tabla de Grupos en la Bóveda */
+    .vault-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .vault-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+    }
+    .vault-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .vault-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .vault-card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .tab-pill {
+      font-size: 11px;
+      background: var(--bg-panel);
+      color: var(--blue-accent);
+      padding: 2px 7px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      font-weight: 600;
+    }
+    .hl-swatch-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+    .hl-swatch-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border-color);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.12s ease;
+    }
+    .hl-swatch-btn:hover { transform: scale(1.14); }
+    .hl-swatch-btn.selected {
+      border-color: var(--text-main);
+      box-shadow: 0 0 0 2px var(--blue-accent);
+      transform: scale(1.14);
+    }
+    .hl-swatch-btn:focus-visible {
+      outline: 2px solid var(--blue-accent);
+      outline-offset: 2px;
+    }
+    .catalog-compact-form {
+      display: grid;
+      grid-template-columns: 1.1fr 1.6fr 0.85fr 1.2fr;
+      gap: 10px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      padding: 12px;
+      margin-bottom: 12px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .catalog-compact-form { grid-template-columns: 1fr; }
+    }
+    .catalog-compact-form .mgr-text-input,
+    .catalog-compact-form select {
+      margin-bottom: 0;
+    }
+    .catalog-toggles-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .catalog-prop-title-hl {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 12.5px;
+      line-height: 1.3;
+    }
+    .vault-own-pill {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(2, 132, 199, 0.12);
+      border: 1px solid var(--vault-own-accent, #00d4ff);
+      color: var(--vault-own-accent, #00d4ff);
+    }
+    .vault-own-pill:hover {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+    .vault-own-pill.is-zero {
+      background: var(--bg-panel);
+      border-color: var(--border-color);
+      color: var(--text-muted);
+    }
+    .vault-dest-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+    }
+    .kw-subpanel {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-color);
+    }
+    .kw-form-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .kw-pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .mgr-kw-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(0, 0, 0, 0.22);
+    }
+    .mgr-kw-del {
+      background: transparent;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 0 2px;
+    }
+    .custom-rates-details {
+      grid-column: 1 / -1;
+      background: var(--bg-panel);
+      border: 1px dashed var(--border-color);
+      border-radius: 6px;
+      padding: 6px 10px;
+    }
+    .custom-rates-details > summary {
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--blue-accent);
+      user-select: none;
+    }
+    .custom-rates-body {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ladder-preview-bar {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      padding: 5px 8px;
+    }
+    .hidden { display: none !important; }
+      .mgr-top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mgr-lang-group {
+      display: inline-flex;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .mgr-lang-btn {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: all 0.12s ease;
+    }
+    .mgr-lang-btn:hover {
+      color: var(--text-main);
+    }
+    .mgr-lang-btn.active {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+    .mgr-sticky-tabs {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 6px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), 0 -24px 0 0 var(--bg-dark);
+    }
+    @media (max-width: 720px) {
+      .mgr-sticky-tabs { grid-template-columns: repeat(2, 1fr); position: static; }
+    }
+    .mgr-tab-btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 12px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: var(--bg-dark);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.14s ease;
+    }
+    .mgr-tab-btn:hover {
+      color: var(--text-main);
+      border-color: var(--border-color);
+    }
+    .mgr-tab-btn.active {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border-color: var(--blue-accent);
+    }
+    .mgr-tab-count {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: inherit;
+    }
+    .mgr-tab-btn.active .mgr-tab-count {
+      background: color-mix(in srgb, var(--btn-primary-text) 20%, transparent);
+      border-color: transparent;
+    }
+    .mgr-stats-period-btn {
+      padding: 5px 10px;
+      font-size: 11.5px;
+    }
+    .mgr-stats-period-btn.active,
+    .mgr-stats-period-btn.active:hover {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border-color: var(--blue-accent);
+      font-weight: 700;
+    }
+    .mgr-stats-period-btn.active:hover {
+      filter: brightness(1.08);
+    }
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .info-table th,
+    .info-table td {
+      padding: 6px 4px;
+      border-bottom: 1px dashed var(--border-color);
+    }
+    .info-table thead tr {
+      border-bottom: 1px solid var(--border-color);
+    }
+    .info-table th {
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .info-table tbody tr:hover {
+      background: rgba(88, 166, 255, 0.06);
+    }
+    .vault-win-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(163, 113, 247, 0.16);
+      border: 1px solid #a371f7;
+      color: var(--text-main);
+    }
+    .hl-swatch-btn:focus-visible { outline: 2px solid var(--text-main); outline-offset: 1px; box-shadow: 0 0 0 4px var(--blue-accent); }
+  
+    .mgr-dup-panel {
+      background: rgba(210, 153, 34, 0.12);
+      border: 1.5px solid var(--warning, #d29922);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .mgr-dup-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 6px 8px;
+      margin-top: 6px;
+      border-radius: 6px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      font-size: 12px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    .export-opts-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 10px 0 4px 0;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      font-size: 12px;
+    }
+    .export-opt-chk {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      color: var(--text-main);
+      font-weight: 500;
+      user-select: none;
+    }
+    .mgr-confirm-card.is-info {
+      border-color: var(--blue-accent);
+    }
+    .mgr-confirm-title.is-info {
+      color: var(--blue-accent);
+    }
+    .pat-suggest-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .pat-suggest-chip {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      border: 1px solid var(--blue-accent);
+      background: rgba(88, 166, 255, 0.12);
+      overflow: hidden;
+    }
+    .pat-suggest-add,
+    .pat-suggest-dismiss {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--blue-accent);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      line-height: 1.25;
+    }
+    .pat-suggest-add:hover {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+    .pat-suggest-dismiss {
+      color: var(--text-muted);
+      border-left: 1px solid rgba(88, 166, 255, 0.35);
+      padding: 3px 7px;
+    }
+    .pat-suggest-dismiss:hover {
+      background: rgba(248, 81, 73, 0.2);
+      color: var(--danger-text);
+    }
+    details.kw-subpanel > summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--blue-accent);
+      user-select: none;
+    }
+    details.kw-subpanel > summary::-webkit-details-marker { display: none; }
+    details.kw-subpanel > summary::after {
+      content: "▸";
+      font-size: 13px;
+      color: var(--text-muted);
+      transition: transform 0.15s ease;
+    }
+    details.kw-subpanel[open] > summary::after {
+      transform: rotate(90deg);
+    }
+    details.kw-subpanel[open] > summary {
+      margin-bottom: 8px;
+    }
+    .mgr-legal-footer {
+      margin-top: 18px;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border-color);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    /* v0.7.10: Medidor dinámico de fortaleza de contraseña (🥚→🐣→🦊→🐺→🐉) */
+    .pass-meter-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+    }
+    .pass-meter-box.hidden { display: none; }
+    .pass-meter-track {
+      position: relative;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(139, 148, 158, 0.22);
+      overflow: hidden;
+      margin-bottom: 7px;
+    }
+    .pass-meter-fill {
+      position: relative;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: #f85149;
+      transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+      overflow: hidden;
+    }
+    .pass-meter-fill.is-boss::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.55) 50%, transparent 80%);
+      transform: translateX(-100%);
+      animation: brpPassBossShine 1.8s ease-in-out infinite;
+    }
+    .pass-meter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+    .pass-meter-icon {
+      font-size: 20px;
+      line-height: 1;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .pass-meter-icon.anim-egg { animation: brpPassWobble 420ms ease-in-out 1; }
+    .pass-meter-icon.anim-hatch { animation: brpPassPop 340ms cubic-bezier(0.22, 1, 0.36, 1) 1; }
+    .pass-meter-icon.anim-fierce { animation: brpPassFierce 380ms cubic-bezier(0.22, 1, 0.36, 1) 1; }
+    .pass-meter-box.anim-shake { animation: brpPassShake 340ms ease-in-out 1; }
+    @keyframes brpPassBossShine {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(130%); }
+    }
+    @keyframes brpPassWobble {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-10deg); }
+      75% { transform: rotate(10deg); }
+    }
+    @keyframes brpPassPop {
+      0% { transform: scale(0.8); }
+      55% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+    @keyframes brpPassFierce {
+      0% { transform: scale(0.85) translateY(2px); }
+      50% { transform: scale(1.26) translateY(-2px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    @keyframes brpPassShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
+    }
+    html.brp-no-anim .pass-meter-fill.is-boss::after,
+    html.brp-no-anim .pass-meter-icon,
+    html.brp-no-anim .pass-meter-box.anim-shake {
+      animation: none !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pass-meter-fill,
+      .pass-meter-fill.is-boss::after,
+      .pass-meter-icon,
+      .pass-meter-box.anim-shake {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    .lz4-os-details > summary.lz4-os-summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+    .lz4-os-details > summary::-webkit-details-marker { display: none; }
+    .lz4-os-details > summary::after { content: "▸"; color: var(--blue-accent); font-weight: 800; transition: transform 0.15s ease; }
+    .lz4-os-details[open] > summary::after { transform: rotate(90deg); }
+    .os-tab-group {
+      display: inline-flex;
+      gap: 3px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      padding: 2px;
+    }
+    .os-tab-btn {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    .os-tab-btn.active {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+    .danger-zone-details {
+      margin-top: 16px;
+      border: 1px dashed rgba(248, 81, 73, 0.45);
+      border-radius: 8px;
+      padding: 9px 12px;
+      background: rgba(248, 81, 73, 0.04);
+    }
+    .danger-zone-details > summary {
+      cursor: pointer;
+      list-style: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--danger-text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+    .danger-zone-details > summary::-webkit-details-marker { display: none; }
+    .danger-zone-details > summary::after { content: "▸"; transition: transform 0.15s ease; }
+    .danger-zone-details[open] > summary::after { transform: rotate(90deg); }
+    .danger-zone-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(248, 81, 73, 0.3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .mgr-status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .mgr-status-pill.is-ok { color: var(--success-text); background: rgba(63, 185, 80, 0.13); }
+    .mgr-status-pill.is-pend { color: var(--text-muted); background: rgba(139, 148, 158, 0.15); }
+    .mgr-more-menu { position: relative; display: inline-block; }
+    .mgr-more-menu > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-dark);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      user-select: none;
+    }
+    .mgr-more-menu > summary::-webkit-details-marker { display: none; }
+    .mgr-more-menu > summary:hover,
+    .mgr-more-menu[open] > summary { border-color: var(--blue-accent); color: var(--blue-accent); }
+    .mgr-more-pop {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 4px);
+      z-index: 40;
+      min-width: 132px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      padding: 4px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .mgr-more-pop button {
+      width: 100%;
+      text-align: left;
+      padding: 6px 9px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mgr-more-pop button:hover { background: var(--bg-card); }
+    .mgr-more-pop button.is-danger { color: var(--danger-text); }
+    .mgr-more-pop button.is-danger:hover { background: rgba(248, 81, 73, 0.14); }
+    .log-repeat-pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: rgba(88, 166, 255, 0.18);
+      color: var(--blue-accent);
+      vertical-align: middle;
+    }
+    .mgr-log-line.lvl-warn {
+      background: rgba(227, 179, 65, 0.12);
+      border-left: 3px solid var(--warning-text);
+      padding-left: 6px;
+    }
+    .mgr-log-line.lvl-err {
+      background: rgba(248, 81, 73, 0.15);
+      border-left: 3px solid var(--danger-text);
+      padding-left: 6px;
+      font-weight: 700;
+    }
+
+    .rule-presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 7px;
+    }
+    .rule-presets-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .rule-preset-chip {
+      cursor: pointer;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px dashed var(--border-color);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .rule-preset-chip:hover:not(:disabled) {
+      border-style: solid;
+      border-color: var(--warning-text);
+      color: var(--warning-text);
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .rule-preset-chip:disabled,
+    .rule-step-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    .rule-step-btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 6px;
+      margin: 2px 3px 2px 0;
+      border-radius: 4px;
+      border: 1px dashed var(--border-color);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .rule-step-btn.is-active {
+      border-style: solid;
+      border-color: rgba(88, 166, 255, 0.72);
+      background: rgba(31, 111, 235, 0.18);
+      color: var(--blue-accent);
+    }
+    .rule-step-btn.is-active:hover {
+      border-color: var(--danger-text);
+      background: rgba(248, 81, 73, 0.12);
+      color: var(--danger-text);
+    }
+    .rule-step-btn:hover {
+      border-color: var(--blue-accent);
+      background: rgba(88, 166, 255, 0.22);
+    }
+    .rule-step-btn.is-derived {
+      border-style: dashed;
+      border-color: var(--border-color);
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .rule-step-btn.is-ignored,
+    .rule-preset-chip.is-ignored {
+      border-style: dashed;
+      border-color: var(--border-color);
+      text-decoration: line-through;
+      color: var(--text-muted);
+      background: transparent;
+    }
+    .mgr-comp-rules-row {
+      display: grid;
+      grid-template-columns: 165px 125px 125px 1fr;
+      gap: 8px;
+      align-items: end;
+    }
+    @media (max-width: 720px) {
+      .mgr-comp-rules-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    @media (max-width: 460px) {
+      .mgr-comp-rules-row {
+        grid-template-columns: 1fr;
+      }
+    }
+    .mgr-kw-rotate-btn {
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      color: inherit;
+      font: inherit;
+      font-weight: inherit;
+      padding: 0;
+    }
+    .mgr-help-q-btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      min-height: 24px;
+      padding: 0 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      color: var(--blue-accent);
+      font-size: 11px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .mgr-help-q-btn:hover {
+      border-color: var(--blue-accent);
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+    button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible {
+      outline: 2px solid var(--blue-accent);
+      outline-offset: 2px;
+    }
+    .sr-only {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+    label.file-drop-btn:has(+ input.sr-only:focus-visible),
+    label.file-drop-btn:focus-visible {
+      outline: 2px solid var(--blue-accent);
+      outline-offset: 2px;
+      border-style: solid;
+    }
+    .mgr-stats-filter-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-dark);
+    }
+    .mgr-stats-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .mgr-stats-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .mgr-stats-input,
+    .mgr-stats-select {
+      padding: 5px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-size: 12px;
+      font-family: inherit;
+    }
+    .mgr-stats-select { min-width: 170px; max-width: 260px; }
+    .mgr-stats-active-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+    .mgr-filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--blue-accent);
+      background: rgba(88, 166, 255, 0.14);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mgr-filter-chip:hover {
+      background: rgba(88, 166, 255, 0.25);
+    }
+    .stats-row-link {
+      background: transparent;
+      border: none;
+      padding: 2px 4px;
+      margin: -2px -4px;
+      color: inherit;
+      font: inherit;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      border-radius: 4px;
+      text-decoration: underline dotted var(--border-color);
+      text-underline-offset: 2px;
+    }
+    .stats-row-link:hover,
+    .stats-row-link.is-active {
+      color: var(--blue-accent);
+      text-decoration-color: var(--blue-accent);
+    }
+    .stats-time-cell {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      min-width: 64px;
+    }
+    .stats-share-track {
+      width: 64px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-color);
+      overflow: hidden;
+    }
+    .stats-share-fill {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--blue-accent);
+    }
+    #mgrStatsZonesCard,
+    #mgrStatsDaysCard {
+      grid-column: 1 / -1;
+    }
+</style>
+</head>
+<body>
+  <!-- MODAL GLOBAL DE CONFIRMACIÓN PARA ACCIONES DE ELIMINAR / BORRAR -->
+  <div id="mgrConfirmModal" class="mgr-confirm-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="mgrConfirmTitle">
+    <div class="mgr-confirm-card">
+      <h3 id="mgrConfirmTitle" class="mgr-confirm-title">⚠️ Confirm</h3>
+      <p id="mgrConfirmDesc" class="mgr-confirm-desc"></p>
+      <label id="mgrConfirmOptionWrap" class="catalog-toggle-label hidden" style="margin-bottom: 14px; width: 100%; box-sizing: border-box;">
+        <input type="checkbox" id="chkMgrConfirmOption" checked>
+        <span id="lblMgrConfirmOption"></span>
+      </label>
+      <div class="mgr-confirm-actions">
+        <button type="button" id="btnMgrConfirmCancel" class="btn" data-i18n="btnCancel">Cancelar</button>
+        <button type="button" id="btnMgrConfirmAccept" class="btn danger-solid" data-i18n="btnConfirm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE EDICIÓN RÁPIDA DE GRUPO EN BÓVEDA LOCAL -->
+  <div id="mgrEditGroupModal" class="mgr-confirm-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="mgrEditGroupTitle">
+    <div class="mgr-confirm-card" style="border-color: var(--blue-accent); max-width: 440px;">
+      <h3 id="mgrEditGroupTitle" class="mgr-confirm-title" style="color: var(--blue-accent);" data-i18n="mgrEditModalTitle">✏️ Editar Grupo en Bóveda Local</h3>
+      <p style="font-size: 12px; color: var(--text-muted); margin: 0 0 12px 0;" data-i18n="mgrEditModalHint">Si el grupo está abierto en Firefox, su nombre y color se sincronizarán también en la barra.</p>
+      <label class="mgr-field-label" for="editGroupNameInput" data-i18n="mgrEditGroupNameLabel">Nombre del grupo</label>
+      <input type="text" id="editGroupNameInput" class="mgr-text-input" maxlength="80" data-i18n-placeholder="mgrEditGroupNamePh" placeholder="Ej. Costa Norte">
+
+      <label class="mgr-field-label" for="editGroupDestInput" data-i18n="mgrEditGroupDestLabel">Destino de búsqueda en Booking (opcional)</label>
+      <input type="text" id="editGroupDestInput" class="mgr-text-input" maxlength="80" data-i18n-placeholder="mgrEditGroupDestPh" placeholder="Si queda vacío, se usa el nombre del grupo">
+
+      <span class="mgr-field-label" data-i18n="mgrEditGroupColorLabel">Color de etiqueta en Firefox</span>
+      <div id="editGroupColorGrid" class="edit-color-grid" role="group" data-i18n-aria-label="mgrEditColorAria" aria-label="Color de etiqueta"></div>
+
+      <div id="editGroupErrorBox" class="hidden" style="color: var(--danger-text); font-size: 12px; font-weight: 600; margin-bottom: 10px;"></div>
+
+      <div class="mgr-confirm-actions">
+        <button type="button" id="btnEditGroupCancel" class="btn" data-i18n="btnCancel">Cancelar</button>
+        <button type="button" id="btnEditGroupSave" class="btn primary" data-i18n="btnSaveChanges">💾 Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <header class="top-bar">
+      <div class="brand">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="34" height="34" style="flex-shrink:0;" aria-hidden="true">
+          <rect x="6" y="6" width="116" height="116" rx="26" style="fill: var(--bg-dark); stroke: var(--blue-accent);" stroke-width="8"/>
+          <rect x="24" y="32" width="80" height="72" rx="12" style="fill: var(--bg-panel); stroke: var(--border-color);" stroke-width="5"/>
+          <path d="M24 44 C24 37.37 29.37 32 36 32 H92 C98.63 32 104 37.37 104 44 V52 H24 Z" style="fill: var(--btn-primary-bg);"/>
+          <rect x="40" y="16" width="10" height="22" rx="4" style="fill: var(--blue-accent);"/>
+          <rect x="78" y="16" width="10" height="22" rx="4" style="fill: var(--blue-accent);"/>
+          <path d="M46 75 A18 18 0 0 1 78 64" fill="none" style="stroke: var(--blue-accent);" stroke-width="8" stroke-linecap="round"/>
+          <path d="M82 81 A18 18 0 0 1 50 92" fill="none" style="stroke: var(--btn-primary-bg);" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <h1 data-i18n="mgrTopTitle">Precios Radar Pro — Gestor de Bóveda y Restauración</h1>
+          <span style="font-size: 12px; color: var(--text-muted);" data-i18n="mgrTopSubtitle">Desarrollado por Atato | Ventana persistente inmune a cierres de foco</span>
+        </div>
+      </div>
+      <div class="mgr-top-right">
+        <div class="mgr-lang-group" role="group" data-i18n-aria-label="guideLangAria" aria-label="Idioma">
+          <button type="button" class="mgr-lang-btn" data-lang="auto" data-i18n="langAuto">🌐 Auto</button>
+          <button type="button" class="mgr-lang-btn" data-lang="es">🇪🇸 ES</button>
+          <button type="button" class="mgr-lang-btn" data-lang="en">🇬🇧 EN</button>
+        </div>
+        <button type="button" id="btnMgrOpenGuide" class="btn" style="padding: 4px 10px; font-size: 11.5px;" data-i18n="mgrBtnGuide" data-i18n-title="mgrBtnGuideTitle" title="Abrir el Centro de Ayuda de Precios Radar Pro">📖 Ayuda</button>
+        <span class="badge" id="mgrVersionBadge">v1.0.0</span>
+      </div>
+    </header>
+
+    <!-- BANNER DE NOTIFICACIONES -->
+    <!-- MODAL DE CONTRASEÑA PARA RESPALDO CIFRADO AES-256-GCM (H6) -->
+  <div id="mgrPassphraseModal" class="mgr-confirm-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="mgrPassModalTitle">
+    <div class="mgr-confirm-card" style="border-color: var(--blue-accent); max-width: 420px;">
+      <h3 id="mgrPassModalTitle" class="mgr-confirm-title" style="color: var(--blue-accent);" data-i18n="mgrPassModalEncTitle">🔒 Cifrar Respaldo .JSON (AES-256-GCM)</h3>
+      <p id="mgrPassModalDesc" style="font-size: 12px; color: var(--text-muted); margin: 0 0 12px 0;" data-i18n="mgrPassModalEncDesc">Introduce una contraseña para cifrar el respaldo localmente con Web Crypto API (PBKDF2 600.000 iteraciones).</p>
+      <div style="display: flex; justify-content: space-between; align-items: center;"><label class="mgr-field-label" for="mgrPassInput" data-i18n="mgrPassLabel" style="margin-bottom: 0;">Contraseña (8 a 64 caracteres · letras y números)</label><span id="mgrPassLenCounter" style="font-size: 10.5px; color: var(--text-muted); font-weight: 700;">0/64</span></div>
+      <input type="password" id="mgrPassInput" maxlength="64" class="mgr-text-input" autocomplete="new-password" data-i18n-placeholder="mgrPassPh" placeholder="Introduce contraseña segura...">
+      <div id="mgrPassMeterBox" class="pass-meter-box hidden" aria-live="polite">
+        <div class="pass-meter-track">
+          <div id="mgrPassMeterFill" class="pass-meter-fill"></div>
+        </div>
+        <div class="pass-meter-row">
+          <span id="mgrPassMeterIcon" class="pass-meter-icon" aria-hidden="true">🥚</span>
+          <span id="mgrPassMeterText" style="color: var(--text-muted); font-weight: 600;"></span>
+        </div>
+      </div>
+      <div id="mgrPassConfirmWrap" style="margin-top: 8px;">
+        <label class="mgr-field-label" for="mgrPassConfirmInput" data-i18n="mgrPassConfirmLabel">Confirmar contraseña</label>
+        <input type="password" id="mgrPassConfirmInput" maxlength="64" class="mgr-text-input" autocomplete="new-password" data-i18n-placeholder="mgrPassConfirmPh" placeholder="Repite la contraseña...">
+      </div>
+      <label class="export-opt-chk" style="margin-top: 8px; font-size: 11.5px; color: var(--text-muted);">
+        <input type="checkbox" id="chkMgrPassShow">
+        <span data-i18n="mgrPassShowToggle">👁️ Mostrar contraseña</span>
+      </label>
+      <div id="mgrPassErrorBox" class="hidden" role="alert" style="margin-top: 8px; padding: 6px 8px; border-radius: 5px; background: rgba(248,81,73,0.14); border: 1px solid var(--danger); color: var(--danger-text); font-size: 11.5px; font-weight: 600;"></div>
+      <div class="mgr-confirm-actions" style="margin-top: 14px;">
+        <button type="button" id="btnMgrPassCancel" class="btn" data-i18n="btnCancel">Cancelar</button>
+        <button type="button" id="btnMgrPassAccept" class="btn primary" data-i18n="mgrPassBtnAccept">Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="managerAlert" class="alert-banner hidden" role="status" aria-live="polite">
+      <span id="managerAlertText"></span>
+      <button type="button" id="btnCloseManagerAlert" class="alert-banner-close" data-i18n-aria-label="btnCloseAria" aria-label="Cerrar">×</button>
+    </div>
+
+    <!-- BANNER DE PERMISO PERMANENTE EN WWW.BOOKING.COM (FIREFOX MV3) -->
+    <div id="mgrHostPermBanner" class="alert-banner hidden" role="alert" style="background: var(--warning-bg); border-color: var(--warning); color: var(--warning-text); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <span data-i18n="permBannerText">🔓 Falta permiso permanente en www.booking.com para resaltar automáticamente al cargar</span>
+      <button type="button" id="btnMgrGrantBookingPerm" class="btn primary" style="padding: 6px 12px; font-size: 12px;" data-i18n="btnGrantPerm">✨ Permitir siempre</button>
+    </div>
+
+    <!-- BARRA FIJA DE PESTAÑAS INTERNAS DEL GESTOR (WAI-ARIA TABLIST) -->
+    <main>
+    <div id="mgrMainTablist" class="mgr-sticky-tabs" role="tablist" data-i18n-aria-label="mgrTablistAria" aria-label="Secciones del Gestor">
+      <button type="button" id="mgrTabBtnVault" class="mgr-tab-btn active" data-mgr-tab="mgrTabPaneVault" role="tab" aria-selected="true" aria-controls="mgrTabPaneVault" tabindex="0">
+        <span data-i18n="mgrTabVault">💾 Bóveda y Respaldo</span>
+        <span id="mgrTabCountVault" class="mgr-tab-count">0</span>
+      </button>
+      <button type="button" id="mgrTabBtnCatalog" class="mgr-tab-btn" data-mgr-tab="mgrTabPaneCatalog" role="tab" aria-selected="false" aria-controls="mgrTabPaneCatalog" tabindex="-1">
+        <span data-i18n="mgrTabCatalog">⭐ Catálogo y Keywords</span>
+        <span id="mgrTabCountCatalog" class="mgr-tab-count">0</span>
+      </button>
+      <button type="button" id="mgrTabBtnLogs" class="mgr-tab-btn" data-mgr-tab="mgrTabPaneLogs" role="tab" aria-selected="false" aria-controls="mgrTabPaneLogs" tabindex="-1">
+        <span data-i18n="mgrTabLogs">🐛 Auditoría y Logs</span>
+        <span id="mgrTabCountLogs" class="mgr-tab-count">0</span>
+      </button>
+      <button type="button" id="mgrTabBtnStats" class="mgr-tab-btn" data-mgr-tab="mgrTabPaneStats" role="tab" aria-selected="false" aria-controls="mgrTabPaneStats" tabindex="-1">
+        <span data-i18n="mgrTabStats">📊 Estadísticas</span>
+        <span id="mgrTabCountStats" class="mgr-tab-count">0</span>
+      </button>
+    </div>
+
+    <!-- PESTAÑA 1: BÓVEDA Y RESPALDO (SECCIONES 1, 2 Y 3) -->
+    <div id="mgrTabPaneVault" class="mgr-tab-pane" role="tabpanel" aria-labelledby="mgrTabBtnVault">
+    <div id="mgrBackupReminderBar" class="alert-banner warning hidden" role="status" style="margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+      <span id="mgrBackupReminderText"></span>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <button type="button" id="btnMgrReminderExport" class="btn primary" style="padding: 5px 10px; font-size: 11.5px;" data-i18n="popupBackupReminderExport">Exportar ahora</button>
+        <button type="button" id="btnMgrReminderSnooze" class="btn" style="padding: 5px 10px; font-size: 11.5px;" data-i18n="popupBackupReminderSnooze">Recordar en 3 días</button>
+      </div>
+    </div>
+    <div class="grid-2">
+      <!-- COLUMNA 1: RESPALDAR Y EXTRAER GRUPOS CERRADOS -->
+      <div class="panel">
+        <h2 data-i18n="mgrSec1Title">1. Respaldar Grupos (Abiertos y Cerrados)</h2>
+        <p data-i18n="mgrSec1Desc">Captura tus grupos abiertos o extrae de golpe tus grupos cerrados del menú de Firefox para guardarlos en un único archivo .json portable en tu memoria USB.</p>
+
+        <div class="btn-row">
+          <button type="button" id="btnSyncOpen" class="btn" data-i18n="mgrBtnSyncOpen" data-i18n-aria-label="mgrBtnSyncOpen">🔄 Capturar Grupos Abiertos</button>
+          <button type="button" id="btnDownloadJson" class="btn primary" data-i18n="mgrBtnDownloadJson" data-i18n-aria-label="mgrBtnDownloadJson">💾 Exportar Respaldo .JSON</button>
+        </div>
+        <div class="export-opts-box">
+          <label class="export-opt-chk">
+            <input type="checkbox" id="chkMgrExportEncrypt">
+            <span data-i18n="mgrChkExportEncrypt">🔒 Proteger respaldo con contraseña (AES-256-GCM)</span>
+          </label>
+          <label class="export-opt-chk">
+            <input type="checkbox" id="chkMgrExportNoRates">
+            <span data-i18n="mgrChkExportNoRates">📋 Exportar solo estructura sin tarifas (plantilla de equipo)</span>
+          </label>
+          <label class="export-opt-chk">
+            <input type="checkbox" id="chkMgrBackupReminder" checked>
+            <span data-i18n="mgrBackupReminderEnableLbl">🔔 Recordatorio de copia de seguridad cada 14 días</span>
+          </label>
+        </div>
+
+        <label class="file-drop-btn dashed" for="fileLz4Input" data-i18n="mgrBtnExtractLz4">
+          📥 Extraer Grupos Cerrados desde archivo de Firefox (recovery.jsonlz4)
+        </label>
+        <input type="file" id="fileLz4Input" class="sr-only" accept=".jsonlz4,.baklz4,.lz4">
+
+        <details class="help-box lz4-os-details">
+          <summary class="lz4-os-summary">
+            <strong data-i18n="mgrHelpLz4Title">💡 Cómo extraer grupos cerrados de Firefox (Windows / macOS / Linux):</strong>
+          </summary>
+          <div style="margin-top: 8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <div id="mgrLz4OsTablist" class="os-tab-group" role="tablist" data-i18n-aria-label="mgrOsTablistAria" aria-label="Sistema operativo">
+                <button type="button" class="os-tab-btn active" data-os="win" role="tab" aria-selected="true" aria-controls="mgrHelpLz4Step1Box" tabindex="0">Windows</button>
+                <button type="button" class="os-tab-btn" data-os="mac" role="tab" aria-selected="false" aria-controls="mgrHelpLz4Step1Box" tabindex="-1">macOS</button>
+                <button type="button" class="os-tab-btn" data-os="linux" role="tab" aria-selected="false" aria-controls="mgrHelpLz4Step1Box" tabindex="-1">Linux</button>
+              </div>
+              <button type="button" id="btnCopyProfilePath" class="mini-link-btn" data-i18n="mgrBtnCopyPath">📋 Copiar Ruta</button>
+            </div>
+            <div id="mgrHelpLz4Step1Box" data-i18n="mgrHelpLz4Step1Win" style="margin-bottom:3px;">1. Pulsa 📋 Copiar Ruta y pégala (Ctrl + V) en el Explorador (o abre about:support → Abrir carpeta): %APPDATA%\Mozilla\Firefox\Profiles\ y entra en ...\sessionstore-backups\</div>
+            <div data-i18n="mgrHelpLz4Step2" style="margin-bottom:3px;">2. Copia el archivo recovery.jsonlz4 (o previous.jsonlz4) y pégalo en tu Escritorio.</div>
+            <div data-i18n="mgrHelpLz4Step3">3. Haz clic en el botón punteado de arriba y selecciona la copia de tu Escritorio.</div>
+          </div>
+        </details>
+      </div>
+
+      <!-- COLUMNA 2: RESTAURACIÓN DIFERENCIAL INTELIGENTE (SMART DIFF) -->
+      <div class="panel">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
+          <h2 style="margin: 0;" data-i18n="mgrSec2Title">2. Restaurar desde un respaldo (Comparar cambios)</h2>
+          <button type="button" class="mgr-help-q-btn" data-guide-hash="#sec-manager-map" data-i18n-title="btnContextHelpTitle" data-i18n-aria-label="btnContextHelpTitle" title="Abrir ayuda contextual en el Centro de Ayuda">?</button>
+        </div>
+        <p data-i18n="mgrSec2Desc">Selecciona tu archivo .json. El motor comparará tus grupos actuales contra el respaldo: creará solo los grupos nuevos y añadirá únicamente las pestañas nuevas en modo suspendido (0 RAM).</p>
+
+        <label class="file-drop-btn dashed" for="fileRestoreJsonInput" data-i18n="mgrBtnSelectJson">
+          📂 Seleccionar Archivo de Respaldo .JSON y Analizar Diferencias
+        </label>
+        <input type="file" id="fileRestoreJsonInput" class="sr-only" accept=".json">
+
+        <div id="diffPanel" class="diff-box hidden">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <div id="diffSummary" style="font-weight: 700; color: var(--blue-accent); font-size: 13px;"></div>
+            <label id="diffHideRestoredWrap" class="diff-hide-toggle hidden">
+              <input type="checkbox" id="chkHideRestoredDiff">
+              <span id="lblHideRestoredDiff">Ocultar ya restaurados (0)</span>
+            </label>
+          </div>
+          <div id="diffIntegrityNotice" class="diff-integrity-notice hidden" role="status"></div>
+          <div id="diffToolbar" class="diff-toolbar hidden">
+            <span id="diffSelectedCounter" style="font-weight: 600; color: var(--text-main);">0 / 0</span>
+            <div class="diff-toolbar-btns">
+              <button type="button" id="btnDiffSelectAll" class="mini-link-btn" data-i18n="mgrBtnSelectAll">☑️ Marcar todos</button>
+              <button type="button" id="btnDiffDeselectAll" class="mini-link-btn" data-i18n="mgrBtnDeselectAll">⬜ Desmarcar todos</button>
+            </div>
+          </div>
+          <ul id="diffList" class="diff-selectable-list"></ul>
+          <label id="diffCatalogWrap" class="diff-catalog-toggle hidden">
+            <input type="checkbox" id="chkImportCatalogDiff" checked>
+            <span id="lblImportCatalogDiff"></span>
+          </label>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <button type="button" id="btnExecuteRestore" class="btn primary" style="width: 100%;" data-i18n="mgrBtnRestoreSelected">
+              ⚡ Restaurar Seleccionados en Firefox (Modo Suspendido 0 RAM)
+            </button>
+            <button type="button" id="btnExecuteVaultOnly" class="btn" style="width: 100%;" data-i18n="mgrBtnSaveVaultOnly">
+              📥 Guardar Seleccionados Solo en Bóveda Local (0 Pestañas en Barra)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISOR COMPLETO DE GRUPOS ALMACENADOS EN LA BÓVEDA -->
+    <div class="panel">
+      <div class="vault-header" style="flex-wrap: wrap; gap: 10px;">
+        <div>
+          <h2 style="margin-bottom: 2px;"><span data-i18n="mgrSec3TitlePrefix">3. Visor de Grupos Almacenados en la Bóveda Local</span> (<span id="mgrGroupCount">0</span> <span data-i18n="mgrGroupsUnit">grupos</span> | <span id="mgrTabCount">0</span> <span data-i18n="mgrTabsUnit">pestañas</span>) <span id="storageQuotaBadge" class="quota-pill">💾 0 KB (0%)</span></h2>
+          <span style="font-size: 12px; color: var(--text-muted);" data-i18n="mgrSec3Desc">Ordenados de la A a la Z. Puedes restaurar, abrir, editar o eliminar grupos individuales o vaciar toda la bóveda.</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <button type="button" id="btnRestoreAllVault" class="btn primary" data-i18n="mgrBtnRestoreAll" data-i18n-aria-label="mgrBtnRestoreAll">📥 Restaurar Todos los Pendientes</button>
+          <button type="button" id="btnUndoVaultAction" class="btn" disabled data-i18n="mgrBtnUndoEmpty" data-i18n-title="mgrBtnUndoEmptyTitle" title="Sin snapshots reversibles aún">↩️ Deshacer</button>
+          <button type="button" id="btnRedoVaultAction" class="btn" disabled data-i18n="mgrBtnRedoEmpty" data-i18n-title="mgrBtnRedoEmptyTitle" title="Sin cambios para rehacer">↪️ Rehacer</button>
+        </div>
+      </div>
+
+      <div id="vaultFilterBar" class="vault-filter-bar hidden">
+        <input type="search" id="vaultSearchInput" class="vault-search-input" placeholder="🔍 Buscar grupo por nombre..." data-i18n-placeholder="mgrSearchPlaceholder" data-i18n-aria-label="mgrSearchPlaceholder" aria-label="Buscar grupo por nombre">
+        <div class="vault-filter-pills" role="group" data-i18n-aria-label="mgrVaultFiltersAria" aria-label="Filtros de bóveda">
+          <button type="button" class="vault-filter-btn active" data-vfilter="all" data-i18n="mgrFilterAll">Todos</button>
+          <button type="button" class="vault-filter-btn" data-vfilter="pending" data-i18n="mgrFilterPending">⚠️ Pendientes</button>
+          <button type="button" class="vault-filter-btn" data-vfilter="restored" data-i18n="mgrFilterRestored">✅ Restaurados</button>
+          <button type="button" class="vault-filter-btn" data-vfilter="gaps" data-i18n="mgrFilterGaps">👥 Huecos</button>
+          <button type="button" class="vault-filter-btn" data-vfilter="mismatch" data-i18n="mgrFilterMismatch">📍 Destino</button>
+          <button type="button" id="btnVaultQuickSelectAll" class="vault-filter-btn" data-i18n="mgrBtnSelectVisible">☑️ Seleccionar</button>
+        </div>
+      </div>
+
+      <div id="vaultSelectBar" class="vault-select-bar hidden">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span id="vaultSelectedCounter" style="font-weight: 700; color: var(--blue-accent);">0</span>
+          <button type="button" id="btnVaultSelectAll" class="mini-link-btn" data-i18n="mgrBtnSelectAll">☑️ Marcar todos</button>
+          <button type="button" id="btnVaultDeselectAll" class="mini-link-btn" data-i18n="mgrBtnDeselectShort">⬜ Desmarcar</button>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <button type="button" id="btnRestoreSelectedVault" data-i18n-aria-label="mgrBtnRestoreSelAria" aria-label="Restaurar grupos seleccionados" class="btn primary" style="padding: 6px 10px; font-size: 11.5px;" disabled>⚡ (0)</button>
+          <button type="button" id="btnExportSelectedVault" data-i18n-aria-label="mgrBtnExportSelAria" aria-label="Exportar grupos seleccionados" class="btn" style="padding: 6px 10px; font-size: 11.5px;" data-i18n-title="mgrBtnExportSelTitle" title="Exportar únicamente los grupos seleccionados a un archivo .JSON" disabled>💾 (0)</button>
+          <button type="button" id="btnDeleteSelectedVault" data-i18n-aria-label="mgrBtnDeleteSelAria" aria-label="Eliminar grupos seleccionados" class="btn danger-outline" style="padding: 6px 10px; font-size: 11.5px;" disabled>🗑️ (0)</button>
+        </div>
+      </div>
+
+      <div id="mgrDupGroupsPanel" class="mgr-dup-panel hidden" role="alert">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <strong style="font-size: 13px; color: var(--warning-text, #e3b341);" data-i18n="mgrDupGroupsTitle">⚠️ Grupos abiertos duplicados detectados en Firefox</strong>
+          <button type="button" id="btnMgrMergeAllDups" class="btn primary" style="padding: 5px 10px; font-size: 11.5px;" data-i18n="btnMgrMergeAllDups" data-i18n-aria-label="btnMgrMergeAllDups" aria-label="Fusionar todos los grupos duplicados">🧹 Fusionar todos los duplicados</button>
+        </div>
+        <p style="margin: 4px 0 6px 0; font-size: 11.5px; color: var(--text-muted);" data-i18n="mgrDupGroupsHint">Se conservará el grupo con más pestañas de Booking, se moverán las pestañas únicas y se cerrarán las copias repetidas. (Nota: los grupos guardados y cerrados dentro del menú nativo de Firefox no son accesibles por API; ábrelos primero o elimínalos allí con clic derecho).</p>
+        <div id="mgrDupGroupsList"></div>
+      </div>
+
+      <div id="mgrVaultGrid" class="vault-grid"></div>
+
+      <details id="vaultDangerZone" class="danger-zone-details">
+        <summary data-i18n="mgrDangerZoneTitle">⚠️ Zona de peligro (vaciar bóveda local)</summary>
+        <div class="danger-zone-body">
+          <span data-i18n="mgrDangerZoneDesc" style="font-size: 12px; color: var(--text-muted);">Elimina todos los grupos guardados en tu bóveda local. Se guarda siempre un respaldo reversible en Deshacer antes de vaciar.</span>
+          <button type="button" id="btnDeleteAllVault" data-i18n-aria-label="mgrBtnDeleteAll" aria-label="Vaciar bóveda local" class="btn danger-outline" data-i18n="mgrBtnDeleteAll">🗑️ Eliminar Todo</button>
+        </div>
+      </details>
+    </div>
+
+    </div>
+
+    <!-- PESTAÑA 2: CATÁLOGO Y PALABRAS CLAVE (SECCIÓN 4) -->
+    <div id="mgrTabPaneCatalog" class="mgr-tab-pane hidden" role="tabpanel" aria-labelledby="mgrTabBtnCatalog">
+    <div id="catalogSectionPanel" class="panel" style="margin-top: 0;">
+      <div class="vault-header" style="flex-wrap: wrap; gap: 10px;">
+        <div>
+          <h2 style="margin-bottom: 2px;"><span data-i18n="mgrSec4CatalogTitle">4. Catálogo de Alojamientos Propios y Palabras Clave (Highlight)</span> (<span id="catalogCountLabel">0</span>)</h2>
+          <span id="mgrSec4CatalogDescEl" style="font-size: 12px; color: var(--text-muted);">Vincula tus alojamientos a cada grupo/zona (Pax 2: 50 € por defecto) y añade palabras clave globales para resaltar en Booking.com.</span>
+        </div>
+        <div class="catalog-toggles-row">
+          <label class="catalog-toggle-label">
+            <input type="checkbox" id="chkCatalogHighlightEnabled" checked>
+            <span data-i18n="mgrCatalogToggleLabel">🖍️ Resaltar alojamientos propios</span>
+          </label>
+          <label class="catalog-toggle-label">
+            <input type="checkbox" id="chkKeywordsHighlightEnabled" checked>
+            <span data-i18n="mgrKeywordsToggleLabel">🔎 Resaltar palabras clave globales</span>
+          </label>
+          <label class="catalog-toggle-label" style="border-color: var(--blue-accent);">
+            <input type="checkbox" id="chkMgrTaggingMode">
+            <span data-i18n="mgrTaggingToggleLabel">🏷️ Modo Marcado (1 clic en Booking)</span>
+          </label>
+        </div>
+        <details id="mgrAnalyticsDetails" class="custom-rates-details" style="width: 100%; margin-top: 4px;">
+          <summary>
+            <span data-i18n="lblAnalyticsOptionsSummary">⚙️ Opciones de análisis competitivo</span>
+            <span id="mgrAnalyticsCount" style="font-size: 11px; color: var(--text-muted); margin-left: 6px;">(11/14)</span>
+          </summary>
+          <div class="catalog-toggles-row" style="margin-top: 8px;">
+            <label class="catalog-toggle-label">
+              <input type="checkbox" id="chkMgrCrossZone" checked>
+              <span data-i18n="mgrCrossZoneToggleLabel">🌍 Mostrar en zonas cercanas (PROPIO (Zona))</span>
+            </label>
+            <label class="catalog-toggle-label">
+              <input type="checkbox" id="chkMgrFloorCmp" checked>
+              <span data-i18n="mgrFloorCmpToggleLabel">💰 Alerta tarifa suelo Pax 2+ (✅ Sobre / 🔻 Bajo mín.)</span>
+            </label>
+            <label class="catalog-toggle-label">
+              <input type="checkbox" id="chkMgrRanking" checked>
+              <span data-i18n="mgrRankingToggleLabel">🏆 Posición (#X / 🏆 #1) y tarifa sugerida en Booking.com</span>
+            </label>
+            <label class="catalog-toggle-label">
+              <input type="checkbox" id="chkMgrIgnoreNew" checked>
+              <span data-i18n="mgrIgnoreNewToggleLabel">🛡️ Ignorar competidores «Nuevo en Booking.com» o &lt;10 comentarios</span>
+            </label>
+            <label class="catalog-toggle-label">
+              <input type="checkbox" id="chkMgrAvailAlerts" checked>
+              <span data-i18n="mgrAvailToggleLabel">🚫 Alertas Sold Out / Top 25 y MinLOS (1N vs 2N)</span>
+            </label>
+            <label class="catalog-toggle-label">
+              <input type="checkbox" id="chkMgrCopyGreen" checked>
+              <span data-i18n="mgrToggleCopyGreen">🎨 Pegar en verde (Excel/Calc) cuando el precio recomendado coincide con el publicado</span>
+            </label>
+            <label class="catalog-toggle-label">
+              <input type="checkbox" id="chkMgrSmoothFlatComp" checked>
+              <span data-i18n="lblToggleSmoothFlatComp">🛡️ Suavizar tarifa plana multi-Pax (-1)</span>
+            </label>
+            <label class="catalog-toggle-label">
+              <input type="checkbox" id="chkMgrUseOrigPrice">
+              <span data-i18n="lblToggleUseOrigPrice">🏷️ Usar precio original sin dto. (tachado)</span>
+            </label>
+            <label class="catalog-toggle-label">
+              <input type="checkbox" id="chkMgrNotifyReady" checked>
+              <span data-i18n="lblToggleNotifyReady">🔔 Avisar cuando precios estén listos</span>
+            </label>
+            <label class="catalog-toggle-label">
+              <input type="checkbox" id="chkMgrNotifyCopy" checked>
+              <span data-i18n="lblToggleNotifyCopy">📋 Avisar al copiar precios</span>
+            </label>
+            <label class="catalog-toggle-label">
+              <input type="checkbox" id="chkMgrDesktopNotif">
+              <span data-i18n="lblToggleDesktopNotif">🖥️ Notificación de escritorio (OS)</span>
+            </label>
+            <label class="catalog-toggle-label">
+              <input type="checkbox" id="chkMgrNotifySound">
+              <span data-i18n="lblToggleNotifySound">🔊 Sonido suave al notificar</span>
+            </label>
+            <label class="catalog-toggle-label">
+              <input type="checkbox" id="chkMgrFilterPrompt" checked>
+              <span data-i18n="lblToggleFilterPrompt">🧩 Preguntar al cambiar filtro en Booking</span>
+            </label>
+            <label class="catalog-toggle-label">
+              <input type="checkbox" id="chkMgrSugOwnAlerts" checked>
+              <span data-i18n="lblToggleSugOwnAlerts">🏠 Notificar posibles propios</span>
+            </label>
+            <div class="catalog-toggle-label" style="display: inline-flex; align-items: center; gap: 8px;">
+              <label for="selMgrNearbyRadius" style="margin: 0; font-size: 12px; font-weight: 600;" data-i18n="lblNearbyFallbackRadius">📍 Radio sin competencia local:</label>
+              <select id="selMgrNearbyRadius" class="mgr-text-input" style="width: auto; margin-bottom: 0; padding: 3px 7px; font-size: 11.5px;">
+                <option value="0" data-i18n="optNearbyOff">Desactivado</option>
+                <option value="5">5 km</option>
+                <option value="10" selected>10 km</option>
+                <option value="15">15 km</option>
+                <option value="20">20 km</option>
+              </select>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <details id="mgrCatalogPrefsDetails" class="custom-rates-details" style="width: 100%; margin-bottom: 10px;">
+        <summary>
+          <span data-i18n="mgrCatalogPrefsSummaryLbl">🎨 Divisa, decimales y color de referencia</span>
+          <span id="mgrCatalogPrefsSummary" style="font-size: 11px; color: var(--blue-accent); margin-left: 6px; font-weight: 700;">EUR (€) · Auto · #f97316</span>
+        </summary>
+        <div style="margin-top: 8px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: var(--bg-dark); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <label for="mgrCurrencySelect" style="font-size: 12px; font-weight: 700; color: var(--text-main); margin: 0;" data-i18n="mgrBaseCurrencyLabel">💱 Divisa base del catálogo:</label>
+              <select id="mgrCurrencySelect" class="mgr-text-input" style="width: 155px; margin-bottom: 0; padding: 5px 8px; font-size: 12px;" data-i18n-aria-label="mgrBaseCurrencyAria" aria-label="Divisa base">
+                <option value="EUR">EUR (€)</option>
+                <option value="USD">USD ($)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="PLN">PLN (zł)</option>
+                <option value="CHF">CHF</option>
+                <option value="SEK">SEK (kr)</option>
+                <option value="DKK">DKK (kr)</option>
+                <option value="CZK">CZK (Kč)</option>
+                <option value="HUF">HUF (Ft)</option>
+                <option value="RON">RON (lei)</option>
+              </select>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <label for="mgrDecimalSepSelect" style="font-size: 12px; font-weight: 700; color: var(--text-main); margin: 0;" data-i18n="lblDecimalSep">🔢 Decimal al copiar:</label>
+              <select id="mgrDecimalSepSelect" class="mgr-text-input" style="width: 165px; margin-bottom: 0; padding: 5px 8px; font-size: 12px;" data-i18n-aria-label="lblDecimalSep" aria-label="Separador decimal">
+                <option value="auto" data-i18n="optDecimalAuto">Auto (ES , / EN .)</option>
+                <option value="," data-i18n="optDecimalComma">Coma (,)</option>
+                <option value="." data-i18n="optDecimalDot">Punto (.)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: var(--bg-dark); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 10px;">
+            <span style="font-size: 12px; font-weight: 700; color: var(--text-main);" data-i18n="mgrRefCompColorLabel">🎯 Color del competidor de referencia (REF. PRECIO):</span>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <div id="mgrRefColorRow" class="hl-swatch-row" style="padding-top: 0;" role="group" data-i18n-aria-label="mgrRefCompColorAria" aria-label="Color competidor de referencia"></div>
+              <div style="display: inline-flex; align-items: center; gap: 5px;">
+                <span id="mgrRefHexPreview" style="width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--border-color); background: #f97316; display: inline-block;"></span>
+                <input type="text" id="mgrRefHexInput" class="mgr-text-input" maxlength="7" value="#f97316" placeholder="#f97316" style="width: 82px; margin-bottom: 0; padding: 4px 7px; font-size: 11.5px;" data-i18n-aria-label="mgrHexInputAria" aria-label="Código HEX">
+                <button type="button" id="btnMgrApplyRefHex" class="btn" style="padding: 4px 9px; font-size: 11px;" data-i18n="btnApply">Aplicar</button>
+                <button type="button" id="btnMgrResetRefColor" class="btn" style="padding: 4px 9px; font-size: 11px;" data-i18n="btnResetRefColor">↺ Naranja</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <div class="catalog-top-actions">
+        <div id="mgrCatalogKpiBar" class="mgr-kpi-bar" style="margin-bottom: 0;" role="group" data-i18n-aria-label="mgrCatalogKpiAria" aria-label="Resumen de catálogo"></div>
+        <button type="button" id="btnToggleCatalogForm" class="btn primary" style="padding: 7px 13px; font-size: 12px;" aria-expanded="false" aria-controls="catalogFormWrap" data-i18n="mgrBtnNewCatalogItem">➕ Nuevo alojamiento</button>
+      </div>
+
+      <div id="catalogFormWrap" class="catalog-form-wrap hidden">
+      <form id="catalogForm" class="catalog-compact-form" autocomplete="off">
+        <div>
+          <label class="mgr-field-label" for="catZoneSelect" data-i18n="mgrLblZoneGroup">Zona / Grupo *</label>
+          <select id="catZoneSelect" class="mgr-text-input" required></select>
+          <input type="text" id="catZoneCustomInput" class="mgr-text-input hidden" style="margin-top: 6px;" data-i18n-placeholder="mgrPhCustomZone" data-i18n-aria-label="mgrPhCustomZone" placeholder="Escribe nombre de zona..." aria-label="Nombre de zona personalizada">
+        </div>
+        <div>
+          <label class="mgr-field-label" for="catNameInput" data-i18n="mgrLblBookingName">Nombre en Booking.com *</label>
+          <input type="text" id="catNameInput" class="mgr-text-input" data-i18n-placeholder="mgrPropNamePh" placeholder="Ej. Apartamento Vista Sol" required>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 110px; gap: 8px; align-items: start;">
+          <div>
+            <label id="mgrLblMinPax2El" class="mgr-field-label" for="catMinPax2Input">Mín. Pax 2 (€/n)</label>
+            <input type="number" id="catMinPax2Input" class="mgr-text-input" min="1" step="0.5" value="50" required>
+            <div id="mgrPax2Preview" style="font-size: 10.5px; color: var(--blue-accent); margin-top: 3px; font-weight: 600;">1N: 50€ · 2N: 100€</div>
+          </div>
+          <div>
+            <label class="mgr-field-label" for="catMaxPaxInput" data-i18n="mgrLblMaxPax">👥 Pax máx. (opc.)</label>
+            <input type="number" id="catMaxPaxInput" class="mgr-text-input" min="1" max="30" step="1" data-i18n-placeholder="mgrMaxPaxPh" placeholder="Ej. 6">
+          </div>
+        </div>
+        <div>
+          <span class="mgr-field-label" data-i18n="mgrLblHlColor">Color de resaltado</span>
+          <div id="mgrPropColorRow" class="hl-swatch-row" role="group" data-i18n-aria-label="mgrLblHlColor" aria-label="Color de resaltado"></div>
+        </div>
+        <details id="mgrCustomRatesDetails" class="custom-rates-details">
+          <summary data-i18n="mgrCustomRatesToggle">⚙️ Mínimos personalizados Pax 3+ (opcional)</summary>
+          <div class="custom-rates-body">
+            <input type="text" id="catCustomRatesInput" class="mgr-text-input" data-i18n-placeholder="mgrCustomRatesPh" data-i18n-aria-label="mgrCustomRatesToggle" placeholder="Ej. 3p: 52, 6p: 60, 8p: 75" aria-label="Mínimos personalizados Pax 3+">
+            <div class="ladder-preview-bar">
+              <span data-i18n="mgrLadderPreviewPrefix" style="color: var(--text-muted);">Escalera efectiva (1N):</span>
+              <span id="mgrLadderPreviewText" style="color: var(--blue-accent); margin-left: 4px;">2p:50€ · 3p:51€ · 4p:52€ · 5p:53€ · 6p:54€ · 7p+:≥54€</span>
+            </div>
+            <span id="mgrCustomRatesHintEl" style="font-size: 10.8px; color: var(--text-muted);">Si queda vacío, aplica +1 €/adulto hasta Pax 6 y hereda el piso en Pax 7+. Ningún escalón puede bajar del Pax anterior.</span>
+          </div>
+        </details>
+        <details id="mgrCompRulesDetails" class="custom-rates-details">
+          <summary data-i18n="mgrCompRulesToggle">🎯 Reglas de competencia por Pax (Posición y Margen)</summary>
+          <div class="custom-rates-body">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+              <label class="catalog-toggle-label" style="margin: 0; border-color: #f97316;">
+                <input type="checkbox" id="catUseCustomCompRule">
+                <span data-i18n="mgrUseCustomCompRule">Personalizar regla solo para este alojamiento (sobrescribe la regla de zona)</span>
+              </label>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <button type="button" id="btnApplyRuleToZone" class="btn" style="padding: 4px 9px; font-size: 11px;" data-i18n="mgrBtnApplyRuleToZone">📋 Aplicar a toda la zona</button>
+                <button type="button" class="mgr-help-q-btn" data-guide-hash="#sec-pricing-rules" data-i18n-title="btnContextHelpTitle" data-i18n-aria-label="btnContextHelpTitle" title="Abrir ayuda contextual en el Centro de Ayuda">?</button>
+              </div>
+            </div>
+            <div id="catCompRulesInputsRow" class="mgr-comp-rules-row">
+              <div>
+                <label class="mgr-field-label" for="catTargetRankSelect" data-i18n="mgrLblTargetRank">Competidor de referencia</label>
+                <select id="catTargetRankSelect" class="mgr-text-input" style="margin-bottom: 0;">
+                  <option value="1" data-i18n="rankOpt1">#1 · Más económico válido</option>
+                  <option value="2" data-i18n="rankOpt2">#2 (2.º competidor válido)</option>
+                  <option value="3" data-i18n="rankOpt3">#3 (3.º competidor válido)</option>
+                </select>
+              </div>
+              <div>
+                <label class="mgr-field-label" for="catDefaultMarginInput" data-i18n="mgrLblDefaultMargin">Descuento por noche (-/n)</label>
+                <input type="number" id="catDefaultMarginInput" class="mgr-text-input" min="0" step="0.5" value="1" style="margin-bottom: 0;">
+              </div>
+              <div>
+                <label class="mgr-field-label" for="catMarginMode2NSelect" data-i18n="mgrLblMarginMode2N">En estancias de 2 noches</label>
+                <select id="catMarginMode2NSelect" class="mgr-text-input" style="margin-bottom: 0;">
+                  <option value="per_night" data-i18n="optMarginMode2Nx2">Restar cada noche (×2)</option>
+                  <option value="per_stay" data-i18n="optMarginMode2Nx1">Restar una vez (×1 total 2N)</option>
+                </select>
+              </div>
+              <div>
+                <label class="mgr-field-label" for="catCustomMarginsInput" data-i18n="mgrLblCustomMargins">Márgenes y posición por Pax o rango (opcional)</label>
+                <input type="text" id="catCustomMarginsInput" class="mgr-text-input" data-i18n-placeholder="mgrCustomMarginsPh" placeholder="Ej. 8p: -5 #1, 6-7p: -5 #2" style="margin-bottom: 0;">
+              </div>
+            </div>
+            <div class="ladder-preview-bar">
+              <span data-i18n="mgrCompRulesPreviewPrefix" style="color: var(--text-muted);">Reglas efectivas:</span>
+              <span id="mgrCompRulesPreviewText" style="color: var(--blue-accent); margin-left: 4px;">Ref #1 · -1€/n (Pax 2–10)</span>
+            </div>
+            <div id="mgrCatRulePresetsRow" class="rule-presets-row"></div>
+            <span style="font-size: 10.8px; color: var(--text-muted);" data-i18n="mgrCompRulesHint">El margen se aplica por noche (en 2N se multiplica ×2). Define rangos por Pax o déjalo vacío para heredar la regla de zona.</span>
+          </div>
+        </details>
+        <div style="grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 2px;">
+          <input type="hidden" id="catEditIdInput" value="">
+          <input type="hidden" id="catDestIdInput" value="">
+          <input type="hidden" id="catSlugInput" value="">
+          <span style="font-size: 11px; color: var(--text-muted);" data-i18n="mgrCatTip">Consejo: activa 🏷️ Modo Marcado para registrar alojamientos en 1 clic directamente en Booking.com (captura el enlace automáticamente).</span>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" id="btnCancelCatalogEdit" class="btn hidden" data-i18n="mgrCatalogBtnCancelEdit">Cancelar</button>
+            <button type="submit" id="btnSaveCatalogItem" class="btn primary" data-i18n="mgrCatalogBtnSave">💾 Guardar</button>
+          </div>
+        </div>
+      </form>
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+        <input type="search" id="catalogSearchInput" class="vault-search-input" style="flex: 1;" placeholder="🔍 Filtrar catálogo..." data-i18n-placeholder="mgrCatalogSearchPlaceholder" data-i18n-aria-label="mgrCatalogSearchPlaceholder" aria-label="Filtrar catálogo">
+        <select id="catalogZoneFilterSelect" class="vault-search-input" style="flex: 0 0 210px;" data-i18n-aria-label="mgrCatalogZoneFilterAria" aria-label="Filtrar por zona">
+          <option value="ALL">All</option>
+        </select>
+      </div>
+
+      <div id="mgrZoneRuleBar" class="hidden" style="background: var(--bg-dark); border: 1.5px solid #f97316; border-radius: 7px; padding: 10px 12px; margin-bottom: 12px;">
+        <div id="mgrZoneRuleSyncLockNotice" class="hidden" role="status" aria-live="polite" style="margin-bottom: 8px; padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.14); color: var(--warning-text, #f59e0b); font-size: 12px; font-weight: 600;" data-i18n="popupRuleLockedCascadeNotice">⏳ Espera a que terminen de cargar las pestañas para modificar las reglas.</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+          <strong style="font-size: 12.5px; color: var(--text-main);">
+            <span data-i18n="mgrZoneRuleBannerTitle">🎯 Regla general de competencia para la zona:</span>
+            <span id="mgrZoneRuleActiveName" style="color: var(--warning-text); margin-left: 4px;">—</span>
+          </strong>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+            <button type="button" id="btnSaveZoneRule" class="btn primary" style="padding: 4px 10px; font-size: 11.5px;" data-i18n="mgrZoneRuleSave">💾 Guardar regla de zona</button>
+            <button type="button" id="btnClearZoneRule" class="btn danger-outline hidden" style="padding: 4px 9px; font-size: 11.5px;" data-i18n="mgrZoneRuleClear">🗑️ Quitar</button>
+            <button type="button" class="mgr-help-q-btn" data-guide-hash="#sec-pricing-rules" data-i18n-title="btnContextHelpTitle" data-i18n-aria-label="btnContextHelpTitle" title="Abrir ayuda contextual en el Centro de Ayuda">?</button>
+          </div>
+        </div>
+        <div class="mgr-comp-rules-row">
+          <div>
+            <label class="mgr-field-label" for="zoneRuleRankSelect" data-i18n="mgrLblTargetRank">Competidor de referencia</label>
+            <select id="zoneRuleRankSelect" class="mgr-text-input" style="margin-bottom: 0;">
+              <option value="1" data-i18n="rankOpt1">#1 · Más económico válido</option>
+              <option value="2" data-i18n="rankOpt2">#2 (2.º competidor válido)</option>
+              <option value="3" data-i18n="rankOpt3">#3 (3.º competidor válido)</option>
+            </select>
+          </div>
+          <div>
+            <label class="mgr-field-label" for="zoneRuleDefaultMarginInput" data-i18n="mgrLblDefaultMargin">Descuento por noche (-/n)</label>
+            <input type="number" id="zoneRuleDefaultMarginInput" class="mgr-text-input" min="0" step="0.5" value="1" style="margin-bottom: 0;">
+          </div>
+          <div>
+            <label class="mgr-field-label" for="zoneRuleMarginMode2NSelect" data-i18n="mgrLblMarginMode2N">En estancias de 2 noches</label>
+            <select id="zoneRuleMarginMode2NSelect" class="mgr-text-input" style="margin-bottom: 0;">
+              <option value="per_night" data-i18n="optMarginMode2Nx2">Restar cada noche (×2)</option>
+              <option value="per_stay" data-i18n="optMarginMode2Nx1">Restar una vez (×1 total 2N)</option>
+            </select>
+          </div>
+          <div>
+            <label class="mgr-field-label" for="zoneRuleCustomMarginsInput" data-i18n="mgrLblCustomMargins">Ajustes por capacidad (personas)</label>
+            <input type="text" id="zoneRuleCustomMarginsInput" class="mgr-text-input" data-i18n-placeholder="mgrCustomMarginsPh" placeholder="Ej. 8p: -5 #1, 6-7p: -5 #2" style="margin-bottom: 0;">
+          </div>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px;">
+          <div style="flex: 1 1 180px;">
+            <label class="mgr-field-label" for="zoneRuleOrigPriceSelect" data-i18n="popupZoneOrigPriceLbl">Precio base competidor</label>
+            <select id="zoneRuleOrigPriceSelect" class="mgr-text-input" style="margin-bottom: 0;">
+              <option value="inherit" data-i18n="optZoneInheritGlobal">Según ajuste global</option>
+              <option value="false" data-i18n="optOrigPriceFinal">Precio final (con dto.)</option>
+              <option value="true" data-i18n="optOrigPriceOriginal">Original tachado (sin dto.)</option>
+            </select>
+          </div>
+          <div style="flex: 1 1 180px;">
+            <label class="mgr-field-label" for="zoneRuleNearbyRadiusSelect" data-i18n="popupZoneNearbyRadiusLbl">Sin comp. local (radio)</label>
+            <select id="zoneRuleNearbyRadiusSelect" class="mgr-text-input" style="margin-bottom: 0;">
+              <option value="inherit" data-i18n="optZoneInheritGlobal">Según ajuste global</option>
+              <option value="0" data-i18n="optNearbyOff">Desactivado</option>
+              <option value="5">≤ 5 km</option>
+              <option value="10">≤ 10 km</option>
+              <option value="15">≤ 15 km</option>
+              <option value="20">≤ 20 km</option>
+            </select>
+          </div>
+          <div style="flex: 0 1 135px;">
+            <label class="mgr-field-label" for="zoneRuleCascadeStepInput" data-i18n="mgrLblCascadeStep">Paso cascada (↓)</label>
+            <input type="number" id="zoneRuleCascadeStepInput" class="mgr-text-input" min="0.5" max="500" step="0.5" value="1" style="margin-bottom: 0;" data-i18n-title="popupCascadeStepTitle" title="Resta aplicada en cada escalón derivado (ej. 1 → 4p=5p-1, 3p=4p-1, 2p=3p-1)">
+          </div>
+        </div>
+        <div class="ladder-preview-bar" style="margin-top: 6px;">
+          <span data-i18n="mgrCompRulesPreviewPrefix" style="color: var(--text-muted);">Reglas efectivas:</span>
+          <span id="mgrZoneRulePreviewText" style="color: var(--warning-text); margin-left: 4px;">Ref #1 · -1€/n (Pax 2–10)</span>
+        </div>
+        <div id="mgrZoneRulePresetsRow" class="rule-presets-row"></div>
+        <div id="mgrZoneRuleStepsChips" class="rule-presets-row" style="margin-top: 4px;"></div>
+        <div id="mgrZoneRuleIgnoredRow" class="rule-presets-row" style="margin-top: 5px;"></div>
+        <div id="mgrZoneRuleExcBox" class="hidden" style="margin-top: 8px; padding: 7px 10px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.10); font-size: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+          <span id="mgrZoneRuleExcWarnText" style="color: var(--warning-text, #f59e0b); font-weight: 600;"></span>
+          <label style="display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; font-weight: 600; color: var(--text-main);">
+            <input type="checkbox" id="mgrZoneRuleClearExcChk" style="width: auto; margin: 0;">
+            <span id="mgrZoneRuleClearExcLabel"></span>
+          </label>
+        </div>
+      </div>
+
+      <div id="catalogGrid" class="catalog-grid"></div>
+
+      <!-- 4B. PALABRAS CLAVE GLOBALES EN WWW.BOOKING.COM -->
+      <details class="kw-subpanel" style="margin-bottom: 14px;" open>
+        <summary><span><span data-i18n="lblBrandPatterns">🏷️ Patrones de marca propia (detección sugerida)</span> (<span id="mgrBrandPatternsCount">0</span>)</span></summary>
+        <p style="margin: 0 0 8px 0; font-size: 12px; color: var(--text-muted);" data-i18n="brandPatternsDesc">Opcional. Si un alojamiento no registrado en Booking.com contiene alguno de estos textos, se sugerirá «💡 Posible propio · + Añadir» sin activar Marcado 1-Clic.</p>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <input type="text" id="mgrBrandPatternsInput" class="mgr-text-input" style="flex: 1; min-width: 240px; margin-bottom: 0;" data-i18n-placeholder="phBrandPatterns" data-i18n-aria-label="lblBrandPatterns" placeholder="Ej. MiMarca, Residencial Sol (separados por coma)" aria-label="Patrones de marca propia">
+          <button type="button" id="btnMgrSaveBrandPatterns" class="btn primary" data-i18n="btnSaveBrandPatterns">💾 Guardar</button>
+        </div>
+        <div id="mgrBrandPatternsSuggestions" class="pat-suggest-wrap hidden"></div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border-color);">
+          <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;" data-i18n="mgrLblPatternColor">💡 Color de tarjeta «Posible propio» (patrones de marca):</span>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <div id="mgrPatternColorRow" class="hl-swatch-row" style="padding-top: 0;" role="group" data-i18n-aria-label="mgrPatternColorAria" aria-label="Color sugerencia patrón de marca"></div>
+            <div style="display: inline-flex; align-items: center; gap: 5px;">
+              <span id="mgrPatternHexPreview" style="width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--border-color); background: #facc15; display: inline-block;"></span>
+              <input type="text" id="mgrPatternHexInput" class="mgr-text-input" maxlength="7" value="#facc15" placeholder="#facc15" style="width: 82px; margin-bottom: 0; padding: 4px 7px; font-size: 11.5px;" data-i18n-aria-label="mgrHexInputAria" aria-label="Código HEX">
+              <button type="button" id="btnMgrApplyPatternHex" class="btn" style="padding: 4px 9px; font-size: 11px;" data-i18n="btnApply">Aplicar</button>
+              <button type="button" id="btnMgrResetPatternColor" class="btn" style="padding: 4px 9px; font-size: 11px;" data-i18n="btnResetPatternColor">↺ Amarillo</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="kw-subpanel">
+        <summary><span><span data-i18n="mgrKwTitle">🖍️ Palabras Clave Globales en Booking.com</span> (<span id="mgrKeywordsCount">0</span>)</span></summary>
+        <p style="margin: 0 0 10px 0; font-size: 12px; color: var(--text-muted);" data-i18n="mgrKwDesc">Se resaltan en cualquier búsqueda u hotel de www.booking.com sin distinguir mayúsculas ni tildes (ej. Cancelación gratis, Desayuno incluido, Piscina, Frente a la playa).</p>
+
+        <form id="mgrKeywordForm" class="kw-form-row" autocomplete="off">
+          <input type="text" id="mgrKwPhraseInput" class="mgr-text-input" style="flex: 1; min-width: 210px; margin-bottom: 0;" data-i18n-placeholder="mgrKwPh" data-i18n-aria-label="mgrKwPh" placeholder="Escribe una palabra o frase clave..." aria-label="Palabra o frase clave" required>
+          <div id="mgrKwColorRow" class="hl-swatch-row" style="padding-top: 0;" role="group" data-i18n-aria-label="mgrKwColorAria" aria-label="Color de palabra clave"></div>
+          <button type="submit" class="btn primary" style="padding: 8px 14px;" data-i18n="mgrKwBtnAdd">+ Añadir Palabra</button>
+        </form>
+
+        <div id="mgrKeywordsList" class="kw-pills-wrap"></div>
+      </details>
+
+      <details id="mgrIgnoredCompDetails" class="kw-subpanel" style="margin-top: 12px;">
+        <summary><span><span data-i18n="lblIgnoredCompTitle">🚫 Competidores ignorados</span> (<span id="mgrIgnoredCompCount">0</span>)</span></summary>
+        <p style="margin: 0 0 8px 0; font-size: 12px; color: var(--text-muted);" data-i18n="lblIgnoredCompHint">Excluidos del cálculo de precios en esta zona. Usa 🚫 en Booking.com para añadir o ↩️ para restaurar.</p>
+        <div id="mgrIgnoredCompList" class="kw-pills-wrap"></div>
+      </details>
+    </div>
+
+    </div>
+
+    <!-- PESTAÑA 3: AUDITORÍA Y LOGS (SECCIÓN 5) -->
+    <div id="mgrTabPaneLogs" class="mgr-tab-pane hidden" role="tabpanel" aria-labelledby="mgrTabBtnLogs">
+    <details id="mgrPermsDetails" class="panel" style="margin-bottom: 14px; padding: 10px 14px;">
+      <summary style="cursor: pointer; font-weight: 700; font-size: 13px; color: var(--text-main);" data-i18n="accPerms">🔐 Permisos del navegador</summary>
+      <div id="clipboard-perm" style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-dark);">
+          <div>
+            <strong style="font-size: 12.5px; color: var(--text-main);" data-i18n="lblHostPermTitle">🌐 Acceso a www.booking.com</strong>
+            <div id="mgrHostPermStatus" style="font-size: 11.5px; color: var(--text-muted);">...</div>
+          </div>
+          <button type="button" id="btnGrantHostPermMgr" class="btn" style="padding: 5px 11px; font-size: 11.5px;">...</button>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-dark);">
+          <div>
+            <strong style="font-size: 12.5px; color: var(--text-main);" data-i18n="lblClipPermTitle">📋 Permiso de portapapeles (Alt+Shift+C)</strong>
+            <div id="mgrClipPermStatus" style="font-size: 11.5px; color: var(--text-muted);">...</div>
+          </div>
+          <button type="button" id="btnGrantClipPermMgr" class="btn primary" style="padding: 5px 11px; font-size: 11.5px;">...</button>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-dark);">
+          <div>
+            <strong style="font-size: 12.5px; color: var(--text-main);" data-i18n="lblNotifPermTitle">🔔 Notificaciones de escritorio</strong>
+            <div id="mgrNotifPermStatus" style="font-size: 11.5px; color: var(--text-muted);">...</div>
+          </div>
+          <button type="button" id="btnGrantNotifPermMgr" class="btn primary" style="padding: 5px 11px; font-size: 11.5px;">...</button>
+        </div>
+      </div>
+    </details>
+    <div class="panel" style="margin-top: 0;">
+      <div class="vault-header" style="margin-bottom: 0; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <h2 style="margin-bottom: 2px;" data-i18n="mgrSec5LogsTitle">5. Auditoría de Rendimiento y Logs de Ejecución</h2>
+          <span style="font-size: 12px; color: var(--text-muted);" data-i18n="mgrSec5LogsDesc">Monitor en milisegundos de descompresión, huella de integridad SHA-256, validación Smart Diff y tiempos de respuesta de Firefox.</span>
+        </div>
+      </div>
+
+      <div id="mgrLogsPanel" style="margin-top: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <select id="mgrLogFilter" data-i18n-aria-label="mgrLogFilterAria" aria-label="Filtrar eventos de bitácora" style="padding: 6px 10px; border-radius: 5px; border: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-main); font-size: 12px;">
+            <option value="ALL" data-i18n="logFilterAll">🔍 Filtro: Todos los eventos</option>
+            <option value="WARN_ERR" data-i18n="logFilterWarnErr">⚠️ Solo Alertas y Errores</option>
+            <option value="CASCADE" data-i18n="logFilterCascade">⚡ Cascada, Fechas y Despertar</option>
+            <option value="UI" data-i18n="logFilterUI">🖱️ Interfaz, Aperturas y Clics</option>
+            <option value="VAULT" data-i18n="logFilterVault">💾 Bóveda, SHA-256 y Archivos</option>
+          </select>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" id="btnMgrRefreshLogs" class="mini-link-btn" data-i18n="mgrBtnRefresh">🔄 Actualizar</button>
+            <button type="button" id="btnMgrCopyLogs" class="mini-link-btn" data-i18n="btnLogCopy">📋 Copiar</button>
+            <button type="button" id="btnMgrDownloadLogs" class="mini-link-btn" data-i18n="mgrBtnDownloadLog">💾 Descargar .LOG</button>
+            <button type="button" id="btnMgrDownloadAnonLogs" class="mini-link-btn" data-i18n="mgrBtnDownloadAnonLog" data-i18n-title="mgrBtnDownloadAnonLogTitle" title="Descarga la bitácora enmascarando nombres de grupos, alojamientos y destinos para soporte o auditorías">🧹 Log Anonimizado</button>
+            <button type="button" id="btnMgrClearLogs" class="btn-remove-diff-item" data-i18n="btnLogClear">🗑️ Limpiar</button>
+          </div>
+        </div>
+        <div id="mgrLogsContainer" class="mgr-log-console"></div>
+      </div>
+    </div>
+    </div>
+
+    <!-- PESTAÑA 4: ESTADÍSTICAS DE ACTIVIDAD, TIEMPOS Y FILTROS POR FECHA/ZONA -->
+    <div id="mgrTabPaneStats" class="mgr-tab-pane hidden" role="tabpanel" aria-labelledby="mgrTabBtnStats">
+      <div class="panel" style="margin-top: 0;">
+        <div class="vault-header" style="margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <h2 style="margin-bottom: 2px;" data-i18n="mgrStatsTitle">📊 Estadísticas de Actividad y Horas Trabajadas</h2>
+            <span style="font-size: 12px; color: var(--text-muted);" data-i18n="mgrStatsSubtitle">Seguimiento 100 % local. Se considera inactivo tras 5 minutos sin acciones en Booking.com o el plugin.</span>
+          </div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+            <button type="button" id="btnMgrExportStatsCsv" class="btn primary" style="padding: 5px 10px; font-size: 11.5px;" data-i18n="mgrBtnExportStatsCsv">📥 Exportar CSV</button>
+            <button type="button" id="btnMgrResetWorkStats" class="btn danger-outline" style="padding: 5px 10px; font-size: 11.5px;" data-i18n="mgrBtnResetStats">🗑️ Reiniciar</button>
+          </div>
+        </div>
+
+        <div class="mgr-stats-filter-bar">
+          <div class="mgr-stats-filter-row">
+            <div id="mgrStatsPeriodGroup" role="group" data-i18n-aria-label="statsPeriodGroupAria" aria-label="Filtrar por periodo" style="display: inline-flex; gap: 4px; flex-wrap: wrap;">
+              <button type="button" class="btn mgr-stats-period-btn active" data-period="today" aria-pressed="true" data-i18n="statsPeriodToday">Hoy</button>
+              <button type="button" class="btn mgr-stats-period-btn" data-period="7d" aria-pressed="false" data-i18n="statsPeriod7d">7 días</button>
+              <button type="button" class="btn mgr-stats-period-btn" data-period="30d" aria-pressed="false" data-i18n="statsPeriod30d">30 días</button>
+              <button type="button" class="btn mgr-stats-period-btn" data-period="month" aria-pressed="false" data-i18n="statsPeriodMonth">Este mes</button>
+              <button type="button" class="btn mgr-stats-period-btn" data-period="all" aria-pressed="false" data-i18n="statsPeriodAll">Todo</button>
+            </div>
+            <div class="mgr-stats-field" style="margin-left: auto;">
+              <label for="mgrStatsDateInput" data-i18n="statsLblSpecificDate">📅 Fecha:</label>
+              <input type="date" id="mgrStatsDateInput" class="mgr-stats-input" data-i18n-aria-label="statsSpecificDateAria" aria-label="Buscar por fecha específica">
+              <button type="button" id="btnMgrStatsDateToday" class="mini-link-btn" style="padding: 4px 7px;" data-i18n="statsPeriodToday">Hoy</button>
+              <button type="button" id="btnMgrStatsDateYesterday" class="mini-link-btn" style="padding: 4px 7px;" data-i18n="statsBtnYesterday">Ayer</button>
+              <button type="button" id="btnMgrStatsDateClear" class="mini-link-btn hidden" style="padding: 4px 7px;" data-i18n-aria-label="statsClearDateAria" aria-label="Quitar filtro de fecha">✕</button>
+            </div>
+          </div>
+          <div class="mgr-stats-filter-row">
+            <div class="mgr-stats-field">
+              <label for="mgrStatsZoneSelect" data-i18n="statsLblZoneFilter">📍 Zona:</label>
+              <select id="mgrStatsZoneSelect" class="mgr-stats-select" data-i18n-aria-label="mgrCatalogZoneFilterAria" aria-label="Filtrar por zona">
+                <option value="ALL" data-i18n="statsAllZonesOpt">Todas las zonas (0)</option>
+              </select>
+            </div>
+            <input type="search" id="mgrStatsZoneSearch" class="mgr-stats-input" style="flex: 1; min-width: 170px;" data-i18n-placeholder="statsZoneSearchPh" data-i18n-aria-label="statsZoneSearchPh" placeholder="🔍 Filtrar zona por nombre..." aria-label="Filtrar zona por nombre">
+            <div id="mgrStatsActiveFiltersBar" class="mgr-stats-active-chips hidden" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="mgr-kpi-bar" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(146px, 1fr)); gap: 10px; margin-bottom: 16px;">
+          <div style="padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-dark);">
+            <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;" data-i18n="statsKpiHoursLbl">⏱️ Tiempo activo</div>
+            <div id="statKpiHours" style="font-size: 20px; font-weight: 800; color: var(--blue-accent); margin-top: 2px;">0m</div>
+            <div id="statKpiHoursSub" style="font-size: 10.5px; color: var(--text-muted); margin-top: 2px;"></div>
+          </div>
+          <div style="padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-dark);">
+            <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;" data-i18n="statsKpiAvgDurLbl">⚡ Duración media</div>
+            <div id="statKpiAvgDur" style="font-size: 20px; font-weight: 800; color: var(--warning-text); margin-top: 2px;">—</div>
+            <div id="statKpiAvgDurSub" style="font-size: 10.5px; color: var(--text-muted); margin-top: 2px;"></div>
+          </div>
+          <div style="padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-dark);">
+            <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;" data-i18n="statsKpiSearchesLbl">🔎 Búsquedas totales</div>
+            <div id="statKpiSearches" style="font-size: 20px; font-weight: 800; color: var(--text-main); margin-top: 2px;">0</div>
+          </div>
+          <div style="padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-dark);">
+            <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;" data-i18n="statsKpiZonesLbl">📍 Zonas buscadas</div>
+            <div id="statKpiZones" style="font-size: 20px; font-weight: 800; color: var(--text-main); margin-top: 2px;">0</div>
+          </div>
+          <div style="padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-dark);">
+            <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;" data-i18n="statsKpiDaysLbl">📅 Días buscados</div>
+            <div id="statKpiDays" style="font-size: 20px; font-weight: 800; color: var(--text-main); margin-top: 2px;">0</div>
+          </div>
+          <div style="padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-dark);">
+            <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;" data-i18n="statsKpiCopiesLbl">📋 Columnas copiadas</div>
+            <div id="statKpiCopies" style="font-size: 20px; font-weight: 800; color: var(--success-text); margin-top: 2px;">0</div>
+          </div>
+          <div style="padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-dark);">
+            <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;" data-i18n="statsKpiRestLbl">🎮 Descanso / Juegos</div>
+            <div id="statKpiRest" style="font-size: 20px; font-weight: 800; color: var(--text-main); margin-top: 2px;">0m</div>
+            <div id="statKpiRestSub" style="font-size: 10.5px; color: var(--text-muted); margin-top: 2px;"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div id="mgrStatsZonesCard" style="border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-dark); padding: 12px;">
+            <h3 id="statsZonesTableHeading" style="margin: 0 0 8px 0; font-size: 13.5px; color: var(--text-main);" data-i18n="statsZonesTableTitle">📍 Desglose por Zona</h3>
+            <div style="overflow-x: auto;">
+              <table class="info-table" aria-labelledby="statsZonesTableHeading" style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                <thead>
+                  <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-muted); text-align: left;">
+                    <th scope="col" style="padding: 6px 4px;" data-i18n="statsColZone">Zona</th>
+                    <th scope="col" style="padding: 6px 4px; text-align: right;" data-i18n="statsColZoneTime">⏱️ Tiempo</th>
+                    <th scope="col" style="padding: 6px 4px; text-align: right;" data-i18n="statsColAvgDur">⚡ Media</th>
+                    <th scope="col" style="padding: 6px 4px; text-align: right;" data-i18n="statsColMinMax">Mín / Máx</th>
+                    <th scope="col" style="padding: 6px 4px; text-align: right;" data-i18n="statsColSearches">Búsquedas</th>
+                    <th scope="col" style="padding: 6px 4px; text-align: right;" data-i18n="statsColCopies">Copias</th>
+                    <th scope="col" style="padding: 6px 4px; text-align: right;" data-i18n="statsColDays1N">☀️ 1N</th>
+                    <th scope="col" style="padding: 6px 4px; text-align: right;" data-i18n="statsColDays2N">🌙 2N</th>
+                  </tr>
+                </thead>
+                <tbody id="mgrStatsZonesBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="mgrStatsDaysCard" style="border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-dark); padding: 12px;">
+            <h3 id="statsDaysTableHeading" style="margin: 0 0 8px 0; font-size: 13.5px; color: var(--text-main);" data-i18n="statsDaysTableTitle">📆 Resumen por Día</h3>
+            <div style="overflow-x: auto;">
+              <table class="info-table" aria-labelledby="statsDaysTableHeading" style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                <thead>
+                  <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-muted); text-align: left;">
+                    <th scope="col" style="padding: 6px 4px;" data-i18n="statsColDate">Fecha</th>
+                    <th scope="col" style="padding: 6px 4px; text-align: right;" data-i18n="statsColActive">Tiempo</th>
+                    <th scope="col" style="padding: 6px 4px; text-align: right;" data-i18n="statsColAvgDur">⚡ Media</th>
+                    <th scope="col" style="padding: 6px 4px; text-align: right;" data-i18n="statsColZones">Zonas</th>
+                    <th scope="col" style="padding: 6px 4px; text-align: right;" data-i18n="statsColSearches">Búsquedas</th>
+                    <th scope="col" style="padding: 6px 4px; text-align: right;" data-i18n="statsColDays1N2N">Días (1N/2N)</th>
+                    <th scope="col" style="padding: 6px 4px; text-align: right;" data-i18n="statsColCopies">Copias</th>
+                    <th scope="col" style="padding: 6px 4px; text-align: right;" data-i18n="statsColRest">🎮 Desc.</th>
+                  </tr>
+                </thead>
+                <tbody id="mgrStatsDaysBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </main>
+  </div>
+
+  <footer class="mgr-legal-footer" data-i18n="mgrLegalFooter">
+    Precios Radar Pro v1.0.0 — Herramienta independiente creada por Atato (100 % local, sin telemetría). Extensión no afiliada, patrocinada ni respaldada oficialmente por Booking.com.
+  </footer>
+
+  <script src="shared.js"></script>
+  <script src="manager.js"></script>
+</body>
+</html>
