@@ -54,7 +54,21 @@ const chkMgrAvailAlerts = document.getElementById("chkMgrAvailAlerts");
 const chkMgrCopyGreen = document.getElementById("chkMgrCopyGreen");
 const chkMgrSmoothFlatComp = document.getElementById("chkMgrSmoothFlatComp");
 const chkMgrUseOrigPrice = document.getElementById("chkMgrUseOrigPrice");
+const chkMgrAutoCopyReady = document.getElementById("chkMgrAutoCopyReady");
+const lblMgrNotifyReadyWrap = document.getElementById("lblMgrNotifyReadyWrap");
 const chkMgrNotifyReady = document.getElementById("chkMgrNotifyReady");
+const chkMgrRestReminderEnabled = document.getElementById("chkMgrRestReminderEnabled");
+const selMgrRestMinutes = document.getElementById("selMgrRestMinutes");
+const mgrRestCustomRow = document.getElementById("mgrRestCustomRow");
+const inpMgrRestCustomMin = document.getElementById("inpMgrRestCustomMin");
+const btnApplyMgrRestCustom = document.getElementById("btnApplyMgrRestCustom");
+const mgrRestCustomErr = document.getElementById("mgrRestCustomErr");
+const btnToggleMgrCurrExplorer = document.getElementById("btnToggleMgrCurrExplorer");
+const btnCloseMgrCurrExplorer = document.getElementById("btnCloseMgrCurrExplorer");
+const mgrCurrencyExplorer = document.getElementById("mgrCurrencyExplorer");
+const mgrCurrencySearch = document.getElementById("mgrCurrencySearch");
+const mgrCurrencyResults = document.getElementById("mgrCurrencyResults");
+let cachedMgrAutoCopyEnabled = false;
 const chkMgrNotifyCopy = document.getElementById("chkMgrNotifyCopy");
 const chkMgrDesktopNotif = document.getElementById("chkMgrDesktopNotif");
 const chkMgrNotifySound = document.getElementById("chkMgrNotifySound");
@@ -3862,7 +3876,13 @@ async function renderCatalogSection(refreshObserved = true) {
   if (chkMgrCopyGreen) chkMgrCopyGreen.checked = cachedCatalogState.copyHighlightUnchangedEnabled !== false;
   if (chkMgrSmoothFlatComp) chkMgrSmoothFlatComp.checked = cachedCatalogState.smoothFlatCompetitorEnabled !== false;
   if (chkMgrUseOrigPrice) chkMgrUseOrigPrice.checked = Boolean(cachedCatalogState.useOriginalUndiscountedPrice);
+  try {
+    const stAc = await browser.storage.local.get("autoCopyAfterCascade");
+    cachedMgrAutoCopyEnabled = stAc?.autoCopyAfterCascade === true;
+  } catch {}
+  syncMgrAutoCopyNotifyMutualExclusionUI(cachedMgrAutoCopyEnabled);
   if (chkMgrNotifyReady) chkMgrNotifyReady.checked = cachedCatalogState.notifyOnPricesReady !== false;
+  renderMgrRestReminderUI(cachedCatalogState);
   if (chkMgrNotifyCopy) chkMgrNotifyCopy.checked = cachedCatalogState.notifyOnCopy !== false;
   if (chkMgrDesktopNotif) chkMgrDesktopNotif.checked = Boolean(cachedCatalogState.desktopNotificationsEnabled);
   if (chkMgrNotifySound) chkMgrNotifySound.checked = Boolean(cachedCatalogState.notifySoundEnabled);
@@ -3879,6 +3899,7 @@ async function renderCatalogSection(refreshObserved = true) {
       cachedCatalogState.copyHighlightUnchangedEnabled !== false,
       cachedCatalogState.smoothFlatCompetitorEnabled !== false,
       Boolean(cachedCatalogState.useOriginalUndiscountedPrice),
+      Boolean(cachedMgrAutoCopyEnabled),
       cachedCatalogState.notifyOnPricesReady !== false,
       cachedCatalogState.notifyOnCopy !== false,
       Boolean(cachedCatalogState.desktopNotificationsEnabled),
@@ -3886,7 +3907,7 @@ async function renderCatalogSection(refreshObserved = true) {
       cachedCatalogState.filterPropagationPromptEnabled !== false,
       cachedCatalogState.suggestedOwnAlertsEnabled !== false
     ].filter(Boolean).length;
-    mgrAnalyticsCount.textContent = `(${cnt}/14)`;
+    mgrAnalyticsCount.textContent = `(${cnt}/15)`;
   }
   let observedMaxPaxByPropId = cachedObservedMaxPaxMap || Object.create(null);
   if (refreshObserved || !cachedObservedMaxPaxMap) {
@@ -3899,7 +3920,7 @@ async function renderCatalogSection(refreshObserved = true) {
     } catch {}
   }
   const mgrDecimalSepSelect = document.getElementById("mgrDecimalSepSelect");
-  if (mgrCurrencySelect) mgrCurrencySelect.value = normalizeCurrencyCode(cachedCatalogState.currency, DEFAULT_BASE_CURRENCY);
+  if (mgrCurrencySelect) populateCurrencySelect(mgrCurrencySelect, normalizeCurrencyCode(cachedCatalogState.currency, DEFAULT_BASE_CURRENCY), getResolvedUiLang());
   const cleanDecSep = normalizeDecimalSeparator(cachedCatalogState.decimalSeparator);
   setActiveDecimalSeparator(cleanDecSep);
   if (mgrDecimalSepSelect) mgrDecimalSepSelect.value = cleanDecSep;
@@ -4405,6 +4426,77 @@ if (chkMgrUseOrigPrice) {
     );
   });
 }
+function syncMgrAutoCopyNotifyMutualExclusionUI(autoOn) {
+  cachedMgrAutoCopyEnabled = Boolean(autoOn);
+  if (chkMgrAutoCopyReady) chkMgrAutoCopyReady.checked = cachedMgrAutoCopyEnabled;
+  if (chkMgrNotifyReady) chkMgrNotifyReady.disabled = cachedMgrAutoCopyEnabled;
+  if (lblMgrNotifyReadyWrap) {
+    lblMgrNotifyReadyWrap.classList.toggle("is-muted-disabled", cachedMgrAutoCopyEnabled);
+    lblMgrNotifyReadyWrap.title = cachedMgrAutoCopyEnabled
+      ? t("helpTipNotifyReadyDisabledByAuto", "Desactivado porque Auto-copiar ya copia automáticamente y avisa al copiar.")
+      : t("helpTipNotifyReady", "Avisa cuando todas las pestañas tienen precios listos para copiar (solo disponible si Auto-copiar está desactivado).");
+  }
+}
+
+function renderMgrRestReminderUI(catalog) {
+  const enabled = catalog?.restReminderEnabled !== false;
+  const mins = normalizeRestReminderMinutes(catalog?.restReminderMinutes, DEFAULT_REST_REMINDER_MINUTES);
+  if (chkMgrRestReminderEnabled) chkMgrRestReminderEnabled.checked = enabled;
+  if (selMgrRestMinutes) {
+    selMgrRestMinutes.disabled = !enabled;
+    const isPreset = REST_REMINDER_PRESET_MINUTES.includes(mins);
+    selMgrRestMinutes.value = isPreset ? String(mins) : "custom";
+    if (mgrRestCustomRow) mgrRestCustomRow.classList.toggle("hidden", isPreset || !enabled);
+    if (!isPreset && inpMgrRestCustomMin && document.activeElement !== inpMgrRestCustomMin) {
+      inpMgrRestCustomMin.value = String(mins);
+    }
+  }
+}
+
+function renderMgrCurrencyExplorerList(queryText) {
+  if (!mgrCurrencyResults) return;
+  const curCode = normalizeCurrencyCode(cachedCatalogState?.currency, DEFAULT_BASE_CURRENCY);
+  const hits = searchExtendedCurrencies(queryText, getResolvedUiLang());
+  mgrCurrencyResults.replaceChildren();
+  if (hits.length === 0) {
+    const empty = document.createElement("div");
+    empty.style.fontSize = "11px";
+    empty.style.color = "var(--text-muted)";
+    empty.textContent = t("currSearchEmpty", "No se encontraron monedas.");
+    mgrCurrencyResults.appendChild(empty);
+    return;
+  }
+  hits.forEach(meta => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `curr-explorer-item${meta.code === curCode ? " is-selected" : ""}`;
+    const left = document.createElement("span");
+    left.textContent = getResolvedUiLang() === "en" ? (meta.nameEn || meta.label) : (meta.nameEs || meta.label);
+    const right = document.createElement("strong");
+    right.textContent = `${meta.code}`;
+    btn.append(left, right);
+    btn.addEventListener("click", async () => {
+      if (mgrCurrencyExplorer) mgrCurrencyExplorer.classList.add("hidden");
+      const ok = await saveCatalogState({ ...cachedCatalogState, currency: meta.code }, `Divisa base del catálogo cambiada a ${meta.code}.`);
+      if (ok) showAlert("success", t("mgrCurrencyUpdatedOk", `💱 Divisa base actualizada a ${meta.code}.`, { curr: meta.code }));
+    });
+    mgrCurrencyResults.appendChild(btn);
+  });
+}
+
+if (chkMgrAutoCopyReady) {
+  chkMgrAutoCopyReady.addEventListener("change", async (e) => {
+    const nextOn = Boolean(e.target.checked);
+    if (nextOn && browser?.permissions?.request) {
+      await browser.permissions.request({ permissions: ["clipboardWrite"] }).catch(() => false);
+    }
+    await safeStorageSet({ autoCopyAfterCascade: nextOn });
+    syncMgrAutoCopyNotifyMutualExclusionUI(nextOn);
+    showAlert("success", nextOn
+      ? t("msgAutoCopyEnabled", "⚡ Auto-copiado activado: copiará al estar listo (se omite el aviso de 'Precios listos').")
+      : t("msgAutoCopyDisabled", "⚡ Auto-copiado desactivado. Ya puedes usar el aviso de 'Precios listos'."));
+  });
+}
 if (chkMgrNotifyReady) {
   chkMgrNotifyReady.addEventListener("change", async (e) => {
     const enabled = Boolean(e.target.checked);
@@ -4413,6 +4505,69 @@ if (chkMgrNotifyReady) {
       `Notificación de precios listos ${enabled ? "activada" : "desactivada"}.`
     );
   });
+}
+if (chkMgrRestReminderEnabled) {
+  chkMgrRestReminderEnabled.addEventListener("change", async (e) => {
+    const enabled = Boolean(e.target.checked);
+    await saveCatalogState(
+      { ...cachedCatalogState, restReminderEnabled: enabled },
+      `Recordatorio de descanso ${enabled ? "activado" : "desactivado"}.`
+    );
+    renderMgrRestReminderUI(cachedCatalogState);
+  });
+}
+if (selMgrRestMinutes) {
+  selMgrRestMinutes.addEventListener("change", async (e) => {
+    const val = String(e.target.value);
+    if (mgrRestCustomErr) mgrRestCustomErr.classList.add("hidden");
+    if (val === "custom") {
+      if (mgrRestCustomRow) mgrRestCustomRow.classList.remove("hidden");
+      if (inpMgrRestCustomMin) inpMgrRestCustomMin.focus();
+      return;
+    }
+    if (mgrRestCustomRow) mgrRestCustomRow.classList.add("hidden");
+    const mins = normalizeRestReminderMinutes(val, DEFAULT_REST_REMINDER_MINUTES);
+    await saveCatalogState({ ...cachedCatalogState, restReminderMinutes: mins }, `Intervalo de descanso cambiado a ${mins} min.`);
+  });
+}
+if (btnApplyMgrRestCustom && inpMgrRestCustomMin) {
+  btnApplyMgrRestCustom.addEventListener("click", async () => {
+    const str = String(inpMgrRestCustomMin.value || "").trim();
+    const check = validateCustomRestReminderMinutes(str);
+    if (!check.ok) {
+      if (mgrRestCustomErr) {
+        mgrRestCustomErr.textContent = check.reason === "too_low"
+          ? t("errRestMinTooLow", "Debe ser mayor a 30 minutos (mínimo 31).")
+          : check.reason === "too_high"
+            ? t("errRestMinTooHigh", "El máximo permitido es 240 minutos.")
+            : check.reason === "is_preset"
+              ? t("errRestMinIsPreset", "Elige un valor distinto a 30, 45, 50, 60 o 90 min.")
+              : t("errRestMinInvalid", "Ingresa un número entero válido (> 30 min).");
+        mgrRestCustomErr.classList.remove("hidden");
+      }
+      return;
+    }
+    if (mgrRestCustomErr) mgrRestCustomErr.classList.add("hidden");
+    const ok = await saveCatalogState({ ...cachedCatalogState, restReminderMinutes: check.value }, `Intervalo de descanso personalizado fijado en ${check.value} min.`);
+    if (ok) showAlert("success", t("msgRestCustomSaved", `⏱️ Recordatorio de descanso configurado cada ${check.value} min.`, { mins: check.value }));
+  });
+}
+if (btnToggleMgrCurrExplorer && mgrCurrencyExplorer) {
+  btnToggleMgrCurrExplorer.addEventListener("click", () => {
+    if (mgrCurrencyExplorer.classList.contains("hidden")) {
+      mgrCurrencyExplorer.classList.remove("hidden");
+      renderMgrCurrencyExplorerList(mgrCurrencySearch ? mgrCurrencySearch.value : "");
+      if (mgrCurrencySearch) mgrCurrencySearch.focus();
+    } else {
+      mgrCurrencyExplorer.classList.add("hidden");
+    }
+  });
+}
+if (btnCloseMgrCurrExplorer && mgrCurrencyExplorer) {
+  btnCloseMgrCurrExplorer.addEventListener("click", () => mgrCurrencyExplorer.classList.add("hidden"));
+}
+if (mgrCurrencySearch) {
+  mgrCurrencySearch.addEventListener("input", () => renderMgrCurrencyExplorerList(mgrCurrencySearch.value));
 }
 if (chkMgrNotifyCopy) {
   chkMgrNotifyCopy.addEventListener("change", async (e) => {
@@ -4479,6 +4634,15 @@ if (selMgrNearbyRadius) {
 
 if (mgrCurrencySelect) {
   mgrCurrencySelect.addEventListener("change", async (e) => {
+    if (e.target.value === CURRENCY_EXPLORE_OPTION_VALUE) {
+      populateCurrencySelect(mgrCurrencySelect, normalizeCurrencyCode(cachedCatalogState?.currency, DEFAULT_BASE_CURRENCY), getResolvedUiLang());
+      if (mgrCurrencyExplorer) {
+        mgrCurrencyExplorer.classList.remove("hidden");
+        renderMgrCurrencyExplorerList(mgrCurrencySearch ? mgrCurrencySearch.value : "");
+        if (mgrCurrencySearch) mgrCurrencySearch.focus();
+      }
+      return;
+    }
     const cleanCurr = normalizeCurrencyCode(e.target.value, DEFAULT_BASE_CURRENCY);
     const ok = await saveCatalogState(
       { ...cachedCatalogState, currency: cleanCurr },

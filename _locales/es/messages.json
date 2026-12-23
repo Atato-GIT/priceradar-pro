@@ -480,10 +480,10 @@
     "message": "Evolución Post-Publicación (v1.1.0+)"
   },
   "rmV070Desc": {
-    "message": "Panel comparativo multi-zona (CSV UTF-8 BOM), mini-SVGs vectoriales para la barra de carga, perfiles de tarifa por temporada y estancias extendidas (3N/4N/7N)."
+    "message": "Perfiles de tarifa por temporada, estancias extendidas (3N/4N/7N), dashboard comparativo multi-zona (CSV) y mini-SVGs vectoriales en la barra de carga (v1.3.0+)."
   },
   "rmV110Arch": {
-    "message": "Modularización arquitectónica interna de background.js y popup.js tras la publicación de v1.0.0, manteniendo 0 dependencias y compatibilidad MV3."
+    "message": "Modularización arquitectónica interna de background.js, popup.js y manager.js (planificada para v1.2.0), manteniendo 0 dependencias y compatibilidad MV3."
   },
   "legalTitle": {
     "message": "☕ Desarrollo Independiente & Aviso Legal:"
@@ -540,7 +540,7 @@
     "message": "💾 Guardar cambios"
   },
   "mgrPageTitle": {
-    "message": "Precios Radar Pro v1.0.0 — Gestor de Bóveda y Catálogo"
+    "message": "Precios Radar Pro v1.1.0-beta.1 — Gestor de Bóveda y Catálogo"
   },
   "mgrTopTitle": {
     "message": "Precios Radar Pro — Gestor de Bóveda y Restauración"
@@ -1545,7 +1545,7 @@
     "message": "❌ {err} fallo(s) crítico(s) ({ok}/{total} OK · {ms} ms)"
   },
   "mgrLegalFooter": {
-    "message": "Precios Radar Pro v1.0.0 — Herramienta independiente creada por Atato (100 % local, sin telemetría). Extensión no afiliada, patrocinada ni respaldada oficialmente por Booking.com."
+    "message": "Precios Radar Pro v1.1.0-beta.1 — Herramienta independiente creada por Atato (100 % local, sin telemetría). Extensión no afiliada, patrocinada ni respaldada oficialmente por Booking.com."
   },
   "shaJsonSyntaxErr": {
     "message": "❌ Archivo corrupto o editado manualmente (estructura JSON dañada)."
@@ -1959,7 +1959,7 @@
     "message": "Abrir el Centro de Ayuda completo de Precios Radar Pro"
   },
   "guidePageTitle": {
-    "message": "Centro de Ayuda — Precios Radar Pro v1.0.0"
+    "message": "Centro de Ayuda — Precios Radar Pro v1.1.0-beta.1"
   },
   "guideSearchPh": {
     "message": "🔎 Buscar en el Centro de Ayuda (ej. cifrado, verde, atajos, patrones, deshacer)..."
@@ -2718,7 +2718,7 @@
     "message": "Día feriado activo"
   },
   "btnAutoCopyTitle": {
-    "message": "Copia automáticamente la columna de precios al terminar cada cambio de fecha"
+    "message": "Copia automáticamente la columna al estar lista. Si se activa, se omite el aviso de «Precios listos»."
   },
   "btnAutoCopyOn": {
     "message": "⚡ Auto: ON"
@@ -2727,10 +2727,10 @@
     "message": "⚡ Auto: OFF"
   },
   "msgAutoCopyEnabled": {
-    "message": "⚡ Auto-copiado activado: copiará los precios al terminar cada cambio de fecha."
+    "message": "⚡ Auto-copiado activado: copiará al estar listo (se omite el aviso de «Precios listos»)."
   },
   "msgAutoCopyDisabled": {
-    "message": "⚡ Auto-copiado desactivado."
+    "message": "⚡ Auto-copiado desactivado. Ya puedes activar el aviso de «Precios listos»."
   },
   "confirmRevokeHostTitle": {
     "message": "🔒 Revocar acceso a Booking.com"
@@ -3060,7 +3060,7 @@
     "message": "Despertar pestañas suspendidas"
   },
   "clV0711Badge": {
-    "message": "v1.0.0 Estable — Lanzamiento Oficial (Estadísticas Pro, Centro de Ayuda y Seguridad Zero-Legacy)"
+    "message": "v1.1.0 Beta 1 — Prueba Interna (Auto-copiar, Monedas Globales y Descanso)"
   },
   "clV0711Item1": {
     "message": "Tope estricto 2N ≤ 1N por noche, Guardia #2/#3 blindada (sin adelantar al #1), Ignorar Pax / 🎯 Solo Xp, paso de cascada (-1/-2/-5) y paridad/propagación de filtros."
@@ -4390,5 +4390,134 @@
   },
   "popupSuggestedOwnMarkedMsg": {
     "message": "✅ \"{name}\" marcado como propio."
+  },
+  "lblToggleAutoCopyReady": {
+    "message": "⚡ Auto-copiar al estar listos"
+  },
+  "helpTipCrossZone": {
+    "message": "Resalta tus alojamientos propios aunque aparezcan en búsquedas de pueblos vecinos."
+  },
+  "helpTipFloorCmp": {
+    "message": "Compara el precio publicado frente a tu tarifa suelo mínima configurada para cada capacidad (Pax 2+)."
+  },
+  "helpTipRanking": {
+    "message": "Muestra insignias de posición (#1, #2, #3) y calcula precios sugeridos frente a la competencia."
+  },
+  "helpTipIgnoreNew": {
+    "message": "Excluye competidores «Nuevo en Booking.com», sin nota o con menos de 10 comentarios para evitar referencias poco fiables."
+  },
+  "helpTipAvailAlerts": {
+    "message": "Avisa si un alojamiento propio no aparece (reservado/MinLOS 2N) o figura agotado en la fecha."
+  },
+  "helpTipCopyGreen": {
+    "message": "Al pegar en Excel/Calc pinta en verde los precios que no necesitan cambio frente al publicado."
+  },
+  "helpTipSmoothFlatComp": {
+    "message": "Si el mismo competidor lidera varias capacidades al mismo precio, aplica escalón progresivo -1 automáticamente."
+  },
+  "helpTipUseOrigPrice": {
+    "message": "Calcula usando el precio tachado original en vez del precio final con descuento visible."
+  },
+  "helpTipAutoCopyReady": {
+    "message": "Copia automáticamente la columna al portapapeles en cuanto las pestañas estén listas. Mientras esté activo, omite el aviso de «Precios listos»."
+  },
+  "helpTipNotifyReady": {
+    "message": "Avisa cuando todas las pestañas tienen precios listos para copiar (solo disponible si Auto-copiar está desactivado)."
+  },
+  "helpTipNotifyReadyDisabledByAuto": {
+    "message": "Desactivado porque Auto-copiar ya copia automáticamente y avisa al copiar."
+  },
+  "helpTipNotifyCopy": {
+    "message": "Muestra un aviso visual breve al copiar precios manualmente o por auto-copiado."
+  },
+  "helpTipDesktopNotif": {
+    "message": "Activa notificaciones nativas de escritorio de Firefox (requiere permiso opcional)."
+  },
+  "helpTipNotifySound": {
+    "message": "Reproduce un tono discreto local al mostrar avisos."
+  },
+  "helpTipFilterPrompt": {
+    "message": "Si cambias filtros u orden en una pestaña, pregunta si deseas aplicarlos a todo el grupo."
+  },
+  "helpTipSugOwnAlerts": {
+    "message": "Avisa si aparece un anuncio nuevo en Booking.com que coincide con tus patrones de marca propia."
+  },
+  "helpTipNearbyRadius": {
+    "message": "Distancia máxima para buscar una referencia cercana cuando no hay competidores dentro de la zona."
+  },
+  "helpTipCurrency": {
+    "message": "Lista principal: Latinoamérica, América del Norte y top monedas de Europa, Asia y África. Usa 🌐 para explorar el resto."
+  },
+  "helpTipDecimalSep": {
+    "message": "Define si al copiar precios a Excel/Calc se usa coma o punto decimal."
+  },
+  "helpTipRestReminder": {
+    "message": "Activa un aviso tras trabajo continuo: primero sugiere jugar 30s para relajarte y luego una pausa de 15 min."
+  },
+  "btnExploreCurrenciesTitle": {
+    "message": "Explorar más monedas del mundo"
+  },
+  "currExplorerAria": {
+    "message": "Explorador de monedas"
+  },
+  "currSearchPlaceholder": {
+    "message": "Buscar país, código ISO o símbolo..."
+  },
+  "currSearchEmpty": {
+    "message": "No se encontraron monedas."
+  },
+  "lblRestReminderSection": {
+    "message": "⏱️ Recordatorio de descanso"
+  },
+  "lblRestReminderEnabled": {
+    "message": "🔔 Avisar cuando toque descansar"
+  },
+  "lblRestReminderEvery": {
+    "message": "Cada:"
+  },
+  "restReminderEveryAria": {
+    "message": "Intervalo de recordatorio de descanso"
+  },
+  "optRestDefault50": {
+    "message": "50 min (Recomendado)"
+  },
+  "optRestCustom": {
+    "message": "⏱️ Personalizado..."
+  },
+  "phRestCustomMin": {
+    "message": "Ej. 40, 55, 75 (>30)"
+  },
+  "restCustomMinAria": {
+    "message": "Minutos personalizados de descanso"
+  },
+  "errRestMinTooLow": {
+    "message": "Debe ser mayor a 30 minutos (mínimo 31)."
+  },
+  "errRestMinTooHigh": {
+    "message": "El máximo permitido es 240 minutos."
+  },
+  "errRestMinIsPreset": {
+    "message": "Elige un valor distinto a 30, 45, 50, 60 o 90 min."
+  },
+  "errRestMinInvalid": {
+    "message": "Ingresa un número entero válido (> 30 min)."
+  },
+  "msgRestCustomSaved": {
+    "message": "⏱️ Recordatorio de descanso configurado cada {mins} min."
+  },
+  "restPhase2Desc": {
+    "message": "Buen juego. Ahora te recomendamos un descanso real de 15 minutos lejos de la pantalla antes de retomar."
+  },
+  "btnStartBreak15": {
+    "message": "☕ Iniciar pausa de 15 min"
+  },
+  "msgBreak15Started": {
+    "message": "✅ Pausa de 15 min activa"
+  },
+  "hudRestReminderTitle": {
+    "message": "⏱️ Hora de descansar ({mins} min continuos)"
+  },
+  "hudRestReminderDetail": {
+    "message": "Primero juega 30s para relajarte; luego te recomendaremos una pausa de 15 min."
   }
 }

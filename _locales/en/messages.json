@@ -480,10 +480,10 @@
     "message": "Post-Launch Evolution (v1.1.0+)"
   },
   "rmV070Desc": {
-    "message": "Multi-zone summary dashboard (CSV UTF-8 BOM), custom vector mini-SVGs for the progress bar, seasonal floor profiles and extended stays (3N/4N/7N)."
+    "message": "Seasonal rate profiles, extended stays (3N/4N/7N), multi-zone comparative dashboard (CSV), and custom vector mini-SVGs in the loader bar (v1.3.0+)."
   },
   "rmV110Arch": {
-    "message": "Internal architectural modularization of background.js and popup.js after v1.0.0 release, keeping zero dependencies and MV3 compatibility."
+    "message": "Internal architectural modularization of background.js, popup.js and manager.js (planned for v1.2.0), keeping zero dependencies and MV3 compatibility."
   },
   "legalTitle": {
     "message": "☕ Independent Development & Legal Notice:"
@@ -540,7 +540,7 @@
     "message": "💾 Save changes"
   },
   "mgrPageTitle": {
-    "message": "PriceRadar Pro v1.0.0 — Vault & Catalog Manager"
+    "message": "PriceRadar Pro v1.1.0-beta.1 — Vault & Catalog Manager"
   },
   "mgrTopTitle": {
     "message": "PriceRadar Pro — Vault & Restore Manager"
@@ -1545,7 +1545,7 @@
     "message": "❌ {err} critical failure(s) ({ok}/{total} OK · {ms} ms)"
   },
   "mgrLegalFooter": {
-    "message": "PriceRadar Pro v1.0.0 — Independent tool created by Atato (100% local, zero telemetry). Extension not affiliated with, sponsored or endorsed by Booking.com."
+    "message": "PriceRadar Pro v1.1.0-beta.1 — Independent tool created by Atato (100% local, zero telemetry). Not affiliated with, sponsored by, or endorsed by Booking.com."
   },
   "shaJsonSyntaxErr": {
     "message": "❌ Corrupted or manually edited file (broken JSON structure)."
@@ -1959,7 +1959,7 @@
     "message": "Open the complete PriceRadar Pro Help Center"
   },
   "guidePageTitle": {
-    "message": "Help Center — PriceRadar Pro v1.0.0"
+    "message": "Help Center — PriceRadar Pro v1.1.0-beta.1"
   },
   "guideSearchPh": {
     "message": "🔎 Search the Help Center (e.g. encryption, green, shortcuts, patterns, undo)..."
@@ -2718,7 +2718,7 @@
     "message": "Active holiday date"
   },
   "btnAutoCopyTitle": {
-    "message": "Automatically copy the suggested rate column after every date shift"
+    "message": "Automatically copies the price column when ready. When enabled, the \"Prices ready\" alert is omitted."
   },
   "btnAutoCopyOn": {
     "message": "⚡ Auto: ON"
@@ -2727,10 +2727,10 @@
     "message": "⚡ Auto: OFF"
   },
   "msgAutoCopyEnabled": {
-    "message": "⚡ Auto-copy enabled: rates will copy automatically after each date shift."
+    "message": "⚡ Auto-copy enabled: copies automatically when ready (\"Prices ready\" alert is omitted)."
   },
   "msgAutoCopyDisabled": {
-    "message": "⚡ Auto-copy disabled."
+    "message": "⚡ Auto-copy disabled. You can now use the \"Prices ready\" alert."
   },
   "confirmRevokeHostTitle": {
     "message": "🔒 Revoke Booking.com access"
@@ -3060,7 +3060,7 @@
     "message": "Wake suspended tabs"
   },
   "clV0711Badge": {
-    "message": "v1.0.0 Stable — Official Release (Pro Stats, Help Center & Zero-Legacy Security)"
+    "message": "v1.1.0 Beta 1 — Internal Test (Auto-Copy, Global Currencies & Rest Reminder)"
   },
   "clV0711Item1": {
     "message": "Strict per-night 2N ≤ 1N cap, hardened #2/#3 Rank Guard (never undercutting #1), Ignore Pax / 🎯 Only Xp, cascade step (-1/-2/-5) and cross-tab filter parity/propagation."
@@ -4390,5 +4390,134 @@
   },
   "popupSuggestedOwnMarkedMsg": {
     "message": "✅ \"{name}\" marked as own."
+  },
+  "lblToggleAutoCopyReady": {
+    "message": "⚡ Auto-copy when ready"
+  },
+  "helpTipCrossZone": {
+    "message": "Highlights your own listings even when they appear in nearby-town searches."
+  },
+  "helpTipFloorCmp": {
+    "message": "Compares the listed price against your configured minimum floor rate for each occupancy (Pax 2+)."
+  },
+  "helpTipRanking": {
+    "message": "Displays rank badges (#1, #2, #3) and calculates suggested prices against competitors."
+  },
+  "helpTipIgnoreNew": {
+    "message": "Excludes \"New to Booking.com\", unrated, or <10-review competitors to avoid unreliable benchmarks."
+  },
+  "helpTipAvailAlerts": {
+    "message": "Alerts if an own listing is missing (booked/2N MinLOS) or marked sold out for the date."
+  },
+  "helpTipCopyGreen": {
+    "message": "Highlights unchanged prices in green when pasting into Excel/Calc."
+  },
+  "helpTipSmoothFlatComp": {
+    "message": "When one competitor leads multiple occupancies at the same price, smoothly steps down by -1."
+  },
+  "helpTipUseOrigPrice": {
+    "message": "Uses the original strikethrough price instead of the final discounted price."
+  },
+  "helpTipAutoCopyReady": {
+    "message": "Automatically copies the column as soon as tabs are ready. While active, omits the \"Prices ready\" alert."
+  },
+  "helpTipNotifyReady": {
+    "message": "Alerts when all tabs have prices ready to copy (only available when Auto-copy is off)."
+  },
+  "helpTipNotifyReadyDisabledByAuto": {
+    "message": "Disabled because Auto-copy already copies automatically and alerts on copy."
+  },
+  "helpTipNotifyCopy": {
+    "message": "Shows a brief visual toast when copying prices manually or via auto-copy."
+  },
+  "helpTipDesktopNotif": {
+    "message": "Enables native Firefox desktop notifications (requires optional permission)."
+  },
+  "helpTipNotifySound": {
+    "message": "Plays a subtle local chime when displaying notifications."
+  },
+  "helpTipFilterPrompt": {
+    "message": "When you change filters or sorting on one tab, asks whether to apply them to the whole group."
+  },
+  "helpTipSugOwnAlerts": {
+    "message": "Alerts when a new Booking.com listing matches your own brand patterns."
+  },
+  "helpTipNearbyRadius": {
+    "message": "Maximum distance to search for a nearby benchmark when no local competitors are available."
+  },
+  "helpTipCurrency": {
+    "message": "Main list: Latin America, North America, and top currencies from Europe, Asia, and Africa. Use 🌐 to explore the rest."
+  },
+  "helpTipDecimalSep": {
+    "message": "Defines whether pasted prices in Excel/Calc use comma or dot decimal separator."
+  },
+  "helpTipRestReminder": {
+    "message": "Enables a break reminder after continuous work: suggests a 30s relax game first, then a 15-min real break."
+  },
+  "btnExploreCurrenciesTitle": {
+    "message": "Explore more world currencies"
+  },
+  "currExplorerAria": {
+    "message": "Currency explorer"
+  },
+  "currSearchPlaceholder": {
+    "message": "Search country, ISO code, or symbol..."
+  },
+  "currSearchEmpty": {
+    "message": "No currencies found."
+  },
+  "lblRestReminderSection": {
+    "message": "⏱️ Break reminder"
+  },
+  "lblRestReminderEnabled": {
+    "message": "🔔 Remind me to take a break"
+  },
+  "lblRestReminderEvery": {
+    "message": "Every:"
+  },
+  "restReminderEveryAria": {
+    "message": "Break reminder interval"
+  },
+  "optRestDefault50": {
+    "message": "50 min (Recommended)"
+  },
+  "optRestCustom": {
+    "message": "⏱️ Custom..."
+  },
+  "phRestCustomMin": {
+    "message": "e.g. 40, 55, 75 (>30)"
+  },
+  "restCustomMinAria": {
+    "message": "Custom break reminder minutes"
+  },
+  "errRestMinTooLow": {
+    "message": "Must be greater than 30 minutes (minimum 31)."
+  },
+  "errRestMinTooHigh": {
+    "message": "Maximum allowed is 240 minutes."
+  },
+  "errRestMinIsPreset": {
+    "message": "Choose a value different from 30, 45, 50, 60, or 90 min."
+  },
+  "errRestMinInvalid": {
+    "message": "Enter a valid whole number (> 30 min)."
+  },
+  "msgRestCustomSaved": {
+    "message": "⏱️ Break reminder set to every {mins} min."
+  },
+  "restPhase2Desc": {
+    "message": "Nice round! Now we recommend a real 15-minute screen break before jumping back in."
+  },
+  "btnStartBreak15": {
+    "message": "☕ Start 15-min break"
+  },
+  "msgBreak15Started": {
+    "message": "✅ 15-min break active"
+  },
+  "hudRestReminderTitle": {
+    "message": "⏱️ Time for a break ({mins} min non-stop)"
+  },
+  "hudRestReminderDetail": {
+    "message": "Play 30s first to unwind; then we will recommend a 15-minute break."
   }
 }

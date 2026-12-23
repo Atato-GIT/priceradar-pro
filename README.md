@@ -1,7 +1,8 @@
-# Precios Radar Pro / PriceRadar Pro (`v1.0.0`)
+# Precios Radar Pro / PriceRadar Pro (`v1.1.0-beta.1`)
 
+**Firefox Add-ons (AMO — Public `v1.0.0`):** https://addons.mozilla.org/es-ES/firefox/addon/precios-radar-pro/  
 **Gecko Add-on ID:** `priceradar-pro@atato.dev`  
-**Manifest:** Manifest V3 (`strict_min_version: "142.0"`)  
+**Manifest:** Manifest V3 (`version: "1.0.99"`, `version_name: "1.1.0 Beta 1"`, `strict_min_version: "142.0"`)  
 **License:** [GNU General Public License v3.0 (GPL-3.0-or-later)](LICENSE)  
 **Privacy:** 100% local — zero telemetry, zero external requests (`connect-src 'self'`, `data_collection_permissions.required: ["none"]`). See [PRIVACY.md](PRIVACY.md).
 
@@ -21,7 +22,7 @@
 - **Copiado directo para Excel / LibreOffice Calc:** Exporta columnas completas (incluyendo pestañas suspendidas) desde la interfaz, `Alt+Shift+C` o el botón directo `📋 Copiar ahora` del aviso flotante, con notificaciones nativas opcionales.
 - **Resaltado visual y selector en página:** Marca alojamientos propios y frases clave (coincidencia multinodo) en `/searchresults*` y `/hotel/*`, con insignia de líder `#1/#2/#3`, distancia y comparativa 1N vs 2N.
 - **Bóveda local cifrada y estadísticas:** Guarda/restaura Grupos de Pestañas en modo suspendido (0 RAM), exporta respaldos JSON con SHA-256 o cifrados con **AES-256-GCM (PBKDF2-SHA256)** y consulta estadísticas locales por fecha/zona con exportación CSV UTF-8 BOM.
-- **Accesibilidad e i18n (ES/EN):** Temas oscuro, claro, automático y personalizado con control de contraste WCAG 2.1 AA, 11 temas estacionales, Modo Descanso (`⏻`) y Centro de Ayuda interactivo (`guide.html`).
+- **Accesibilidad, monedas globales y bienestar (`ES/EN`):** Temas WCAG 2.1 AA, 11 temas estacionales, +115 monedas ISO con lista regional principal (LATAM completa, América del Norte, Europa/Asia/África top 3) + buscador global `🌐`, recordatorio configurable de descanso en 2 fases (`50 min` por defecto o personalizado `> 30` único → juego 30 s → pausa 15 min) con datos curiosos/motivacionales, Modo Descanso (`⏻`) y Centro de Ayuda interactivo (`guide.html`).
 
 ---
 
@@ -37,7 +38,7 @@
 - **Excel / LibreOffice Calc Export:** Copy rate columns (including suspended tabs) from the popup, `Alt+Shift+C`, or the ready HUD `📋 Copy now` button, with optional native desktop notifications.
 - **On-Page Highlighting & Keyword Picker:** Highlights your catalog listings and user-chosen phrases (multi-node matching) on `/searchresults*` and `/hotel/*`, with `#1/#2/#3` leader badges, distance tags, and 1N vs 2N panels.
 - **Encrypted Local Vault & Statistics:** Save/restore suspended Tab Groups (0 RAM), export/import SHA-256 JSON or **AES-256-GCM (PBKDF2-SHA256)** encrypted backups, and review local date/zone statistics with UTF-8 BOM CSV export.
-- **Accessibility & Bilingual UI (ES/EN):** Dark, Light, Auto, and Custom WCAG 2.1 AA themes, 11 seasonal themes, Power/Sleep mode (`⏻`), and an interactive Help Center (`guide.html`).
+- **Accessibility, Global Currencies & Wellness (`ES/EN`):** WCAG 2.1 AA themes, 11 seasonal themes, 115+ ISO currencies with regional main list (all Latin America, North America, top 3 Europe/Asia/Africa) + searchable `🌐` explorer, configurable 2-phase break reminder (`50 min` default or custom `> 30` unique → 30 s game → 15-min break) with fun facts/quotes, Power/Sleep mode (`⏻`), and interactive Help Center (`guide.html`).
 
 ---
 

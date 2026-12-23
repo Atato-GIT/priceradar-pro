@@ -453,7 +453,13 @@
       sugOwnBannerBadge: "💡 Posible propio detectado ({pattern}):",
       sugOwnBannerMarkBtn: "✅ Marcar propio",
       sugOwnBannerIgnoreBtn: "✖ Ignorar",
-      cap1NNotePrefix: "≤1N"
+      cap1NNotePrefix: "≤1N",
+      hudRestBtnPlay: "🎮 Jugar 30s",
+      hudRestBtnSnooze: "⏸️ +15 min",
+      hudRestBtnDismiss: "✅ Ya descansé",
+      hudRestBtnBreak15: "☕ Descanso 15 min",
+      hudRestBtnContinue: "✅ Seguir",
+      hudRestPlayReadyMsg: "🎮 Modo descanso activo. Abre el ícono de la extensión para jugar 30s y luego descansar 15 min."
     },
     en: {
       appName: "PriceRadar Pro",
@@ -524,7 +530,13 @@
       sugOwnBannerBadge: "💡 Possible own property ({pattern}):",
       sugOwnBannerMarkBtn: "✅ Mark own",
       sugOwnBannerIgnoreBtn: "✖ Ignore",
-      cap1NNotePrefix: "≤1N"
+      cap1NNotePrefix: "≤1N",
+      hudRestBtnPlay: "🎮 Play 30s",
+      hudRestBtnSnooze: "⏸️ +15 min",
+      hudRestBtnDismiss: "✅ Already rested",
+      hudRestBtnBreak15: "☕ 15 min break",
+      hudRestBtnContinue: "✅ Continue",
+      hudRestPlayReadyMsg: "🎮 Sleep mode active. Click the extension icon to play 30s, then take a 15-minute break."
     }
   };
 
@@ -794,9 +806,40 @@
   function detectCurrencyFromText(rawText) {
     const t = String(rawText || "").replace(/\u00a0/g, " ").trim();
     if (!t) return "";
-    if (/€|\bEUR\b/i.test(t)) return "EUR";
+    // Símbolos compuestos o distintivos antes del fallback genérico "$" -> USD
+    if (/R\$/.test(t)) return "BRL";
+    if (/(?:^|\s)S\/(?:\s|\d|$)/i.test(t)) return "PEN";
+    if (/\bBs\.?\s*S\b|\bBs\.(?:\s|\d|$)/i.test(t)) return "VES";
+    if (/COL\$|COP\$/i.test(t)) return "COP";
+    if (/CL\$|CLP\$/i.test(t)) return "CLP";
+    if (/MX\$|MXN\$/i.test(t)) return "MXN";
+    if (/AR\$|ARS\$/i.test(t)) return "ARS";
+    if (/\$U\b/i.test(t)) return "UYU";
+    if (/RD\$/i.test(t)) return "DOP";
+    if (/B\/\./.test(t)) return "PAB";
+    if (/CA\$|C\$(?=\s*\d)/i.test(t)) return /CA\$/i.test(t) ? "CAD" : "NIO";
+    if (/AU\$|A\$/i.test(t)) return "AUD";
+    if (/NZ\$/i.test(t)) return "NZD";
+    if (/HK\$/i.test(t)) return "HKD";
+    if (/NT\$/i.test(t)) return "TWD";
+    if (/S\$(?=\s*\d)/i.test(t)) return "SGD";
     if (/US\$|\bUSD\b/i.test(t)) return "USD";
+    if (/CN¥|\bRMB\b|\bCNY\b/i.test(t)) return "CNY";
+    if (/€|\bEUR\b/i.test(t)) return "EUR";
     if (/£|\bGBP\b/i.test(t)) return "GBP";
+    if (/E£/.test(t)) return "EGP";
+    if (/₺/.test(t)) return "TRY";
+    if (/₩/.test(t)) return "KRW";
+    if (/₹/.test(t)) return "INR";
+    if (/฿/.test(t)) return "THB";
+    if (/₫/.test(t)) return "VND";
+    if (/₱/.test(t)) return "PHP";
+    if (/₪/.test(t)) return "ILS";
+    if (/₦/.test(t)) return "NGN";
+    if (/₡/.test(t)) return "CRC";
+    if (/₲/.test(t)) return "PYG";
+    if (/₴/.test(t)) return "UAH";
+    if (/₵/.test(t)) return "GHS";
     if (/\bPLN\b|zł/i.test(t)) return "PLN";
     if (/\bCHF\b/i.test(t)) return "CHF";
     if (/\bSEK\b/i.test(t)) return "SEK";
@@ -804,6 +847,7 @@
     if (/\bCZK\b|Kč/i.test(t)) return "CZK";
     if (/\bHUF\b|\bFt\b/i.test(t)) return "HUF";
     if (/\bRON\b|\blei\b/i.test(t)) return "RON";
+    if (/¥/.test(t)) return "JPY";
     const isoMatches = t.match(/\b([A-Z]{3})\b/g);
     if (isoMatches) {
       for (const code of isoMatches) {
@@ -5110,6 +5154,55 @@
               }
             }
           });
+        }
+        if (msg.restReminderAction && typeof msg.restReminderAction === "object") {
+          const rPhase = Number(msg.restReminderAction.phase) === 2 ? 2 : 1;
+          if (rPhase === 1) {
+            actions.push({
+              label: getMsg("hudRestBtnPlay", "🎮 Jugar 30s"),
+              primary: true,
+              onClick: (toastEl) => {
+                toastEl.remove();
+                browser.runtime.sendMessage({ action: "handleRestReminderAction", subAction: "play_now" }).catch(() => {});
+                showBookingHudToast({
+                  kind: "ok",
+                  title: getMsg("hudRestBtnPlay", "🎮 Jugar 30s"),
+                  detail: getMsg("hudRestPlayReadyMsg", "🎮 Modo descanso activo. Abre el ícono de la extensión para jugar 30s y luego descansar 15 min."),
+                  durationMs: 6500
+                });
+              }
+            });
+            actions.push({
+              label: getMsg("hudRestBtnSnooze", "⏸️ +15 min"),
+              onClick: (toastEl) => {
+                toastEl.remove();
+                browser.runtime.sendMessage({ action: "handleRestReminderAction", subAction: "snooze_15" }).catch(() => {});
+              }
+            });
+            actions.push({
+              label: getMsg("hudRestBtnDismiss", "✅ Ya descansé"),
+              onClick: (toastEl) => {
+                toastEl.remove();
+                browser.runtime.sendMessage({ action: "handleRestReminderAction", subAction: "dismiss" }).catch(() => {});
+              }
+            });
+          } else {
+            actions.push({
+              label: getMsg("hudRestBtnBreak15", "☕ Descanso 15 min"),
+              primary: true,
+              onClick: (toastEl) => {
+                toastEl.remove();
+                browser.runtime.sendMessage({ action: "handleRestReminderAction", subAction: "start_break_15" }).catch(() => {});
+              }
+            });
+            actions.push({
+              label: getMsg("hudRestBtnContinue", "✅ Seguir"),
+              onClick: (toastEl) => {
+                toastEl.remove();
+                browser.runtime.sendMessage({ action: "handleRestReminderAction", subAction: "dismiss" }).catch(() => {});
+              }
+            });
+          }
         }
         showBookingHudToast({ ...msg, actions });
         sendResponse({ ok: true });

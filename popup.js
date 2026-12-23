@@ -3680,6 +3680,13 @@ async function initPopup() {
   renderLastUpdatedMetaUI(stored.extensionMeta);
   applyPopupPowerState(stored.extensionEnabled !== false, false);
   renderAutoCopyToggleUI(stored.autoCopyAfterCascade === true);
+  if (stored.extensionEnabled === false) {
+    browser.runtime.sendMessage({ action: "handleRestReminderAction", subAction: "consume_pending_game" }).then((rr) => {
+      if (rr && rr.ok && rr.pendingGameLaunch && typeof globalThis.__brpLaunchRelaxFromRest === "function") {
+        setTimeout(() => { globalThis.__brpLaunchRelaxFromRest(); }, 180);
+      }
+    }).catch(() => {});
+  }
   syncLanguageUIButtons();
   cachedCalendarScanHistory = pruneCalendarScanHistoryMap(stored[CALENDAR_SCAN_HISTORY_KEY]);
   browser.runtime.sendMessage({ action: "pingWorkActivity", category: "config" }).catch(() => {});
@@ -4035,7 +4042,15 @@ const obCurrencySelect = document.getElementById("obCurrencySelect");
 let popupActiveCurrency = DEFAULT_BASE_CURRENCY;
 const chkPopupHighlightKw = document.getElementById("chkPopupHighlightKw");
 const btnPopupKwPicker = document.getElementById("btnPopupKwPicker");
+const chkPopupAutoCopyReady = document.getElementById("chkPopupAutoCopyReady");
+const lblPopupNotifyReadyWrap = document.getElementById("lblPopupNotifyReadyWrap");
 const chkPopupNotifyReady = document.getElementById("chkPopupNotifyReady");
+const chkPopupRestReminderEnabled = document.getElementById("chkPopupRestReminderEnabled");
+const selPopupRestMinutes = document.getElementById("selPopupRestMinutes");
+const popupRestCustomRow = document.getElementById("popupRestCustomRow");
+const inpPopupRestCustomMin = document.getElementById("inpPopupRestCustomMin");
+const btnApplyPopupRestCustom = document.getElementById("btnApplyPopupRestCustom");
+const popupRestCustomErr = document.getElementById("popupRestCustomErr");
 const chkPopupNotifyCopy = document.getElementById("chkPopupNotifyCopy");
 const chkPopupDesktopNotif = document.getElementById("chkPopupDesktopNotif");
 const chkPopupNotifySound = document.getElementById("chkPopupNotifySound");
@@ -4149,7 +4164,10 @@ async function renderPopupPropsView() {
   if (chkPopupCopyGreen) chkPopupCopyGreen.checked = catalog.copyHighlightUnchangedEnabled !== false;
   if (chkPopupSmoothFlatComp) chkPopupSmoothFlatComp.checked = catalog.smoothFlatCompetitorEnabled !== false;
   if (chkPopupUseOrigPrice) chkPopupUseOrigPrice.checked = Boolean(catalog.useOriginalUndiscountedPrice);
+  if (chkPopupAutoCopyReady) chkPopupAutoCopyReady.checked = Boolean(cachedAutoCopyEnabled);
   if (chkPopupNotifyReady) chkPopupNotifyReady.checked = catalog.notifyOnPricesReady !== false;
+  syncPopupAutoCopyNotifyMutualExclusionUI(cachedAutoCopyEnabled);
+  renderPopupRestReminderUI(catalog);
   if (chkPopupNotifyCopy) chkPopupNotifyCopy.checked = catalog.notifyOnCopy !== false;
   if (chkPopupDesktopNotif) chkPopupDesktopNotif.checked = Boolean(catalog.desktopNotificationsEnabled);
   if (chkPopupNotifySound) chkPopupNotifySound.checked = Boolean(catalog.notifySoundEnabled);
@@ -4269,6 +4287,7 @@ async function renderPopupPropsView() {
       catalog.copyHighlightUnchangedEnabled !== false,
       catalog.smoothFlatCompetitorEnabled !== false,
       Boolean(catalog.useOriginalUndiscountedPrice),
+      Boolean(cachedAutoCopyEnabled),
       catalog.notifyOnPricesReady !== false,
       catalog.notifyOnCopy !== false,
       Boolean(catalog.desktopNotificationsEnabled),
@@ -4276,14 +4295,14 @@ async function renderPopupPropsView() {
       catalog.filterPropagationPromptEnabled !== false,
       catalog.suggestedOwnAlertsEnabled !== false
     ].filter(Boolean).length;
-    popupAnalyticsCount.textContent = `(${activeCount}/14)`;
+    popupAnalyticsCount.textContent = `(${activeCount}/15)`;
   }
   if (activeZone) {
     renderPopupZoneRuleBar(catalog, activeZone, lastActiveGroupAdultsList);
   }
   popupActiveCurrency = normalizeCurrencyCode(catalog.currency, DEFAULT_BASE_CURRENCY);
-  if (popupCurrencySelect) popupCurrencySelect.value = popupActiveCurrency;
-  if (obCurrencySelect) obCurrencySelect.value = popupActiveCurrency;
+  if (popupCurrencySelect) populateCurrencySelect(popupCurrencySelect, popupActiveCurrency, getResolvedUiLang());
+  if (obCurrencySelect) populateCurrencySelect(obCurrencySelect, popupActiveCurrency, getResolvedUiLang());
   const cleanDecSep = normalizeDecimalSeparator(catalog.decimalSeparator);
   setActiveDecimalSeparator(cleanDecSep);
   if (popupDecimalSepSelect) popupDecimalSepSelect.value = cleanDecSep;
@@ -5156,11 +5175,106 @@ if (selPopupNearbyRadius) {
   });
 }
 
+function renderCurrencyExplorerResults(listEl, queryText, activeCode, onPick) {
+  if (!listEl) return;
+  const results = searchExtendedCurrencies(queryText, getResolvedUiLang());
+  listEl.replaceChildren();
+  if (results.length === 0) {
+    const empty = document.createElement("div");
+    empty.style.fontSize = "10.5px";
+    empty.style.color = "var(--text-muted)";
+    empty.style.padding = "4px";
+    empty.textContent = t("currSearchEmpty", "No se encontraron monedas.");
+    listEl.appendChild(empty);
+    return;
+  }
+  results.forEach(meta => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `curr-explorer-item${meta.code === activeCode ? " is-selected" : ""}`;
+    const left = document.createElement("span");
+    left.textContent = getResolvedUiLang() === "en" ? (meta.nameEn || meta.label) : (meta.nameEs || meta.label);
+    const right = document.createElement("strong");
+    right.textContent = `${meta.code} · ${meta.symbol}`;
+    btn.append(left, right);
+    btn.addEventListener("click", () => onPick(meta.code));
+    listEl.appendChild(btn);
+  });
+}
+
+function openPopupCurrExplorer(prefix) {
+  const isOb = prefix === "ob";
+  const box = document.getElementById(isOb ? "obCurrencyExplorer" : "popupCurrencyExplorer");
+  const inp = document.getElementById(isOb ? "obCurrencySearch" : "popupCurrencySearch");
+  const listEl = document.getElementById(isOb ? "obCurrencyResults" : "popupCurrencyResults");
+  if (!box || !listEl) return;
+  box.classList.remove("hidden");
+  renderCurrencyExplorerResults(listEl, inp ? inp.value : "", popupActiveCurrency, async (code) => {
+    box.classList.add("hidden");
+    await handlePopupCurrencyChange(code, isOb ? "Guía Inicial" : "Popup Tema");
+  });
+  if (inp) inp.focus();
+}
+
+function renderPopupRestReminderUI(catalog) {
+  const enabled = catalog?.restReminderEnabled !== false;
+  const mins = normalizeRestReminderMinutes(catalog?.restReminderMinutes, DEFAULT_REST_REMINDER_MINUTES);
+  if (chkPopupRestReminderEnabled) chkPopupRestReminderEnabled.checked = enabled;
+  if (selPopupRestMinutes) {
+    selPopupRestMinutes.disabled = !enabled;
+    const isPreset = REST_REMINDER_PRESET_MINUTES.includes(mins);
+    selPopupRestMinutes.value = isPreset ? String(mins) : "custom";
+    if (popupRestCustomRow) popupRestCustomRow.classList.toggle("hidden", isPreset || !enabled);
+    if (!isPreset && inpPopupRestCustomMin && document.activeElement !== inpPopupRestCustomMin) {
+      inpPopupRestCustomMin.value = String(mins);
+    }
+  }
+}
+
+function formatRestValidationError(reason) {
+  if (reason === "too_low") return t("errRestMinTooLow", "Debe ser mayor a 30 minutos (mínimo 31).");
+  if (reason === "too_high") return t("errRestMinTooHigh", "El máximo permitido es 240 minutos.");
+  if (reason === "is_preset") return t("errRestMinIsPreset", "Elige un valor distinto a 30, 45, 50, 60 o 90 min.");
+  return t("errRestMinInvalid", "Ingresa un número entero válido (> 30 min).");
+}
+
+function syncPopupAutoCopyNotifyMutualExclusionUI(autoOn) {
+  if (chkPopupAutoCopyReady) chkPopupAutoCopyReady.checked = Boolean(autoOn);
+  if (chkPopupNotifyReady) {
+    chkPopupNotifyReady.disabled = Boolean(autoOn);
+  }
+  if (lblPopupNotifyReadyWrap) {
+    lblPopupNotifyReadyWrap.classList.toggle("is-muted-disabled", Boolean(autoOn));
+    lblPopupNotifyReadyWrap.title = autoOn
+      ? t("helpTipNotifyReadyDisabledByAuto", "Desactivado porque Auto-copiar ya copia automáticamente y avisa al copiar.")
+      : t("helpTipNotifyReady", "Avisa cuando todas las pestañas tienen precios listos para copiar (solo disponible si Auto-copiar está desactivado).");
+  }
+}
+
+async function setPopupAutoCopyEnabled(nextOn) {
+  if (nextOn && !cachedClipPermGranted && browser?.permissions?.request) {
+    const granted = await browser.permissions.request({ permissions: ["clipboardWrite"] }).catch(() => false);
+    if (granted) cachedClipPermGranted = true;
+    refreshPopupPermissionsUI();
+  }
+  await safeStorageSet({ autoCopyAfterCascade: Boolean(nextOn) });
+  renderAutoCopyToggleUI(Boolean(nextOn));
+  showPopupToast(nextOn
+    ? t("msgAutoCopyEnabled", "⚡ Auto-copiado activado: copiará al estar listo (se omite el aviso de 'Precios listos').")
+    : t("msgAutoCopyDisabled", "⚡ Auto-copiado desactivado. Ya puedes usar el aviso de 'Precios listos'."));
+}
+
 async function handlePopupCurrencyChange(nextCurrRaw, sourceLabel) {
+  if (nextCurrRaw === CURRENCY_EXPLORE_OPTION_VALUE) {
+    if (popupCurrencySelect) popupCurrencySelect.value = popupActiveCurrency;
+    if (obCurrencySelect) obCurrencySelect.value = popupActiveCurrency;
+    openPopupCurrExplorer(sourceLabel === "Guía Inicial" ? "ob" : "popup");
+    return;
+  }
   const cleanCurr = normalizeCurrencyCode(nextCurrRaw, DEFAULT_BASE_CURRENCY);
   popupActiveCurrency = cleanCurr;
-  if (popupCurrencySelect) popupCurrencySelect.value = cleanCurr;
-  if (obCurrencySelect) obCurrencySelect.value = cleanCurr;
+  if (popupCurrencySelect) populateCurrencySelect(popupCurrencySelect, cleanCurr, getResolvedUiLang());
+  if (obCurrencySelect) populateCurrencySelect(obCurrencySelect, cleanCurr, getResolvedUiLang());
   const storedCat = await browser.storage.local.get("propertiesCatalog");
   const nextCat = normalizePropertiesCatalog(storedCat.propertiesCatalog);
   nextCat.currency = cleanCurr;
@@ -5170,6 +5284,91 @@ async function handlePopupCurrencyChange(nextCurrRaw, sourceLabel) {
   if (!Number.isNaN(gid)) {
     await syncGroupDatePreview(gid);
   }
+}
+
+const btnTogglePopupCurrExplorer = document.getElementById("btnTogglePopupCurrExplorer");
+const btnClosePopupCurrExplorer = document.getElementById("btnClosePopupCurrExplorer");
+const popupCurrencySearch = document.getElementById("popupCurrencySearch");
+const popupCurrencyExplorer = document.getElementById("popupCurrencyExplorer");
+const popupCurrencyResults = document.getElementById("popupCurrencyResults");
+if (btnTogglePopupCurrExplorer) {
+  btnTogglePopupCurrExplorer.addEventListener("click", () => {
+    if (!popupCurrencyExplorer) return;
+    if (popupCurrencyExplorer.classList.contains("hidden")) openPopupCurrExplorer("popup");
+    else popupCurrencyExplorer.classList.add("hidden");
+  });
+}
+if (btnClosePopupCurrExplorer && popupCurrencyExplorer) {
+  btnClosePopupCurrExplorer.addEventListener("click", () => popupCurrencyExplorer.classList.add("hidden"));
+}
+if (popupCurrencySearch && popupCurrencyResults) {
+  popupCurrencySearch.addEventListener("input", () => {
+    renderCurrencyExplorerResults(popupCurrencyResults, popupCurrencySearch.value, popupActiveCurrency, async (code) => {
+      if (popupCurrencyExplorer) popupCurrencyExplorer.classList.add("hidden");
+      await handlePopupCurrencyChange(code, "Explorador");
+    });
+  });
+}
+const btnCloseObCurrExplorer = document.getElementById("btnCloseObCurrExplorer");
+const obCurrencySearch = document.getElementById("obCurrencySearch");
+const obCurrencyExplorer = document.getElementById("obCurrencyExplorer");
+const obCurrencyResults = document.getElementById("obCurrencyResults");
+if (btnCloseObCurrExplorer && obCurrencyExplorer) {
+  btnCloseObCurrExplorer.addEventListener("click", () => obCurrencyExplorer.classList.add("hidden"));
+}
+if (obCurrencySearch && obCurrencyResults) {
+  obCurrencySearch.addEventListener("input", () => {
+    renderCurrencyExplorerResults(obCurrencyResults, obCurrencySearch.value, popupActiveCurrency, async (code) => {
+      if (obCurrencyExplorer) obCurrencyExplorer.classList.add("hidden");
+      await handlePopupCurrencyChange(code, "Guía Inicial");
+    });
+  });
+}
+
+if (chkPopupRestReminderEnabled) {
+  chkPopupRestReminderEnabled.addEventListener("change", async (e) => {
+    const enabled = Boolean(e.target.checked);
+    const st = await browser.storage.local.get("propertiesCatalog");
+    const nextCat = normalizePropertiesCatalog(st.propertiesCatalog);
+    nextCat.restReminderEnabled = enabled;
+    await savePopupCatalog(nextCat, `Recordatorio de descanso ${enabled ? "activado" : "desactivado"}.`);
+    renderPopupRestReminderUI(nextCat);
+  });
+}
+if (selPopupRestMinutes) {
+  selPopupRestMinutes.addEventListener("change", async (e) => {
+    const val = String(e.target.value);
+    if (popupRestCustomErr) popupRestCustomErr.classList.add("hidden");
+    if (val === "custom") {
+      if (popupRestCustomRow) popupRestCustomRow.classList.remove("hidden");
+      if (inpPopupRestCustomMin) inpPopupRestCustomMin.focus();
+      return;
+    }
+    if (popupRestCustomRow) popupRestCustomRow.classList.add("hidden");
+    const mins = normalizeRestReminderMinutes(val, DEFAULT_REST_REMINDER_MINUTES);
+    const st = await browser.storage.local.get("propertiesCatalog");
+    const nextCat = normalizePropertiesCatalog(st.propertiesCatalog);
+    nextCat.restReminderMinutes = mins;
+    await savePopupCatalog(nextCat, `Intervalo de descanso cambiado a ${mins} min.`);
+  });
+}
+if (btnApplyPopupRestCustom && inpPopupRestCustomMin) {
+  btnApplyPopupRestCustom.addEventListener("click", async () => {
+    const check = validateCustomRestReminderMinutes(inpPopupRestCustomMin.value);
+    if (!check.ok) {
+      if (popupRestCustomErr) {
+        popupRestCustomErr.textContent = formatRestValidationError(check.reason);
+        popupRestCustomErr.classList.remove("hidden");
+      }
+      return;
+    }
+    if (popupRestCustomErr) popupRestCustomErr.classList.add("hidden");
+    const st = await browser.storage.local.get("propertiesCatalog");
+    const nextCat = normalizePropertiesCatalog(st.propertiesCatalog);
+    nextCat.restReminderMinutes = check.value;
+    await savePopupCatalog(nextCat, `Intervalo de descanso personalizado fijado en ${check.value} min.`);
+    showPopupToast(t("msgRestCustomSaved", `⏱️ Recordatorio de descanso configurado cada ${check.value} min.`, { mins: check.value }));
+  });
 }
 
 if (popupCurrencySelect) {
@@ -5201,6 +5400,9 @@ if (chkPopupHighlightKw) {
 }
 if (btnPopupKwPicker) {
   btnPopupKwPicker.addEventListener("click", () => toggleCatalogFlag("keywordPickerModeEnabled"));
+}
+if (chkPopupAutoCopyReady) {
+  chkPopupAutoCopyReady.addEventListener("change", (e) => setPopupAutoCopyEnabled(Boolean(e.target.checked)));
 }
 if (chkPopupNotifyReady) {
   chkPopupNotifyReady.addEventListener("change", (e) => toggleCatalogFlag("notifyOnPricesReady", e.target.checked));
@@ -6530,6 +6732,7 @@ const btnQuickAutoCopyToggle = document.getElementById("btnQuickAutoCopyToggle")
 
 function renderAutoCopyToggleUI(enabled) {
   cachedAutoCopyEnabled = Boolean(enabled);
+  syncPopupAutoCopyNotifyMutualExclusionUI(cachedAutoCopyEnabled);
   if (!btnQuickAutoCopyToggle) return;
   const on = cachedAutoCopyEnabled;
   btnQuickAutoCopyToggle.classList.toggle("is-autocopy-on", on);
@@ -6542,18 +6745,7 @@ function renderAutoCopyToggleUI(enabled) {
 if (btnQuickAutoCopyToggle) {
   btnQuickAutoCopyToggle.addEventListener("click", async () => {
     try {
-      const nextOn = !cachedAutoCopyEnabled;
-      // SEC-M1: Invocar permissions.request() síncronamente dentro del gesto de usuario (antes de cualquier await)
-      if (nextOn && !cachedClipPermGranted && browser?.permissions?.request) {
-        const granted = await browser.permissions.request({ permissions: ["clipboardWrite"] }).catch(() => false);
-        if (granted) cachedClipPermGranted = true;
-        refreshPopupPermissionsUI();
-      }
-      await safeStorageSet({ autoCopyAfterCascade: nextOn });
-      renderAutoCopyToggleUI(nextOn);
-      showPopupToast(nextOn
-        ? t("msgAutoCopyEnabled", "⚡ Auto-copiado activado: copiará los precios al terminar cada cambio de fecha.")
-        : t("msgAutoCopyDisabled", "⚡ Auto-copiado desactivado."));
+      await setPopupAutoCopyEnabled(!cachedAutoCopyEnabled);
     } catch {}
   });
 }

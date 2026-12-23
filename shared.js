@@ -1,11 +1,12 @@
-// PriceRadar Pro / Precios Radar Pro v1.0.0 - Shared Security, URL Sanitizer, Seasonal Icons, SHA-256, WCAG 2.1 AA & Centralized IPC Logger by Atato
+// PriceRadar Pro / Precios Radar Pro v1.1.0-beta.1 - Shared Security, URL Sanitizer, Seasonal Icons, SHA-256, WCAG 2.1 AA & Centralized IPC Logger by Atato
 
 const APP_DISPLAY_VERSION = (() => {
   try {
-    const v = typeof browser !== "undefined" && browser?.runtime?.getManifest ? browser.runtime.getManifest()?.version : "";
-    return v ? `v${v}` : "v1.0.0";
+    const m = typeof browser !== "undefined" && browser?.runtime?.getManifest ? browser.runtime.getManifest() : null;
+    const raw = m && (m.version_name || m.version) ? String(m.version_name || m.version).trim() : "";
+    return raw ? (/^v/i.test(raw) ? raw : `v${raw}`) : "v1.1.0-beta.1";
   } catch {
-    return "v1.0.0";
+    return "v1.1.0-beta.1";
   }
 })();
 const MAX_JSON_FILE_BYTES = 4 * 1024 * 1024;   // Límite seguro de 4 MB para respaldos .json
@@ -1278,18 +1279,346 @@ const DEFAULT_REF_COMP_HEX = "#f97316";
 const DEFAULT_PATTERN_HEX = "#facc15";
 
 const DEFAULT_BASE_CURRENCY = "EUR";
+const CURRENCY_EXPLORE_OPTION_VALUE = "__EXPLORE_MORE__";
+const CURRENCY_MAIN_GROUPS = [
+  { key: "latam", labelEs: "🌎 Latinoamérica", labelEn: "🌎 Latin America" },
+  { key: "north_america", labelEs: "🌎 América del Norte", labelEn: "🌎 North America" },
+  { key: "europe", labelEs: "🌍 Europa (principales)", labelEn: "🌍 Europe (top)" },
+  { key: "asia", labelEs: "🌏 Asia (principales)", labelEn: "🌏 Asia (top)" },
+  { key: "africa", labelEs: "🌍 África (principales)", labelEn: "🌍 Africa (top)" }
+];
 const SUPPORTED_CURRENCIES = {
-  EUR: { code: "EUR", symbol: "€", position: "suffix", label: "EUR (€)" },
-  USD: { code: "USD", symbol: "$", position: "prefix", label: "USD ($)" },
-  GBP: { code: "GBP", symbol: "£", position: "prefix", label: "GBP (£)" },
-  PLN: { code: "PLN", symbol: "PLN", position: "suffix_space", label: "PLN (zł)" },
-  CHF: { code: "CHF", symbol: "CHF", position: "suffix_space", label: "CHF" },
-  SEK: { code: "SEK", symbol: "SEK", position: "suffix_space", label: "SEK (kr)" },
-  DKK: { code: "DKK", symbol: "DKK", position: "suffix_space", label: "DKK (kr)" },
-  CZK: { code: "CZK", symbol: "CZK", position: "suffix_space", label: "CZK (Kč)" },
-  HUF: { code: "HUF", symbol: "HUF", position: "suffix_space", label: "HUF (Ft)" },
-  RON: { code: "RON", symbol: "RON", position: "suffix_space", label: "RON (lei)" }
+  // --- Latinoamérica (todas — 18) ---
+  COP: { code: "COP", symbol: "COL$", position: "prefix", label: "COP (COL$ · Colombia)", mainGroup: "latam", region: "latam", nameEs: "Peso colombiano (Colombia)", nameEn: "Colombian Peso (Colombia)" },
+  BRL: { code: "BRL", symbol: "R$", position: "prefix", label: "BRL (R$ · Brasil)", mainGroup: "latam", region: "latam", nameEs: "Real brasileño (Brasil)", nameEn: "Brazilian Real (Brazil)" },
+  VES: { code: "VES", symbol: "Bs.", position: "prefix", label: "VES (Bs. · Venezuela)", mainGroup: "latam", region: "latam", nameEs: "Bolívar venezolano (Venezuela)", nameEn: "Venezuelan Bolívar (Venezuela)" },
+  PEN: { code: "PEN", symbol: "S/", position: "prefix", label: "PEN (S/ · Perú)", mainGroup: "latam", region: "latam", nameEs: "Sol peruano (Perú)", nameEn: "Peruvian Sol (Peru)" },
+  CLP: { code: "CLP", symbol: "CL$", position: "prefix", label: "CLP (CL$ · Chile)", mainGroup: "latam", region: "latam", nameEs: "Peso chileno (Chile)", nameEn: "Chilean Peso (Chile)" },
+  MXN: { code: "MXN", symbol: "MX$", position: "prefix", label: "MXN (MX$ · México)", mainGroup: "latam", region: "latam", nameEs: "Peso mexicano (México)", nameEn: "Mexican Peso (Mexico)" },
+  ARS: { code: "ARS", symbol: "AR$", position: "prefix", label: "ARS (AR$ · Argentina)", mainGroup: "latam", region: "latam", nameEs: "Peso argentino (Argentina)", nameEn: "Argentine Peso (Argentina)" },
+  UYU: { code: "UYU", symbol: "$U", position: "prefix", label: "UYU ($U · Uruguay)", mainGroup: "latam", region: "latam", nameEs: "Peso uruguayo (Uruguay)", nameEn: "Uruguayan Peso (Uruguay)" },
+  DOP: { code: "DOP", symbol: "RD$", position: "prefix", label: "DOP (RD$ · Rep. Dominicana)", mainGroup: "latam", region: "latam", nameEs: "Peso dominicano (Rep. Dominicana)", nameEn: "Dominican Peso (Dominican Republic)" },
+  CRC: { code: "CRC", symbol: "₡", position: "prefix", label: "CRC (₡ · Costa Rica)", mainGroup: "latam", region: "latam", nameEs: "Colón costarricense (Costa Rica)", nameEn: "Costa Rican Colón (Costa Rica)" },
+  PYG: { code: "PYG", symbol: "₲", position: "prefix", label: "PYG (₲ · Paraguay)", mainGroup: "latam", region: "latam", nameEs: "Guaraní paraguayo (Paraguay)", nameEn: "Paraguayan Guaraní (Paraguay)" },
+  BOB: { code: "BOB", symbol: "Bs", position: "prefix", label: "BOB (Bs · Bolivia)", mainGroup: "latam", region: "latam", nameEs: "Boliviano (Bolivia)", nameEn: "Bolivian Boliviano (Bolivia)" },
+  GTQ: { code: "GTQ", symbol: "Q", position: "prefix", label: "GTQ (Q · Guatemala)", mainGroup: "latam", region: "latam", nameEs: "Quetzal guatemalteco (Guatemala)", nameEn: "Guatemalan Quetzal (Guatemala)" },
+  HNL: { code: "HNL", symbol: "L", position: "prefix", label: "HNL (L · Honduras)", mainGroup: "latam", region: "latam", nameEs: "Lempira hondureño (Honduras)", nameEn: "Honduran Lempira (Honduras)" },
+  NIO: { code: "NIO", symbol: "C$", position: "prefix", label: "NIO (C$ · Nicaragua)", mainGroup: "latam", region: "latam", nameEs: "Córdoba nicaragüense (Nicaragua)", nameEn: "Nicaraguan Córdoba (Nicaragua)" },
+  PAB: { code: "PAB", symbol: "B/.", position: "prefix", label: "PAB (B/. · Panamá)", mainGroup: "latam", region: "latam", nameEs: "Balboa panameño (Panamá)", nameEn: "Panamanian Balboa (Panama)" },
+  CUP: { code: "CUP", symbol: "CUP", position: "suffix_space", label: "CUP (Cuba)", mainGroup: "latam", region: "latam", nameEs: "Peso cubano (Cuba)", nameEn: "Cuban Peso (Cuba)" },
+  HTG: { code: "HTG", symbol: "HTG", position: "suffix_space", label: "HTG (Haití)", mainGroup: "latam", region: "latam", nameEs: "Gourde haitiano (Haití)", nameEn: "Haitian Gourde (Haiti)" },
+
+  // --- América del Norte (2) ---
+  USD: { code: "USD", symbol: "$", position: "prefix", label: "USD ($ · EE. UU. / Ecuador / El Salvador)", mainGroup: "north_america", region: "north_america", nameEs: "Dólar estadounidense (EE. UU., Ecuador, El Salvador)", nameEn: "US Dollar (USA, Ecuador, El Salvador)" },
+  CAD: { code: "CAD", symbol: "CA$", position: "prefix", label: "CAD (CA$ · Canadá)", mainGroup: "north_america", region: "north_america", nameEs: "Dólar canadiense (Canadá)", nameEn: "Canadian Dollar (Canada)" },
+
+  // --- Europa (Euro + 2 más populares — 3) ---
+  EUR: { code: "EUR", symbol: "€", position: "suffix", label: "EUR (€ · Euro)", mainGroup: "europe", region: "europe", nameEs: "Euro (Zona Euro / España)", nameEn: "Euro (Eurozone / Spain)" },
+  GBP: { code: "GBP", symbol: "£", position: "prefix", label: "GBP (£ · Reino Unido)", mainGroup: "europe", region: "europe", nameEs: "Libra esterlina (Reino Unido)", nameEn: "British Pound (United Kingdom)" },
+  CHF: { code: "CHF", symbol: "CHF", position: "suffix_space", label: "CHF (Suiza)", mainGroup: "europe", region: "europe", nameEs: "Franco suizo (Suiza)", nameEn: "Swiss Franc (Switzerland)" },
+
+  // --- Asia (3 más populares — 3) ---
+  JPY: { code: "JPY", symbol: "¥", position: "prefix", label: "JPY (¥ · Japón)", mainGroup: "asia", region: "asia", nameEs: "Yen japonés (Japón)", nameEn: "Japanese Yen (Japan)" },
+  CNY: { code: "CNY", symbol: "CN¥", position: "prefix", label: "CNY (CN¥ · China)", mainGroup: "asia", region: "asia", nameEs: "Yuan chino (China)", nameEn: "Chinese Yuan (China)" },
+  INR: { code: "INR", symbol: "₹", position: "prefix", label: "INR (₹ · India)", mainGroup: "asia", region: "asia", nameEs: "Rupia india (India)", nameEn: "Indian Rupee (India)" },
+
+  // --- África (3 más populares — 3) ---
+  ZAR: { code: "ZAR", symbol: "R", position: "prefix", label: "ZAR (R · Sudáfrica)", mainGroup: "africa", region: "africa", nameEs: "Rand sudafricano (Sudáfrica)", nameEn: "South African Rand (South Africa)" },
+  MAD: { code: "MAD", symbol: "MAD", position: "suffix_space", label: "MAD (Marruecos)", mainGroup: "africa", region: "africa", nameEs: "Dírham marroquí (Marruecos)", nameEn: "Moroccan Dirham (Morocco)" },
+  EGP: { code: "EGP", symbol: "E£", position: "prefix", label: "EGP (E£ · Egipto)", mainGroup: "africa", region: "africa", nameEs: "Libra egipcia (Egipto)", nameEn: "Egyptian Pound (Egypt)" },
+
+  // --- Resto del mundo (accesible desde "Explorar más monedas" + retrocompatibilidad v1.0.0) ---
+  // Europa extendida
+  PLN: { code: "PLN", symbol: "PLN", position: "suffix_space", label: "PLN (zł · Polonia)", mainGroup: null, region: "europe", nameEs: "Esloti polaco (Polonia)", nameEn: "Polish Zloty (Poland)" },
+  SEK: { code: "SEK", symbol: "SEK", position: "suffix_space", label: "SEK (kr · Suecia)", mainGroup: null, region: "europe", nameEs: "Corona sueca (Suecia)", nameEn: "Swedish Krona (Sweden)" },
+  DKK: { code: "DKK", symbol: "DKK", position: "suffix_space", label: "DKK (kr · Dinamarca)", mainGroup: null, region: "europe", nameEs: "Corona danesa (Dinamarca)", nameEn: "Danish Krone (Denmark)" },
+  CZK: { code: "CZK", symbol: "CZK", position: "suffix_space", label: "CZK (Kč · Chequia)", mainGroup: null, region: "europe", nameEs: "Corona checa (Rep. Checa)", nameEn: "Czech Koruna (Czechia)" },
+  HUF: { code: "HUF", symbol: "HUF", position: "suffix_space", label: "HUF (Ft · Hungría)", mainGroup: null, region: "europe", nameEs: "Forinto húngaro (Hungría)", nameEn: "Hungarian Forint (Hungary)" },
+  RON: { code: "RON", symbol: "RON", position: "suffix_space", label: "RON (lei · Rumanía)", mainGroup: null, region: "europe", nameEs: "Leu rumano (Rumanía)", nameEn: "Romanian Leu (Romania)" },
+  NOK: { code: "NOK", symbol: "NOK", position: "suffix_space", label: "NOK (kr · Noruega)", mainGroup: null, region: "europe", nameEs: "Corona noruega (Noruega)", nameEn: "Norwegian Krone (Norway)" },
+  ISK: { code: "ISK", symbol: "ISK", position: "suffix_space", label: "ISK (kr · Islandia)", mainGroup: null, region: "europe", nameEs: "Corona islandesa (Islandia)", nameEn: "Icelandic Króna (Iceland)" },
+  TRY: { code: "TRY", symbol: "₺", position: "prefix", label: "TRY (₺ · Turquía)", mainGroup: null, region: "europe", nameEs: "Lira turca (Turquía)", nameEn: "Turkish Lira (Turkey)" },
+  BGN: { code: "BGN", symbol: "BGN", position: "suffix_space", label: "BGN (лв · Bulgaria)", mainGroup: null, region: "europe", nameEs: "Lev búlgaro (Bulgaria)", nameEn: "Bulgarian Lev (Bulgaria)" },
+  UAH: { code: "UAH", symbol: "₴", position: "prefix", label: "UAH (₴ · Ucrania)", mainGroup: null, region: "europe", nameEs: "Grivna ucraniana (Ucrania)", nameEn: "Ukrainian Hryvnia (Ukraine)" },
+  RSD: { code: "RSD", symbol: "RSD", position: "suffix_space", label: "RSD (Serbia)", mainGroup: null, region: "europe", nameEs: "Dinar serbio (Serbia)", nameEn: "Serbian Dinar (Serbia)" },
+  BAM: { code: "BAM", symbol: "BAM", position: "suffix_space", label: "BAM (Bosnia)", mainGroup: null, region: "europe", nameEs: "Marco convertible (Bosnia)", nameEn: "Convertible Mark (Bosnia)" },
+  MKD: { code: "MKD", symbol: "MKD", position: "suffix_space", label: "MKD (Macedonia del Norte)", mainGroup: null, region: "europe", nameEs: "Denar macedonio (Macedonia)", nameEn: "Macedonian Denar (North Macedonia)" },
+  ALL: { code: "ALL", symbol: "ALL", position: "suffix_space", label: "ALL (Albania)", mainGroup: null, region: "europe", nameEs: "Lek albanés (Albania)", nameEn: "Albanian Lek (Albania)" },
+  MDL: { code: "MDL", symbol: "MDL", position: "suffix_space", label: "MDL (Moldavia)", mainGroup: null, region: "europe", nameEs: "Leu moldavo (Moldavia)", nameEn: "Moldovan Leu (Moldova)" },
+  GEL: { code: "GEL", symbol: "GEL", position: "suffix_space", label: "GEL (Georgia)", mainGroup: null, region: "europe", nameEs: "Lari georgiano (Georgia)", nameEn: "Georgian Lari (Georgia)" },
+  AMD: { code: "AMD", symbol: "AMD", position: "suffix_space", label: "AMD (Armenia)", mainGroup: null, region: "europe", nameEs: "Dram armenio (Armenia)", nameEn: "Armenian Dram (Armenia)" },
+  AZN: { code: "AZN", symbol: "AZN", position: "suffix_space", label: "AZN (Azerbaiyán)", mainGroup: null, region: "europe", nameEs: "Manat azerí (Azerbaiyán)", nameEn: "Azerbaijani Manat (Azerbaijan)" },
+  HRK: { code: "HRK", symbol: "HRK", position: "suffix_space", label: "HRK (Croacia hist.)", mainGroup: null, region: "europe", nameEs: "Kuna croata (hist.)", nameEn: "Croatian Kuna (legacy)" },
+
+  // Asia y Oceanía extendida
+  AUD: { code: "AUD", symbol: "AU$", position: "prefix", label: "AUD (AU$ · Australia)", mainGroup: null, region: "oceania", nameEs: "Dólar australiano (Australia)", nameEn: "Australian Dollar (Australia)" },
+  NZD: { code: "NZD", symbol: "NZ$", position: "prefix", label: "NZD (NZ$ · Nueva Zelanda)", mainGroup: null, region: "oceania", nameEs: "Dólar neozelandés (Nueva Zelanda)", nameEn: "New Zealand Dollar (New Zealand)" },
+  FJD: { code: "FJD", symbol: "FJ$", position: "prefix", label: "FJD (FJ$ · Fiyi)", mainGroup: null, region: "oceania", nameEs: "Dólar fiyiano (Fiyi)", nameEn: "Fijian Dollar (Fiji)" },
+  XPF: { code: "XPF", symbol: "XPF", position: "suffix_space", label: "XPF (Polinesia Fr.)", mainGroup: null, region: "oceania", nameEs: "Franco CFP (Polinesia Francesa)", nameEn: "CFP Franc (French Polynesia)" },
+  KRW: { code: "KRW", symbol: "₩", position: "prefix", label: "KRW (₩ · Corea del Sur)", mainGroup: null, region: "asia", nameEs: "Won surcoreano (Corea del Sur)", nameEn: "South Korean Won (South Korea)" },
+  SGD: { code: "SGD", symbol: "S$", position: "prefix", label: "SGD (S$ · Singapur)", mainGroup: null, region: "asia", nameEs: "Dólar de Singapur (Singapur)", nameEn: "Singapore Dollar (Singapore)" },
+  HKD: { code: "HKD", symbol: "HK$", position: "prefix", label: "HKD (HK$ · Hong Kong)", mainGroup: null, region: "asia", nameEs: "Dólar de Hong Kong (Hong Kong)", nameEn: "Hong Kong Dollar (Hong Kong)" },
+  TWD: { code: "TWD", symbol: "NT$", position: "prefix", label: "TWD (NT$ · Taiwán)", mainGroup: null, region: "asia", nameEs: "Nuevo dólar taiwanés (Taiwán)", nameEn: "New Taiwan Dollar (Taiwan)" },
+  THB: { code: "THB", symbol: "฿", position: "prefix", label: "THB (฿ · Tailandia)", mainGroup: null, region: "asia", nameEs: "Baht tailandés (Tailandia)", nameEn: "Thai Baht (Thailand)" },
+  MYR: { code: "MYR", symbol: "RM", position: "prefix", label: "MYR (RM · Malasia)", mainGroup: null, region: "asia", nameEs: "Ringgit malayo (Malasia)", nameEn: "Malaysian Ringgit (Malaysia)" },
+  IDR: { code: "IDR", symbol: "Rp", position: "prefix", label: "IDR (Rp · Indonesia)", mainGroup: null, region: "asia", nameEs: "Rupia indonesia (Indonesia)", nameEn: "Indonesian Rupiah (Indonesia)" },
+  PHP: { code: "PHP", symbol: "₱", position: "prefix", label: "PHP (₱ · Filipinas)", mainGroup: null, region: "asia", nameEs: "Peso filipino (Filipinas)", nameEn: "Philippine Peso (Philippines)" },
+  VND: { code: "VND", symbol: "₫", position: "suffix", label: "VND (₫ · Vietnam)", mainGroup: null, region: "asia", nameEs: "Dong vietnamita (Vietnam)", nameEn: "Vietnamese Dong (Vietnam)" },
+  PKR: { code: "PKR", symbol: "PKR", position: "suffix_space", label: "PKR (Pakistán)", mainGroup: null, region: "asia", nameEs: "Rupia pakistaní (Pakistán)", nameEn: "Pakistani Rupee (Pakistan)" },
+  BDT: { code: "BDT", symbol: "BDT", position: "suffix_space", label: "BDT (Bangladés)", mainGroup: null, region: "asia", nameEs: "Taka bangladesí (Bangladés)", nameEn: "Bangladeshi Taka (Bangladesh)" },
+  LKR: { code: "LKR", symbol: "LKR", position: "suffix_space", label: "LKR (Sri Lanka)", mainGroup: null, region: "asia", nameEs: "Rupia esrilanquesa (Sri Lanka)", nameEn: "Sri Lankan Rupee (Sri Lanka)" },
+  NPR: { code: "NPR", symbol: "NPR", position: "suffix_space", label: "NPR (Nepal)", mainGroup: null, region: "asia", nameEs: "Rupia nepalí (Nepal)", nameEn: "Nepalese Rupee (Nepal)" },
+  MVR: { code: "MVR", symbol: "MVR", position: "suffix_space", label: "MVR (Maldivas)", mainGroup: null, region: "asia", nameEs: "Rufiyaa maldiva (Maldivas)", nameEn: "Maldivian Rufiyaa (Maldives)" },
+  KHR: { code: "KHR", symbol: "KHR", position: "suffix_space", label: "KHR (Camboya)", mainGroup: null, region: "asia", nameEs: "Riel camboyano (Camboya)", nameEn: "Cambodian Riel (Cambodia)" },
+  LAK: { code: "LAK", symbol: "LAK", position: "suffix_space", label: "LAK (Laos)", mainGroup: null, region: "asia", nameEs: "Kip laosiano (Laos)", nameEn: "Lao Kip (Laos)" },
+  MMK: { code: "MMK", symbol: "MMK", position: "suffix_space", label: "MMK (Myanmar)", mainGroup: null, region: "asia", nameEs: "Kyat birmano (Myanmar)", nameEn: "Myanmar Kyat (Myanmar)" },
+  MNT: { code: "MNT", symbol: "MNT", position: "suffix_space", label: "MNT (Mongolia)", mainGroup: null, region: "asia", nameEs: "Tugrik mongol (Mongolia)", nameEn: "Mongolian Tugrik (Mongolia)" },
+  KZT: { code: "KZT", symbol: "KZT", position: "suffix_space", label: "KZT (Kazajistán)", mainGroup: null, region: "asia", nameEs: "Tenge kazajo (Kazajistán)", nameEn: "Kazakhstani Tenge (Kazakhstan)" },
+  UZS: { code: "UZS", symbol: "UZS", position: "suffix_space", label: "UZS (Uzbekistán)", mainGroup: null, region: "asia", nameEs: "Som uzbeko (Uzbekistán)", nameEn: "Uzbekistani Som (Uzbekistan)" },
+  MOP: { code: "MOP", symbol: "MOP", position: "suffix_space", label: "MOP (Macao)", mainGroup: null, region: "asia", nameEs: "Pataca macaense (Macao)", nameEn: "Macanese Pataca (Macau)" },
+  BND: { code: "BND", symbol: "BND", position: "suffix_space", label: "BND (Brunéi)", mainGroup: null, region: "asia", nameEs: "Dólar de Brunéi (Brunéi)", nameEn: "Brunei Dollar (Brunei)" },
+
+  // Oriente Medio
+  AED: { code: "AED", symbol: "AED", position: "suffix_space", label: "AED (Emiratos Árabes)", mainGroup: null, region: "middle_east", nameEs: "Dírham de Emiratos (EAU)", nameEn: "UAE Dirham (UAE)" },
+  SAR: { code: "SAR", symbol: "SAR", position: "suffix_space", label: "SAR (Arabia Saudita)", mainGroup: null, region: "middle_east", nameEs: "Riyal saudí (Arabia Saudita)", nameEn: "Saudi Riyal (Saudi Arabia)" },
+  QAR: { code: "QAR", symbol: "QAR", position: "suffix_space", label: "QAR (Catar)", mainGroup: null, region: "middle_east", nameEs: "Riyal catarí (Catar)", nameEn: "Qatari Riyal (Qatar)" },
+  KWD: { code: "KWD", symbol: "KWD", position: "suffix_space", label: "KWD (Kuwait)", mainGroup: null, region: "middle_east", nameEs: "Dinar kuwaití (Kuwait)", nameEn: "Kuwaiti Dinar (Kuwait)" },
+  OMR: { code: "OMR", symbol: "OMR", position: "suffix_space", label: "OMR (Omán)", mainGroup: null, region: "middle_east", nameEs: "Rial omaní (Omán)", nameEn: "Omani Rial (Oman)" },
+  BHD: { code: "BHD", symbol: "BHD", position: "suffix_space", label: "BHD (Baréin)", mainGroup: null, region: "middle_east", nameEs: "Dinar bareiní (Baréin)", nameEn: "Bahraini Dinar (Bahrain)" },
+  ILS: { code: "ILS", symbol: "₪", position: "prefix", label: "ILS (₪ · Israel)", mainGroup: null, region: "middle_east", nameEs: "Séquel israelí (Israel)", nameEn: "Israeli New Shekel (Israel)" },
+  JOD: { code: "JOD", symbol: "JOD", position: "suffix_space", label: "JOD (Jordania)", mainGroup: null, region: "middle_east", nameEs: "Dinar jordano (Jordania)", nameEn: "Jordanian Dinar (Jordan)" },
+  LBP: { code: "LBP", symbol: "LBP", position: "suffix_space", label: "LBP (Líbano)", mainGroup: null, region: "middle_east", nameEs: "Libra libanesa (Líbano)", nameEn: "Lebanese Pound (Lebanon)" },
+  IQD: { code: "IQD", symbol: "IQD", position: "suffix_space", label: "IQD (Irak)", mainGroup: null, region: "middle_east", nameEs: "Dinar iraquí (Irak)", nameEn: "Iraqi Dinar (Iraq)" },
+
+  // África extendida
+  NGN: { code: "NGN", symbol: "₦", position: "prefix", label: "NGN (₦ · Nigeria)", mainGroup: null, region: "africa", nameEs: "Naira nigeriana (Nigeria)", nameEn: "Nigerian Naira (Nigeria)" },
+  KES: { code: "KES", symbol: "KES", position: "suffix_space", label: "KES (Kenia)", mainGroup: null, region: "africa", nameEs: "Chelín keniano (Kenia)", nameEn: "Kenyan Shilling (Kenya)" },
+  GHS: { code: "GHS", symbol: "₵", position: "prefix", label: "GHS (₵ · Ghana)", mainGroup: null, region: "africa", nameEs: "Cedi ghanés (Ghana)", nameEn: "Ghanaian Cedi (Ghana)" },
+  TND: { code: "TND", symbol: "TND", position: "suffix_space", label: "TND (Túnez)", mainGroup: null, region: "africa", nameEs: "Dinar tunecino (Túnez)", nameEn: "Tunisian Dinar (Tunisia)" },
+  DZD: { code: "DZD", symbol: "DZD", position: "suffix_space", label: "DZD (Argelia)", mainGroup: null, region: "africa", nameEs: "Dinar argelino (Argelia)", nameEn: "Algerian Dinar (Algeria)" },
+  TZS: { code: "TZS", symbol: "TZS", position: "suffix_space", label: "TZS (Tanzania)", mainGroup: null, region: "africa", nameEs: "Chelín tanzano (Tanzania)", nameEn: "Tanzanian Shilling (Tanzania)" },
+  UGX: { code: "UGX", symbol: "UGX", position: "suffix_space", label: "UGX (Uganda)", mainGroup: null, region: "africa", nameEs: "Chelín ugandés (Uganda)", nameEn: "Ugandan Shilling (Uganda)" },
+  ETB: { code: "ETB", symbol: "ETB", position: "suffix_space", label: "ETB (Etiopía)", mainGroup: null, region: "africa", nameEs: "Birr etíope (Etiopía)", nameEn: "Ethiopian Birr (Ethiopia)" },
+  MUR: { code: "MUR", symbol: "MUR", position: "suffix_space", label: "MUR (Mauricio)", mainGroup: null, region: "africa", nameEs: "Rupia mauriciana (Mauricio)", nameEn: "Mauritian Rupee (Mauritius)" },
+  NAD: { code: "NAD", symbol: "NAD", position: "suffix_space", label: "NAD (Namibia)", mainGroup: null, region: "africa", nameEs: "Dólar namibio (Namibia)", nameEn: "Namibian Dollar (Namibia)" },
+  BWP: { code: "BWP", symbol: "BWP", position: "suffix_space", label: "BWP (Botsuana)", mainGroup: null, region: "africa", nameEs: "Pula botsuanesa (Botsuana)", nameEn: "Botswana Pula (Botswana)" },
+  RWF: { code: "RWF", symbol: "RWF", position: "suffix_space", label: "RWF (Ruanda)", mainGroup: null, region: "africa", nameEs: "Franco ruandés (Ruanda)", nameEn: "Rwandan Franc (Rwanda)" },
+  ZMW: { code: "ZMW", symbol: "ZMW", position: "suffix_space", label: "ZMW (Zambia)", mainGroup: null, region: "africa", nameEs: "Kwacha zambiano (Zambia)", nameEn: "Zambian Kwacha (Zambia)" },
+  AOA: { code: "AOA", symbol: "AOA", position: "suffix_space", label: "AOA (Angola)", mainGroup: null, region: "africa", nameEs: "Kwanza angoleño (Angola)", nameEn: "Angolan Kwanza (Angola)" },
+  MZN: { code: "MZN", symbol: "MZN", position: "suffix_space", label: "MZN (Mozambique)", mainGroup: null, region: "africa", nameEs: "Metical mozambiqueño (Mozambique)", nameEn: "Mozambican Metical (Mozambique)" },
+  XOF: { code: "XOF", symbol: "XOF", position: "suffix_space", label: "XOF (África Occ.)", mainGroup: null, region: "africa", nameEs: "Franco CFA BCEAO (África Occ.)", nameEn: "West African CFA Franc" },
+  XAF: { code: "XAF", symbol: "XAF", position: "suffix_space", label: "XAF (África Cent.)", mainGroup: null, region: "africa", nameEs: "Franco CFA BEAC (África Cent.)", nameEn: "Central African CFA Franc" },
+  SCR: { code: "SCR", symbol: "SCR", position: "suffix_space", label: "SCR (Seychelles)", mainGroup: null, region: "africa", nameEs: "Rupia de Seychelles", nameEn: "Seychellois Rupee (Seychelles)" },
+  CVE: { code: "CVE", symbol: "CVE", position: "suffix_space", label: "CVE (Cabo Verde)", mainGroup: null, region: "africa", nameEs: "Escudo caboverdiano", nameEn: "Cape Verdean Escudo" },
+
+  // Caribe y otros América
+  JMD: { code: "JMD", symbol: "J$", position: "prefix", label: "JMD (J$ · Jamaica)", mainGroup: null, region: "caribbean", nameEs: "Dólar jamaiquino (Jamaica)", nameEn: "Jamaican Dollar (Jamaica)" },
+  TTD: { code: "TTD", symbol: "TT$", position: "prefix", label: "TTD (TT$ · Trinidad y Tobago)", mainGroup: null, region: "caribbean", nameEs: "Dólar de Trinidad y Tobago", nameEn: "Trinidad & Tobago Dollar" },
+  BSD: { code: "BSD", symbol: "B$", position: "prefix", label: "BSD (B$ · Bahamas)", mainGroup: null, region: "caribbean", nameEs: "Dólar bahameño (Bahamas)", nameEn: "Bahamian Dollar (Bahamas)" },
+  BBD: { code: "BBD", symbol: "Bds$", position: "prefix", label: "BBD (Bds$ · Barbados)", mainGroup: null, region: "caribbean", nameEs: "Dólar barbadense (Barbados)", nameEn: "Barbadian Dollar (Barbados)" },
+  BZD: { code: "BZD", symbol: "BZ$", position: "prefix", label: "BZD (BZ$ · Belice)", mainGroup: null, region: "caribbean", nameEs: "Dólar beliceño (Belice)", nameEn: "Belize Dollar (Belize)" },
+  GYD: { code: "GYD", symbol: "GY$", position: "prefix", label: "GYD (GY$ · Guyana)", mainGroup: null, region: "caribbean", nameEs: "Dólar guyanés (Guyana)", nameEn: "Guyanese Dollar (Guyana)" },
+  SRD: { code: "SRD", symbol: "SRD", position: "suffix_space", label: "SRD (Surinam)", mainGroup: null, region: "caribbean", nameEs: "Dólar surinamés (Surinam)", nameEn: "Surinamese Dollar (Suriname)" },
+  AWG: { code: "AWG", symbol: "AWG", position: "suffix_space", label: "AWG (Aruba)", mainGroup: null, region: "caribbean", nameEs: "Florín arubeño (Aruba)", nameEn: "Aruban Florin (Aruba)" },
+  ANG: { code: "ANG", symbol: "ANG", position: "suffix_space", label: "ANG (Curazao/S. Martín)", mainGroup: null, region: "caribbean", nameEs: "Florín antillano (Curazao)", nameEn: "Netherlands Antillean Guilder" },
+  XCD: { code: "XCD", symbol: "EC$", position: "prefix", label: "XCD (EC$ · Caribe Oriental)", mainGroup: null, region: "caribbean", nameEs: "Dólar del Caribe Oriental", nameEn: "East Caribbean Dollar" },
+  KYD: { code: "KYD", symbol: "CI$", position: "prefix", label: "KYD (CI$ · Islas Caimán)", mainGroup: null, region: "caribbean", nameEs: "Dólar de Islas Caimán", nameEn: "Cayman Islands Dollar" },
+  BMD: { code: "BMD", symbol: "BMD", position: "suffix_space", label: "BMD (Bermudas)", mainGroup: null, region: "caribbean", nameEs: "Dólar bermudeño (Bermudas)", nameEn: "Bermudian Dollar (Bermuda)" }
 };
+
+function getExtendedCurrenciesCount() {
+  return Object.values(SUPPORTED_CURRENCIES).filter(c => !c.mainGroup).length;
+}
+
+function getCurrencyRegionLabel(regionKey, lang = resolvedUiLang) {
+  const isEn = lang === "en";
+  if (regionKey === "latam") return isEn ? "Latin America" : "Latinoamérica";
+  if (regionKey === "north_america") return isEn ? "North America" : "América del Norte";
+  if (regionKey === "europe") return isEn ? "Europe" : "Europa";
+  if (regionKey === "asia") return isEn ? "Asia" : "Asia";
+  if (regionKey === "oceania") return isEn ? "Oceania" : "Oceanía";
+  if (regionKey === "middle_east") return isEn ? "Middle East" : "Oriente Medio";
+  if (regionKey === "africa") return isEn ? "Africa" : "África";
+  if (regionKey === "caribbean") return isEn ? "Caribbean" : "Caribe";
+  return isEn ? "World" : "Mundo";
+}
+
+function populateCurrencySelect(selectEl, selectedCode = DEFAULT_BASE_CURRENCY, lang = resolvedUiLang) {
+  if (!selectEl || typeof document === "undefined") return;
+  const cleanSel = normalizeCurrencyCode(selectedCode, DEFAULT_BASE_CURRENCY);
+  const isEn = lang === "en";
+  selectEl.replaceChildren();
+
+  const selMeta = SUPPORTED_CURRENCIES[cleanSel];
+  if (selMeta && !selMeta.mainGroup) {
+    const grpSel = document.createElement("optgroup");
+    grpSel.label = isEn ? "⭐ Selected (extended)" : "⭐ Seleccionada (extendida)";
+    const optSel = document.createElement("option");
+    optSel.value = selMeta.code;
+    optSel.textContent = selMeta.label;
+    grpSel.appendChild(optSel);
+    selectEl.appendChild(grpSel);
+  }
+
+  for (const grp of CURRENCY_MAIN_GROUPS) {
+    const optGroup = document.createElement("optgroup");
+    optGroup.label = isEn ? grp.labelEn : grp.labelEs;
+    for (const meta of Object.values(SUPPORTED_CURRENCIES)) {
+      if (meta.mainGroup !== grp.key) continue;
+      const opt = document.createElement("option");
+      opt.value = meta.code;
+      opt.textContent = meta.label;
+      optGroup.appendChild(opt);
+    }
+    selectEl.appendChild(optGroup);
+  }
+
+  const extCount = getExtendedCurrenciesCount();
+  const exploreOpt = document.createElement("option");
+  exploreOpt.value = CURRENCY_EXPLORE_OPTION_VALUE;
+  exploreOpt.textContent = isEn
+    ? `🌐 Explore more currencies (+${extCount})...`
+    : `🌐 Explorar más monedas (+${extCount})...`;
+  selectEl.appendChild(exploreOpt);
+  selectEl.value = cleanSel;
+}
+
+function searchExtendedCurrencies(rawQuery = "", lang = resolvedUiLang) {
+  const qNorm = String(rawQuery || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+  const all = Object.values(SUPPORTED_CURRENCIES);
+  const pool = qNorm ? all : all.filter(c => !c.mainGroup);
+  const hits = pool.filter(meta => {
+    if (!qNorm) return true;
+    const hay = `${meta.code} ${meta.symbol} ${meta.label} ${meta.nameEs || ""} ${meta.nameEn || ""} ${getCurrencyRegionLabel(meta.region, lang)}`
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+    return hay.includes(qNorm);
+  });
+  return hits.sort((a, b) => a.code.localeCompare(b.code));
+}
+
+// --- Recordatorio configurable de "Hora de descansar" (2 fases + validación estricta) ---
+const REST_REMINDER_PRESET_MINUTES = [30, 45, 50, 60, 90];
+const DEFAULT_REST_REMINDER_MINUTES = 50;
+const MAX_REST_REMINDER_MINUTES = 240;
+
+function validateCustomRestReminderMinutes(rawVal) {
+  const str = String(rawVal ?? "").trim();
+  if (!str || !/^\d+$/.test(str)) {
+    return { ok: false, value: null, reason: "invalid" };
+  }
+  const n = Number(str);
+  if (!Number.isInteger(n)) return { ok: false, value: null, reason: "invalid" };
+  if (n <= 30) return { ok: false, value: null, reason: "too_low" };
+  if (n > MAX_REST_REMINDER_MINUTES) return { ok: false, value: null, reason: "too_high" };
+  if (REST_REMINDER_PRESET_MINUTES.includes(n)) {
+    return { ok: false, value: null, reason: "is_preset" };
+  }
+  return { ok: true, value: n, reason: "" };
+}
+
+function normalizeRestReminderMinutes(rawVal, fallback = DEFAULT_REST_REMINDER_MINUTES) {
+  const n = Math.round(Number(rawVal));
+  if (!Number.isInteger(n)) return fallback;
+  if (REST_REMINDER_PRESET_MINUTES.includes(n)) return n;
+  if (n > 30 && n <= MAX_REST_REMINDER_MINUTES) return n;
+  return fallback;
+}
+
+const WELLNESS_CURIOUS_FACTS = {
+  es: [
+    "Dato curioso: Al mirar una pantalla parpadeas hasta un 60 % menos. Cierra los ojos 10 segundos y respira hondo.",
+    "Dato curioso: El cerebro recuerda mejor los patrones tras una pausa corta que durante una hora seguida sin descanso.",
+    "Dato curioso: Los hoteles empezaron a usar tarifas dinámicas en los años 90 inspirados en las aerolíneas.",
+    "Dato curioso: La regla 20-20-20 (mirar a 6 m durante 20 s) reduce drásticamente la fatiga visual en jornadas largas.",
+    "Dato curioso: Caminar solo 3 minutos mejora la oxigenación cerebral y la precisión al tomar decisiones.",
+    "Dato curioso: Japón alberga el hotel más antiguo del mundo en activo, fundado en el año 705 (Nishiyama Onsen Keiunkan).",
+    "Dato curioso: Tomar agua antes de sentir sed ayuda a mantener el enfoque sin depender tanto de la cafeína.",
+    "Dato curioso: Un micro-descanso cada ~50 minutos puede aumentar la productividad sostenida más que trabajar 2 horas seguidas.",
+    "Dato curioso: La luz cálida al final de la jornada facilita que tu cerebro desconecte mejor al terminar.",
+    "Dato curioso: Estirar hombros y cuello 30 segundos alivia hasta el 40 % de la tensión acumulada frente al monitor.",
+    "Dato curioso: En Venecia hay más de 400 puentes que conectan unas 118 pequeñas islas.",
+    "Dato curioso: La sonrisa —incluso breve— libera endorfinas y reduce el cortisol acumulado durante tareas repetitivas.",
+    "Dato curioso: Islandia casi no tiene mosquitos gracias a sus ciclos rápidos de congelación y deshielo.",
+    "Dato curioso: El color azul en las interfaces calma, pero la luz natural de una ventana recarga tu reloj biológico.",
+    "Dato curioso: En Finlandia existen más saunas que automóviles: descansar allí es parte esencial de su cultura.",
+    "Dato curioso: Alternar postura o ponerte de pie 2 minutos activa la circulación y despeja la mente al instante.",
+    "Dato curioso: El primer sitio de reservas hoteleras online nació a mediados de los años 90; antes todo se hacía por teléfono o fax.",
+    "Dato curioso: Tu mente toma mejores decisiones de precio cuando no está fatigada ni con prisa."
+  ],
+  en: [
+    "Fun fact: You blink up to 60% less while staring at a screen. Close your eyes for 10 seconds and take a slow breath.",
+    "Fun fact: Your brain spots patterns more accurately after a short pause than during a non-stop hour.",
+    "Fun fact: Hotels adopted dynamic pricing in the 1990s, inspired by airline yield management.",
+    "Fun fact: The 20-20-20 rule (look 20 ft away for 20 s) dramatically cuts eye strain on long sessions.",
+    "Fun fact: Just a 3-minute walk boosts brain oxygenation and sharpens decision-making.",
+    "Fun fact: Japan is home to the world's oldest operating hotel, founded in 705 AD (Nishiyama Onsen Keiunkan).",
+    "Fun fact: Drinking water before feeling thirsty sustains focus without relying purely on caffeine.",
+    "Fun fact: A micro-break every ~50 minutes beats pushing non-stop for two straight hours.",
+    "Fun fact: Warm ambient light late in the session helps your brain unwind more smoothly afterward.",
+    "Fun fact: Rolling your shoulders and stretching your neck for 30 s relieves desk tension fast.",
+    "Fun fact: Venice has over 400 bridges linking around 118 small islands.",
+    "Fun fact: Even a brief smile lowers stress hormones built up during repetitive analytical work.",
+    "Fun fact: Iceland has virtually no mosquitoes thanks to its rapid freeze-thaw weather cycles.",
+    "Fun fact: Natural daylight from a window resets your circadian rhythm far better than screen light.",
+    "Fun fact: Finland has more saunas than cars—intentional rest is deeply woven into daily life.",
+    "Fun fact: Standing up for 2 minutes boosts circulation and clears mental fog right away.",
+    "Fun fact: The first online hotel booking sites appeared in the mid-90s; before that, everything used phone or fax.",
+    "Fun fact: Pricing judgment is sharpest when you are calm and well-rested, never rushed."
+  ]
+};
+
+const WELLNESS_MOTIVATIONAL_QUOTES = {
+  es: [
+    "Vas a un gran ritmo: un respiro corto ahora hará que el resto de la jornada vuele.",
+    "Trabajar bien también significa parar a tiempo. ¡Cuida tu vista y tu energía!",
+    "Tu foco vale oro: regálate una pausa y vuelve con la mente fresca.",
+    "Gran progreso hoy. Estira los brazos, relaja los hombros y recarga baterías.",
+    "Los mejores resultados llegan cuando combinas constancia con descanso inteligente.",
+    "¡Pausa merecida! Relájate un momento para seguir tomando decisiones acertadas.",
+    "Un descanso de 15 minutos no te atrasa: te devuelve claridad para rendir el doble.",
+    "Has estado muy concentrado: es momento ideal para despejar la mente unos minutos.",
+    "La calma y la precisión son tu mejor ventaja competitiva.",
+    "Hiciste un trabajo excelente hasta aquí. Tómate un respiro sin culpa."
+  ],
+  en: [
+    "Great pace so far—a quick breather now makes the rest of your session fly by.",
+    "Working smart means knowing when to pause. Protect your eyes and energy!",
+    "Your focus is valuable: step back briefly and come back refreshed.",
+    "Strong progress today. Stretch your arms, drop your shoulders, and recharge.",
+    "The best results come from blending steady consistency with smart rest.",
+    "Well-earned break! Unwind for a moment to keep making sharp decisions.",
+    "A 15-minute break doesn't slow you down—it gives you clarity to work twice as cleanly.",
+    "You've been deeply focused: now is the perfect moment to clear your head.",
+    "Calm precision is your strongest competitive edge.",
+    "Awesome work so far. Take a guilt-free breather."
+  ]
+};
+
+function pickWellnessMessage(lang = resolvedUiLang, lastIdx = -1, preferKind = "any") {
+  const isEn = lang === "en";
+  const facts = isEn ? WELLNESS_CURIOUS_FACTS.en : WELLNESS_CURIOUS_FACTS.es;
+  const quotes = isEn ? WELLNESS_MOTIVATIONAL_QUOTES.en : WELLNESS_MOTIVATIONAL_QUOTES.es;
+  const pool = preferKind === "fact"
+    ? facts.map(text => ({ kind: "fact", text }))
+    : preferKind === "quote"
+      ? quotes.map(text => ({ kind: "quote", text }))
+      : [
+          ...facts.map(text => ({ kind: "fact", text })),
+          ...quotes.map(text => ({ kind: "quote", text }))
+        ];
+  if (pool.length === 0) return { idx: 0, kind: "quote", text: "" };
+  let idx = Math.floor(Math.random() * pool.length);
+  if (pool.length > 1 && idx === lastIdx) {
+    idx = (idx + 1) % pool.length;
+  }
+  return { idx, kind: pool[idx].kind, text: pool[idx].text };
+}
 
 function normalizeCurrencyCode(rawCode, fallback = DEFAULT_BASE_CURRENCY) {
   const clean = String(rawCode || "").trim().toUpperCase();
@@ -2350,6 +2679,8 @@ function normalizePropertiesCatalog(rawCatalog) {
   const filterParityAlertsEnabled = rawCatalog?.filterParityAlertsEnabled !== false;
   const filterPropagationPromptEnabled = rawCatalog?.filterPropagationPromptEnabled !== false;
   const suggestedOwnAlertsEnabled = rawCatalog?.suggestedOwnAlertsEnabled !== false;
+  const restReminderEnabled = rawCatalog?.restReminderEnabled !== false;
+  const restReminderMinutes = normalizeRestReminderMinutes(rawCatalog?.restReminderMinutes, DEFAULT_REST_REMINDER_MINUTES);
   const currency = normalizeCurrencyCode(rawCatalog?.currency, DEFAULT_BASE_CURRENCY);
   const decimalSeparator = normalizeDecimalSeparator(rawCatalog?.decimalSeparator);
   const taggingModeEnabled = Boolean(rawCatalog?.taggingModeEnabled);
@@ -2462,6 +2793,8 @@ function normalizePropertiesCatalog(rawCatalog) {
     filterParityAlertsEnabled,
     filterPropagationPromptEnabled,
     suggestedOwnAlertsEnabled,
+    restReminderEnabled,
+    restReminderMinutes,
     currency,
     decimalSeparator,
     defaultColor,
@@ -2724,6 +3057,8 @@ function mergePropertiesCatalogs(currentCatalog, incomingCatalog, isTemplateMode
     filterParityAlertsEnabled: base.filterParityAlertsEnabled,
     filterPropagationPromptEnabled: base.filterPropagationPromptEnabled,
     suggestedOwnAlertsEnabled: base.suggestedOwnAlertsEnabled,
+    restReminderEnabled: base.restReminderEnabled !== false,
+    restReminderMinutes: normalizeRestReminderMinutes(base.restReminderMinutes, DEFAULT_REST_REMINDER_MINUTES),
     currency: base.currency || inc.currency || DEFAULT_BASE_CURRENCY,
     decimalSeparator: base.decimalSeparator || inc.decimalSeparator || "auto",
     defaultColor: base.defaultColor,
@@ -4838,14 +5173,7 @@ function createModalFocusTrap(modalOverlayEl) {
   };
 }
 
-const VALID_ISO_CURRENCIES = new Set([
-  "EUR", "USD", "GBP", "PLN", "CHF", "SEK", "DKK", "CZK", "HUF", "RON",
-  "NOK", "ISK", "HRK", "BGN", "TRY", "RSD", "BAM", "MKD", "ALL", "MDL",
-  "UAH", "GEL", "CAD", "AUD", "NZD", "JPY", "CNY", "HKD", "SGD", "KRW",
-  "INR", "THB", "MYR", "IDR", "PHP", "VND", "TWD", "MXN", "BRL", "ARS",
-  "CLP", "COP", "PEN", "UYU", "AED", "SAR", "QAR", "KWD", "OMR", "BHD",
-  "ILS", "JOD", "EGP", "MAD", "TND", "ZAR"
-]);
+const VALID_ISO_CURRENCIES = new Set(Object.keys(SUPPORTED_CURRENCIES));
 
 async function copyRichOrPlainToClipboard(plainText, htmlText = "") {
   const cleanText = String(plainText ?? "");

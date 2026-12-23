@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Precios Radar Pro v1.0.0 — Gestor de Bóveda y Catálogo</title>
+  <title>Precios Radar Pro v1.1.0-beta.1 — Gestor de Bóveda y Catálogo</title>
   <style>
     :root {
       --bg-dark: #0d1117;
@@ -1765,6 +1765,58 @@
     #mgrStatsDaysCard {
       grid-column: 1 / -1;
     }
+  .is-muted-disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+  .curr-explorer-box {
+    margin-top: 6px;
+    padding: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg-panel);
+    width: 100%;
+  }
+  .curr-explorer-list {
+    max-height: 170px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .curr-explorer-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-size: 11.5px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .curr-explorer-item:hover,
+  .curr-explorer-item.is-selected {
+    border-color: var(--blue-accent);
+    color: var(--blue-accent);
+  }
+  .rest-custom-err {
+    font-size: 11px;
+    color: var(--danger-text);
+    margin-top: 4px;
+  }
+  .mgr-rest-custom-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .mgr-rest-custom-row.hidden {
+    display: none;
+  }
 </style>
 </head>
 <body>
@@ -1831,7 +1883,7 @@
           <button type="button" class="mgr-lang-btn" data-lang="en">🇬🇧 EN</button>
         </div>
         <button type="button" id="btnMgrOpenGuide" class="btn" style="padding: 4px 10px; font-size: 11.5px;" data-i18n="mgrBtnGuide" data-i18n-title="mgrBtnGuideTitle" title="Abrir el Centro de Ayuda de Precios Radar Pro">📖 Ayuda</button>
-        <span class="badge" id="mgrVersionBadge">v1.0.0</span>
+        <span class="badge" id="mgrVersionBadge">v1.1.0-beta.1</span>
       </div>
     </header>
 
@@ -2091,66 +2143,70 @@
         <details id="mgrAnalyticsDetails" class="custom-rates-details" style="width: 100%; margin-top: 4px;">
           <summary>
             <span data-i18n="lblAnalyticsOptionsSummary">⚙️ Opciones de análisis competitivo</span>
-            <span id="mgrAnalyticsCount" style="font-size: 11px; color: var(--text-muted); margin-left: 6px;">(11/14)</span>
+            <span id="mgrAnalyticsCount" style="font-size: 11px; color: var(--text-muted); margin-left: 6px;">(11/15)</span>
           </summary>
           <div class="catalog-toggles-row" style="margin-top: 8px;">
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipCrossZone" title="Resalta tus alojamientos propios aunque aparezcan en búsquedas de pueblos vecinos.">
               <input type="checkbox" id="chkMgrCrossZone" checked>
               <span data-i18n="mgrCrossZoneToggleLabel">🌍 Mostrar en zonas cercanas (PROPIO (Zona))</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipFloorCmp" title="Compara el precio publicado frente a tu tarifa suelo mínima configurada para cada capacidad (Pax 2+).">
               <input type="checkbox" id="chkMgrFloorCmp" checked>
               <span data-i18n="mgrFloorCmpToggleLabel">💰 Alerta tarifa suelo Pax 2+ (✅ Sobre / 🔻 Bajo mín.)</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipRanking" title="Muestra insignias de posición (#X / 🏆 #1) y calcula precios sugeridos frente a la competencia.">
               <input type="checkbox" id="chkMgrRanking" checked>
               <span data-i18n="mgrRankingToggleLabel">🏆 Posición (#X / 🏆 #1) y tarifa sugerida en Booking.com</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipIgnoreNew" title="Excluye competidores «Nuevo en Booking.com», sin nota o con menos de 10 comentarios para evitar referencias poco fiables.">
               <input type="checkbox" id="chkMgrIgnoreNew" checked>
               <span data-i18n="mgrIgnoreNewToggleLabel">🛡️ Ignorar competidores «Nuevo en Booking.com» o &lt;10 comentarios</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipAvailAlerts" title="Avisa si un alojamiento propio no aparece (reservado/MinLOS 2N) o figura agotado en la fecha.">
               <input type="checkbox" id="chkMgrAvailAlerts" checked>
               <span data-i18n="mgrAvailToggleLabel">🚫 Alertas Sold Out / Top 25 y MinLOS (1N vs 2N)</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipCopyGreen" title="Al pegar en Excel/Calc pinta en verde los precios que no necesitan cambio frente al publicado.">
               <input type="checkbox" id="chkMgrCopyGreen" checked>
               <span data-i18n="mgrToggleCopyGreen">🎨 Pegar en verde (Excel/Calc) cuando el precio recomendado coincide con el publicado</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipSmoothFlatComp" title="Si el mismo competidor lidera varias capacidades al mismo precio, aplica escalón progresivo -1 automáticamente.">
               <input type="checkbox" id="chkMgrSmoothFlatComp" checked>
               <span data-i18n="lblToggleSmoothFlatComp">🛡️ Suavizar tarifa plana multi-Pax (-1)</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipUseOrigPrice" title="Calcula usando el precio tachado original en vez del precio final con descuento visible.">
               <input type="checkbox" id="chkMgrUseOrigPrice">
               <span data-i18n="lblToggleUseOrigPrice">🏷️ Usar precio original sin dto. (tachado)</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipAutoCopyReady" title="Copia automáticamente la columna al portapapeles en cuanto las pestañas estén listas. Mientras esté activo, omite el aviso de 'Precios listos'.">
+              <input type="checkbox" id="chkMgrAutoCopyReady">
+              <span data-i18n="lblToggleAutoCopyReady">⚡ Auto-copiar al estar listos</span>
+            </label>
+            <label id="lblMgrNotifyReadyWrap" class="catalog-toggle-label" data-i18n-title="helpTipNotifyReady" title="Avisa cuando todas las pestañas tienen precios listos para copiar (solo disponible si Auto-copiar está desactivado).">
               <input type="checkbox" id="chkMgrNotifyReady" checked>
               <span data-i18n="lblToggleNotifyReady">🔔 Avisar cuando precios estén listos</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipNotifyCopy" title="Muestra un aviso visual breve al copiar precios manualmente o por auto-copiado.">
               <input type="checkbox" id="chkMgrNotifyCopy" checked>
               <span data-i18n="lblToggleNotifyCopy">📋 Avisar al copiar precios</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipDesktopNotif" title="Activa notificaciones nativas de escritorio de Firefox (requiere permiso opcional).">
               <input type="checkbox" id="chkMgrDesktopNotif">
               <span data-i18n="lblToggleDesktopNotif">🖥️ Notificación de escritorio (OS)</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipNotifySound" title="Reproduce un tono discreto local al mostrar avisos.">
               <input type="checkbox" id="chkMgrNotifySound">
               <span data-i18n="lblToggleNotifySound">🔊 Sonido suave al notificar</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipFilterPrompt" title="Si cambias filtros u orden en una pestaña, pregunta si deseas aplicarlos a todo el grupo.">
               <input type="checkbox" id="chkMgrFilterPrompt" checked>
               <span data-i18n="lblToggleFilterPrompt">🧩 Preguntar al cambiar filtro en Booking</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipSugOwnAlerts" title="Avisa si aparece un anuncio nuevo en Booking.com que coincide con tus patrones de marca propia.">
               <input type="checkbox" id="chkMgrSugOwnAlerts" checked>
               <span data-i18n="lblToggleSugOwnAlerts">🏠 Notificar posibles propios</span>
             </label>
-            <div class="catalog-toggle-label" style="display: inline-flex; align-items: center; gap: 8px;">
+            <div class="catalog-toggle-label" style="display: inline-flex; align-items: center; gap: 8px;" data-i18n-title="helpTipNearbyRadius" title="Distancia máxima para buscar una referencia cercana cuando no hay competidores dentro de la zona.">
               <label for="selMgrNearbyRadius" style="margin: 0; font-size: 12px; font-weight: 600;" data-i18n="lblNearbyFallbackRadius">📍 Radio sin competencia local:</label>
               <select id="selMgrNearbyRadius" class="mgr-text-input" style="width: auto; margin-bottom: 0; padding: 3px 7px; font-size: 11.5px;">
                 <option value="0" data-i18n="optNearbyOff">Desactivado</option>
@@ -2173,26 +2229,47 @@
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: var(--bg-dark); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px;">
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
               <label for="mgrCurrencySelect" style="font-size: 12px; font-weight: 700; color: var(--text-main); margin: 0;" data-i18n="mgrBaseCurrencyLabel">💱 Divisa base del catálogo:</label>
-              <select id="mgrCurrencySelect" class="mgr-text-input" style="width: 155px; margin-bottom: 0; padding: 5px 8px; font-size: 12px;" data-i18n-aria-label="mgrBaseCurrencyAria" aria-label="Divisa base">
+              <select id="mgrCurrencySelect" class="mgr-text-input" style="width: 240px; margin-bottom: 0; padding: 5px 8px; font-size: 12px;" data-i18n-aria-label="mgrBaseCurrencyAria" aria-label="Divisa base" data-i18n-title="helpTipCurrency" title="Lista principal: Latinoamérica, América del Norte y top monedas de Europa, Asia y África. Usa 🌐 para explorar el resto.">
                 <option value="EUR">EUR (€)</option>
-                <option value="USD">USD ($)</option>
-                <option value="GBP">GBP (£)</option>
-                <option value="PLN">PLN (zł)</option>
-                <option value="CHF">CHF</option>
-                <option value="SEK">SEK (kr)</option>
-                <option value="DKK">DKK (kr)</option>
-                <option value="CZK">CZK (Kč)</option>
-                <option value="HUF">HUF (Ft)</option>
-                <option value="RON">RON (lei)</option>
               </select>
+              <button type="button" id="btnToggleMgrCurrExplorer" class="btn" style="padding: 5px 9px; font-size: 11.5px;" data-i18n-title="btnExploreCurrenciesTitle" title="Explorar más monedas del mundo" data-i18n-aria-label="btnExploreCurrenciesTitle" aria-label="Explorar más monedas del mundo">🌐</button>
             </div>
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
               <label for="mgrDecimalSepSelect" style="font-size: 12px; font-weight: 700; color: var(--text-main); margin: 0;" data-i18n="lblDecimalSep">🔢 Decimal al copiar:</label>
-              <select id="mgrDecimalSepSelect" class="mgr-text-input" style="width: 165px; margin-bottom: 0; padding: 5px 8px; font-size: 12px;" data-i18n-aria-label="lblDecimalSep" aria-label="Separador decimal">
+              <select id="mgrDecimalSepSelect" class="mgr-text-input" style="width: 165px; margin-bottom: 0; padding: 5px 8px; font-size: 12px;" data-i18n-aria-label="lblDecimalSep" aria-label="Separador decimal" data-i18n-title="helpTipDecimalSep" title="Define si al copiar precios a Excel/Calc se usa coma o punto decimal.">
                 <option value="auto" data-i18n="optDecimalAuto">Auto (ES , / EN .)</option>
                 <option value="," data-i18n="optDecimalComma">Coma (,)</option>
                 <option value="." data-i18n="optDecimalDot">Punto (.)</option>
               </select>
+            </div>
+            <div id="mgrCurrencyExplorer" class="curr-explorer-box hidden" role="region" data-i18n-aria-label="currExplorerAria" aria-label="Explorador de monedas">
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <input type="search" id="mgrCurrencySearch" class="mgr-text-input" style="flex: 1; margin-bottom: 0; padding: 5px 8px; font-size: 11.5px;" data-i18n-placeholder="currSearchPlaceholder" placeholder="Buscar país, código ISO o símbolo...">
+                <button type="button" id="btnCloseMgrCurrExplorer" class="btn" style="padding: 4px 8px; font-size: 11px;" data-i18n-aria-label="btnCalClose" aria-label="Cerrar">✕</button>
+              </div>
+              <div id="mgrCurrencyResults" class="curr-explorer-list"></div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: var(--bg-dark); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px;">
+            <label style="display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: var(--text-main); margin: 0; cursor: pointer;" data-i18n-title="helpTipRestReminder" title="Activa un aviso tras trabajo continuo: primero sugiere jugar 30s para relajarte y luego una pausa de 15 min.">
+              <input type="checkbox" id="chkMgrRestReminderEnabled" checked>
+              <span data-i18n="lblRestReminderEnabled">🔔 Avisar cuando toque descansar</span>
+            </label>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <label for="selMgrRestMinutes" style="margin: 0; font-size: 12px; font-weight: 600; color: var(--text-muted);" data-i18n="lblRestReminderEvery">Cada:</label>
+              <select id="selMgrRestMinutes" class="mgr-text-input" style="width: 170px; margin-bottom: 0; padding: 4px 8px; font-size: 12px;" data-i18n-aria-label="restReminderEveryAria" aria-label="Intervalo de recordatorio de descanso">
+                <option value="30">30 min</option>
+                <option value="45">45 min</option>
+                <option value="50" selected data-i18n="optRestDefault50">50 min (Recomendado)</option>
+                <option value="60">60 min</option>
+                <option value="90">90 min</option>
+                <option value="custom" data-i18n="optRestCustom">⏱️ Personalizado...</option>
+              </select>
+              <div id="mgrRestCustomRow" class="mgr-rest-custom-row hidden">
+                <input type="number" id="inpMgrRestCustomMin" class="mgr-text-input" min="31" max="240" step="1" style="width: 115px; margin-bottom: 0; padding: 4px 7px; font-size: 11.5px;" data-i18n-placeholder="phRestCustomMin" placeholder="Ej. 40, 55, 75 (>30)" data-i18n-aria-label="restCustomMinAria" aria-label="Minutos personalizados de descanso">
+                <button type="button" id="btnApplyMgrRestCustom" class="btn" style="padding: 4px 9px; font-size: 11px;" data-i18n="btnApply">Aplicar</button>
+                <span id="mgrRestCustomErr" class="rest-custom-err hidden" role="alert"></span>
+              </div>
             </div>
           </div>
 
@@ -2629,7 +2706,7 @@
   </div>
 
   <footer class="mgr-legal-footer" data-i18n="mgrLegalFooter">
-    Precios Radar Pro v1.0.0 — Herramienta independiente creada por Atato (100 % local, sin telemetría). Extensión no afiliada, patrocinada ni respaldada oficialmente por Booking.com.
+    Precios Radar Pro v1.1.0-beta.1 — Herramienta independiente creada por Atato (100 % local, sin telemetría). Extensión no afiliada, patrocinada ni respaldada oficialmente por Booking.com.
   </footer>
 
   <script src="shared.js"></script>

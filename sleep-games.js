@@ -1,4 +1,4 @@
-// PriceRadar Pro / Precios Radar Pro v1.0.0 - Seasonal Sleep Illustration & Relax Mini-Games by Atato
+// PriceRadar Pro / Precios Radar Pro v1.1.0-beta.1 - Seasonal Sleep Illustration & Relax Mini-Games by Atato
 
 function getSleepThemeConfigSafe() {
   if (typeof globalThis.__brpGetPopupThemeConfig === "function") {
@@ -462,22 +462,66 @@ function spawnRelaxFloatingText(x, y, text, color) {
   if (relaxFloatingTexts.length > 14) relaxFloatingTexts.shift();
 }
 
+let relaxGameSessionStartMs = 0;
+let relaxRoundQuotaCounted = false;
+let isStartingRelaxGame = false;
+let lastRelaxStartAttemptMs = 0;
+let relaxLaunchedFromRestReminder = false;
+
+function evaluateMiniGameQuotaState(rawQuota, nowMs = Date.now(), maxPlays = 3, windowMs = 30 * 60 * 1000) {
+  const src = rawQuota && typeof rawQuota === "object" ? rawQuota : {};
+  const q = {
+    plays: Math.max(0, Math.round(Number(src.plays) || 0)),
+    lockedUntilMs: Math.max(0, Number(src.lockedUntilMs) || 0),
+    lastPlayAtMs: Math.max(0, Number(src.lastPlayAtMs) || 0),
+    lastMotIdx: Number.isInteger(Number(src.lastMotIdx)) ? Number(src.lastMotIdx) : -1,
+    lastLimitIdx: Number.isInteger(Number(src.lastLimitIdx)) ? Number(src.lastLimitIdx) : -1
+  };
+  let changed = false;
+  if (q.lockedUntilMs > 0 && nowMs >= q.lockedUntilMs) {
+    q.plays = 0;
+    q.lockedUntilMs = 0;
+    q.lastPlayAtMs = 0;
+    changed = true;
+  } else if (q.plays > 0 && q.lastPlayAtMs > 0 && (nowMs - q.lastPlayAtMs) >= windowMs) {
+    q.plays = 0;
+    q.lockedUntilMs = 0;
+    q.lastPlayAtMs = 0;
+    changed = true;
+  } else if (q.plays > 0 && q.lastPlayAtMs === 0 && q.lockedUntilMs === 0) {
+    // Migración segura de cuotas antiguas de v1.0.0 sin marca temporal
+    q.plays = 0;
+    changed = true;
+  }
+  const locked = q.lockedUntilMs > nowMs || q.plays >= maxPlays;
+  return { quota: q, changed, locked };
+}
+
 async function getMiniGameQuotaState() {
   try {
     const st = await browser.storage.local.get(MINI_GAME_QUOTA_KEY);
-    const q = st[MINI_GAME_QUOTA_KEY] && typeof st[MINI_GAME_QUOTA_KEY] === "object"
-      ? st[MINI_GAME_QUOTA_KEY]
-      : { plays: 0, lockedUntilMs: 0, lastMotIdx: -1, lastLimitIdx: -1 };
-    const now = Date.now();
-    if (q.lockedUntilMs && now >= q.lockedUntilMs) {
-      q.plays = 0;
-      q.lockedUntilMs = 0;
-      await safeStorageSet({ [MINI_GAME_QUOTA_KEY]: q });
+    const evaluated = evaluateMiniGameQuotaState(st[MINI_GAME_QUOTA_KEY], Date.now(), MINI_GAME_MAX_PLAYS, MINI_GAME_POMODORO_MS);
+    if (evaluated.changed) {
+      await safeStorageSet({ [MINI_GAME_QUOTA_KEY]: evaluated.quota });
     }
-    return q;
+    return evaluated.quota;
   } catch {
-    return { plays: 0, lockedUntilMs: 0, lastMotIdx: -1, lastLimitIdx: -1 };
+    return { plays: 0, lockedUntilMs: 0, lastPlayAtMs: 0, lastMotIdx: -1, lastLimitIdx: -1 };
   }
+}
+
+async function consumeOneMiniGamePlay() {
+  if (relaxRoundQuotaCounted) return await getMiniGameQuotaState();
+  relaxRoundQuotaCounted = true;
+  const quota = await getMiniGameQuotaState();
+  const now = Date.now();
+  quota.plays = Math.min(MINI_GAME_MAX_PLAYS, (quota.plays || 0) + 1);
+  quota.lastPlayAtMs = now;
+  if (quota.plays >= MINI_GAME_MAX_PLAYS) {
+    quota.lockedUntilMs = now + MINI_GAME_POMODORO_MS;
+  }
+  await safeStorageSet({ [MINI_GAME_QUOTA_KEY]: quota });
+  return quota;
 }
 
 function pickNonRepeatingIdx(total, lastIdx) {
@@ -501,19 +545,69 @@ async function showPomodoroRestBubble(quota) {
   if (sleepQuotaBubble) sleepQuotaBubble.classList.remove("hidden");
 }
 
-async function handleLaptopRelaxClick() {
-  const quota = await getMiniGameQuotaState();
-  const now = Date.now();
-  if (quota.lockedUntilMs > now || quota.plays >= MINI_GAME_MAX_PLAYS) {
-    if (!quota.lockedUntilMs) {
-      quota.lockedUntilMs = now + MINI_GAME_POMODORO_MS;
-      await safeStorageSet({ [MINI_GAME_QUOTA_KEY]: quota });
-    }
-    await showPomodoroRestBubble(quota);
-    return;
+function hideRestPhase2Box() {
+  const phase2Box = document.getElementById("sleepRestPhase2Box");
+  if (phase2Box) phase2Box.classList.add("hidden");
+}
+
+function showRestPhase2Recommendation() {
+  const phase2Box = document.getElementById("sleepRestPhase2Box");
+  const phase2Text = document.getElementById("sleepRestPhase2Text");
+  const phase2Btn = document.getElementById("btnSleepStartBreak15");
+  if (!phase2Box) return;
+  const lang = getResolvedUiLang();
+  const wellMsg = typeof pickWellnessMessage === "function"
+    ? pickWellnessMessage(lang, -1, "any")
+    : { text: "" };
+  const baseText = t("restPhase2Desc", "Buen juego. Ahora te recomendamos un descanso real de 15 minutos lejos de la pantalla antes de retomar.");
+  if (phase2Text) {
+    phase2Text.textContent = wellMsg.text ? `${baseText} ${wellMsg.text}` : baseText;
   }
-  if (sleepQuotaBubble) sleepQuotaBubble.classList.add("hidden");
-  await startRelaxMiniGame(null, true);
+  if (phase2Btn) {
+    phase2Btn.disabled = false;
+    phase2Btn.textContent = t("btnStartBreak15", "☕ Iniciar pausa de 15 min");
+    if (!phase2Btn.dataset.boundBreak15) {
+      phase2Btn.dataset.boundBreak15 = "1";
+      phase2Btn.addEventListener("click", async () => {
+        phase2Btn.disabled = true;
+        if (typeof browser !== "undefined" && browser?.runtime?.sendMessage) {
+          await browser.runtime.sendMessage({ action: "handleRestReminderAction", subAction: "start_break_15" }).catch(() => {});
+        }
+        phase2Btn.textContent = t("msgBreak15Started", "✅ Pausa de 15 min activa");
+      });
+    }
+  }
+  phase2Box.classList.remove("hidden");
+}
+
+async function handleLaptopRelaxClick(fromRestReminder = false) {
+  const nowAttempt = Date.now();
+  if (isStartingRelaxGame || (nowAttempt - lastRelaxStartAttemptMs) < 600) return;
+  lastRelaxStartAttemptMs = nowAttempt;
+  isStartingRelaxGame = true;
+  try {
+    const quota = await getMiniGameQuotaState();
+    const now = Date.now();
+    if (quota.lockedUntilMs > now || quota.plays >= MINI_GAME_MAX_PLAYS) {
+      if (!quota.lockedUntilMs) {
+        quota.lockedUntilMs = now + MINI_GAME_POMODORO_MS;
+        quota.lastPlayAtMs = now;
+        await safeStorageSet({ [MINI_GAME_QUOTA_KEY]: quota });
+      }
+      await showPomodoroRestBubble(quota);
+      return;
+    }
+    if (sleepQuotaBubble) sleepQuotaBubble.classList.add("hidden");
+    hideRestPhase2Box();
+    relaxLaunchedFromRestReminder = Boolean(fromRestReminder);
+    await startRelaxMiniGame(null, true);
+  } finally {
+    isStartingRelaxGame = false;
+  }
+}
+
+if (typeof globalThis !== "undefined") {
+  globalThis.__brpLaunchRelaxFromRest = () => handleLaptopRelaxClick(true);
 }
 
 async function loadRelaxBestScores() {
@@ -532,15 +626,16 @@ function saveRelaxBestScore(kind, val) {
   safeStorageSet({ [key]: val });
 }
 
-let relaxGameSessionStartMs = 0;
-
-function flushRelaxGameRestStats(completedRound = false) {
+function flushRelaxGameRestStats(completedRound = false, countQuota = true) {
   if (!relaxGameSessionStartMs) return;
   const elapsedSec = Math.round((Date.now() - relaxGameSessionStartMs) / 1000);
   relaxGameSessionStartMs = 0;
   if (elapsedSec < 2) return;
   const cappedSec = Math.min(600, Math.max(2, elapsedSec));
-  const gamesDelta = (completedRound || elapsedSec >= 5) ? 1 : 0;
+  const gamesDelta = (completedRound || (countQuota && elapsedSec >= 8)) ? 1 : 0;
+  if (countQuota && gamesDelta > 0 && !relaxRoundQuotaCounted) {
+    consumeOneMiniGamePlay().catch(() => {});
+  }
   if (typeof browser !== "undefined" && browser?.runtime?.sendMessage) {
     browser.runtime.sendMessage({
       action: "recordRestActivity",
@@ -550,8 +645,8 @@ function flushRelaxGameRestStats(completedRound = false) {
   }
 }
 
-function stopRelaxMiniGame(returnToScene = true) {
-  flushRelaxGameRestStats(false);
+function stopRelaxMiniGame(returnToScene = true, countQuota = true) {
+  flushRelaxGameRestStats(false, countQuota);
   relaxGameActive = false;
   relaxFinaleActive = false;
   if (relaxGameRaf) {
@@ -770,10 +865,10 @@ function stepFinaleFireworksFrame() {
 }
 
 async function finishRelaxRound() {
+  const quota = await consumeOneMiniGamePlay();
   flushRelaxGameRestStats(true);
   relaxGameActive = false;
   relaxGameRaf = null;
-  const quota = await getMiniGameQuotaState();
   const lang = getResolvedUiLang();
   const list = MOTIVATIONAL_MSGS[lang] || MOTIVATIONAL_MSGS.es;
   const idx = pickNonRepeatingIdx(list.length, Number(quota.lastMotIdx ?? -1));
@@ -787,9 +882,19 @@ async function finishRelaxRound() {
       best: relaxGameBest[relaxGameKind] || 0
     });
   }
+  if (sleepGameTitleBadge) {
+    const gName = relaxGameKind === "dino"
+      ? t("gameNameDino", "Salta el Calendario")
+      : t("gameNameDesk", "Ordena el Escritorio");
+    sleepGameTitleBadge.textContent = `${gName} · ${Math.min(MINI_GAME_MAX_PLAYS, quota.plays)}/${MINI_GAME_MAX_PLAYS}`;
+  }
   const canPlayMore = !(quota.lockedUntilMs > Date.now() || quota.plays >= MINI_GAME_MAX_PLAYS);
   if (btnSleepGameReplay) {
     btnSleepGameReplay.classList.toggle("hidden", !canPlayMore);
+  }
+  if (relaxLaunchedFromRestReminder || !canPlayMore) {
+    relaxLaunchedFromRestReminder = false;
+    showRestPhase2Recommendation();
   }
   if (sleepGameCanvas) {
     playRelaxSfx("finish");
@@ -1029,25 +1134,24 @@ function stepRelaxGameFrame(nowTs = performance.now()) {
   relaxGameRaf = requestAnimationFrame(stepRelaxGameFrame);
 }
 
-async function startRelaxMiniGame(explicitKind = null, consumeQuota = true) {
+async function startRelaxMiniGame(explicitKind = null, checkQuota = true) {
   await loadRelaxBestScores();
   await loadRelaxSoundPref();
   const quota = await getMiniGameQuotaState();
-  if (consumeQuota) {
+  if (checkQuota) {
     if (quota.lockedUntilMs > Date.now() || quota.plays >= MINI_GAME_MAX_PLAYS) {
       stopRelaxMiniGame(true);
       await showPomodoroRestBubble(quota);
       return;
     }
-    quota.plays = (quota.plays || 0) + 1;
-    if (quota.plays >= MINI_GAME_MAX_PLAYS) {
-      quota.lockedUntilMs = Date.now() + MINI_GAME_POMODORO_MS;
-    }
-    await safeStorageSet({ [MINI_GAME_QUOTA_KEY]: quota });
   }
 
-  const preservedEndAt = (!consumeQuota && relaxGameActive && relaxGameEndAt > Date.now()) ? relaxGameEndAt : 0;
-  stopRelaxMiniGame(false);
+  const preservedEndAt = (!checkQuota && relaxGameActive && relaxGameEndAt > Date.now()) ? relaxGameEndAt : 0;
+  stopRelaxMiniGame(false, checkQuota);
+  if (checkQuota) {
+    relaxRoundQuotaCounted = false;
+  }
+  hideRestPhase2Box();
   relaxGameKind = explicitKind || (Math.random() < 0.5 ? "dino" : "desk");
   relaxGameScore = 0;
   relaxBeatRecordThisRound = false;
@@ -1066,7 +1170,8 @@ async function startRelaxMiniGame(explicitKind = null, consumeQuota = true) {
     const gName = relaxGameKind === "dino"
       ? t("gameNameDino", "Salta el Calendario")
       : t("gameNameDesk", "Ordena el Escritorio");
-    sleepGameTitleBadge.textContent = `${gName} · ${quota.plays}/3`;
+    const displayRound = Math.min(MINI_GAME_MAX_PLAYS, (quota.plays || 0) + 1);
+    sleepGameTitleBadge.textContent = `${gName} · ${displayRound}/${MINI_GAME_MAX_PLAYS}`;
   }
   if (sleepGameHintEl) {
     sleepGameHintEl.textContent = relaxGameKind === "dino"
@@ -1092,7 +1197,7 @@ if (btnSleepGameExit) {
   btnSleepGameExit.addEventListener("click", () => stopRelaxMiniGame(true));
 }
 if (btnSleepGameReplay) {
-  btnSleepGameReplay.addEventListener("click", () => startRelaxMiniGame(null, true));
+  btnSleepGameReplay.addEventListener("click", () => handleLaptopRelaxClick(false));
 }
 if (sleepGameCanvas) {
   sleepGameCanvas.addEventListener("pointerdown", (ev) => {

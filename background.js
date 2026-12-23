@@ -3268,7 +3268,7 @@ async function propagateFiltersToGroupProcess(groupId, sourceTabId = null, expli
 
       releaseOperationLock(opName, opGenId);
       if (!cancelRequested && updatedCount > 0) {
-        waitForGroupPricesReadyAndNotify(gid, { source: "FILTER_SYNC" }).catch(() => {});
+        dispatchPostLoadReadyOrAutoCopy(gid, { source: "FILTER_SYNC" }).catch(() => {});
       }
     } catch (err) {
       recordPerfLog("ERR", "FILTER_SYNC", `Error propagando filtros en grupo #${gid}: ${err.message}`);
@@ -3289,16 +3289,33 @@ async function propagateFiltersToGroupProcess(groupId, sourceTabId = null, expli
   return { started: true };
 }
 
+async function dispatchPostLoadReadyOrAutoCopy(groupId, triggerMeta = {}) {
+  const gid = Number(groupId);
+  if (!Number.isInteger(gid) || gid < 0) return;
+  try {
+    const stAc = await browser.storage.local.get("autoCopyAfterCascade");
+    if (stAc && stAc.autoCopyAfterCascade === true) {
+      pendingAutoCopyGen++;
+      pendingAutoCopy = { active: true, groupId: gid, requestedAt: Date.now() };
+      persistPendingAutoCopyState().catch(() => {});
+      setTimeout(() => { if (!isOperationLocked()) triggerPendingAutoCopyIfNeeded(gid).catch(() => {}); }, 450);
+      return;
+    }
+  } catch {}
+  waitForGroupPricesReadyAndNotify(gid, triggerMeta).catch(() => {});
+}
+
 async function waitForGroupPricesReadyAndNotify(groupId, triggerMeta = {}) {
   const gid = Number(groupId);
   if (!Number.isInteger(gid) || gid < 0) return;
   const myGen = ++pricesReadyWaitGen;
-  const st = await browser.storage.local.get("propertiesCatalog").catch(() => ({}));
+  const st = await browser.storage.local.get(["propertiesCatalog", "autoCopyAfterCascade"]).catch(() => ({}));
+  if (st?.autoCopyAfterCascade === true) return;
   const catCfg = normalizePropertiesCatalog(st?.propertiesCatalog);
   if (catCfg.notifyOnPricesReady === false) return;
 
   let readyRes = null;
-  for (let attempt = 0; attempt < 20; attempt++) {
+  for (let attempt = 0; attempt < 30; attempt++) {
     if (myGen !== pricesReadyWaitGen) return;
     if (pendingAutoCopy.active && pendingAutoCopy.groupId === gid) return;
     if (isOperationLocked()) {
@@ -3317,7 +3334,7 @@ async function waitForGroupPricesReadyAndNotify(groupId, triggerMeta = {}) {
     if (probe && probe.reason === "tabs_not_ready" && Number(probe.suspendedCount || 0) > 0 && Number(probe.loadingCount || 0) === 0) {
       return;
     }
-    await sleep(600);
+    await sleep(650);
   }
   if (!readyRes || myGen !== pricesReadyWaitGen) return;
   if (pendingAutoCopy.active && pendingAutoCopy.groupId === gid) return;
@@ -3386,10 +3403,10 @@ async function triggerPendingAutoCopyIfNeeded(groupId) {
     await persistPendingAutoCopyState();
     return;
   }
-  // Espera ampliada hasta 12s (16 x 750ms) para hidratación real de Booking.com tras cascada
+  // Espera ampliada hasta ~19.5s (26 x 750ms) para hidratación real y recargas DATE_GUARD tras cascada
   await setWorkingCursorOnGroupTabs(groupId, true);
   let probe = null;
-  for (let attempt = 0; attempt < 16; attempt++) {
+  for (let attempt = 0; attempt < 26; attempt++) {
     if (myGen !== pendingAutoCopyGen || !pendingAutoCopy.active || pendingAutoCopy.groupId !== Number(groupId)) {
       await setWorkingCursorOnGroupTabs(groupId, false);
       return;
@@ -3951,6 +3968,9 @@ async function recordWorkActivity(event = {}) {
     const nextState = applyWorkActivityEvent(st[WORK_STATS_KEY], event, Date.now());
     await safeStorageSet({ [WORK_STATS_KEY]: nextState });
   }).catch(() => {});
+  if (evType !== "rest") {
+    evaluateAndTriggerRestReminderIfDue(Date.now()).catch(() => {});
+  }
 }
 
 async function recordNotificationToHistory(payload, groupId = null, zoneHint = "") {
@@ -4820,16 +4840,7 @@ function runCascadeProcess(groupId, mode, customDate = null, triggerSource = "UI
         if (pendingAutoCopy.active && pendingAutoCopy.groupId === Number(groupId)) {
           setTimeout(() => { if (!isOperationLocked()) triggerPendingAutoCopyIfNeeded(groupId).catch(() => {}); }, 300);
         } else if (cascadeCompletedNormally && updatedCount > 0 && !wasCancelledNow) {
-          browser.storage.local.get("autoCopyAfterCascade").then(stAc => {
-            if (stAc && stAc.autoCopyAfterCascade === true && !isOperationLocked()) {
-              pendingAutoCopyGen++;
-              pendingAutoCopy = { active: true, groupId: Number(groupId), requestedAt: Date.now() };
-              persistPendingAutoCopyState().catch(() => {});
-              setTimeout(() => { if (!isOperationLocked()) triggerPendingAutoCopyIfNeeded(groupId).catch(() => {}); }, 550);
-            } else {
-              waitForGroupPricesReadyAndNotify(groupId, { mode, triggerSource }).catch(() => {});
-            }
-          }).catch(() => {});
+          dispatchPostLoadReadyOrAutoCopy(groupId, { mode, triggerSource }).catch(() => {});
         }
       }
       if (!syncFinalized && stillOwned) {
@@ -4962,7 +4973,8 @@ const SESSION_KEYS = {
   AUTO_COPY: "brpSessionAutoCopy",
   TAB_LOAD_SINCE: "brpSessionTabLoadSince",
   GROUP_FILTERS: "brpSessionGroupMasterFilters",
-  FILTER_AND_OWN_MEMORY: "brpSessionFilterAndOwnMemory"
+  FILTER_AND_OWN_MEMORY: "brpSessionFilterAndOwnMemory",
+  REST_REMINDER: "brpSessionRestReminder"
 };
 const fallbackMemorySession = Object.create(null);
 
@@ -4975,6 +4987,105 @@ let tabLoadSinceHydrated = false;
 let tabLoadSincePersistTimer = null;
 let filterAndOwnMemoryHydrated = false;
 let filterAndOwnMemoryHydratePromise = null;
+let restReminderHydrated = false;
+let restReminderState = {
+  workStreakSec: 0,
+  lastWorkAtMs: 0,
+  phase: 0,
+  snoozedUntilMs: 0,
+  pendingGameLaunch: false,
+  breakUntilMs: 0,
+  lastTipIdx: -1
+};
+
+async function hydrateRestReminderStateOnce() {
+  if (restReminderHydrated) return;
+  restReminderHydrated = true;
+  try {
+    const saved = await readSessionObj(SESSION_KEYS.REST_REMINDER);
+    if (saved && typeof saved === "object") {
+      restReminderState = {
+        workStreakSec: Math.max(0, Number(saved.workStreakSec) || 0),
+        lastWorkAtMs: Math.max(0, Number(saved.lastWorkAtMs) || 0),
+        phase: Number(saved.phase) === 1 || Number(saved.phase) === 2 ? Number(saved.phase) : 0,
+        snoozedUntilMs: Math.max(0, Number(saved.snoozedUntilMs) || 0),
+        pendingGameLaunch: Boolean(saved.pendingGameLaunch),
+        breakUntilMs: Math.max(0, Number(saved.breakUntilMs) || 0),
+        lastTipIdx: Number.isInteger(Number(saved.lastTipIdx)) ? Number(saved.lastTipIdx) : -1
+      };
+    }
+  } catch {}
+}
+
+async function persistRestReminderState() {
+  restReminderHydrated = true;
+  try {
+    await writeSessionObj(SESSION_KEYS.REST_REMINDER, restReminderState);
+  } catch {}
+}
+
+async function evaluateAndTriggerRestReminderIfDue(nowMs = Date.now()) {
+  if (!(await isExtensionEnabledNow())) return;
+  await hydrateRestReminderStateOnce();
+  const st = await browser.storage.local.get("propertiesCatalog").catch(() => ({}));
+  const catCfg = normalizePropertiesCatalog(st?.propertiesCatalog);
+  if (catCfg.restReminderEnabled === false) return;
+
+  const limitSec = Math.max(30, normalizeRestReminderMinutes(catCfg.restReminderMinutes, DEFAULT_REST_REMINDER_MINUTES)) * 60;
+  const NATURAL_BREAK_MS = 15 * 60 * 1000;
+  if (restReminderState.lastWorkAtMs > 0 && (nowMs - restReminderState.lastWorkAtMs) >= NATURAL_BREAK_MS) {
+    restReminderState.workStreakSec = 0;
+    restReminderState.phase = 0;
+    restReminderState.snoozedUntilMs = 0;
+    restReminderState.pendingGameLaunch = false;
+  } else if (restReminderState.lastWorkAtMs > 0 && nowMs > restReminderState.lastWorkAtMs) {
+    const gapMs = nowMs - restReminderState.lastWorkAtMs;
+    if (gapMs <= WORK_IDLE_THRESHOLD_MS) {
+      restReminderState.workStreakSec += Math.round(gapMs / 1000);
+    }
+  }
+  restReminderState.lastWorkAtMs = nowMs;
+
+  if (restReminderState.workStreakSec >= limitSec && nowMs >= restReminderState.snoozedUntilMs && restReminderState.phase === 0) {
+    const uiLang = (await ensureI18nReady())?.lang || getResolvedUiLang();
+    const pick = pickWellnessMessage(uiLang, restReminderState.lastTipIdx, "any");
+    restReminderState.lastTipIdx = pick.idx;
+    restReminderState.phase = 1;
+    restReminderState.snoozedUntilMs = nowMs + 15 * 60 * 1000;
+    await persistRestReminderState();
+
+    const minsWorked = Math.round(restReminderState.workStreakSec / 60);
+    const title = t("hudRestReminderTitle", `⏱️ Hora de descansar (${minsWorked} min continuos)`, { mins: minsWorked });
+    const detail = t("hudRestReminderDetail", "Primero juega 30s para relajarte; luego te recomendaremos una pausa de 15 min.");
+    const payload = {
+      action: "showBookingHudToast",
+      kind: "info",
+      title,
+      detail,
+      infoText: pick.text,
+      playSound: Boolean(catCfg.notifySoundEnabled),
+      durationMs: 12000,
+      restReminderAction: {
+        phase: 1
+      }
+    };
+    await saveLastHudNotice(payload);
+    try {
+      const [activeTab] = await browser.tabs.query({ active: true, currentWindow: true });
+      if (activeTab && activeTab.id !== undefined && isValidBookingUrl(activeTab.url)) {
+        await browser.tabs.sendMessage(activeTab.id, payload).catch(() => {});
+      }
+    } catch {}
+    maybeShowDesktopNotification({
+      title,
+      message: [detail, pick.text].filter(Boolean).join("\n"),
+      idPrefix: "brp_rest"
+    }).catch(() => {});
+    recordPerfLog("INFO", "WELLNESS", `Recordatorio de descanso Fase 1 activado (${minsWorked} min continuos).`);
+    return;
+  }
+  await persistRestReminderState();
+}
 
 async function hydrateFilterAndOwnMemoryOnce() {
   if (filterAndOwnMemoryHydrated) return;
@@ -7462,7 +7573,8 @@ const CONTENT_SCRIPT_ALLOWED_ACTIONS = new Set([
   "addKeywordFromPage",
   "setKeywordPickerMode",
   "dismissSuggestedOwnCandidate",
-  "copyGroupPricesFromHud"
+  "copyGroupPricesFromHud",
+  "handleRestReminderAction"
 ]);
 
 browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
@@ -10103,7 +10215,7 @@ browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
         releaseOperationLock(opName, opGenId);
         await updateBadgeCounter(gid, true);
         if (!cancelRequested && refreshedCount > 0) {
-          waitForGroupPricesReadyAndNotify(gid, { source: "TAB_REFRESH" }).catch(() => {});
+          dispatchPostLoadReadyOrAutoCopy(gid, { source: "TAB_REFRESH" }).catch(() => {});
         }
         browser.tabGroups?.get?.(gid).then(gm => {
           const zt = gm?.title && !isPhantomGroupTitle(gm.title) ? String(gm.title).trim() : "";
@@ -10559,6 +10671,63 @@ browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
     return true;
   }
 
+  if (request.action === "handleRestReminderAction") {
+    const sub = String(request.subAction || "").trim();
+    if (sub === "consume_pending_game" && isFromContentScript) {
+      sendResponse({ ok: false, error: "Forbidden action." });
+      return false;
+    }
+    (async () => {
+      await hydrateRestReminderStateOnce();
+      const now = Date.now();
+      if (sub === "play_now") {
+        restReminderState.pendingGameLaunch = true;
+        restReminderState.phase = 2;
+        restReminderState.snoozedUntilMs = now + 15 * 60 * 1000;
+        await persistRestReminderState();
+        await safeStorageSet({ extensionEnabled: false });
+        await setStatusBadge("OK");
+        recordPerfLog("INFO", "WELLNESS", "Modo descanso activado para minijuego de 30s (Fase 1).");
+        return { ok: true, mode: "play_now" };
+      }
+      if (sub === "snooze_15") {
+        restReminderState.phase = 0;
+        restReminderState.snoozedUntilMs = now + 15 * 60 * 1000;
+        await persistRestReminderState();
+        recordPerfLog("INFO", "WELLNESS", "Recordatorio de descanso pospuesto 15 min.");
+        return { ok: true, mode: "snooze_15" };
+      }
+      if (sub === "start_break_15") {
+        restReminderState.workStreakSec = 0;
+        restReminderState.phase = 0;
+        restReminderState.snoozedUntilMs = now + 15 * 60 * 1000;
+        restReminderState.pendingGameLaunch = false;
+        restReminderState.breakUntilMs = now + 15 * 60 * 1000;
+        await persistRestReminderState();
+        await safeStorageSet({ extensionEnabled: false });
+        recordPerfLog("INFO", "WELLNESS", "Pausa recomendada de 15 min iniciada (Fase 2).");
+        return { ok: true, mode: "start_break_15" };
+      }
+      if (sub === "consume_pending_game") {
+        const shouldLaunch = Boolean(restReminderState.pendingGameLaunch);
+        const curPhase = restReminderState.phase;
+        if (shouldLaunch) {
+          restReminderState.pendingGameLaunch = false;
+          await persistRestReminderState();
+        }
+        return { ok: true, pendingGameLaunch: shouldLaunch, phase: curPhase };
+      }
+      // dismiss / reset
+      restReminderState.workStreakSec = 0;
+      restReminderState.phase = 0;
+      restReminderState.snoozedUntilMs = 0;
+      restReminderState.pendingGameLaunch = false;
+      await persistRestReminderState();
+      return { ok: true, mode: "dismiss" };
+    })().then(r => sendResponse(r)).catch(() => sendResponse({ ok: false }));
+    return true;
+  }
+
   if (request.action === "recordRestActivity") {
     const senderUrl = String(sender?.url || "");
     if (!senderUrl.startsWith(browser.runtime.getURL(""))) {
@@ -10677,6 +10846,7 @@ initI18nLanguage().finally(async () => {
   await hydratePendingAutoCopyStateOnce();
   await hydrateTabLoadingSinceOnce();
   await hydrateFilterAndOwnMemoryOnce();
+  await hydrateRestReminderStateOnce();
   await isExtensionEnabledNow();
   await runExtensionBootTasks(null);
   await updateBadgeCounter();

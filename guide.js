@@ -1,4 +1,4 @@
-// PriceRadar Pro / Precios Radar Pro v1.0.0 - Interactive Help Center (Pure DOM API, Full ARIA, 100% Feature Coverage, ES/EN) by Atato
+// PriceRadar Pro / Precios Radar Pro v1.1.0-beta.1 - Interactive Help Center (Pure DOM API, Full ARIA, 100% Feature Coverage, ES/EN) by Atato
 
 const guideTasksGrid = document.getElementById("guideTasksGrid");
 const secWizardEl = document.getElementById("sec-wizard");
@@ -1191,7 +1191,9 @@ function getReferenceSections(lang) {
         ["Brand Patterns", "Suggests unregistered own listings matching your brand keywords.", "#sec-own-props"],
         ["Capture open groups", "Saves open Firefox Booking.com groups into the Local Vault.", "#sec-popup-map"],
         ["Clean Mode (highlights off)", "Hides Booking.com overlays while keeping background Copy active.", "#sec-own-props"],
-        ["Competitive Analysis (14 switches + radius)", "Controls nearby zones, floor alert, ranking, new/<10, availability, green copy, flat smoothing, undiscounted price, keyword highlights, notifications, filter parity & own-brand alerts.", "#sec-pricing-rules"],
+        ["Competitive Analysis (15 switches + radius)", "Controls nearby zones, floor alert, ranking, new/<10, availability, green copy, flat smoothing, undiscounted price, Auto-copy when ready (mutually exclusive with Ready alert), notifications, filter parity & own-brand alerts.", "#sec-pricing-rules"],
+        ["Global Currencies (+115 ISO)", "Main list shows all Latin America, North America (USD/CAD), Europe (EUR/GBP/CHF), Asia (JPY/CNY/INR), and Africa (ZAR/MAD/EGP), plus a searchable 🌐 explorer for the rest of the world.", "#sec-themes"],
+        ["Break Reminder (50 min default + custom)", "Enabled by default: suggests a 30s relax game first, then a real 15-min break with rotating fun facts/quotes. Custom interval must be > 30 min and distinct from presets.", "#sec-group-health"],
         ["Complete Occupancy Ladder", "Auto-creates missing guest-count tabs (Gaps) in 0 RAM or awake.", "#sec-group-health"],
         ["Copy Day 1 / Day 2 & 👁️ View", "Previews Pax/Rate/Keep/Update and copies columns to Excel/Calc.", "#sec-copy-prices"],
         ["Custom HEX & Quick Profiles", "Custom color pickers and curated presets with WCAG AA guard.", "#sec-themes"],
@@ -1258,7 +1260,9 @@ function getReferenceSections(lang) {
         ["Competidores ignorados (🚫)", "Excluye alojamientos atípicos por zona y restáuralos en 1 clic.", "#sec-pricing-rules"],
         ["Usar #1 / #2 / #3 (competidores)", "Botones discretos en Booking.com para cambiar o recuperar #1 en 1 clic.", "#sec-pricing-rules"],
         ["Alertas Sold Out y MinLOS (2N)", "Distingue alojamientos agotados de restricciones de estancia mínima 2N.", "#sec-own-props"],
-        ["Análisis competitivo (14 interruptores + radio)", "Controla zonas cercanas, mín. Pax 2+, ranking, nuevos/<10, disponibilidad, pegado en verde, tarifa plana, sin dto., avisos/sonido, filtros, propios sugeridos y radio cercano.", "#sec-pricing-rules"],
+        ["Análisis competitivo (15 interruptores + radio)", "Controla zonas cercanas, mín. Pax 2+, ranking, nuevos/<10, disponibilidad, pegado en verde, tarifa plana, sin dto., Auto-copiar al estar listos (excluye aviso «Precios listos»), avisos/sonido, filtros, propios sugeridos y radio cercano.", "#sec-pricing-rules"],
+        ["Monedas globales (+115 ISO)", "Lista principal: toda Latinoamérica, América del Norte (USD/CAD), Europa (EUR/GBP/CHF), Asia (JPY/CNY/INR) y África (ZAR/MAD/EGP), más buscador 🌐 para el resto del mundo.", "#sec-themes"],
+        ["Recordatorio de descanso (50 min + personalizado)", "Activo por defecto: sugiere primero jugar 30s para relajarte y luego una pausa real de 15 min con datos curiosos/motivacionales. El tiempo personalizado debe ser > 30 min y distinto a los presets.", "#sec-group-health"],
         ["Animaciones sutiles", "Activa o desactiva animaciones por temporada en Popup, Gestor y Booking.com.", "#sec-themes"],
         ["Aplicar regla a la zona", "Propaga la posición objetivo y márgenes a todas las propiedades de la zona.", "#sec-manager-map"],
         ["Atajos globales (Alt+Shift+Flechas)", "Cambia noches o bloques 2N sin abrir el Popup.", "#sec-dates"],
