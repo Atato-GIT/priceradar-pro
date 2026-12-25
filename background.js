@@ -5032,19 +5032,7 @@ async function evaluateAndTriggerRestReminderIfDue(nowMs = Date.now()) {
   if (catCfg.restReminderEnabled === false) return;
 
   const limitSec = Math.max(30, normalizeRestReminderMinutes(catCfg.restReminderMinutes, DEFAULT_REST_REMINDER_MINUTES)) * 60;
-  const NATURAL_BREAK_MS = 15 * 60 * 1000;
-  if (restReminderState.lastWorkAtMs > 0 && (nowMs - restReminderState.lastWorkAtMs) >= NATURAL_BREAK_MS) {
-    restReminderState.workStreakSec = 0;
-    restReminderState.phase = 0;
-    restReminderState.snoozedUntilMs = 0;
-    restReminderState.pendingGameLaunch = false;
-  } else if (restReminderState.lastWorkAtMs > 0 && nowMs > restReminderState.lastWorkAtMs) {
-    const gapMs = nowMs - restReminderState.lastWorkAtMs;
-    if (gapMs <= WORK_IDLE_THRESHOLD_MS) {
-      restReminderState.workStreakSec += Math.round(gapMs / 1000);
-    }
-  }
-  restReminderState.lastWorkAtMs = nowMs;
+  restReminderState = advanceRestReminderStreakState(restReminderState, nowMs, REST_REMINDER_NATURAL_BREAK_MS);
 
   if (restReminderState.workStreakSec >= limitSec && nowMs >= restReminderState.snoozedUntilMs && restReminderState.phase === 0) {
     const uiLang = (await ensureI18nReady())?.lang || getResolvedUiLang();

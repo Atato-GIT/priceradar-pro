@@ -1530,6 +1530,43 @@ function normalizeRestReminderMinutes(rawVal, fallback = DEFAULT_REST_REMINDER_M
   return fallback;
 }
 
+const REST_REMINDER_NATURAL_BREAK_MS = 15 * 60 * 1000;
+
+function advanceRestReminderStreakState(prevState, nowMs = Date.now(), naturalBreakMs = REST_REMINDER_NATURAL_BREAK_MS) {
+  const safeNow = Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
+  const safeBreakMs = Math.max(60 * 1000, Number(naturalBreakMs) || REST_REMINDER_NATURAL_BREAK_MS);
+  const next = {
+    workStreakSec: Math.max(0, Number(prevState?.workStreakSec) || 0),
+    lastWorkAtMs: Math.max(0, Number(prevState?.lastWorkAtMs) || 0),
+    phase: Number(prevState?.phase) === 1 || Number(prevState?.phase) === 2 ? Number(prevState.phase) : 0,
+    snoozedUntilMs: Math.max(0, Number(prevState?.snoozedUntilMs) || 0),
+    pendingGameLaunch: Boolean(prevState?.pendingGameLaunch),
+    breakUntilMs: Math.max(0, Number(prevState?.breakUntilMs) || 0),
+    lastTipIdx: Number.isInteger(Number(prevState?.lastTipIdx)) ? Number(prevState.lastTipIdx) : -1
+  };
+
+  if (next.lastWorkAtMs > 0 && (safeNow - next.lastWorkAtMs) >= safeBreakMs) {
+    next.workStreakSec = 0;
+    next.phase = 0;
+    next.snoozedUntilMs = 0;
+    next.pendingGameLaunch = false;
+  } else if (next.lastWorkAtMs > 0 && safeNow > next.lastWorkAtMs) {
+    const gapMs = safeNow - next.lastWorkAtMs;
+    if (gapMs < safeBreakMs) {
+      next.workStreakSec += Math.round(gapMs / 1000);
+    }
+  }
+
+  // Si venció el enfriamiento tras Fase 1/2 sin completar pausa de 15 min, re-habilita phase = 0
+  if (next.phase !== 0 && next.snoozedUntilMs > 0 && safeNow >= next.snoozedUntilMs) {
+    next.phase = 0;
+    next.pendingGameLaunch = false;
+  }
+
+  next.lastWorkAtMs = safeNow;
+  return next;
+}
+
 const WELLNESS_CURIOUS_FACTS = {
   es: [
     "Dato curioso: Al mirar una pantalla parpadeas hasta un 60 % menos. Cierra los ojos 10 segundos y respira hondo.",
