@@ -1270,13 +1270,46 @@ if (btnPopupQuickUndoProp) {
 const dailyChecklistBar = document.getElementById("dailyChecklistBar");
 const btnChecklistOpenGroups = document.getElementById("btnChecklistOpenGroups");
 const btnControlJumpNextZone = document.getElementById("btnControlJumpNextZone");
+const btnControlCopyDailyReport = document.getElementById("btnControlCopyDailyReport");
 const dailyChecklistDonePill = document.getElementById("dailyChecklistDonePill");
 const vaultTodayBar = document.getElementById("vaultTodayBar");
 const vaultTodaySummaryTxt = document.getElementById("vaultTodaySummaryTxt");
 const btnVaultJumpNextZone = document.getElementById("btnVaultJumpNextZone");
+const btnVaultCopyDailyReport = document.getElementById("btnVaultCopyDailyReport");
 let popupVaultTodayFilter = "all";
 let cachedDailyChecklist = null;
 let isJumpingNextZone = false;
+const expandedInspectorPaxSet = new Set();
+
+async function copyDailyZonesReport(triggerBtn = null, showInVaultBanner = false) {
+  let cl = cachedDailyChecklist;
+  if (!cl) {
+    cl = await refreshDailyChecklistUI();
+  }
+  const text = buildDailyZonesReportText(cl, Date.now());
+  if (!text) {
+    if (showInVaultBanner) {
+      showBackupBanner("info", t("msgDailyReportEmpty", "ℹ️ Aún no hay zonas trabajadas hoy para generar el informe."));
+    }
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    if (triggerBtn) {
+      const prevTxt = triggerBtn.textContent;
+      triggerBtn.textContent = "✅";
+      setTimeout(() => { triggerBtn.textContent = prevTxt; }, 1600);
+    }
+    if (showInVaultBanner) {
+      showBackupBanner("success", t("msgDailyReportCopied", `✅ Informe diario copiado (${cl.workedCount} zonas en orden alfabético).`, { count: cl.workedCount }));
+    }
+    recordPerfLog("INFO", "UI_CLICK", `Informe diario copiado (${cl.workedCount} zonas trabajadas hoy).`);
+  } catch {
+    if (showInVaultBanner) {
+      showBackupBanner("error", t("errDailyReportCopy", "❌ No se pudo copiar el informe al portapapeles."));
+    }
+  }
+}
 
 async function refreshDailyChecklistUI(vaultOverride = null, statsOverride = null) {
   let vault = vaultOverride;
@@ -1305,6 +1338,18 @@ async function refreshDailyChecklistUI(vaultOverride = null, statsOverride = nul
       { done: cl.workedCount, total: cl.totalZones }
     );
     btnChecklistOpenGroups.classList.toggle("is-all-done", cl.totalZones > 0 && cl.pendingCount === 0);
+  }
+  const repTitle = t("btnCopyDailyReportIconTitle", `Copiar informe diario de zonas trabajadas hoy (${cl.workedCount})`, { count: cl.workedCount });
+  if (btnControlCopyDailyReport) {
+    btnControlCopyDailyReport.classList.toggle("hidden", cl.workedCount === 0);
+    btnControlCopyDailyReport.title = repTitle;
+    btnControlCopyDailyReport.setAttribute("aria-label", repTitle);
+  }
+  if (btnVaultCopyDailyReport) {
+    btnVaultCopyDailyReport.classList.toggle("hidden", cl.workedCount === 0);
+    btnVaultCopyDailyReport.textContent = t("btnCopyDailyReportShort", "📄 Informe");
+    btnVaultCopyDailyReport.title = repTitle;
+    btnVaultCopyDailyReport.setAttribute("aria-label", repTitle);
   }
 
   const curGid = Number(groupSelect?.value);
@@ -1414,8 +1459,14 @@ if (btnChecklistOpenGroups) {
 if (btnControlJumpNextZone) {
   btnControlJumpNextZone.addEventListener("click", () => runJumpToNextPendingZone("control"));
 }
+if (btnControlCopyDailyReport) {
+  btnControlCopyDailyReport.addEventListener("click", () => copyDailyZonesReport(btnControlCopyDailyReport, false));
+}
 if (btnVaultJumpNextZone) {
   btnVaultJumpNextZone.addEventListener("click", () => runJumpToNextPendingZone("vault"));
+}
+if (btnVaultCopyDailyReport) {
+  btnVaultCopyDailyReport.addEventListener("click", () => copyDailyZonesReport(btnVaultCopyDailyReport, true));
 }
 document.querySelectorAll(".vault-today-fbtn").forEach(btn => {
   btn.addEventListener("click", () => {
@@ -3341,6 +3392,29 @@ function renderCopyPreviewDrawer() {
       b.title = t("previewRowExtrapolatedBadgeTitle", "Sin competencia local directa: estimado desde los escalones locales inferiores");
       paxBtn.appendChild(b);
     }
+    const insp = (payload.inspectorByPax && Object.hasOwn(payload.inspectorByPax, String(r.adults)))
+      ? payload.inspectorByPax[String(r.adults)]
+      : null;
+    const isInspExpanded = Boolean(insp && expandedInspectorPaxSet.has(r.adults));
+    if (insp) {
+      const inspToggleBtn = document.createElement("button");
+      inspToggleBtn.type = "button";
+      inspToggleBtn.className = "preview-insp-toggle";
+      inspToggleBtn.textContent = isInspExpanded ? "▾" : "▸";
+      inspToggleBtn.setAttribute("aria-expanded", String(isInspExpanded));
+      inspToggleBtn.title = t("inspToggleTitle", "Inspeccionar competidores y motivo del precio");
+      inspToggleBtn.setAttribute("aria-label", t("inspToggleAria", `Inspeccionar competidores de ${r.adults} adultos`, { pax: r.adults }));
+      inspToggleBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (expandedInspectorPaxSet.has(r.adults)) {
+          expandedInspectorPaxSet.delete(r.adults);
+        } else {
+          expandedInspectorPaxSet.add(r.adults);
+        }
+        renderCopyPreviewDrawer();
+      });
+      tdP.appendChild(inspToggleBtn);
+    }
     tdP.appendChild(paxBtn);
 
     const tdV = document.createElement("td");
@@ -3362,6 +3436,154 @@ function renderCopyPreviewDrawer() {
       tr.append(tdP, tdV, tdS);
     }
     tbody.appendChild(tr);
+
+    if (isInspExpanded && insp) {
+      const inspTr = document.createElement("tr");
+      inspTr.className = "preview-insp-row";
+      const inspTd = document.createElement("td");
+      inspTd.colSpan = isDual2N ? 4 : 3;
+      const box = document.createElement("div");
+      box.className = "preview-insp-box";
+
+      const reasonsDiv = document.createElement("div");
+      reasonsDiv.className = "preview-insp-reasons";
+      const addReasonChip = (txt) => {
+        const ch = document.createElement("span");
+        ch.className = "preview-insp-chip";
+        ch.textContent = txt;
+        reasonsDiv.appendChild(ch);
+      };
+      if (insp.refCompName && Number.isFinite(insp.refCompPricePerNight)) {
+        const refFmt = formatMoneyAmount(insp.refCompPricePerNight, prevCurr);
+        let refTxt = t("inspReasonRef", `🎯 Ref: ${insp.refCompName} (${refFmt})`, { name: insp.refCompName, price: refFmt });
+        if (Number.isFinite(insp.appliedMargin) && insp.appliedMargin !== 0) {
+          const mSign = insp.appliedMargin > 0 ? `+${insp.appliedMargin}` : `${insp.appliedMargin}`;
+          refTxt += ` · ${t("inspReasonMargin", `margen ${mSign}`, { margin: mSign })}`;
+        }
+        addReasonChip(refTxt);
+      }
+      if (insp.hitFloor && Number.isFinite(insp.floorMin)) {
+        addReasonChip(t("inspReasonFloor", `🧱 Suelo mínimo (${formatMoneyAmount(insp.floorMin, prevCurr)})`, { price: formatMoneyAmount(insp.floorMin, prevCurr) }));
+      }
+      if (insp.rankClamped) {
+        const pFmt = Number.isFinite(insp.prevRankPrice) ? formatMoneyAmount(insp.prevRankPrice, prevCurr) : "—";
+        addReasonChip(t("inspReasonRankGuard", `🔒 Guardia #${insp.targetRank} (evitó #${Math.max(1, insp.targetRank - 1)} a ${pFmt})`, { rank: insp.targetRank, prevRank: Math.max(1, insp.targetRank - 1), price: pFmt }));
+      }
+      if (insp.flatCompSmoothed) addReasonChip(t("inspReasonFlat", "🛡️ Tarifa plana (-1)"));
+      if (insp.cappedBy1N) addReasonChip(t("inspReasonCap1N", "🔒 Acotado por 1N"));
+      if (insp.liftedFromLowerMarket) addReasonChip(t("inspReasonExtrapolated", "📈 Estimado desde Pax inferior"));
+      if (insp.hierarchyAdjusted) addReasonChip(t("inspReasonHierarchy", "⛓️ Ajustado por jerarquía Pax"));
+      if (insp.isNearbyRef && Number.isFinite(insp.nearbyDistanceKm)) {
+        addReasonChip(t("inspReasonNearby", `📍 Ref. cercana (${formatDecimalNumberString(insp.nearbyDistanceKm)} km)`, { km: formatDecimalNumberString(insp.nearbyDistanceKm) }));
+      }
+      if (reasonsDiv.childElementCount > 0) box.appendChild(reasonsDiv);
+
+      if (insp.isDerived) {
+        const dNote = document.createElement("div");
+        dNote.className = "preview-insp-discards";
+        dNote.textContent = t("inspDerivedNote", "Escalón derivado en cascada (pestaña no cargada por regla de ocupación).");
+        box.appendChild(dNote);
+      } else if (Array.isArray(insp.topCompetitors) && insp.topCompetitors.length > 0) {
+        const listDiv = document.createElement("div");
+        listDiv.className = "preview-insp-comp-list";
+        const zoneForIgnore = String(payload.zoneName || "").trim();
+        insp.topCompetitors.forEach(c => {
+          const itemDiv = document.createElement("div");
+          itemDiv.className = `preview-insp-comp-item${c.isRef ? " is-ref" : ""}`;
+          const leftSp = document.createElement("div");
+          leftSp.className = "preview-insp-comp-left";
+          const rkSp = document.createElement("span");
+          rkSp.style.color = "var(--text-muted)";
+          rkSp.textContent = `#${c.rank}`;
+          const nmSp = document.createElement("span");
+          nmSp.className = "preview-insp-comp-name";
+          nmSp.textContent = c.name;
+          nmSp.title = c.name;
+          leftSp.append(rkSp, nmSp);
+          if (c.isRef) {
+            const rl = document.createElement("span");
+            rl.className = "preview-insp-role is-ref";
+            rl.textContent = t("inspRoleRef", "Ref");
+            leftSp.appendChild(rl);
+          } else if (insp.rankClamped && c.rank < insp.targetRank) {
+            const rl = document.createElement("span");
+            rl.className = "preview-insp-role is-avoided";
+            rl.textContent = t("inspRoleAvoided", "Evitado");
+            leftSp.appendChild(rl);
+          }
+          const rightSp = document.createElement("div");
+          rightSp.className = "preview-insp-comp-right";
+          if (c.isNearby && Number.isFinite(c.distanceKm)) {
+            const kmSp = document.createElement("span");
+            kmSp.style.color = "var(--text-muted)";
+            kmSp.style.fontSize = "9.5px";
+            kmSp.textContent = `📍${formatDecimalNumberString(c.distanceKm)}`;
+            rightSp.appendChild(kmSp);
+          }
+          const prSp = document.createElement("strong");
+          prSp.textContent = formatMoneyAmount(c.pricePerNight, prevCurr);
+          rightSp.appendChild(prSp);
+
+          const ignBtn = document.createElement("button");
+          ignBtn.type = "button";
+          ignBtn.className = "mini-btn preview-insp-ign-btn";
+          ignBtn.textContent = "🚫";
+          ignBtn.title = t("inspBtnIgnoreTitle", `Ignorar «${c.name}» en «${zoneForIgnore}» y recalcular al instante`, { name: c.name, zone: zoneForIgnore });
+          ignBtn.setAttribute("aria-label", t("inspBtnIgnoreAria", `Ignorar competidor ${c.name}`, { name: c.name }));
+          ignBtn.addEventListener("click", async () => {
+            ignBtn.disabled = true;
+            try {
+              const resIgn = await browser.runtime.sendMessage({
+                action: "catalogQuickToggleIgnoreCompetitor",
+                item: { name: c.name, slug: c.slug || "", zone: zoneForIgnore }
+              });
+              if (resIgn && resIgn.ok) {
+                if (Number.isInteger(Number(insp.tabId))) {
+                  await browser.tabs.sendMessage(Number(insp.tabId), { action: "republishTelemetry" }).catch(() => {});
+                }
+                await new Promise(resolve => setTimeout(resolve, 260));
+                const curGid = Number(groupSelect.value);
+                if (!Number.isNaN(curGid)) {
+                  await refreshCopyPricesButtonState(curGid);
+                }
+              } else {
+                ignBtn.disabled = false;
+              }
+            } catch {
+              ignBtn.disabled = false;
+            }
+          });
+          rightSp.appendChild(ignBtn);
+
+          itemDiv.append(leftSp, rightSp);
+          listDiv.appendChild(itemDiv);
+        });
+        box.appendChild(listDiv);
+      } else {
+        const emptyNote = document.createElement("div");
+        emptyNote.className = "preview-insp-discards";
+        emptyNote.textContent = t("inspEmptyNote", "Sin competidores válidos en esta pestaña (o recarga la pestaña si acabas de abrir Firefox).");
+        box.appendChild(emptyNote);
+      }
+
+      if (insp.discardSummary) {
+        const ds = insp.discardSummary;
+        const dParts = [];
+        if (ds.outsideZone > 0) dParts.push(t("inspDiscardOutside", `${ds.outsideZone} fuera de zona`, { count: ds.outsideZone }));
+        if (ds.manualIgnored > 0) dParts.push(t("inspDiscardManual", `${ds.manualIgnored} ignorado(s)`, { count: ds.manualIgnored }));
+        if (ds.lowQuality > 0) dParts.push(t("inspDiscardQuality", `${ds.lowQuality} baja calidad`, { count: ds.lowQuality }));
+        if (dParts.length > 0) {
+          const dLine = document.createElement("div");
+          dLine.className = "preview-insp-discards";
+          dLine.textContent = t("inspDiscardsLine", `Descartados: ${dParts.join(" · ")}`, { parts: dParts.join(" · ") });
+          box.appendChild(dLine);
+        }
+      }
+
+      inspTd.appendChild(box);
+      inspTr.appendChild(inspTd);
+      tbody.appendChild(inspTr);
+    }
   });
   tbl.appendChild(tbody);
   copyPricesPreviewBox.appendChild(tbl);

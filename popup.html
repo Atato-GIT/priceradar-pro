@@ -1300,6 +1300,18 @@
       color: var(--success-text);
       white-space: nowrap;
     }
+    .daily-checklist-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+    .daily-report-icon-btn {
+      padding: 2px 5px;
+      font-size: 10.2px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
     .vault-today-strip {
       display: flex;
       align-items: center;
@@ -1310,7 +1322,7 @@
       border-radius: var(--radius-sm);
       background: var(--bg-panel);
       border: 1px solid var(--border-subtle);
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
     }
     .vault-today-summary {
       font-size: 10.2px;
@@ -1354,6 +1366,112 @@
       background: var(--bg-card);
       color: var(--text-muted);
       border: 1px solid var(--border-color);
+    }
+    .preview-insp-toggle {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      border-radius: 4px;
+      padding: 0 4px;
+      font-size: 9.5px;
+      cursor: pointer;
+      margin-right: 4px;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+    .preview-insp-toggle:hover,
+    .preview-insp-toggle[aria-expanded="true"] {
+      color: var(--blue-accent);
+      border-color: var(--blue-accent);
+    }
+    .preview-insp-row td {
+      background: var(--bg-dark);
+      padding: 6px 7px !important;
+      border-top: none;
+      text-align: left !important;
+    }
+    .preview-insp-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.2px;
+    }
+    .preview-insp-reasons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+    .preview-insp-chip {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 9.8px;
+      color: var(--text-main);
+    }
+    .preview-insp-comp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .preview-insp-comp-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      padding: 3px 5px;
+      border-radius: 4px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+    }
+    .preview-insp-comp-item.is-ref {
+      border-color: var(--blue-accent);
+      background: rgba(88, 166, 255, 0.08);
+    }
+    .preview-insp-comp-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+    }
+    .preview-insp-comp-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 155px;
+      color: var(--text-main);
+    }
+    .preview-insp-comp-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .preview-insp-role {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 0 4px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .preview-insp-role.is-ref {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+    .preview-insp-role.is-avoided {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+    .preview-insp-ign-btn {
+      padding: 1px 4px;
+      font-size: 9.8px;
+      line-height: 1.2;
+    }
+    .preview-insp-discards {
+      font-size: 9.6px;
+      color: var(--text-muted);
     }
     .vault-item-count {
       font-size: 10.5px;
@@ -4095,8 +4213,11 @@
     <div id="popupHolidayBanner" class="popup-holiday-pill hidden" role="status"></div>
     <div id="dailyChecklistBar" class="daily-checklist-bar hidden" role="status" aria-live="polite">
       <button type="button" id="btnChecklistOpenGroups" class="daily-checklist-stat">📋 Hoy: 0/0</button>
-      <button type="button" id="btnControlJumpNextZone" class="mini-btn daily-checklist-next-btn hidden">⏭️ Sig.</button>
-      <span id="dailyChecklistDonePill" class="daily-checklist-done hidden">✅ 100% hoy</span>
+      <div class="daily-checklist-actions">
+        <button type="button" id="btnControlCopyDailyReport" class="mini-btn daily-report-icon-btn hidden">📄</button>
+        <button type="button" id="btnControlJumpNextZone" class="mini-btn daily-checklist-next-btn hidden">⏭️ Sig.</button>
+        <span id="dailyChecklistDonePill" class="daily-checklist-done hidden">✅ 100% hoy</span>
+      </div>
     </div>
 
     <div id="alertDeckWrap" class="alert-deck-wrap hidden">
@@ -4557,7 +4678,10 @@
           <button type="button" class="mini-btn vault-today-fbtn" data-pvf="todo" data-i18n="vaultTodayFilterTodo">⏳ Pend.</button>
           <button type="button" class="mini-btn vault-today-fbtn" data-pvf="done" data-i18n="vaultTodayFilterDone">✅ Hoy</button>
         </div>
-        <button type="button" id="btnVaultJumpNextZone" class="mini-btn daily-checklist-next-btn hidden" data-i18n="vaultTodayJumpNextShort">⏭️ Sig.</button>
+        <div class="daily-checklist-actions">
+          <button type="button" id="btnVaultCopyDailyReport" class="mini-btn daily-report-icon-btn hidden" data-i18n="btnCopyDailyReportShort">📄 Informe</button>
+          <button type="button" id="btnVaultJumpNextZone" class="mini-btn daily-checklist-next-btn hidden" data-i18n="vaultTodayJumpNextShort">⏭️ Sig.</button>
+        </div>
       </div>
       <div id="vaultListContainer" class="vault-list">
         <div class="muted-note" style="text-align: center; padding: 12px;" data-i18n="loadingVault">Cargando bóveda...</div>

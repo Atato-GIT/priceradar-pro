@@ -4597,5 +4597,92 @@
   },
   "bannerJumpingNextZone": {
     "message": "⏳ Opening next pending zone (\"{zone}\")..."
+  },
+  "dailyReportHeader": {
+    "message": "Price Report {date}"
+  },
+  "dailyReportSection": {
+    "message": "Updated zones:"
+  },
+  "btnCopyDailyReportShort": {
+    "message": "📄 Report"
+  },
+  "btnCopyDailyReportIconTitle": {
+    "message": "Copy daily report of zones worked today ({count})"
+  },
+  "btnMgrCopyDailyReport": {
+    "message": "📄 Today's report ({count})"
+  },
+  "msgDailyReportCopied": {
+    "message": "✅ Daily report copied ({count} zones in alphabetical order)."
+  },
+  "msgDailyReportEmpty": {
+    "message": "ℹ️ No zones worked today yet to generate the report."
+  },
+  "errDailyReportCopy": {
+    "message": "❌ Could not copy the report to the clipboard."
+  },
+  "inspToggleTitle": {
+    "message": "Inspect competitors and price reasoning"
+  },
+  "inspToggleAria": {
+    "message": "Inspect competitors for {pax} adults"
+  },
+  "inspReasonRef": {
+    "message": "🎯 Ref: {name} ({price})"
+  },
+  "inspReasonMargin": {
+    "message": "margin {margin}"
+  },
+  "inspReasonFloor": {
+    "message": "🧱 Min floor ({price})"
+  },
+  "inspReasonRankGuard": {
+    "message": "🔒 Guard #{rank} (avoided #{prevRank} at {price})"
+  },
+  "inspReasonFlat": {
+    "message": "🛡️ Flat rate (-1)"
+  },
+  "inspReasonCap1N": {
+    "message": "🔒 Capped by 1N"
+  },
+  "inspReasonExtrapolated": {
+    "message": "📈 Estimated from lower Pax"
+  },
+  "inspReasonHierarchy": {
+    "message": "⛓️ Adjusted by Pax hierarchy"
+  },
+  "inspReasonNearby": {
+    "message": "📍 Nearby ref ({km} km)"
+  },
+  "inspDerivedNote": {
+    "message": "Cascade-derived tier (tab skipped by occupancy rule)."
+  },
+  "inspEmptyNote": {
+    "message": "No valid competitors on this tab (or reload the tab if Firefox was just restarted)."
+  },
+  "inspRoleRef": {
+    "message": "Ref"
+  },
+  "inspRoleAvoided": {
+    "message": "Skipped"
+  },
+  "inspBtnIgnoreTitle": {
+    "message": "Ignore \"{name}\" in \"{zone}\" and recalculate instantly"
+  },
+  "inspBtnIgnoreAria": {
+    "message": "Ignore competitor {name}"
+  },
+  "inspDiscardsLine": {
+    "message": "Filtered out: {parts}"
+  },
+  "inspDiscardOutside": {
+    "message": "{count} outside zone"
+  },
+  "inspDiscardManual": {
+    "message": "{count} ignored"
+  },
+  "inspDiscardQuality": {
+    "message": "{count} low quality"
   }
 }

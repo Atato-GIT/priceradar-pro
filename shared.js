@@ -5507,6 +5507,63 @@ function computeTodayZonesChecklist(vaultObj, workStatsRaw, nowMs = Date.now(), 
   };
 }
 
+function buildDailyZonesReportText(checklist, nowMs = Date.now()) {
+  const worked = (Array.isArray(checklist?.items) ? checklist.items : [])
+    .filter(it => it && it.workedToday && String(it.title || "").trim())
+    .sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "es", { sensitivity: "base" }));
+  if (worked.length === 0) return "";
+  const d = new Date(Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now());
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const yyyy = d.getFullYear();
+  const dateStr = `${dd}/${mm}/${yyyy}`;
+  const header = t("dailyReportHeader", `Informe Precios ${dateStr}`, { date: dateStr });
+  const section = t("dailyReportSection", "Zonas actualizadas:");
+  const bullets = worked.map(it => `- ${String(it.title).trim()}`).join("\n");
+  return `${header}\n\n${section}\n${bullets}`;
+}
+
+function sanitizeTopCompetitorsList(rawList, maxItems = 5) {
+  if (!Array.isArray(rawList)) return [];
+  const cap = Math.max(1, Math.min(10, Number(maxItems) || 5));
+  const out = [];
+  for (const c of rawList) {
+    if (out.length >= cap) break;
+    if (!c || typeof c !== "object") continue;
+    const name = sanitizeTruncatedText(c.name || "", 90);
+    const slug = sanitizeTruncatedText(c.slug || "", 120);
+    const price = Number(c.pricePerNight);
+    if ((!name && !slug) || !Number.isFinite(price) || price <= 0) continue;
+    const rankNum = Number(c.rank);
+    const distNum = Number(c.distanceKm);
+    out.push({
+      name: name || slug,
+      slug,
+      pricePerNight: Math.round(price),
+      rank: Number.isInteger(rankNum) && rankNum >= 1 ? rankNum : (out.length + 1),
+      isRef: Boolean(c.isRef),
+      isNearby: Boolean(c.isNearby),
+      distanceKm: Number.isFinite(distNum) && distNum >= 0 ? Math.round(distNum * 10) / 10 : null,
+      usedOrig: Boolean(c.usedOrig)
+    });
+  }
+  return out;
+}
+
+function sanitizeDiscardSummary(rawObj) {
+  if (!rawObj || typeof rawObj !== "object") return null;
+  const toNonNegInt = (v) => {
+    const n = Math.floor(Number(v));
+    return Number.isFinite(n) && n > 0 ? Math.min(n, 9999) : 0;
+  };
+  return {
+    outsideZone: toNonNegInt(rawObj.outsideZone),
+    manualIgnored: toNonNegInt(rawObj.manualIgnored),
+    lowQuality: toNonNegInt(rawObj.lowQuality),
+    validPool: toNonNegInt(rawObj.validPool)
+  };
+}
+
 function normalizeWorkStatsState(raw) {
   const out = { lastActivityAt: 0, lastCategory: "", lastZoneKey: "", lastZoneLabel: "", days: Object.create(null) };
   if (!raw || typeof raw !== "object") return out;

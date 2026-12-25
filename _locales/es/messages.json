@@ -4597,5 +4597,92 @@
   },
   "bannerJumpingNextZone": {
     "message": "⏳ Abriendo siguiente zona pendiente («{zone}»)..."
+  },
+  "dailyReportHeader": {
+    "message": "Informe Precios {date}"
+  },
+  "dailyReportSection": {
+    "message": "Zonas actualizadas:"
+  },
+  "btnCopyDailyReportShort": {
+    "message": "📄 Informe"
+  },
+  "btnCopyDailyReportIconTitle": {
+    "message": "Copiar informe diario de zonas trabajadas hoy ({count})"
+  },
+  "btnMgrCopyDailyReport": {
+    "message": "📄 Informe hoy ({count})"
+  },
+  "msgDailyReportCopied": {
+    "message": "✅ Informe diario copiado ({count} zonas en orden alfabético)."
+  },
+  "msgDailyReportEmpty": {
+    "message": "ℹ️ Aún no hay zonas trabajadas hoy para generar el informe."
+  },
+  "errDailyReportCopy": {
+    "message": "❌ No se pudo copiar el informe al portapapeles."
+  },
+  "inspToggleTitle": {
+    "message": "Inspeccionar competidores y motivo del precio"
+  },
+  "inspToggleAria": {
+    "message": "Inspeccionar competidores de {pax} adultos"
+  },
+  "inspReasonRef": {
+    "message": "🎯 Ref: {name} ({price})"
+  },
+  "inspReasonMargin": {
+    "message": "margen {margin}"
+  },
+  "inspReasonFloor": {
+    "message": "🧱 Suelo mínimo ({price})"
+  },
+  "inspReasonRankGuard": {
+    "message": "🔒 Guardia #{rank} (evitó #{prevRank} a {price})"
+  },
+  "inspReasonFlat": {
+    "message": "🛡️ Tarifa plana (-1)"
+  },
+  "inspReasonCap1N": {
+    "message": "🔒 Acotado por 1N"
+  },
+  "inspReasonExtrapolated": {
+    "message": "📈 Estimado desde Pax inferior"
+  },
+  "inspReasonHierarchy": {
+    "message": "⛓️ Ajustado por jerarquía Pax"
+  },
+  "inspReasonNearby": {
+    "message": "📍 Ref. cercana ({km} km)"
+  },
+  "inspDerivedNote": {
+    "message": "Escalón derivado en cascada (pestaña no cargada por regla de ocupación)."
+  },
+  "inspEmptyNote": {
+    "message": "Sin competidores válidos en esta pestaña (o recarga la pestaña si acabas de abrir Firefox)."
+  },
+  "inspRoleRef": {
+    "message": "Ref"
+  },
+  "inspRoleAvoided": {
+    "message": "Evitado"
+  },
+  "inspBtnIgnoreTitle": {
+    "message": "Ignorar «{name}» en «{zone}» y recalcular al instante"
+  },
+  "inspBtnIgnoreAria": {
+    "message": "Ignorar competidor {name}"
+  },
+  "inspDiscardsLine": {
+    "message": "Descartados: {parts}"
+  },
+  "inspDiscardOutside": {
+    "message": "{count} fuera de zona"
+  },
+  "inspDiscardManual": {
+    "message": "{count} ignorado(s)"
+  },
+  "inspDiscardQuality": {
+    "message": "{count} baja calidad"
   }
 }

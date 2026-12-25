@@ -3228,10 +3228,16 @@
     const validCompetitors = [];
     const nearbyCompetitors = [];
     const pageSuggestedOwnCandidates = [];
+    let discardManualIgnoredCount = 0;
+    let discardOutsideZoneCount = 0;
+    let discardLowQualityCount = 0;
     for (const entry of parsedCards) {
       if (entry.matched) continue;
       entry.manualIgnoredItem = findIgnoredCompetitorForCard(normalizeFold(entry.titleRaw), entry.slug, pageParams);
-      if (entry.manualIgnoredItem) continue;
+      if (entry.manualIgnoredItem) {
+        discardManualIgnoredCount++;
+        continue;
+      }
 
       if (!entry.isOutsideSearchZone) {
         const patMatchTop = getActiveBrandPatternForEntry(entry);
@@ -3260,10 +3266,14 @@
       if (entry.explicitlySoldOut) continue;
       if (!entry.priceInfo || entry.priceInfo.priceVal === null) continue;
 
+      if (entry.isOutsideSearchZone) {
+        discardOutsideZoneCount++;
+      }
       if (catalogState.ignoreLowReviewCompetitors) {
-        if (entry.qualityInfo.isNewOnBooking) continue;
-        if (!entry.qualityInfo.hasRating) continue;
-        if (entry.qualityInfo.reviewCount === null || entry.qualityInfo.reviewCount < 10) continue;
+        if (entry.qualityInfo.isNewOnBooking || !entry.qualityInfo.hasRating || entry.qualityInfo.reviewCount === null || entry.qualityInfo.reviewCount < 10) {
+          discardLowQualityCount++;
+          continue;
+        }
       }
 
       const useOrigCand = Boolean(effectiveUseOrigPrice && entry.priceInfo.hasDiscount && Number.isFinite(entry.priceInfo.originalPriceVal));
@@ -3939,6 +3949,56 @@
         }
       }
 
+      const nStayInsp = Math.max(1, pageParams.nights || 1);
+      const primaryRefKeyInsp = pageSuggestedPrices[0]?.refCompKey || pageFallbackSuggested?.refCompKey || "";
+      const sortedValidForInsp = [...validCompetitors].sort(
+        (a, b) => (a.priceVal - b.priceVal) || ((a.visiblePos ?? 999) - (b.visiblePos ?? 999))
+      );
+      const compEntryKey = (c) => String(c.slug || normalizeFold(c.titleRaw || ""));
+      let inspPool = sortedValidForInsp.slice(0, 4).map((c, idx) => ({ c, rank: idx + 1 }));
+      if (primaryRefKeyInsp) {
+        const alreadyInTop = inspPool.some(item => compEntryKey(item.c) === primaryRefKeyInsp || normalizeFold(item.c.titleRaw || "") === normalizeFold(primaryRefKeyInsp));
+        if (!alreadyInTop) {
+          const validRefIdx = sortedValidForInsp.findIndex(c => compEntryKey(c) === primaryRefKeyInsp || normalizeFold(c.titleRaw || "") === normalizeFold(primaryRefKeyInsp));
+          if (validRefIdx >= 0) {
+            inspPool.push({ c: sortedValidForInsp[validRefIdx], rank: validRefIdx + 1 });
+          } else {
+            const nearRef = nearbyCompetitors.find(c => compEntryKey(c) === primaryRefKeyInsp || normalizeFold(c.titleRaw || "") === normalizeFold(primaryRefKeyInsp));
+            if (nearRef) inspPool.push({ c: nearRef, rank: 1 });
+          }
+        }
+      }
+      if (inspPool.length === 0 && nearbyCompetitors.length > 0) {
+        const nearFiltered = effectiveNearbyRadiusKm > 0
+          ? nearbyCompetitors.filter(c => c.distanceKm !== null && c.distanceKm <= effectiveNearbyRadiusKm)
+          : nearbyCompetitors;
+        const nearSrc = nearFiltered.length > 0 ? nearFiltered : nearbyCompetitors;
+        inspPool = [...nearSrc]
+          .sort((a, b) => (a.priceVal - b.priceVal) || ((a.distanceKm ?? 999) - (b.distanceKm ?? 999)))
+          .slice(0, 3)
+          .map((c, idx) => ({ c, rank: idx + 1 }));
+      }
+      const pageTopCompetitors = inspPool.slice(0, 5).map(({ c, rank }) => {
+        const cKey = compEntryKey(c);
+        const isRefFlag = Boolean(primaryRefKeyInsp && (cKey === primaryRefKeyInsp || normalizeFold(c.titleRaw || "") === normalizeFold(primaryRefKeyInsp)));
+        return {
+          name: sanitizePropertyTitle(c.titleRaw).slice(0, 90),
+          slug: String(c.slug || "").slice(0, 120),
+          pricePerNight: nStayInsp >= 2 ? Math.floor(c.priceVal / nStayInsp) : roundCopyInt(c.priceVal),
+          rank,
+          isRef: isRefFlag,
+          isNearby: Boolean(c.isOutsideSearchZone),
+          distanceKm: Number.isFinite(Number(c.distanceKm)) ? Math.round(Number(c.distanceKm) * 10) / 10 : null,
+          usedOrig: Boolean(c.usedOriginalPrice)
+        };
+      });
+      const pageDiscardSummary = {
+        outsideZone: discardOutsideZoneCount,
+        manualIgnored: discardManualIgnoredCount,
+        lowQuality: discardLowQualityCount,
+        validPool: validCompetitors.length
+      };
+
       if (pageParams.destKey && pageParams.checkin && pageParams.adults >= 1 && !isSyncingAvail) {
         const availSig = [
           domBreakageSuspected ? "DOM:1" : "DOM:0",
@@ -3955,7 +4015,8 @@
           pageSuggestedPrices.map(sp => `${sp.propId}:${sp.targetPerNight}:${sp.isUnchanged ? 1 : 0}:${sp.noCompetitors ? 1 : 0}:${sp.marginMode2N || "per_night"}:${sp.refCompKey || ""}:${sp.refCompPricePerNight ?? ""}:${sp.appliedMargin ?? ""}:${sp.usedOriginalPrice ? 1 : 0}:${sp.isNearbyRef ? 1 : 0}:${sp.nearbyDistanceKm ?? ""}:${sp.rankClamped ? 1 : 0}:${sp.prevRankPrice ?? ""}`).sort().join(","),
           pageSuggestedOwnCandidates.map(c => `${c.cleanKey}:${c.rank ?? ""}:${c.pricePerNight ?? ""}`).sort().join(","),
           pageMaxPaxUpgrades.map(u => `${u.propId}:${u.observedAdults}`).sort().join(","),
-          pageFallbackSuggested ? `FB:${pageFallbackSuggested.targetPerNight}:${pageFallbackSuggested.noCompetitors ? 1 : 0}:${pageFallbackSuggested.marginMode2N || "per_night"}:${pageFallbackSuggested.refCompKey || ""}:${pageFallbackSuggested.refCompPricePerNight ?? ""}:${pageFallbackSuggested.appliedMargin ?? ""}:${pageFallbackSuggested.usedOriginalPrice ? 1 : 0}:${pageFallbackSuggested.isNearbyRef ? 1 : 0}:${pageFallbackSuggested.nearbyDistanceKm ?? ""}:${pageFallbackSuggested.rankClamped ? 1 : 0}:${pageFallbackSuggested.prevRankPrice ?? ""}` : "FB:0"
+          pageFallbackSuggested ? `FB:${pageFallbackSuggested.targetPerNight}:${pageFallbackSuggested.noCompetitors ? 1 : 0}:${pageFallbackSuggested.marginMode2N || "per_night"}:${pageFallbackSuggested.refCompKey || ""}:${pageFallbackSuggested.refCompPricePerNight ?? ""}:${pageFallbackSuggested.appliedMargin ?? ""}:${pageFallbackSuggested.usedOriginalPrice ? 1 : 0}:${pageFallbackSuggested.isNearbyRef ? 1 : 0}:${pageFallbackSuggested.nearbyDistanceKm ?? ""}:${pageFallbackSuggested.rankClamped ? 1 : 0}:${pageFallbackSuggested.prevRankPrice ?? ""}` : "FB:0",
+          `INSP:${pageTopCompetitors.map(c => `${c.slug || c.name}:${c.pricePerNight}:${c.isRef ? 1 : 0}`).join(",")}|${pageDiscardSummary.outsideZone}:${pageDiscardSummary.manualIgnored}:${pageDiscardSummary.lowQuality}:${pageDiscardSummary.validPool}`
         ].join("|");
 
         if (availSig !== lastAvailSyncSig) {
@@ -3980,6 +4041,8 @@
             suggestedPrices: pageSuggestedPrices,
             suggestedOwnCandidates: pageSuggestedOwnCandidates,
             fallbackSuggested: pageFallbackSuggested,
+            topCompetitors: pageTopCompetitors,
+            discardSummary: pageDiscardSummary,
             maxPaxUpgrades: pageMaxPaxUpgrades,
             domStats: {
               rawCards: rawCards.length,

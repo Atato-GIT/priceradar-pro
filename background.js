@@ -5597,6 +5597,8 @@ async function _handleSyncPageAvailabilitySnapshotLocked(req, senderTabId = null
         destId: sanitizeTruncatedText(c.destId || "", 40),
         adults
       }));
+    const cleanTopComps = sanitizeTopCompetitorsList(req?.topCompetitors, 5);
+    const cleanDiscardSummary = sanitizeDiscardSummary(req?.discardSummary);
     tabsCache[String(senderTabId)] = {
       destKey,
       zoneKey: tabZoneKey,
@@ -5619,6 +5621,8 @@ async function _handleSyncPageAvailabilitySnapshotLocked(req, senderTabId = null
         : null,
       suggestedPrices: cleanPageError ? [] : cleanSugPrices,
       fallbackSuggested: cleanPageError ? null : cleanFb,
+      topCompetitors: cleanPageError ? [] : cleanTopComps,
+      discardSummary: cleanPageError ? null : cleanDiscardSummary,
       suggestedOwnCandidates: cleanPageError ? [] : cleanOwnCands,
       holidayMarketInsight: String(req?.holidayMarketInsight || "").slice(0, 220),
       maxPaxUpgrades: cleanPageError ? [] : cleanUpgrades,
@@ -6783,7 +6787,9 @@ async function handleGetGroupSuggestedPricesForCopy(groupId, selectedPropName = 
         nearbyPoolSize,
         isDerivedRow: isDerivedNow,
         n1Day1,
-        n1Day2
+        n1Day2,
+        topCompetitors: Array.isArray(validRec?.topCompetitors) ? validRec.topCompetitors : [],
+        discardSummary: validRec?.discardSummary || null
       });
     }
 
@@ -6848,7 +6854,9 @@ async function handleGetGroupSuggestedPricesForCopy(groupId, selectedPropName = 
           isFallback: false,
           isDerivedRow: true,
           n1Day1: dN1Day1,
-          n1Day2: dN1Day2
+          n1Day2: dN1Day2,
+          topCompetitors: [],
+          discardSummary: null
         });
         derivedCount++;
       }
@@ -7289,9 +7297,40 @@ async function handleGetGroupSuggestedPricesForCopy(groupId, selectedPropName = 
     }
     const copySugOwnCandidates = Object.values(copySugOwnMap).sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999));
 
+    const inspectorByPax = Object.create(null);
+    for (const r of activeColumnRows) {
+      if (!r || !Number.isInteger(r.adults)) continue;
+      inspectorByPax[String(r.adults)] = {
+        pax: r.adults,
+        tabId: Number.isInteger(Number(r.tabId)) ? Number(r.tabId) : null,
+        isDerived: Boolean(r.derivedByCascade || r.isDerivedRow),
+        noCompetitors: Boolean(r.noCompetitors),
+        liftedFromLowerMarket: Boolean(r.liftedFromLowerMarket),
+        extrapolatedStep: Number.isFinite(Number(r.extrapolatedStep)) ? Number(r.extrapolatedStep) : null,
+        flatCompSmoothed: Boolean(r.flatCompSmoothed),
+        rankClamped: Boolean(r.rankClamped),
+        targetRank: Number.isInteger(Number(r.targetRank)) ? Number(r.targetRank) : 1,
+        prevRankPrice: Number.isFinite(Number(r.prevRankPrice)) ? Number(r.prevRankPrice) : null,
+        cappedBy1N: Boolean(r.cappedBy1N),
+        hierarchyAdjusted: Boolean(r.hierarchyAdjusted),
+        usedOriginalPrice: Boolean(r.usedOriginalPrice),
+        isNearbyRef: Boolean(r.isNearbyRef),
+        nearbyDistanceKm: Number.isFinite(Number(r.nearbyDistanceKm)) ? Number(r.nearbyDistanceKm) : null,
+        floorMin: Number.isFinite(Number(r.floorMin)) ? Number(r.floorMin) : null,
+        hitFloor: Boolean(Number.isFinite(Number(r.floorMin)) && Number.isFinite(Number(r.value)) && r.value <= r.floorMin),
+        appliedMargin: Number.isFinite(Number(r.appliedMargin)) ? Number(r.appliedMargin) : null,
+        refCompName: String(r.refCompName || ""),
+        refCompKey: String(r.refCompKey || ""),
+        refCompPricePerNight: Number.isFinite(Number(r.refCompPricePerNight)) ? Number(r.refCompPricePerNight) : null,
+        topCompetitors: Array.isArray(r.topCompetitors) ? r.topCompetitors : [],
+        discardSummary: r.discardSummary || null
+      };
+    }
+
     return {
       ok: true,
       zoneName: groupTitle,
+      inspectorByPax,
       ref1NCoverage,
       filterParity: copyFilterParity,
       suggestedOwnCandidates: copySugOwnCandidates,

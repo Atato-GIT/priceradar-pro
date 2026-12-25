@@ -1072,6 +1072,17 @@ async function renderVaultGrid(opts = null) {
   }
   const vault = Object.assign(Object.create(null), res?.vault || {});
   const todayChecklist = computeTodayZonesChecklist(vault, workStatsRaw, Date.now(), "");
+  lastMgrDailyChecklist = todayChecklist;
+  const btnMgrCopyDailyReport = document.getElementById("btnMgrCopyDailyReport");
+  if (btnMgrCopyDailyReport) {
+    if (todayChecklist.workedCount > 0) {
+      btnMgrCopyDailyReport.classList.remove("hidden");
+      btnMgrCopyDailyReport.textContent = t("btnMgrCopyDailyReport", `📄 Informe hoy (${todayChecklist.workedCount})`, { count: todayChecklist.workedCount });
+      btnMgrCopyDailyReport.title = t("btnCopyDailyReportIconTitle", `Copiar informe diario de zonas trabajadas hoy (${todayChecklist.workedCount})`, { count: todayChecklist.workedCount });
+    } else {
+      btnMgrCopyDailyReport.classList.add("hidden");
+    }
+  }
   const btnMgrJumpNextZone = document.getElementById("btnMgrJumpNextZone");
   if (btnMgrJumpNextZone) {
     if (todayChecklist.nextPending) {
@@ -1684,6 +1695,26 @@ btnVaultSelectAll.addEventListener("click", () => {
   cachedVaultEntries.forEach(([k]) => selectedVaultKeys.add(k));
   renderVaultGrid();
 });
+
+let lastMgrDailyChecklist = null;
+const btnMgrCopyDailyReportRef = document.getElementById("btnMgrCopyDailyReport");
+if (btnMgrCopyDailyReportRef) {
+  btnMgrCopyDailyReportRef.addEventListener("click", async () => {
+    const text = buildDailyZonesReportText(lastMgrDailyChecklist, Date.now());
+    if (!text) {
+      showAlert("info", t("msgDailyReportEmpty", "ℹ️ Aún no hay zonas trabajadas hoy para generar el informe."));
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      const cnt = lastMgrDailyChecklist?.workedCount || 0;
+      showAlert("success", t("msgDailyReportCopied", `✅ Informe diario copiado (${cnt} zonas en orden alfabético).`, { count: cnt }));
+      recordPerfLog("INFO", "UI_CLICK", `Informe diario copiado desde Gestor (${cnt} zonas trabajadas hoy).`);
+    } catch {
+      showAlert("error", t("errDailyReportCopy", "❌ No se pudo copiar el informe al portapapeles."));
+    }
+  });
+}
 
 const btnMgrJumpNextZoneRef = document.getElementById("btnMgrJumpNextZone");
 if (btnMgrJumpNextZoneRef) {
