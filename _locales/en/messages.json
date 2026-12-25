@@ -4684,5 +4684,56 @@
   },
   "inspDiscardQuality": {
     "message": "{count} low quality"
+  },
+  "ownAvailSummaryAllOk": {
+    "message": "🟢 Own: {avail}/{total} available"
+  },
+  "ownAvailSummaryAllOut": {
+    "message": "🔴 Own: 0/{total} · All unavailable (possibly booked)"
+  },
+  "ownAvailSummaryMixed": {
+    "message": "⚠️ Own: {avail}/{total} avail. · {other} unavail./check"
+  },
+  "ownAvailStatusAvail": {
+    "message": "🟢 Available"
+  },
+  "ownAvailStatusAvailPax": {
+    "message": "🟢 Avail. ({pax})"
+  },
+  "ownAvailStatusMinLos": {
+    "message": "🟡 MinLOS ({nights}N)"
+  },
+  "ownAvailStatusUnavail": {
+    "message": "🔴 Unavail."
+  },
+  "ownAvailStatusUnconfirmed": {
+    "message": "⚪ Top 25 / filters"
+  },
+  "ownAvailVerifiedSuffix": {
+    "message": " · verified"
+  },
+  "ownAvailBtnVerify": {
+    "message": "🔎 Check"
+  },
+  "ownAvailBtnVerifyTitle": {
+    "message": "Open direct Booking.com listing for \"{name}\" to confirm availability or MinLOS"
+  },
+  "ownAvailNoSlugTitle": {
+    "message": "No saved URL: tag this property once on Booking.com to enable direct check"
+  },
+  "ownAvailAllOutPreviewNote": {
+    "message": "🔴 None of your own properties appear available for this date — check whether they are already booked before updating rates."
+  },
+  "ownAvailPanelAria": {
+    "message": "Own properties availability status"
+  },
+  "ownAvailUnavailTitle": {
+    "message": "Not available in any loaded occupancy tier (possibly booked or closed)"
+  },
+  "ownAvailUnconfirmedTitle": {
+    "message": "Not visible in loaded results (may be beyond Top 25 or hidden by active filters)"
+  },
+  "ownAvailDirectConfirmedTitle": {
+    "message": "Confirmed directly on the Booking.com property page"
   }
 }

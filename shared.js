@@ -5564,6 +5564,169 @@ function sanitizeDiscardSummary(rawObj) {
   };
 }
 
+function buildHotelDirectCheckUrl(slug, countryCode, checkin, checkout, adults = 2) {
+  const cleanSlug = String(slug || "").trim().toLowerCase().replace(/^\/+|\/+$/g, "");
+  if (!/^[a-z0-9][a-z0-9._-]{1,120}$/.test(cleanSlug)) return "";
+  const cc = /^[a-z]{2}$/i.test(String(countryCode || "").trim())
+    ? String(countryCode).trim().toLowerCase()
+    : "es";
+  if (!isValidIsoDateStr(checkin) || !isValidIsoDateStr(checkout) || checkout <= checkin) return "";
+  const aNum = Number(adults);
+  const safeAdults = (Number.isInteger(aNum) && aNum >= 1 && aNum <= 30) ? aNum : 2;
+  return `https://www.booking.com/hotel/${cc}/${cleanSlug}.html?checkin=${checkin}&checkout=${checkout}&group_adults=${safeAdults}&no_rooms=1&group_children=0`;
+}
+
+function parseHotelPageAvailabilityText(rawText, hasBookablePrice = false) {
+  if (hasBookablePrice) {
+    return { status: "available", minNights: null };
+  }
+  const txt = String(rawText || "").replace(/\s+/g, " ").trim();
+  if (!txt) return { status: "unknown", minNights: null };
+
+  const minLosRx = /(?:estancia\s+m[ií]nima\s+de|m[ií]nimo\s+de?|minimum\s+stay\s+of|minimum\s+of|at\s+least|s[eé]jour\s+minimum\s+de|soggiorno\s+minimo\s+di|estadia\s+m[ií]nima\s+de|mindestaufenthalt\s+von)\s+(\d{1,2})\s*(?:noches?|nights?|nuits?|notti|noites?|n[aä]chte?n?)/i;
+  const minM = txt.match(minLosRx);
+  if (minM) {
+    const n = Number(minM[1]);
+    if (Number.isInteger(n) && n >= 2 && n <= 30) {
+      return { status: "minlos", minNights: n };
+    }
+  }
+
+  const unavailRx = /no tenemos disponibilidad en nuestra web|no hay disponibilidad para las fechas|sin disponibilidad para estas fechas|sin disponibilidad en estas fechas|este alojamiento no tiene disponibilidad|se han agotado las habitaciones|no se puede reservar en estas fechas|we have no availability on our site|no availability on our site|no availability for (?:your |these )?dates|sold out on our site|no rooms available for|not available for your selected dates|aucune disponibilit[eé] sur notre site|non abbiamo disponibilit[aà]|sem disponibilidade no nosso site|keine verf[uü]gbarkeit auf unserer seite|geen beschikbaarheid op onze site/i;
+  if (unavailRx.test(txt)) {
+    return { status: "unavailable", minNights: null };
+  }
+
+  return { status: "unknown", minNights: null };
+}
+
+function evaluateOwnPropertiesAvailability(zoneOwnItems, tabRecords, opts = {}) {
+  const ownList = Array.isArray(zoneOwnItems) ? zoneOwnItems.filter(it => it && it.id) : [];
+  const recs = Array.isArray(tabRecords) ? tabRecords.filter(Boolean) : [];
+  const directMap = (opts?.directChecksBySlug && typeof opts.directChecksBySlug === "object")
+    ? opts.directChecksBySlug
+    : Object.create(null);
+  const countryCode = String(opts?.countryCode || "").trim().toLowerCase();
+  const checkin = String(opts?.checkin || "").trim();
+  const checkout = String(opts?.checkout || "").trim();
+  const defaultAdults = Number.isInteger(Number(opts?.defaultAdults)) ? Math.max(2, Number(opts.defaultAdults)) : 2;
+
+  const items = [];
+  let availableCount = 0;
+  let minLosCount = 0;
+  let unavailableCount = 0;
+  let unconfirmedCount = 0;
+  let unknownCount = 0;
+
+  for (const it of ownList) {
+    const eligibleTabs = recs.filter(r =>
+      !r.domBreakage &&
+      (!Number.isInteger(it.maxPax) || !Number.isInteger(r.adults) || r.adults <= it.maxPax)
+    );
+    const availablePax = [];
+    const minLosPax = [];
+    const soldOutPax = [];
+    const notInTopPax = [];
+    let anyHasFilters = false;
+
+    for (const r of eligibleTabs) {
+      if (r.hasActiveFilters) anyHasFilters = true;
+      const a = Number(r.adults);
+      const hasA = Number.isInteger(a) && a >= 1;
+      if (Array.isArray(r.availablePropIds) && r.availablePropIds.includes(it.id)) {
+        if (hasA && !availablePax.includes(a)) availablePax.push(a);
+      }
+      if (Array.isArray(r.minLosPropIds) && r.minLosPropIds.includes(it.id)) {
+        if (hasA && !minLosPax.includes(a)) minLosPax.push(a);
+      }
+      if (Array.isArray(r.soldOutPropIds) && r.soldOutPropIds.includes(it.id)) {
+        if (hasA && !soldOutPax.includes(a)) soldOutPax.push(a);
+      }
+      if (Array.isArray(r.notInTopPropIds) && r.notInTopPropIds.includes(it.id)) {
+        if (hasA && !notInTopPax.includes(a)) notInTopPax.push(a);
+      }
+    }
+
+    availablePax.sort((a, b) => b - a);
+    minLosPax.sort((a, b) => b - a);
+    soldOutPax.sort((a, b) => b - a);
+    notInTopPax.sort((a, b) => b - a);
+
+    const cleanSlug = String(it.slug || "").trim().toLowerCase();
+    const direct = (cleanSlug && Object.hasOwn(directMap, cleanSlug)) ? directMap[cleanSlug] : null;
+    let status = "unknown";
+    let verifiedDirect = false;
+    let minNights = null;
+
+    if (direct && (direct.status === "available" || direct.status === "minlos" || direct.status === "unavailable")) {
+      status = direct.status;
+      verifiedDirect = true;
+      minNights = direct.status === "minlos"
+        ? (Number.isInteger(Number(direct.minNights)) && Number(direct.minNights) >= 2 ? Number(direct.minNights) : 2)
+        : null;
+    } else if (availablePax.length > 0) {
+      status = "available";
+    } else if (minLosPax.length > 0) {
+      status = "minlos";
+      minNights = 2;
+    } else if (soldOutPax.length > 0 && notInTopPax.length === 0 && !anyHasFilters) {
+      status = "unavailable";
+    } else if (eligibleTabs.length > 0 && (notInTopPax.length > 0 || anyHasFilters || soldOutPax.length > 0)) {
+      status = "unconfirmed";
+    } else {
+      status = "unknown";
+    }
+
+    if (status === "available") availableCount++;
+    else if (status === "minlos") minLosCount++;
+    else if (status === "unavailable") unavailableCount++;
+    else if (status === "unconfirmed") unconfirmedCount++;
+    else unknownCount++;
+
+    const eligibleAdults = eligibleTabs
+      .map(r => Number(r.adults))
+      .filter(n => Number.isInteger(n) && n >= 1)
+      .sort((a, b) => a - b);
+    const checkAdults = eligibleAdults.length > 0
+      ? Math.max(1, eligibleAdults[0])
+      : Math.max(2, Math.min(Number.isInteger(it.maxPax) ? it.maxPax : defaultAdults, defaultAdults));
+
+    const canVerifyDirect = Boolean(buildHotelDirectCheckUrl(cleanSlug, countryCode, checkin, checkout, checkAdults));
+
+    items.push({
+      id: it.id,
+      name: String(it.name || it.id),
+      slug: cleanSlug,
+      maxPax: Number.isInteger(it.maxPax) ? it.maxPax : null,
+      status,
+      verifiedDirect,
+      minNights,
+      availablePax,
+      minLosPax,
+      soldOutPax,
+      notInTopPax,
+      anyHasFilters,
+      checkAdults,
+      canVerifyDirect
+    });
+  }
+
+  const totalOwn = items.length;
+  return {
+    items,
+    totalOwn,
+    availableCount,
+    minLosCount,
+    unavailableCount,
+    unconfirmedCount,
+    unknownCount,
+    allUnavailable: totalOwn > 0 && unavailableCount === totalOwn,
+    checkin,
+    checkout,
+    countryCode
+  };
+}
+
 function normalizeWorkStatsState(raw) {
   const out = { lastActivityAt: 0, lastCategory: "", lastZoneKey: "", lastZoneLabel: "", days: Object.create(null) };
   if (!raw || typeof raw !== "object") return out;

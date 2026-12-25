@@ -429,6 +429,10 @@
       availNotInTopBadge: "⚠️ No visible en Top {count}",
       availJumpRefBtn: "🎯 Ver ref. (#{pos})",
       availJumpNearbyRefBtn: "📍 Ver ref. cercana ({km} km)",
+      hudHotelVerifyTitle: "🔎 Ficha verificada",
+      hudHotelVerifyAvail: "🟢 Disponible en Booking.com para {dates}",
+      hudHotelVerifyMinLos: "🟡 Estancia mínima de {nights} noches para {dates}",
+      hudHotelVerifyUnavail: "🔴 Sin disponibilidad para {dates} (posible reserva o cierre)",
       availCloseTitle: "Ocultar aviso en esta vista",
       btnMarkOwnCard: "☆ Marcar Propio",
       btnUnmarkOwnCard: "✕ Quitar",
@@ -506,6 +510,10 @@
       availNotInTopBadge: "⚠️ Not visible in Top {count}",
       availJumpRefBtn: "🎯 View ref. (#{pos})",
       availJumpNearbyRefBtn: "📍 View nearby ref. ({km} km)",
+      hudHotelVerifyTitle: "🔎 Listing verified",
+      hudHotelVerifyAvail: "🟢 Available on Booking.com for {dates}",
+      hudHotelVerifyMinLos: "🟡 Minimum stay of {nights} nights for {dates}",
+      hudHotelVerifyUnavail: "🔴 Unavailable for {dates} (possibly booked or closed)",
       availCloseTitle: "Dismiss banner for this view",
       btnMarkOwnCard: "☆ Mark Own",
       btnUnmarkOwnCard: "✕ Remove",
@@ -3999,6 +4007,7 @@
         validPool: validCompetitors.length
       };
 
+      const hasActiveFiltersFlag = Boolean(new URLSearchParams(window.location.search).get("nflt"));
       if (pageParams.destKey && pageParams.checkin && pageParams.adults >= 1 && !isSyncingAvail) {
         const availSig = [
           domBreakageSuspected ? "DOM:1" : "DOM:0",
@@ -4007,6 +4016,8 @@
           pageParams.checkin,
           pageParams.adults,
           pageParams.nights,
+          hasActiveFiltersFlag ? "FLT:1" : "FLT:0",
+          allResultsLoaded ? "ALL:1" : "ALL:0",
           currencyMismatch ? pageCurrency : "OK",
           configuredCurrency,
           availableIds.sort().join(","),
@@ -4034,6 +4045,8 @@
             nights: pageParams.nights,
             totalResultsCount,
             loadedCardsCount: loadedInZoneCount,
+            allResultsLoaded: Boolean(allResultsLoaded),
+            hasActiveFilters: hasActiveFiltersFlag,
             availablePropIds: availableIds,
             soldOutPropIds: soldOutIds,
             notInTopPropIds: notInTopIds,
@@ -4350,6 +4363,74 @@
     lastAppliedKeywordsSig = "";
   }
 
+  let lastHotelAvailSig = "";
+
+  function scanHotelDirectAvailability() {
+    if (!pathLower.startsWith("/hotel/")) return;
+    if (!extensionEnabled) return;
+    const slug = extractSlugFromHref(window.location.pathname);
+    const cc = extractCountryCodeFromHref(window.location.pathname);
+    let sp;
+    try {
+      sp = new URLSearchParams(window.location.search);
+    } catch {
+      return;
+    }
+    const checkin = String(sp.get("checkin") || "").trim();
+    const checkout = String(sp.get("checkout") || "").trim();
+    const adults = Number(sp.get("group_adults") || 2);
+    if (!slug || !/^\d{4}-\d{2}-\d{2}$/.test(checkin) || !/^\d{4}-\d{2}-\d{2}$/.test(checkout) || checkout <= checkin) return;
+
+    const hasBookablePrice = Boolean(
+      document.querySelector('#hprt-table .hprt-price-price, #hprt-table [data-testid="price-and-discounted-price"], .hprt-table .bui-price-display__value, [data-testid="availability-table"] [data-testid="price-and-discounted-price"], select.hprt-nos-select')
+    );
+    const focusedEls = document.querySelectorAll('#hp_availability_style_changes, #availability_target, [data-testid="availability-section"], #maxotelRoomArea, .hp-rt__no-availability, .no_av_banner, [data-testid="no-availability-banner"]');
+    let availText = "";
+    focusedEls.forEach(el => {
+      availText += " " + String(el.textContent || "");
+    });
+    if (availText.trim().length < 25) {
+      availText = String(document.body?.innerText || "").slice(0, 12000);
+    }
+    const verdict = parseHotelPageAvailabilityText(availText, hasBookablePrice);
+    if (!verdict || verdict.status === "unknown") return;
+
+    const sig = `${slug}|${checkin}|${checkout}|${verdict.status}|${verdict.minNights || 0}`;
+    if (sig === lastHotelAvailSig) return;
+    lastHotelAvailSig = sig;
+
+    const safeAdults = Number.isInteger(adults) && adults >= 1 && adults <= 30 ? adults : 2;
+    const datesLabel = `${checkin} → ${checkout}`;
+    browser.runtime.sendMessage({
+      action: "reportHotelPageAvailability",
+      slug,
+      countryCode: cc,
+      checkin,
+      checkout,
+      adults: safeAdults,
+      status: verdict.status,
+      minNights: verdict.minNights
+    }).then(res => {
+      if (res && res.ok && res.fromVerifyBtn) {
+        let kind = "ok";
+        let detail = getMsg("hudHotelVerifyAvail", `🟢 Disponible en Booking.com para ${datesLabel}`, { dates: datesLabel });
+        if (verdict.status === "minlos") {
+          kind = "warn";
+          detail = getMsg("hudHotelVerifyMinLos", `🟡 Estancia mínima de ${verdict.minNights || 2} noches para ${datesLabel}`, { nights: verdict.minNights || 2, dates: datesLabel });
+        } else if (verdict.status === "unavailable") {
+          kind = "warn";
+          detail = getMsg("hudHotelVerifyUnavail", `🔴 Sin disponibilidad para ${datesLabel} (posible reserva o cierre)`, { dates: datesLabel });
+        }
+        showBookingHudToast({
+          kind,
+          title: getMsg("hudHotelVerifyTitle", "🔎 Ficha verificada"),
+          detail,
+          durationMs: 6500
+        });
+      }
+    }).catch(() => {});
+  }
+
   function runFullPass(forceKeywordRewrap = false) {
     if (isMutatingDom) return;
     isMutatingDom = true;
@@ -4365,6 +4446,7 @@
       syncTaggingFloatingBar();
       syncKeywordPickerBar();
       scanOwnProperties();
+      scanHotelDirectAvailability();
       if (contentCurrentHolidayInfo) renderPersistentHolidayBanner(contentCurrentHolidayInfo, true);
       scanGlobalKeywords(forceKeywordRewrap);
     } finally {

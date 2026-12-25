@@ -4684,5 +4684,56 @@
   },
   "inspDiscardQuality": {
     "message": "{count} baja calidad"
+  },
+  "ownAvailSummaryAllOk": {
+    "message": "🟢 Propios: {avail}/{total} disponibles"
+  },
+  "ownAvailSummaryAllOut": {
+    "message": "🔴 Propios: 0/{total} · Todos sin disponibilidad (posible reserva)"
+  },
+  "ownAvailSummaryMixed": {
+    "message": "⚠️ Propios: {avail}/{total} disp. · {other} sin disp./revisar"
+  },
+  "ownAvailStatusAvail": {
+    "message": "🟢 Disponible"
+  },
+  "ownAvailStatusAvailPax": {
+    "message": "🟢 Disp. ({pax})"
+  },
+  "ownAvailStatusMinLos": {
+    "message": "🟡 MinLOS ({nights}N)"
+  },
+  "ownAvailStatusUnavail": {
+    "message": "🔴 Sin disp."
+  },
+  "ownAvailStatusUnconfirmed": {
+    "message": "⚪ Top 25 / filtros"
+  },
+  "ownAvailVerifiedSuffix": {
+    "message": " · ficha"
+  },
+  "ownAvailBtnVerify": {
+    "message": "🔎 Ficha"
+  },
+  "ownAvailBtnVerifyTitle": {
+    "message": "Abrir la ficha directa de «{name}» en Booking.com para confirmar disponibilidad o MinLOS"
+  },
+  "ownAvailNoSlugTitle": {
+    "message": "Sin URL guardada: marca este alojamiento 1 vez en Booking.com para activar la verificación directa"
+  },
+  "ownAvailAllOutPreviewNote": {
+    "message": "🔴 Ninguno de tus alojamientos propios aparece disponible para esta fecha — revisa si ya están reservados antes de copiar tarifas."
+  },
+  "ownAvailPanelAria": {
+    "message": "Estado de disponibilidad de alojamientos propios"
+  },
+  "ownAvailUnavailTitle": {
+    "message": "No aparece disponible en ningún escalón cargado (posible reserva o cierre manual)"
+  },
+  "ownAvailUnconfirmedTitle": {
+    "message": "No apareció en los resultados visibles (puede estar fuera del Top 25 o excluido por filtros activos)"
+  },
+  "ownAvailDirectConfirmedTitle": {
+    "message": "Confirmado directamente en la ficha de Booking.com"
   }
 }

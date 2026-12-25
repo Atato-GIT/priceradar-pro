@@ -5365,6 +5365,164 @@ function pruneFlatSessionMap(rootObj, nowMs, maxKeys = LIVE_SESSION_MAX_KEYS) {
   }
 }
 
+const pendingHotelVerifyTabs = new Map();
+
+function prunePendingHotelVerifyTabs(nowMs = Date.now()) {
+  for (const [tid, meta] of pendingHotelVerifyTabs.entries()) {
+    if (!meta || (nowMs - (meta.createdAt || 0)) > 10 * 60 * 1000) {
+      pendingHotelVerifyTabs.delete(tid);
+    }
+  }
+  while (pendingHotelVerifyTabs.size > 20) {
+    const oldest = pendingHotelVerifyTabs.keys().next().value;
+    if (oldest === undefined) break;
+    pendingHotelVerifyTabs.delete(oldest);
+  }
+}
+
+async function handleReportHotelPageAvailability(req, senderTabId = null, senderTab = null) {
+  const urlRaw = String(senderTab?.url || "");
+  if (!urlRaw || !isValidBookingUrl(urlRaw)) return { ok: false, error: "Invalid sender tab." };
+  let u;
+  try {
+    u = new URL(urlRaw);
+  } catch {
+    return { ok: false, error: "Invalid URL." };
+  }
+  const m = u.pathname.match(/^\/hotel\/([a-z]{2})\/([^/.]+)/i);
+  if (!m) return { ok: false, error: "Not a hotel listing." };
+  const urlCc = m[1].toLowerCase();
+  const urlSlug = String(m[2] || "").trim().toLowerCase();
+  const urlCheckin = String(u.searchParams.get("checkin") || "").trim();
+  const urlCheckout = String(u.searchParams.get("checkout") || "").trim();
+  const urlAdultsNum = Number(u.searchParams.get("group_adults") || 2);
+  const urlAdults = (Number.isInteger(urlAdultsNum) && urlAdultsNum >= 1 && urlAdultsNum <= 30) ? urlAdultsNum : 2;
+  if (!urlSlug || !isValidIsoDateStr(urlCheckin) || !isValidIsoDateStr(urlCheckout) || urlCheckout <= urlCheckin) {
+    return { ok: false, error: "Missing valid dates." };
+  }
+  const status = String(req?.status || "").trim();
+  if (!["available", "minlos", "unavailable"].includes(status)) {
+    return { ok: false, error: "Invalid status." };
+  }
+  const rawMin = Number(req?.minNights);
+  const minNights = status === "minlos" && Number.isInteger(rawMin) && rawMin >= 2 && rawMin <= 30 ? rawMin : (status === "minlos" ? 2 : null);
+  const nowMs = Date.now();
+  await runSessionWriteMutex(async () => {
+    const availCache = await readSessionObj(SESSION_KEYS.AVAIL);
+    pruneFlatSessionMap(availCache, nowMs);
+    availCache[`hotelCheck|${urlSlug}|${urlCheckin}|${urlCheckout}`] = {
+      status,
+      minNights,
+      adults: urlAdults,
+      countryCode: urlCc,
+      updatedAt: nowMs
+    };
+    await writeSessionObj(SESSION_KEYS.AVAIL, availCache);
+  });
+  prunePendingHotelVerifyTabs(nowMs);
+  const fromVerifyBtn = Number.isInteger(senderTabId) && pendingHotelVerifyTabs.has(senderTabId);
+  if (fromVerifyBtn) {
+    const meta = pendingHotelVerifyTabs.get(senderTabId);
+    pendingHotelVerifyTabs.delete(senderTabId);
+    recordPerfLog("INFO", "AVAIL_VERIFY", `Ficha "${meta?.propName || urlSlug}" verificada (${urlCheckin}→${urlCheckout}): ${status}${minNights ? ` (${minNights}N)` : ""}.`);
+  }
+  return { ok: true, fromVerifyBtn, status, minNights };
+}
+
+async function handleVerifyOwnPropertyDirect(req) {
+  const url = buildHotelDirectCheckUrl(req?.slug, req?.countryCode, req?.checkin, req?.checkout, req?.adults);
+  if (!url) return { ok: false, error: "Invalid listing URL or dates." };
+  const tab = await browser.tabs.create({ url, active: true });
+  const nowMs = Date.now();
+  prunePendingHotelVerifyTabs(nowMs);
+  if (tab && Number.isInteger(tab.id)) {
+    pendingHotelVerifyTabs.set(tab.id, {
+      slug: String(req?.slug || "").trim().toLowerCase(),
+      propName: sanitizeTruncatedText(req?.propName || req?.slug || "", 90),
+      createdAt: nowMs
+    });
+  }
+  recordPerfLog("INFO", "AVAIL_VERIFY", `Verificación directa abierta para "${sanitizeTruncatedText(req?.propName || req?.slug || "", 90)}" (${req?.checkin}→${req?.checkout}, ${req?.adults || 2}p).`);
+  return { ok: true, tabId: tab?.id ?? null, url };
+}
+
+function computeGroupOwnAvailabilitySummary(groupTitle, activeTabs, tabsCache, availCache, catCfg, detectedCountryCode) {
+  const itemsAll = Array.isArray(catCfg?.items) ? catCfg.items : [];
+  const zKey = normalizeZoneRuleKey(groupTitle || "");
+  const zAscii = normalizeTextAscii(groupTitle || "");
+  const zoneOwnItems = itemsAll.filter(it => {
+    if (!it || !it.id) return false;
+    const itZKey = normalizeZoneRuleKey(it.zone || "");
+    if (zKey && zKey !== "general" && itZKey) return itZKey === zKey;
+    return zAscii && normalizeTextAscii(it.zone || "") === zAscii;
+  });
+  if (zoneOwnItems.length === 0) {
+    return {
+      items: [],
+      totalOwn: 0,
+      availableCount: 0,
+      minLosCount: 0,
+      unavailableCount: 0,
+      unconfirmedCount: 0,
+      unknownCount: 0,
+      allUnavailable: false,
+      checkin: "",
+      checkout: "",
+      countryCode: String(detectedCountryCode || "").toLowerCase()
+    };
+  }
+  let leadIn = "";
+  let leadOut = "";
+  for (const tab of (Array.isArray(activeTabs) ? activeTabs : [])) {
+    try {
+      const u = new URL(tab.url);
+      const ci = String(u.searchParams.get("checkin") || "").trim();
+      const co = String(u.searchParams.get("checkout") || "").trim();
+      if (isValidIsoDateStr(ci) && isValidIsoDateStr(co) && co > ci) {
+        leadIn = ci;
+        leadOut = co;
+        break;
+      }
+    } catch {}
+  }
+  const tabRecords = [];
+  for (const tab of (Array.isArray(activeTabs) ? activeTabs : [])) {
+    const rec = tabsCache && tabsCache[String(tab.id)];
+    if (!rec || rec.pageError) continue;
+    if (leadIn && rec.checkin && rec.checkin !== leadIn) continue;
+    if (leadOut && rec.checkout && rec.checkout !== leadOut) continue;
+    tabRecords.push({
+      adults: rec.adults,
+      nights: rec.nights,
+      allResultsLoaded: Boolean(rec.allResultsLoaded),
+      hasActiveFilters: Boolean(rec.hasActiveFilters),
+      availablePropIds: Array.isArray(rec.availablePropIds) ? rec.availablePropIds : [],
+      soldOutPropIds: Array.isArray(rec.soldOutPropIds) ? rec.soldOutPropIds : [],
+      notInTopPropIds: Array.isArray(rec.notInTopPropIds) ? rec.notInTopPropIds : [],
+      minLosPropIds: Array.isArray(rec.minLosPropIds) ? rec.minLosPropIds : [],
+      domBreakage: Boolean(rec.domBreakage)
+    });
+  }
+  const directChecksBySlug = Object.create(null);
+  if (leadIn && leadOut && availCache && typeof availCache === "object") {
+    for (const it of zoneOwnItems) {
+      const slug = String(it.slug || "").trim().toLowerCase();
+      if (!slug) continue;
+      const ck = `hotelCheck|${slug}|${leadIn}|${leadOut}`;
+      if (Object.hasOwn(availCache, ck) && availCache[ck]) {
+        directChecksBySlug[slug] = availCache[ck];
+      }
+    }
+  }
+  return evaluateOwnPropertiesAvailability(zoneOwnItems, tabRecords, {
+    directChecksBySlug,
+    countryCode: detectedCountryCode || "",
+    checkin: leadIn,
+    checkout: leadOut,
+    defaultAdults: 2
+  });
+}
+
 async function handleSyncPageAvailabilitySnapshot(req, senderTabId = null, senderTab = null) {
   if (!(await isExtensionEnabledNow())) {
     return { ok: true, minLosPropIds: [] };
@@ -5629,6 +5787,13 @@ async function _handleSyncPageAvailabilitySnapshotLocked(req, senderTabId = null
       minLosNames: minLosPropIds.map(id => (Object.hasOwn(propNamesById, id) ? propNamesById[id] : id)),
       soldOutNames: soldOutPropIds.filter(id => !minLosPropIds.includes(id)).map(id => (Object.hasOwn(propNamesById, id) ? propNamesById[id] : id)),
       notInTopNames: notInTopPropIds.filter(id => !minLosPropIds.includes(id)).map(id => (Object.hasOwn(propNamesById, id) ? propNamesById[id] : id)),
+      availablePropIds: cleanPageError ? [] : availablePropIds,
+      soldOutPropIds: cleanPageError ? [] : soldOutPropIds,
+      notInTopPropIds: cleanPageError ? [] : notInTopPropIds,
+      minLosPropIds: cleanPageError ? [] : minLosPropIds,
+      allResultsLoaded: Boolean(req?.allResultsLoaded),
+      hasActiveFilters: Boolean(req?.hasActiveFilters),
+      domBreakage: Boolean(req?.domStats?.domBreakageSuspected),
       updatedAt: nowMs
     };
     await writeSessionObj(SESSION_KEYS.TABS, tabsCache);
@@ -5783,8 +5948,9 @@ async function handleGetGroupLiveStatusSummary(groupId) {
     const { minCompPax: liveMinComp, ignoredPax: liveIgnoredPax } = await resolveGroupMinCompetitivePaxById(groupId);
     const ignoredSetLive = new Set(liveIgnoredPax);
     const { activeTabs: tabs } = partitionTabsByMinCompPax(rawTabs.filter(t => t.url && isValidBookingUrl(t.url)), liveMinComp, liveIgnoredPax);
-    const [tabsCache, catStLive] = await Promise.all([
+    const [tabsCache, availCacheLive, catStLive] = await Promise.all([
       readSessionObj(SESSION_KEYS.TABS),
+      readSessionObj(SESSION_KEYS.AVAIL),
       browser.storage.local.get("propertiesCatalog")
     ]);
     const catCfgLive = normalizePropertiesCatalog(catStLive?.propertiesCatalog);
@@ -5855,10 +6021,12 @@ async function handleGetGroupLiveStatusSummary(groupId) {
       if (cnt > bestCc) { bestCc = cnt; detectedCountryCode = cc; }
     }
     let grpTitleNorm = "";
+    let grpTitleRaw = "";
     try {
       if (browser.tabGroups && browser.tabGroups.get) {
         const gObj = await browser.tabGroups.get(groupId);
-        grpTitleNorm = gObj && gObj.title ? `zone:${normalizeTextAscii(gObj.title)}` : "";
+        grpTitleRaw = gObj && gObj.title ? String(gObj.title).trim() : "";
+        grpTitleNorm = grpTitleRaw ? `zone:${normalizeTextAscii(grpTitleRaw)}` : "";
       }
     } catch {}
     if (detectedCountryCode && grpTitleNorm) {
@@ -5892,6 +6060,7 @@ async function handleGetGroupLiveStatusSummary(groupId) {
       ? computeGroupFilterParity(rawTabs, liveMinComp, ignoredSetLive)
       : { ok: true, hasMismatch: false, mismatchedTabs: [], mismatchCount: 0, summaryText: "" };
     const suggestedOwnCandidates = Object.values(suggestedOwnByKey).sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999));
+    const ownAvailability = computeGroupOwnAvailabilitySummary(grpTitleRaw, tabs, tabsCache, availCacheLive, catCfgLive, detectedCountryCode);
 
     return {
       ok: true,
@@ -5904,6 +6073,7 @@ async function handleGetGroupLiveStatusSummary(groupId) {
       maxPaxUpgrades: Object.values(upgradesByPropId),
       filterParity,
       suggestedOwnCandidates,
+      ownAvailability,
       errorTabs
     };
   } catch {
@@ -6340,9 +6510,10 @@ async function handleGetGroupSuggestedPricesForCopy(groupId, selectedPropName = 
     await hydrateFilterAndOwnMemoryOnce();
     await sessionWriteQueuePromise.catch(() => {});
 
-    let [tabs, tabsCache, ref1nCache, datePricesMap, catStore, grpMeta] = await Promise.all([
+    let [tabs, tabsCache, availCacheCopy, ref1nCache, datePricesMap, catStore, grpMeta] = await Promise.all([
       browser.tabs.query({ groupId }),
       readSessionObj(SESSION_KEYS.TABS),
+      readSessionObj(SESSION_KEYS.AVAIL),
       readSessionObj(SESSION_KEYS.REF1N),
       readSessionObj(SESSION_KEYS.DATE_PRICES),
       browser.storage.local.get(["propertiesCatalog", "copy1NCapMode"]),
@@ -7327,9 +7498,12 @@ async function handleGetGroupSuggestedPricesForCopy(groupId, selectedPropName = 
       };
     }
 
+    const ownAvailability = computeGroupOwnAvailabilitySummary(groupTitle, allBookingTabs, tabsCache, availCacheCopy, catCfg, holCtx?.countryCode || "");
+
     return {
       ok: true,
       zoneName: groupTitle,
+      ownAvailability,
       inspectorByPax,
       ref1NCoverage,
       filterParity: copyFilterParity,
@@ -7644,7 +7818,8 @@ const CONTENT_SCRIPT_ALLOWED_ACTIONS = new Set([
   "setKeywordPickerMode",
   "dismissSuggestedOwnCandidate",
   "copyGroupPricesFromHud",
-  "handleRestReminderAction"
+  "handleRestReminderAction",
+  "reportHotelPageAvailability"
 ]);
 
 browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
@@ -8142,6 +8317,21 @@ browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
     handleGetGroupLiveStatusSummary(request.groupId)
       .then(res => sendResponse(res))
       .catch(() => sendResponse({ ok: false, currencyAlert: null, minLosNames: [], soldOutNames: [], notInTopNames: [] }));
+    return true;
+  }
+
+  if (request.action === "reportHotelPageAvailability") {
+    const senderTabId = sender && sender.tab && Number.isInteger(sender.tab.id) ? sender.tab.id : null;
+    handleReportHotelPageAvailability(request, senderTabId, sender?.tab || null)
+      .then(res => sendResponse(res))
+      .catch(() => sendResponse({ ok: false }));
+    return true;
+  }
+
+  if (request.action === "verifyOwnPropertyDirect") {
+    handleVerifyOwnPropertyDirect(request)
+      .then(res => sendResponse(res))
+      .catch(err => sendResponse({ ok: false, error: formatUserFriendlyError(err) }));
     return true;
   }
 

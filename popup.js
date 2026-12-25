@@ -83,6 +83,122 @@ let lastActiveGroupAdultsList = [6, 5, 4, 3, 2];
 const btnFixOccupancyReorder = document.getElementById("btnFixOccupancyReorder");
 const availabilityStatusBar = document.getElementById("availabilityStatusBar");
 const availabilityStatusText = document.getElementById("availabilityStatusText");
+const ownAvailPanel = document.getElementById("ownAvailPanel");
+const ownAvailSummary = document.getElementById("ownAvailSummary");
+const ownAvailList = document.getElementById("ownAvailList");
+let lastOwnAvailAllOutAutoKey = "";
+
+function renderOwnAvailabilityPanel(ownAvail) {
+  if (!ownAvailPanel || !ownAvailSummary || !ownAvailList) return;
+  if (!ownAvail || !ownAvail.totalOwn || ownAvail.unknownCount === ownAvail.totalOwn || isSyncActive) {
+    ownAvailPanel.classList.add("hidden");
+    return;
+  }
+  ownAvailPanel.classList.remove("hidden", "is-ok", "is-warn", "is-danger");
+  if (ownAvail.allUnavailable) {
+    ownAvailPanel.classList.add("is-danger");
+    ownAvailSummary.textContent = t(
+      "ownAvailSummaryAllOut",
+      `🔴 Propios: 0/${ownAvail.totalOwn} · Todos sin disponibilidad (posible reserva)`,
+      { total: ownAvail.totalOwn }
+    );
+    const outKey = `${ownAvail.checkin}|${ownAvail.checkout}|${ownAvail.totalOwn}`;
+    if (lastOwnAvailAllOutAutoKey !== outKey) {
+      lastOwnAvailAllOutAutoKey = outKey;
+      ownAvailPanel.open = true;
+    }
+  } else if (ownAvail.availableCount === ownAvail.totalOwn) {
+    ownAvailPanel.classList.add("is-ok");
+    ownAvailSummary.textContent = t(
+      "ownAvailSummaryAllOk",
+      `🟢 Propios: ${ownAvail.availableCount}/${ownAvail.totalOwn} disponibles`,
+      { avail: ownAvail.availableCount, total: ownAvail.totalOwn }
+    );
+  } else {
+    ownAvailPanel.classList.add("is-warn");
+    const otherCnt = ownAvail.totalOwn - ownAvail.availableCount;
+    ownAvailSummary.textContent = t(
+      "ownAvailSummaryMixed",
+      `⚠️ Propios: ${ownAvail.availableCount}/${ownAvail.totalOwn} disp. · ${otherCnt} sin disp./revisar`,
+      { avail: ownAvail.availableCount, total: ownAvail.totalOwn, other: otherCnt }
+    );
+  }
+
+  ownAvailList.replaceChildren();
+  (ownAvail.items || []).forEach(it => {
+    const row = document.createElement("div");
+    row.className = "own-avail-row";
+    const nm = document.createElement("span");
+    nm.className = "own-avail-name";
+    nm.textContent = it.name;
+    nm.title = it.name;
+
+    const right = document.createElement("div");
+    right.className = "own-avail-right";
+    const pill = document.createElement("span");
+    const vSuffix = it.verifiedDirect ? t("ownAvailVerifiedSuffix", " · ficha") : "";
+    if (it.status === "available") {
+      pill.className = "own-avail-pill is-ok";
+      const paxTxt = Array.isArray(it.availablePax) && it.availablePax.length > 0
+        ? (it.availablePax.length === 1 ? `${it.availablePax[0]}p` : `${it.availablePax[0]}–${it.availablePax[it.availablePax.length - 1]}p`)
+        : "";
+      pill.textContent = (paxTxt
+        ? t("ownAvailStatusAvailPax", `🟢 Disp. (${paxTxt})`, { pax: paxTxt })
+        : t("ownAvailStatusAvail", "🟢 Disponible")) + vSuffix;
+      if (it.verifiedDirect) pill.title = t("ownAvailDirectConfirmedTitle", "Confirmado directamente en la ficha de Booking.com");
+    } else if (it.status === "minlos") {
+      pill.className = "own-avail-pill is-minlos";
+      pill.textContent = t("ownAvailStatusMinLos", `🟡 MinLOS (${it.minNights || 2}N)`, { nights: it.minNights || 2 }) + vSuffix;
+      if (it.verifiedDirect) pill.title = t("ownAvailDirectConfirmedTitle", "Confirmado directamente en la ficha de Booking.com");
+    } else if (it.status === "unavailable") {
+      pill.className = "own-avail-pill is-unavail";
+      pill.textContent = t("ownAvailStatusUnavail", "🔴 Sin disp.") + vSuffix;
+      pill.title = it.verifiedDirect
+        ? t("ownAvailDirectConfirmedTitle", "Confirmado directamente en la ficha de Booking.com")
+        : t("ownAvailUnavailTitle", "No aparece disponible en ningún escalón cargado (posible reserva o cierre manual)");
+    } else {
+      pill.className = "own-avail-pill is-unconf";
+      pill.textContent = t("ownAvailStatusUnconfirmed", "⚪ Top 25 / filtros");
+      pill.title = t("ownAvailUnconfirmedTitle", "No apareció en los resultados visibles (puede estar fuera del Top 25 o excluido por filtros activos)");
+    }
+    right.appendChild(pill);
+
+    if ((it.status === "unavailable" || it.status === "unconfirmed") && !it.verifiedDirect) {
+      if (it.canVerifyDirect) {
+        const vBtn = document.createElement("button");
+        vBtn.type = "button";
+        vBtn.className = "mini-btn own-avail-verify-btn";
+        vBtn.textContent = t("ownAvailBtnVerify", "🔎 Ficha");
+        vBtn.title = t("ownAvailBtnVerifyTitle", `Abrir la ficha directa de «${it.name}» en Booking.com para confirmar disponibilidad o MinLOS`, { name: it.name });
+        vBtn.addEventListener("click", () => {
+          vBtn.disabled = true;
+          browser.runtime.sendMessage({
+            action: "verifyOwnPropertyDirect",
+            slug: it.slug,
+            countryCode: ownAvail.countryCode || "",
+            checkin: ownAvail.checkin,
+            checkout: ownAvail.checkout,
+            adults: it.checkAdults || 2,
+            propName: it.name
+          }).finally(() => {
+            setTimeout(() => { vBtn.disabled = false; }, 1200);
+          });
+        });
+        right.appendChild(vBtn);
+      } else {
+        const infoSp = document.createElement("span");
+        infoSp.style.fontSize = "10px";
+        infoSp.style.color = "var(--text-muted)";
+        infoSp.textContent = "ℹ️";
+        infoSp.title = t("ownAvailNoSlugTitle", "Sin URL guardada: marca este alojamiento 1 vez en Booking.com para activar la verificación directa");
+        right.appendChild(infoSp);
+      }
+    }
+
+    row.append(nm, right);
+    ownAvailList.appendChild(row);
+  });
+}
 const filterParityAlertBar = document.getElementById("filterParityAlertBar");
 const filterParityAlertText = document.getElementById("filterParityAlertText");
 const btnEqualizeFilters = document.getElementById("btnEqualizeFilters");
@@ -2122,6 +2238,15 @@ browser.storage.onChanged.addListener((changes, area) => {
       }
     }, 180);
   }
+  if (area === "session" && changes.brpSessionAvailCache) {
+    if (sessionCopyRefreshTimer) clearTimeout(sessionCopyRefreshTimer);
+    sessionCopyRefreshTimer = setTimeout(() => {
+      const gid = Number(groupSelect.value);
+      if (!Number.isNaN(gid) && !isSyncActive) {
+        syncGroupDatePreview(gid);
+      }
+    }, 220);
+  }
 });
 
 function updateLiveTabStateUI(bookingTabs, derivedSkippedCount = 0, ignoredSkippedCount = 0) {
@@ -2544,6 +2669,7 @@ async function syncGroupDatePreview(groupId) {
             availabilityStatusBar.classList.toggle("is-warn", isWarn);
             nextDeckAlerts.push("avail");
           }
+          renderOwnAvailabilityPanel(liveSummary?.ownAvailability || null);
         } catch {}
       }
 
@@ -2583,6 +2709,7 @@ async function syncGroupDatePreview(groupId) {
     if (filterParityAlertBar) filterParityAlertBar.classList.add("hidden");
     if (suggestedOwnAlertBar) suggestedOwnAlertBar.classList.add("hidden");
     if (availabilityStatusBar) availabilityStatusBar.classList.add("hidden");
+    if (ownAvailPanel) ownAvailPanel.classList.add("hidden");
   return stateBreakdown;
 }
 
@@ -3083,6 +3210,16 @@ function renderCopyPreviewDrawer() {
   const rows = isDual2N ? payload.day1Rows : (Array.isArray(payload.rows) ? payload.rows : []);
   copyPricesPreviewBox.replaceChildren();
   if (rows.length === 0) return;
+
+  if (payload.ownAvailability && payload.ownAvailability.allUnavailable) {
+    const outDiv = document.createElement("div");
+    outDiv.className = "copy-prev-anomaly-bar";
+    outDiv.textContent = t(
+      "ownAvailAllOutPreviewNote",
+      "🔴 Ninguno de tus alojamientos propios aparece disponible para esta fecha — revisa si ya están reservados antes de copiar tarifas."
+    );
+    copyPricesPreviewBox.appendChild(outDiv);
+  }
 
   if (payload.priceAnomaly && payload.priceAnomaly.message) {
     const anomDiv = document.createElement("div");

@@ -1473,6 +1473,95 @@
       font-size: 9.6px;
       color: var(--text-muted);
     }
+    .own-avail-panel {
+      margin: 4px 0 6px 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
+      overflow: hidden;
+    }
+    .own-avail-panel.is-ok {
+      border-color: rgba(46, 160, 67, 0.35);
+    }
+    .own-avail-panel.is-warn {
+      border-color: rgba(210, 153, 34, 0.45);
+    }
+    .own-avail-panel.is-danger {
+      border-color: rgba(248, 81, 73, 0.55);
+      background: var(--danger-bg);
+    }
+    .own-avail-summary {
+      cursor: pointer;
+      padding: 4px 7px;
+      font-size: 10.4px;
+      font-weight: 700;
+      color: var(--text-main);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .own-avail-summary::-webkit-details-marker { display: none; }
+    .own-avail-summary::after {
+      content: "▸";
+      color: var(--text-muted);
+      font-size: 10px;
+    }
+    .own-avail-panel[open] .own-avail-summary::after {
+      content: "▾";
+    }
+    .own-avail-panel.is-ok .own-avail-summary { color: var(--success-text); }
+    .own-avail-panel.is-warn .own-avail-summary { color: var(--warning-text); }
+    .own-avail-panel.is-danger .own-avail-summary { color: var(--danger-text); }
+    .own-avail-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 4px 7px 6px 7px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-dark);
+    }
+    .own-avail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      font-size: 10.2px;
+      padding: 2px 0;
+    }
+    .own-avail-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+      flex: 1;
+      min-width: 0;
+    }
+    .own-avail-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .own-avail-pill {
+      font-size: 9.6px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .own-avail-pill.is-ok { background: var(--success-bg); color: var(--success-text); }
+    .own-avail-pill.is-minlos { background: var(--warning-bg); color: var(--warning-text); }
+    .own-avail-pill.is-unavail { background: var(--danger-bg); color: var(--danger-text); }
+    .own-avail-pill.is-unconf { background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-color); }
+    .own-avail-verify-btn {
+      padding: 1px 5px;
+      font-size: 9.6px;
+      border-color: var(--blue-accent);
+      color: var(--blue-accent);
+    }
     .vault-item-count {
       font-size: 10.5px;
       color: var(--text-muted);
@@ -4287,6 +4376,11 @@
       <button type="button" id="btnGoToPropsView" data-i18n-aria-label="btnGoToPropsAria" aria-label="Gestionar alojamientos propios" class="btn-props-pill" data-i18n-title="propsPillTitle" title="Gestionar alojamientos propios y palabras clave">⭐ 0 propios</button>
       <span id="cleanModePill" class="clean-mode-pill hidden" data-i18n="badgeCleanMode" data-i18n-title="badgeCleanModeTitle" title="Resaltado visual oculto en Booking.com; 📋 Copiar sigue activo en segundo plano">👁️‍🗨️ Modo limpio</span>
     </div>
+
+    <details id="ownAvailPanel" class="own-avail-panel hidden" data-i18n-aria-label="ownAvailPanelAria" aria-label="Estado de disponibilidad de alojamientos propios">
+      <summary id="ownAvailSummary" class="own-avail-summary">🟢 Propios: 0/0</summary>
+      <div id="ownAvailList" class="own-avail-list"></div>
+    </details>
 
     <div id="copyPricesBar" class="copy-prices-bar hidden">
       <select id="copyPricesPropSelect" class="hidden" data-i18n-title="copyPricesPropTitle" title="Seleccionar alojamiento propio a copiar en columna" data-i18n-aria-label="copyPricesPropAria" aria-label="Alojamiento a copiar"></select>
