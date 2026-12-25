@@ -1249,7 +1249,111 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 118px;
+      max-width: 96px;
+    }
+    .daily-checklist-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin: 4px 0 6px 0;
+      padding: 4px 7px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+    }
+    .daily-checklist-stat {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .daily-checklist-stat:hover {
+      color: var(--blue-accent);
+      text-decoration: underline;
+    }
+    .daily-checklist-stat.is-all-done {
+      color: var(--success-text);
+    }
+    .daily-checklist-next-btn {
+      border-color: var(--blue-accent);
+      color: var(--blue-accent);
+      font-weight: 600;
+      max-width: 195px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .daily-checklist-next-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .daily-checklist-done {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--success-text);
+      white-space: nowrap;
+    }
+    .vault-today-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      margin: 0 0 6px 0;
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      flex-wrap: nowrap;
+    }
+    .vault-today-summary {
+      font-size: 10.2px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .vault-today-filters {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+      min-width: 0;
+    }
+    .vault-today-fbtn {
+      padding: 1px 5px;
+      font-size: 9.8px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .vault-today-fbtn.active {
+      background: var(--btn-primary-bg);
+      border-color: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+    .vault-today-pill {
+      font-size: 9.8px;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .vault-today-pill.is-done {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid rgba(46, 160, 67, 0.35);
+    }
+    .vault-today-pill.is-todo {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
     }
     .vault-item-count {
       font-size: 10.5px;
@@ -3967,6 +4071,7 @@
     <div id="emptyControlPanel" class="empty-control-panel hidden">
       <h2 data-i18n="emptyControlTitle" style="margin: 0 0 4px 0; font-size: 12.5px; color: var(--blue-accent);">No hay ningún grupo de Booking.com abierto</h2>
       <p data-i18n="emptyControlDesc" style="margin: 0 0 10px 0; font-size: 10.8px; color: var(--text-muted); line-height: 1.4;">Abre un grupo guardado en tu Bóveda Local o sigue el inicio rápido en 3 pasos para crear el primero.</p>
+      <button type="button" id="btnEmptyJumpNextZone" class="action-btn primary hidden" style="width: 100%; margin-bottom: 6px;"></button>
       <div class="btn-group" style="margin-bottom: 0;">
         <button type="button" id="btnEmptyOpenVault" class="action-btn primary" data-i18n="btnEmptyOpenVault">📂 Abrir grupo de la Bóveda</button>
         <button type="button" id="btnEmptyStartGuide" class="action-btn" data-i18n="btnEmptyStartGuide">📖 Empezar en 3 pasos</button>
@@ -3988,6 +4093,11 @@
       <button type="button" id="btnWakeGroup" data-i18n-aria-label="btnWakeGroupAria" aria-label="Despertar pestañas suspendidas" class="btn-wake-grp hidden" data-i18n-title="btnWakeTitle" title="Despertar escalonadamente las pestañas suspendidas y ubicar en la 1ra pestaña">⚡ Despertar</button>
     </div>
     <div id="popupHolidayBanner" class="popup-holiday-pill hidden" role="status"></div>
+    <div id="dailyChecklistBar" class="daily-checklist-bar hidden" role="status" aria-live="polite">
+      <button type="button" id="btnChecklistOpenGroups" class="daily-checklist-stat">📋 Hoy: 0/0</button>
+      <button type="button" id="btnControlJumpNextZone" class="mini-btn daily-checklist-next-btn hidden">⏭️ Sig.</button>
+      <span id="dailyChecklistDonePill" class="daily-checklist-done hidden">✅ 100% hoy</span>
+    </div>
 
     <div id="alertDeckWrap" class="alert-deck-wrap hidden">
       <div id="pastDateAlertBar" class="past-date-bar hidden" role="alert">
@@ -4440,6 +4550,15 @@
         <span><span data-i18n="lblVaultBacked">Grupos Respaldados en Bóveda</span> (<span id="vaultGroupCount">0</span>)</span>
         <span><span data-i18n="lblTotalPrefix">Total:</span> <span id="vaultTabCount" class="hl">0</span> <span data-i18n="lblTabsUnit">pestañas</span></span>
       </label>
+      <div id="vaultTodayBar" class="vault-today-strip hidden">
+        <span id="vaultTodaySummaryTxt" class="vault-today-summary">📋 Hoy: 0/0</span>
+        <div class="vault-today-filters" role="group" data-i18n-aria-label="mgrVaultFiltersAria" aria-label="Filtros de bóveda">
+          <button type="button" class="mini-btn vault-today-fbtn active" data-pvf="all" data-i18n="vaultTodayFilterAll">Todas</button>
+          <button type="button" class="mini-btn vault-today-fbtn" data-pvf="todo" data-i18n="vaultTodayFilterTodo">⏳ Pend.</button>
+          <button type="button" class="mini-btn vault-today-fbtn" data-pvf="done" data-i18n="vaultTodayFilterDone">✅ Hoy</button>
+        </div>
+        <button type="button" id="btnVaultJumpNextZone" class="mini-btn daily-checklist-next-btn hidden" data-i18n="vaultTodayJumpNextShort">⏭️ Sig.</button>
+      </div>
       <div id="vaultListContainer" class="vault-list">
         <div class="muted-note" style="text-align: center; padding: 12px;" data-i18n="loadingVault">Cargando bóveda...</div>
       </div>

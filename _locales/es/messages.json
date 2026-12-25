@@ -4519,5 +4519,83 @@
   },
   "hudRestReminderDetail": {
     "message": "Primero juega 30s para relajarte; luego te recomendaremos una pausa de 15 min."
+  },
+  "dailyChecklistStat": {
+    "message": "📋 Hoy: {done}/{total}"
+  },
+  "dailyChecklistStatTitle": {
+    "message": "Progreso de zonas trabajadas hoy ({done} de {total}). Clic para ver el checklist en Grupos."
+  },
+  "dailyChecklistNextBtn": {
+    "message": "⏭️ Sig: {zone}"
+  },
+  "dailyChecklistNextTitle": {
+    "message": "Abrir y enfocar la siguiente zona pendiente hoy («{zone}») e hibernar el grupo actual a 0 RAM"
+  },
+  "dailyChecklistNextSimpleTitle": {
+    "message": "Abrir y enfocar la siguiente zona pendiente hoy («{zone}»)"
+  },
+  "dailyChecklistAllDone": {
+    "message": "✅ 100% hoy"
+  },
+  "dailyChecklistAllDoneTitle": {
+    "message": "Todas las zonas de la bóveda ya tienen actividad registrada hoy"
+  },
+  "dailyChecklistOnlyActive": {
+    "message": "🎯 Última pendiente"
+  },
+  "dailyChecklistOnlyActiveTitle": {
+    "message": "Esta es la única zona pendiente de revisar hoy"
+  },
+  "btnEmptyJumpNextZone": {
+    "message": "⏭️ Abrir pendiente: {zone} ({done}/{total})"
+  },
+  "vaultTodayBadgeDone": {
+    "message": "✅ Hoy"
+  },
+  "vaultTodayBadgeTodo": {
+    "message": "⏳"
+  },
+  "vaultTodayDoneTitle": {
+    "message": "Trabajada hoy: {searches} búsquedas · {copies} copias · {dates} fecha(s)"
+  },
+  "vaultTodayTodoTitle": {
+    "message": "Pendiente de revisar hoy"
+  },
+  "vaultTodayFilterAll": {
+    "message": "Todas"
+  },
+  "vaultTodayFilterTodo": {
+    "message": "⏳ Pend."
+  },
+  "vaultTodayFilterDone": {
+    "message": "✅ Hoy"
+  },
+  "vaultTodayFilterEmpty": {
+    "message": "No hay zonas en esta vista del checklist diario."
+  },
+  "vaultTodayJumpNextShort": {
+    "message": "⏭️ Sig."
+  },
+  "mgrFilterTodoToday": {
+    "message": "⏳ Pend. hoy"
+  },
+  "mgrFilterDoneToday": {
+    "message": "✅ Hoy"
+  },
+  "mgrTodayCardDone": {
+    "message": "✅ Hoy ({searches}🔍 · {copies}📋)"
+  },
+  "mgrTodayCardTodo": {
+    "message": "⏳ Pendiente hoy"
+  },
+  "mgrBtnJumpNextZone": {
+    "message": "⏭️ Siguiente pendiente: {zone}"
+  },
+  "bgVaultJumpHibernated": {
+    "message": "⏭️ Saltaste a «{title}» (anterior «{prev}» hibernada a 0 RAM) [{dur}]."
+  },
+  "bannerJumpingNextZone": {
+    "message": "⏳ Abriendo siguiente zona pendiente («{zone}»)..."
   }
 }

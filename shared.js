@@ -5422,6 +5422,91 @@ function normalizeWorkZoneEventMeta(rawZone) {
   return { zKey, label };
 }
 
+function computeTodayZonesChecklist(vaultObj, workStatsRaw, nowMs = Date.now(), activeZoneName = "") {
+  const todayKey = getLocalDateKeyFromMs(nowMs);
+  const stats = normalizeWorkStatsState(workStatsRaw);
+  const todayZones = (stats.days && stats.days[todayKey] && stats.days[todayKey].zones)
+    ? stats.days[todayKey].zones
+    : Object.create(null);
+
+  const safeVault = (vaultObj && typeof vaultObj === "object") ? vaultObj : {};
+  const entries = Object.entries(safeVault).sort((a, b) =>
+    String(a[1]?.title || a[0] || "").localeCompare(String(b[1]?.title || b[0] || ""), "es", { sensitivity: "base" })
+  );
+
+  const todayByAscii = Object.create(null);
+  for (const zObj of Object.values(todayZones)) {
+    const ak = normalizeTextAscii(zObj?.label || "");
+    if (ak && !Object.hasOwn(todayByAscii, ak)) todayByAscii[ak] = zObj;
+  }
+
+  const items = [];
+  const byKey = Object.create(null);
+  let workedCount = 0;
+
+  for (const [key, grp] of entries) {
+    const title = String(grp?.title || key).trim();
+    if (!title) continue;
+    const zKey = normalizeZoneRuleKey(title);
+    const zRec = (zKey && zKey !== "general" && Object.hasOwn(todayZones, zKey))
+      ? todayZones[zKey]
+      : (todayByAscii[normalizeTextAscii(title)] || null);
+    const searches = Math.max(0, Math.round(Number(zRec?.searches) || 0));
+    const copies = Math.max(0, Math.round(Number(zRec?.copies) || 0));
+    const dSet = new Set();
+    if (Array.isArray(zRec?.dates1N)) zRec.dates1N.forEach(d => dSet.add(d));
+    if (Array.isArray(zRec?.dates2N)) zRec.dates2N.forEach(d => dSet.add(d));
+    const datesCount = dSet.size;
+    const activeSec = Math.max(0, Math.round(Number(zRec?.activeSec) || 0));
+    const workedToday = searches > 0 || copies > 0 || datesCount > 0;
+    if (workedToday) workedCount++;
+
+    const item = { key, title, zKey, workedToday, searches, copies, datesCount, activeSec };
+    items.push(item);
+    byKey[key] = item;
+  }
+
+  const totalZones = items.length;
+  const pendingItems = items.filter(it => !it.workedToday);
+  const pendingCount = pendingItems.length;
+  const activeKey = normalizeZoneRuleKey(activeZoneName || "");
+  const activeAscii = normalizeTextAscii(activeZoneName || "");
+  const activeIdx = (activeKey && activeKey !== "general")
+    ? items.findIndex(it => it.zKey === activeKey || normalizeTextAscii(it.title) === activeAscii)
+    : -1;
+
+  let nextPending = null;
+  let onlyActivePending = false;
+  if (pendingCount > 0) {
+    if (activeIdx >= 0) {
+      for (let step = 1; step < items.length; step++) {
+        const cand = items[(activeIdx + step) % items.length];
+        if (!cand.workedToday) {
+          nextPending = cand;
+          break;
+        }
+      }
+      if (!nextPending && !items[activeIdx].workedToday) {
+        onlyActivePending = true;
+      }
+    } else {
+      nextPending = pendingItems[0];
+    }
+  }
+
+  return {
+    todayKey,
+    totalZones,
+    workedCount,
+    pendingCount,
+    items,
+    byKey,
+    pendingItems,
+    nextPending,
+    onlyActivePending
+  };
+}
+
 function normalizeWorkStatsState(raw) {
   const out = { lastActivityAt: 0, lastCategory: "", lastZoneKey: "", lastZoneLabel: "", days: Object.create(null) };
   if (!raw || typeof raw !== "object") return out;

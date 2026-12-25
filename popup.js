@@ -1267,6 +1267,164 @@ if (btnPopupQuickUndoProp) {
   btnPopupQuickUndoProp.addEventListener("click", () => runPopupQuickUndo("prop"));
 }
 
+const dailyChecklistBar = document.getElementById("dailyChecklistBar");
+const btnChecklistOpenGroups = document.getElementById("btnChecklistOpenGroups");
+const btnControlJumpNextZone = document.getElementById("btnControlJumpNextZone");
+const dailyChecklistDonePill = document.getElementById("dailyChecklistDonePill");
+const vaultTodayBar = document.getElementById("vaultTodayBar");
+const vaultTodaySummaryTxt = document.getElementById("vaultTodaySummaryTxt");
+const btnVaultJumpNextZone = document.getElementById("btnVaultJumpNextZone");
+let popupVaultTodayFilter = "all";
+let cachedDailyChecklist = null;
+let isJumpingNextZone = false;
+
+async function refreshDailyChecklistUI(vaultOverride = null, statsOverride = null) {
+  let vault = vaultOverride;
+  let stats = statsOverride;
+  if (vault === null || stats === null) {
+    const st = await browser.storage.local.get(["savedGroupsVault", WORK_STATS_KEY]).catch(() => ({}));
+    if (vault === null) vault = st?.savedGroupsVault || {};
+    if (stats === null) stats = st?.[WORK_STATS_KEY] || null;
+  }
+  const activeZone = typeof getPopupActiveZoneName === "function" ? getPopupActiveZoneName() : "";
+  const cl = computeTodayZonesChecklist(vault || {}, stats, Date.now(), activeZone);
+  cachedDailyChecklist = cl;
+
+  if (dailyChecklistBar) {
+    dailyChecklistBar.classList.toggle("hidden", cl.totalZones === 0);
+  }
+  if (btnChecklistOpenGroups) {
+    btnChecklistOpenGroups.textContent = t(
+      "dailyChecklistStat",
+      `📋 Hoy: ${cl.workedCount}/${cl.totalZones}`,
+      { done: cl.workedCount, total: cl.totalZones }
+    );
+    btnChecklistOpenGroups.title = t(
+      "dailyChecklistStatTitle",
+      `Progreso de zonas trabajadas hoy (${cl.workedCount} de ${cl.totalZones}). Clic para ver el checklist en Grupos.`,
+      { done: cl.workedCount, total: cl.totalZones }
+    );
+    btnChecklistOpenGroups.classList.toggle("is-all-done", cl.totalZones > 0 && cl.pendingCount === 0);
+  }
+
+  const curGid = Number(groupSelect?.value);
+  const hasActiveOpen = Number.isInteger(curGid) && curGid >= 0 && !groupSelect?.disabled;
+  if (btnControlJumpNextZone) {
+    if (cl.nextPending) {
+      btnControlJumpNextZone.classList.remove("hidden");
+      btnControlJumpNextZone.textContent = t("dailyChecklistNextBtn", `⏭️ Sig: ${cl.nextPending.title}`, { zone: cl.nextPending.title });
+      btnControlJumpNextZone.title = hasActiveOpen
+        ? t("dailyChecklistNextTitle", `Abrir y enfocar la siguiente zona pendiente hoy («${cl.nextPending.title}») e hibernar el grupo actual a 0 RAM`, { zone: cl.nextPending.title })
+        : t("dailyChecklistNextSimpleTitle", `Abrir y enfocar la siguiente zona pendiente hoy («${cl.nextPending.title}»)`, { zone: cl.nextPending.title });
+      btnControlJumpNextZone.disabled = isSyncActive || isJumpingNextZone;
+    } else {
+      btnControlJumpNextZone.classList.add("hidden");
+    }
+  }
+  if (dailyChecklistDonePill) {
+    if (cl.totalZones > 0 && cl.pendingCount === 0) {
+      dailyChecklistDonePill.classList.remove("hidden");
+      dailyChecklistDonePill.textContent = t("dailyChecklistAllDone", "✅ 100% hoy");
+      dailyChecklistDonePill.title = t("dailyChecklistAllDoneTitle", "Todas las zonas de la bóveda ya tienen actividad registrada hoy");
+    } else if (cl.onlyActivePending) {
+      dailyChecklistDonePill.classList.remove("hidden");
+      dailyChecklistDonePill.textContent = t("dailyChecklistOnlyActive", "🎯 Última pendiente");
+      dailyChecklistDonePill.title = t("dailyChecklistOnlyActiveTitle", "Esta es la única zona pendiente de revisar hoy");
+    } else {
+      dailyChecklistDonePill.classList.add("hidden");
+    }
+  }
+  const emptyJumpBtn = document.getElementById("btnEmptyJumpNextZone");
+  if (emptyJumpBtn) {
+    if (cl.nextPending) {
+      emptyJumpBtn.classList.remove("hidden");
+      emptyJumpBtn.textContent = t(
+        "btnEmptyJumpNextZone",
+        `⏭️ Abrir pendiente: ${cl.nextPending.title} (${cl.workedCount}/${cl.totalZones})`,
+        { zone: cl.nextPending.title, done: cl.workedCount, total: cl.totalZones }
+      );
+      emptyJumpBtn.title = t("dailyChecklistNextSimpleTitle", `Abrir y enfocar la siguiente zona pendiente hoy («${cl.nextPending.title}»)`, { zone: cl.nextPending.title });
+      emptyJumpBtn.disabled = isSyncActive || isJumpingNextZone;
+    } else {
+      emptyJumpBtn.classList.add("hidden");
+    }
+  }
+  return cl;
+}
+
+async function runJumpToNextPendingZone(source = "control") {
+  if (isSyncActive || isJumpingNextZone) return;
+  let cl = cachedDailyChecklist;
+  if (!cl || !cl.nextPending) {
+    cl = await refreshDailyChecklistUI();
+  }
+  if (!cl || !cl.nextPending) return;
+  const next = cl.nextPending;
+  const curGid = Number(groupSelect?.value);
+  const hibernateGroupId = (source !== "empty" && Number.isInteger(curGid) && curGid >= 0 && !groupSelect?.disabled)
+    ? curGid
+    : null;
+
+  isJumpingNextZone = true;
+  if (btnControlJumpNextZone) btnControlJumpNextZone.disabled = true;
+  if (btnVaultJumpNextZone) btnVaultJumpNextZone.disabled = true;
+  const emptyJumpBtn = document.getElementById("btnEmptyJumpNextZone");
+  if (emptyJumpBtn) emptyJumpBtn.disabled = true;
+
+  if (source === "vault") {
+    showBackupBanner("sync", t("bannerJumpingNextZone", `⏳ Abriendo siguiente zona pendiente («${next.title}»)...`, { zone: next.title }));
+  }
+
+  try {
+    const r = await browser.runtime.sendMessage({
+      action: "jumpToVaultGroup",
+      groupKey: next.key,
+      hibernateGroupId
+    });
+    if (r && r.ok) {
+      await initPopupGroups(false);
+      await refreshDailyChecklistUI();
+      if (source === "vault") {
+        await refreshVaultListUI(false);
+        showBackupBanner("success", r.msg);
+        activatePopupView("mainView");
+      }
+    } else {
+      showBackupBanner("error", `❌ ${r?.error || formatUserFriendlyError(null)}`);
+      if (source === "control" || source === "empty") {
+        activatePopupView("backupView");
+      }
+    }
+  } catch (err) {
+    showBackupBanner("error", `❌ ${formatUserFriendlyError(err)}`);
+  } finally {
+    isJumpingNextZone = false;
+    if (btnControlJumpNextZone) btnControlJumpNextZone.disabled = isSyncActive;
+    if (btnVaultJumpNextZone) btnVaultJumpNextZone.disabled = isSyncActive;
+    if (emptyJumpBtn) emptyJumpBtn.disabled = isSyncActive;
+  }
+}
+
+if (btnChecklistOpenGroups) {
+  btnChecklistOpenGroups.addEventListener("click", () => {
+    activatePopupView("backupView");
+    refreshVaultListUI(false);
+  });
+}
+if (btnControlJumpNextZone) {
+  btnControlJumpNextZone.addEventListener("click", () => runJumpToNextPendingZone("control"));
+}
+if (btnVaultJumpNextZone) {
+  btnVaultJumpNextZone.addEventListener("click", () => runJumpToNextPendingZone("vault"));
+}
+document.querySelectorAll(".vault-today-fbtn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    popupVaultTodayFilter = btn.dataset.pvf || "all";
+    document.querySelectorAll(".vault-today-fbtn").forEach(b => b.classList.toggle("active", b === btn));
+    refreshVaultListUI(false);
+  });
+});
+
 async function refreshVaultListUI(notifyUser = false) {
   if (notifyUser) {
     showBackupBanner("sync", t("bannerSyncingVault"));
@@ -1278,7 +1436,7 @@ async function refreshVaultListUI(notifyUser = false) {
       notifyBadge: notifyUser,
       pruneMissing: Boolean(notifyUser)
     }),
-    browser.storage.local.get("propertiesCatalog")
+    browser.storage.local.get(["propertiesCatalog", WORK_STATS_KEY])
   ]);
 
   if (!res || !res.ok) {
@@ -1289,6 +1447,7 @@ async function refreshVaultListUI(notifyUser = false) {
 
   const vault = res.vault || {};
   const catalogItems = normalizePropertiesCatalog(catStored?.propertiesCatalog).items || [];
+  const todayChecklist = await refreshDailyChecklistUI(vault, catStored?.[WORK_STATS_KEY] || null);
   const liveMap = res.liveMap || {};
   const entries = Object.entries(vault).sort((a, b) =>
     String(a[1].title || "").localeCompare(String(b[1].title || ""), "es", { sensitivity: "base" })
@@ -1298,6 +1457,7 @@ async function refreshVaultListUI(notifyUser = false) {
   vaultListContainer.replaceChildren();
 
   if (entries.length === 0) {
+    if (vaultTodayBar) vaultTodayBar.classList.add("hidden");
     vaultGroupCount.textContent = "0";
     vaultTabCount.textContent = "0";
 
@@ -1314,10 +1474,54 @@ async function refreshVaultListUI(notifyUser = false) {
     return;
   }
 
+  if (vaultTodayBar) {
+    vaultTodayBar.classList.remove("hidden");
+    if (vaultTodaySummaryTxt) {
+      vaultTodaySummaryTxt.textContent = t(
+        "dailyChecklistStat",
+        `📋 Hoy: ${todayChecklist.workedCount}/${todayChecklist.totalZones}`,
+        { done: todayChecklist.workedCount, total: todayChecklist.totalZones }
+      );
+    }
+    const fCounts = {
+      all: todayChecklist.totalZones,
+      todo: todayChecklist.pendingCount,
+      done: todayChecklist.workedCount
+    };
+    document.querySelectorAll(".vault-today-fbtn").forEach(btn => {
+      const fKey = btn.dataset.pvf || "all";
+      const i18nKey = btn.getAttribute("data-i18n");
+      const baseTxt = i18nKey ? t(i18nKey, btn.textContent) : btn.textContent;
+      btn.textContent = `${baseTxt} (${Object.hasOwn(fCounts, fKey) ? fCounts[fKey] : 0})`;
+      btn.classList.toggle("active", fKey === popupVaultTodayFilter);
+    });
+    if (btnVaultJumpNextZone) {
+      if (todayChecklist.nextPending) {
+        btnVaultJumpNextZone.classList.remove("hidden");
+        btnVaultJumpNextZone.textContent = t("vaultTodayJumpNextShort", "⏭️ Sig.");
+        const curGid = Number(groupSelect?.value);
+        const hasActiveOpen = Number.isInteger(curGid) && curGid >= 0 && !groupSelect?.disabled;
+        btnVaultJumpNextZone.title = hasActiveOpen
+          ? t("dailyChecklistNextTitle", `Abrir y enfocar la siguiente zona pendiente hoy («${todayChecklist.nextPending.title}») e hibernar el grupo actual a 0 RAM`, { zone: todayChecklist.nextPending.title })
+          : t("dailyChecklistNextSimpleTitle", `Abrir y enfocar la siguiente zona pendiente hoy («${todayChecklist.nextPending.title}»)`, { zone: todayChecklist.nextPending.title });
+        btnVaultJumpNextZone.disabled = isSyncActive || isJumpingNextZone;
+      } else {
+        btnVaultJumpNextZone.classList.add("hidden");
+      }
+    }
+  }
+
+  let renderedVaultRows = 0;
+
   entries.forEach(([key, grp]) => {
     const tabs = grp.tabs || [];
     const count = tabs.length;
     totalTabs += count;
+    const todayInfo = Object.hasOwn(todayChecklist.byKey, key) ? todayChecklist.byKey[key] : null;
+    const isWorkedToday = Boolean(todayInfo && todayInfo.workedToday);
+    if (popupVaultTodayFilter === "todo" && isWorkedToday) return;
+    if (popupVaultTodayFilter === "done" && !isWorkedToday) return;
+    renderedVaultRows++;
     const dotColor = GROUP_COLOR_MAP[normalizeFirefoxColor(grp.color)] || "#58a6ff";
 
     const liveInfo = liveMap[key];
@@ -1354,7 +1558,18 @@ async function refreshVaultListUI(notifyUser = false) {
     ownSpan.textContent = `⭐ ${ownCount}`;
     ownSpan.title = t("vaultOwnPropsCountTitle", `${ownCount} alojamiento(s) propio(s) registrado(s) en "${grp.title}"`, { count: ownCount, zone: grp.title });
 
-    leftDiv.append(dotSpan, titleSpan, countSpan, ownSpan);
+    const todaySpan = document.createElement("span");
+    todaySpan.className = `vault-today-pill ${isWorkedToday ? "is-done" : "is-todo"}`;
+    todaySpan.textContent = isWorkedToday ? t("vaultTodayBadgeDone", "✅ Hoy") : t("vaultTodayBadgeTodo", "⏳");
+    todaySpan.title = isWorkedToday
+      ? t(
+          "vaultTodayDoneTitle",
+          `Trabajada hoy: ${todayInfo.searches} búsquedas · ${todayInfo.copies} copias · ${todayInfo.datesCount} fecha(s)`,
+          { searches: todayInfo.searches, copies: todayInfo.copies, dates: todayInfo.datesCount }
+        )
+      : t("vaultTodayTodoTitle", "Pendiente de revisar hoy");
+
+    leftDiv.append(dotSpan, titleSpan, countSpan, ownSpan, todaySpan);
 
     const actionsDiv = document.createElement("div");
     actionsDiv.className = "vault-item-actions";
@@ -1451,6 +1666,15 @@ async function refreshVaultListUI(notifyUser = false) {
     row.append(leftDiv, actionsDiv);
     vaultListContainer.appendChild(row);
   });
+
+  if (renderedVaultRows === 0) {
+    const noMatchDiv = document.createElement("div");
+    noMatchDiv.className = "muted-note";
+    noMatchDiv.style.textAlign = "center";
+    noMatchDiv.style.padding = "12px";
+    noMatchDiv.textContent = t("vaultTodayFilterEmpty", "No hay zonas en esta vista del checklist diario.");
+    vaultListContainer.appendChild(noMatchDiv);
+  }
 
   vaultGroupCount.textContent = String(entries.length);
   vaultTabCount.textContent = String(totalTabs);
@@ -1614,6 +1838,8 @@ function lockUI(isLocked) {
   if (btnPopupMaxPaxUpgrade) btnPopupMaxPaxUpgrade.disabled = isLocked;
   if (btnEqualizeFilters) btnEqualizeFilters.disabled = isLocked;
   if (btnMarkSuggestedOwn) btnMarkSuggestedOwn.disabled = isLocked;
+  if (btnControlJumpNextZone) btnControlJumpNextZone.disabled = isLocked || isJumpingNextZone;
+  if (btnVaultJumpNextZone) btnVaultJumpNextZone.disabled = isLocked || isJumpingNextZone;
   updateZoneRuleEditorLockState();
 }
 
@@ -1824,6 +2050,13 @@ browser.storage.onChanged.addListener((changes, area) => {
   }
   if (area === "local" && changes.propertiesCatalog) {
     renderPopupPropsView();
+    const bView = document.getElementById("backupView");
+    if (bView && !bView.classList.contains("hidden")) {
+      refreshVaultListUI(false);
+    }
+  }
+  if (area === "local" && (changes[WORK_STATS_KEY] || changes.savedGroupsVault)) {
+    refreshDailyChecklistUI();
     const bView = document.getElementById("backupView");
     if (bView && !bView.classList.contains("hidden")) {
       refreshVaultListUI(false);
@@ -2487,6 +2720,7 @@ async function initPopupGroups(logOpenEvent = false) {
     if (availabilityStatusBar) availabilityStatusBar.classList.add("hidden");
     updateActiveBlockHighlight(null, null);
     browser.runtime.sendMessage({ action: "refreshBadge", groupId: -1 }).catch(() => {});
+    refreshDailyChecklistUI().catch(() => {});
     if (logOpenEvent) {
       recordPerfLog("INFO", "POPUP_OPEN", "Popup abierto sin grupos activos en barra.", performance.now() - t0);
     }
@@ -2564,6 +2798,7 @@ async function initPopupGroups(logOpenEvent = false) {
   if (stored.syncState && stored.syncState.active) {
     renderProgressState(stored.syncState);
   }
+  refreshDailyChecklistUI().catch(() => {});
 
   if (logOpenEvent && breakdown) {
     const readyWord = breakdown.readyCount === 1 ? "lista" : "listas";
@@ -2772,6 +3007,8 @@ async function toggleExtensionPower(forceValue = null) {
 
 if (btnToggleExtensionPower) btnToggleExtensionPower.addEventListener("click", () => toggleExtensionPower());
 if (btnEmptyOpenVault) btnEmptyOpenVault.addEventListener("click", () => activatePopupView("backupView"));
+const btnEmptyJumpNextZone = document.getElementById("btnEmptyJumpNextZone");
+if (btnEmptyJumpNextZone) btnEmptyJumpNextZone.addEventListener("click", () => runJumpToNextPendingZone("empty"));
 if (btnEmptyStartGuide) btnEmptyStartGuide.addEventListener("click", () => openFullWebGuideTab("#sec-wizard"));
 
 function renderZoneRuleChips(parts) {

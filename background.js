@@ -2294,6 +2294,49 @@ async function openAndActivateVaultGroup(groupKey) {
   }
 }
 
+async function jumpToVaultGroupWithHibernate(groupKey, hibernateGroupId = null) {
+  const t0 = performance.now();
+  const openRes = await openAndActivateVaultGroup(groupKey);
+  if (!openRes || !openRes.ok) {
+    return openRes;
+  }
+
+  const prevGid = Number(hibernateGroupId);
+  if (Number.isInteger(prevGid) && prevGid >= 0 && prevGid !== openRes.groupId) {
+    try {
+      const openGroups = await browser.tabGroups.query({}).catch(() => []);
+      const prevGrp = openGroups.find(g => g.id === prevGid);
+      if (prevGrp) {
+        const prevTabs = await browser.tabs.query({ groupId: prevGrp.id }).catch(() => []);
+        const discardIds = prevTabs.filter(tb => tb && !tb.active).map(tb => tb.id);
+        await enforceGroupCollapsedAndDiscarded(
+          prevGrp.id,
+          prevGrp.title || "",
+          normalizeFirefoxColor(prevGrp.color),
+          discardIds
+        );
+        const durLabel = formatDurationMs(performance.now() - t0);
+        const prevTitle = String(prevGrp.title || `#${prevGrp.id}`).trim();
+        const nextTitleMatch = openRes.msg && String(openRes.msg).match(/«([^»]+)»/);
+        const nextTitle = nextTitleMatch ? nextTitleMatch[1] : String(groupKey || "");
+        recordPerfLog("INFO", "VAULT_JUMP", `Salto 1-clic a "${nextTitle}" (anterior "${prevTitle}" hibernada a 0 RAM).`);
+        return {
+          ...openRes,
+          hibernatedPrev: true,
+          hibernatedTitle: prevTitle,
+          msg: t(
+            "bgVaultJumpHibernated",
+            `⏭️ Saltaste a «${nextTitle}» (anterior «${prevTitle}» hibernada a 0 RAM) [${durLabel}].`,
+            { title: nextTitle, prev: prevTitle, dur: durLabel }
+          )
+        };
+      }
+    } catch {}
+  }
+
+  return openRes;
+}
+
 
 // ============================================================================
 // 5. ZONE CONSISTENCY GUARD (UNIFICADOR DE DESTINO) Y AUTO-ESCALERA 0-RAM
@@ -8013,6 +8056,13 @@ browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
   if (request.action === "openSingleVaultGroup") {
     openAndActivateVaultGroup(request.groupKey).then(res => sendResponse(res)).catch(err => sendResponse({ ok: false, error: formatUserFriendlyError(err) }));
+    return true;
+  }
+
+  if (request.action === "jumpToVaultGroup") {
+    jumpToVaultGroupWithHibernate(String(request.groupKey || ""), request.hibernateGroupId)
+      .then(res => sendResponse(res))
+      .catch(err => sendResponse({ ok: false, error: formatUserFriendlyError(err) }));
     return true;
   }
 

@@ -4519,5 +4519,83 @@
   },
   "hudRestReminderDetail": {
     "message": "Play 30s first to unwind; then we will recommend a 15-minute break."
+  },
+  "dailyChecklistStat": {
+    "message": "📋 Today: {done}/{total}"
+  },
+  "dailyChecklistStatTitle": {
+    "message": "Progress of zones worked today ({done} of {total}). Click to view the checklist in Groups."
+  },
+  "dailyChecklistNextBtn": {
+    "message": "⏭️ Next: {zone}"
+  },
+  "dailyChecklistNextTitle": {
+    "message": "Open and focus the next pending zone today (\"{zone}\") and hibernate the current group to 0 RAM"
+  },
+  "dailyChecklistNextSimpleTitle": {
+    "message": "Open and focus the next pending zone today (\"{zone}\")"
+  },
+  "dailyChecklistAllDone": {
+    "message": "✅ 100% today"
+  },
+  "dailyChecklistAllDoneTitle": {
+    "message": "All zones in the vault already have recorded work today"
+  },
+  "dailyChecklistOnlyActive": {
+    "message": "🎯 Last pending"
+  },
+  "dailyChecklistOnlyActiveTitle": {
+    "message": "This is the only remaining pending zone today"
+  },
+  "btnEmptyJumpNextZone": {
+    "message": "⏭️ Open pending: {zone} ({done}/{total})"
+  },
+  "vaultTodayBadgeDone": {
+    "message": "✅ Today"
+  },
+  "vaultTodayBadgeTodo": {
+    "message": "⏳"
+  },
+  "vaultTodayDoneTitle": {
+    "message": "Worked today: {searches} searches · {copies} copies · {dates} date(s)"
+  },
+  "vaultTodayTodoTitle": {
+    "message": "Pending review today"
+  },
+  "vaultTodayFilterAll": {
+    "message": "All"
+  },
+  "vaultTodayFilterTodo": {
+    "message": "⏳ Pend."
+  },
+  "vaultTodayFilterDone": {
+    "message": "✅ Today"
+  },
+  "vaultTodayFilterEmpty": {
+    "message": "No zones match this daily checklist filter."
+  },
+  "vaultTodayJumpNextShort": {
+    "message": "⏭️ Next"
+  },
+  "mgrFilterTodoToday": {
+    "message": "⏳ Pending today"
+  },
+  "mgrFilterDoneToday": {
+    "message": "✅ Today"
+  },
+  "mgrTodayCardDone": {
+    "message": "✅ Today ({searches}🔍 · {copies}📋)"
+  },
+  "mgrTodayCardTodo": {
+    "message": "⏳ Pending today"
+  },
+  "mgrBtnJumpNextZone": {
+    "message": "⏭️ Next pending: {zone}"
+  },
+  "bgVaultJumpHibernated": {
+    "message": "⏭️ Jumped to \"{title}\" (previous \"{prev}\" hibernated to 0 RAM) [{dur}]."
+  },
+  "bannerJumpingNextZone": {
+    "message": "⏳ Opening next pending zone (\"{zone}\")..."
   }
 }
