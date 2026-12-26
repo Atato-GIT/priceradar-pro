@@ -1427,33 +1427,41 @@ async function copyDailyZonesReport(triggerBtn = null, showInVaultBanner = false
   }
 }
 
-async function refreshDailyChecklistUI(vaultOverride = null, statsOverride = null) {
+async function refreshDailyChecklistUI(vaultOverride = null, statsOverride = null, planOverride = null) {
   let vault = vaultOverride;
   let stats = statsOverride;
-  if (vault === null || stats === null) {
-    const st = await browser.storage.local.get(["savedGroupsVault", WORK_STATS_KEY]).catch(() => ({}));
+  let plan = planOverride;
+  if (vault === null || stats === null || plan === null) {
+    const st = await browser.storage.local.get(["savedGroupsVault", WORK_STATS_KEY, DAILY_ZONE_PLAN_KEY]).catch(() => ({}));
     if (vault === null) vault = st?.savedGroupsVault || {};
     if (stats === null) stats = st?.[WORK_STATS_KEY] || null;
+    if (plan === null) plan = st?.[DAILY_ZONE_PLAN_KEY] || null;
   }
   const activeZone = typeof getPopupActiveZoneName === "function" ? getPopupActiveZoneName() : "";
-  const cl = computeTodayZonesChecklist(vault || {}, stats, Date.now(), activeZone);
+  const cl = computeTodayZonesChecklist(vault || {}, stats, Date.now(), activeZone, plan);
   cachedDailyChecklist = cl;
 
   if (dailyChecklistBar) {
     dailyChecklistBar.classList.toggle("hidden", cl.totalZones === 0);
   }
   if (btnChecklistOpenGroups) {
-    btnChecklistOpenGroups.textContent = t(
-      "dailyChecklistStat",
-      `📋 Hoy: ${cl.workedCount}/${cl.totalZones}`,
-      { done: cl.workedCount, total: cl.totalZones }
-    );
-    btnChecklistOpenGroups.title = t(
-      "dailyChecklistStatTitle",
-      `Progreso de zonas trabajadas hoy (${cl.workedCount} de ${cl.totalZones}). Clic para ver el checklist en Grupos.`,
-      { done: cl.workedCount, total: cl.totalZones }
-    );
-    btnChecklistOpenGroups.classList.toggle("is-all-done", cl.totalZones > 0 && cl.pendingCount === 0);
+    if (cl.noPlanYet) {
+      btnChecklistOpenGroups.textContent = t("dailyChecklistNoPlan", "📋 Hoy: sin plan");
+      btnChecklistOpenGroups.title = t("dailyChecklistChooseTodayTitle", "Selecciona en Grupos qué zonas vas a trabajar hoy");
+      btnChecklistOpenGroups.classList.remove("is-all-done");
+    } else {
+      btnChecklistOpenGroups.textContent = t(
+        "dailyChecklistStat",
+        `📋 Hoy: ${cl.workedCount}/${cl.plannedTotal}`,
+        { done: cl.workedCount, total: cl.plannedTotal }
+      );
+      btnChecklistOpenGroups.title = t(
+        "dailyChecklistStatTitle",
+        `Progreso de zonas trabajadas hoy (${cl.workedCount} de ${cl.plannedTotal}). Clic para ver el checklist en Grupos.`,
+        { done: cl.workedCount, total: cl.plannedTotal }
+      );
+      btnChecklistOpenGroups.classList.toggle("is-all-done", cl.allPlannedDone);
+    }
   }
   const repTitle = t("btnCopyDailyReportIconTitle", `Copiar informe diario de zonas trabajadas hoy (${cl.workedCount})`, { count: cl.workedCount });
   if (btnControlCopyDailyReport) {
@@ -1478,15 +1486,20 @@ async function refreshDailyChecklistUI(vaultOverride = null, statsOverride = nul
         ? t("dailyChecklistNextTitle", `Abrir y enfocar la siguiente zona pendiente hoy («${cl.nextPending.title}») e hibernar el grupo actual a 0 RAM`, { zone: cl.nextPending.title })
         : t("dailyChecklistNextSimpleTitle", `Abrir y enfocar la siguiente zona pendiente hoy («${cl.nextPending.title}»)`, { zone: cl.nextPending.title });
       btnControlJumpNextZone.disabled = isSyncActive || isJumpingNextZone;
+    } else if (cl.noPlanYet) {
+      btnControlJumpNextZone.classList.remove("hidden");
+      btnControlJumpNextZone.textContent = t("dailyChecklistChooseToday", "📋 Elegir hoy");
+      btnControlJumpNextZone.title = t("dailyChecklistChooseTodayTitle", "Selecciona en Grupos qué zonas vas a trabajar hoy");
+      btnControlJumpNextZone.disabled = isSyncActive || isJumpingNextZone;
     } else {
       btnControlJumpNextZone.classList.add("hidden");
     }
   }
   if (dailyChecklistDonePill) {
-    if (cl.totalZones > 0 && cl.pendingCount === 0) {
+    if (cl.allPlannedDone) {
       dailyChecklistDonePill.classList.remove("hidden");
       dailyChecklistDonePill.textContent = t("dailyChecklistAllDone", "✅ 100% hoy");
-      dailyChecklistDonePill.title = t("dailyChecklistAllDoneTitle", "Todas las zonas de la bóveda ya tienen actividad registrada hoy");
+      dailyChecklistDonePill.title = t("dailyChecklistAllDoneTitle", "Todas las zonas planificadas ya tienen actividad registrada hoy");
     } else if (cl.onlyActivePending) {
       dailyChecklistDonePill.classList.remove("hidden");
       dailyChecklistDonePill.textContent = t("dailyChecklistOnlyActive", "🎯 Última pendiente");
@@ -1501,10 +1514,19 @@ async function refreshDailyChecklistUI(vaultOverride = null, statsOverride = nul
       emptyJumpBtn.classList.remove("hidden");
       emptyJumpBtn.textContent = t(
         "btnEmptyJumpNextZone",
-        `⏭️ Abrir pendiente: ${cl.nextPending.title} (${cl.workedCount}/${cl.totalZones})`,
-        { zone: cl.nextPending.title, done: cl.workedCount, total: cl.totalZones }
+        `⏭️ Abrir pendiente: ${cl.nextPending.title} (${cl.workedCount}/${cl.plannedTotal})`,
+        { zone: cl.nextPending.title, done: cl.workedCount, total: cl.plannedTotal }
       );
       emptyJumpBtn.title = t("dailyChecklistNextSimpleTitle", `Abrir y enfocar la siguiente zona pendiente hoy («${cl.nextPending.title}»)`, { zone: cl.nextPending.title });
+      emptyJumpBtn.disabled = isSyncActive || isJumpingNextZone;
+    } else if (cl.noPlanYet) {
+      emptyJumpBtn.classList.remove("hidden");
+      emptyJumpBtn.textContent = t(
+        "btnEmptyChooseTodayZones",
+        `📋 Elegir zonas de hoy (0/${cl.totalZones})`,
+        { total: cl.totalZones }
+      );
+      emptyJumpBtn.title = t("dailyChecklistChooseTodayTitle", "Selecciona en Grupos qué zonas vas a trabajar hoy");
       emptyJumpBtn.disabled = isSyncActive || isJumpingNextZone;
     } else {
       emptyJumpBtn.classList.add("hidden");
@@ -1516,10 +1538,16 @@ async function refreshDailyChecklistUI(vaultOverride = null, statsOverride = nul
 async function runJumpToNextPendingZone(source = "control") {
   if (isSyncActive || isJumpingNextZone) return;
   let cl = cachedDailyChecklist;
-  if (!cl || !cl.nextPending) {
+  if (!cl) {
     cl = await refreshDailyChecklistUI();
   }
-  if (!cl || !cl.nextPending) return;
+  if (!cl || !cl.nextPending) {
+    if (cl && cl.noPlanYet) {
+      activatePopupView("backupView");
+      refreshVaultListUI(false);
+    }
+    return;
+  }
   const next = cl.nextPending;
   const curGid = Number(groupSelect?.value);
   const hibernateGroupId = (source !== "empty" && Number.isInteger(curGid) && curGid >= 0 && !groupSelect?.disabled)
@@ -1584,6 +1612,35 @@ if (btnVaultJumpNextZone) {
 if (btnVaultCopyDailyReport) {
   btnVaultCopyDailyReport.addEventListener("click", () => copyDailyZonesReport(btnVaultCopyDailyReport, true));
 }
+const btnVaultPlanAll = document.getElementById("btnVaultPlanAll");
+const btnVaultPlanClear = document.getElementById("btnVaultPlanClear");
+const btnVaultPlanPrev = document.getElementById("btnVaultPlanPrev");
+if (btnVaultPlanAll) {
+  btnVaultPlanAll.addEventListener("click", async () => {
+    const st = await browser.storage.local.get(["savedGroupsVault", DAILY_ZONE_PLAN_KEY]).catch(() => ({}));
+    const allKeys = Object.keys(st?.savedGroupsVault || {});
+    const nextPlan = setAllZonesInDailyPlan(st?.[DAILY_ZONE_PLAN_KEY], allKeys, true, getLocalDateKeyFromMs());
+    await safeStorageSet({ [DAILY_ZONE_PLAN_KEY]: nextPlan });
+    await refreshVaultListUI(false);
+  });
+}
+if (btnVaultPlanClear) {
+  btnVaultPlanClear.addEventListener("click", async () => {
+    const st = await browser.storage.local.get(DAILY_ZONE_PLAN_KEY).catch(() => ({}));
+    const nextPlan = setAllZonesInDailyPlan(st?.[DAILY_ZONE_PLAN_KEY], [], false, getLocalDateKeyFromMs());
+    await safeStorageSet({ [DAILY_ZONE_PLAN_KEY]: nextPlan });
+    await refreshVaultListUI(false);
+  });
+}
+if (btnVaultPlanPrev) {
+  btnVaultPlanPrev.addEventListener("click", async () => {
+    const st = await browser.storage.local.get(["savedGroupsVault", DAILY_ZONE_PLAN_KEY]).catch(() => ({}));
+    const allKeys = Object.keys(st?.savedGroupsVault || {});
+    const nextPlan = repeatPreviousDailyPlan(st?.[DAILY_ZONE_PLAN_KEY], allKeys, getLocalDateKeyFromMs());
+    await safeStorageSet({ [DAILY_ZONE_PLAN_KEY]: nextPlan });
+    await refreshVaultListUI(false);
+  });
+}
 document.querySelectorAll(".vault-today-fbtn").forEach(btn => {
   btn.addEventListener("click", () => {
     popupVaultTodayFilter = btn.dataset.pvf || "all";
@@ -1603,7 +1660,7 @@ async function refreshVaultListUI(notifyUser = false) {
       notifyBadge: notifyUser,
       pruneMissing: Boolean(notifyUser)
     }),
-    browser.storage.local.get(["propertiesCatalog", WORK_STATS_KEY])
+    browser.storage.local.get(["propertiesCatalog", WORK_STATS_KEY, DAILY_ZONE_PLAN_KEY])
   ]);
 
   if (!res || !res.ok) {
@@ -1614,7 +1671,7 @@ async function refreshVaultListUI(notifyUser = false) {
 
   const vault = res.vault || {};
   const catalogItems = normalizePropertiesCatalog(catStored?.propertiesCatalog).items || [];
-  const todayChecklist = await refreshDailyChecklistUI(vault, catStored?.[WORK_STATS_KEY] || null);
+  const todayChecklist = await refreshDailyChecklistUI(vault, catStored?.[WORK_STATS_KEY] || null, catStored?.[DAILY_ZONE_PLAN_KEY] || null);
   const liveMap = res.liveMap || {};
   const entries = Object.entries(vault).sort((a, b) =>
     String(a[1].title || "").localeCompare(String(b[1].title || ""), "es", { sensitivity: "base" })
@@ -1644,16 +1701,22 @@ async function refreshVaultListUI(notifyUser = false) {
   if (vaultTodayBar) {
     vaultTodayBar.classList.remove("hidden");
     if (vaultTodaySummaryTxt) {
-      vaultTodaySummaryTxt.textContent = t(
-        "dailyChecklistStat",
-        `📋 Hoy: ${todayChecklist.workedCount}/${todayChecklist.totalZones}`,
-        { done: todayChecklist.workedCount, total: todayChecklist.totalZones }
-      );
+      vaultTodaySummaryTxt.textContent = todayChecklist.noPlanYet
+        ? t("dailyChecklistNoPlan", "📋 Hoy: sin plan")
+        : t(
+            "dailyChecklistStat",
+            `📋 Hoy: ${todayChecklist.workedCount}/${todayChecklist.plannedTotal}`,
+            { done: todayChecklist.workedCount, total: todayChecklist.plannedTotal }
+          );
     }
+    if (btnVaultPlanAll) btnVaultPlanAll.classList.toggle("hidden", todayChecklist.freeCount === 0);
+    if (btnVaultPlanClear) btnVaultPlanClear.classList.toggle("hidden", todayChecklist.pendingCount === 0);
+    if (btnVaultPlanPrev) btnVaultPlanPrev.classList.toggle("hidden", !(todayChecklist.hasPrevPlan && todayChecklist.plannedTotal === 0));
     const fCounts = {
       all: todayChecklist.totalZones,
       todo: todayChecklist.pendingCount,
-      done: todayChecklist.workedCount
+      done: todayChecklist.workedCount,
+      free: todayChecklist.freeCount
     };
     document.querySelectorAll(".vault-today-fbtn").forEach(btn => {
       const fKey = btn.dataset.pvf || "all";
@@ -1685,9 +1748,11 @@ async function refreshVaultListUI(notifyUser = false) {
     const count = tabs.length;
     totalTabs += count;
     const todayInfo = Object.hasOwn(todayChecklist.byKey, key) ? todayChecklist.byKey[key] : null;
-    const isWorkedToday = Boolean(todayInfo && todayInfo.workedToday);
-    if (popupVaultTodayFilter === "todo" && isWorkedToday) return;
-    if (popupVaultTodayFilter === "done" && !isWorkedToday) return;
+    const dailyStatus = todayInfo ? todayInfo.dailyStatus : "free";
+    const isWorkedToday = dailyStatus === "done";
+    if (popupVaultTodayFilter === "todo" && dailyStatus !== "pending") return;
+    if (popupVaultTodayFilter === "done" && dailyStatus !== "done") return;
+    if (popupVaultTodayFilter === "free" && dailyStatus !== "free") return;
     renderedVaultRows++;
     const dotColor = GROUP_COLOR_MAP[normalizeFirefoxColor(grp.color)] || "#58a6ff";
 
@@ -1697,6 +1762,7 @@ async function refreshVaultListUI(notifyUser = false) {
       ? tabs.filter(t => !liveFps.has(t.fingerprint || getTabFingerprint(t.url))).length
       : count;
     const isRestored = Boolean(liveInfo && missingCount === 0);
+    const isPartial = Boolean(liveInfo && missingCount > 0);
 
     const row = document.createElement("div");
     row.className = "vault-item";
@@ -1725,35 +1791,61 @@ async function refreshVaultListUI(notifyUser = false) {
     ownSpan.textContent = `⭐ ${ownCount}`;
     ownSpan.title = t("vaultOwnPropsCountTitle", `${ownCount} alojamiento(s) propio(s) registrado(s) en "${grp.title}"`, { count: ownCount, zone: grp.title });
 
-    const todaySpan = document.createElement("span");
-    todaySpan.className = `vault-today-pill ${isWorkedToday ? "is-done" : "is-todo"}`;
-    todaySpan.textContent = isWorkedToday ? t("vaultTodayBadgeDone", "✅ Hoy") : t("vaultTodayBadgeTodo", "⏳");
-    todaySpan.title = isWorkedToday
-      ? t(
-          "vaultTodayDoneTitle",
-          `Trabajada hoy: ${todayInfo.searches} búsquedas · ${todayInfo.copies} copias · ${todayInfo.datesCount} fecha(s)`,
-          { searches: todayInfo.searches, copies: todayInfo.copies, dates: todayInfo.datesCount }
-        )
-      : t("vaultTodayTodoTitle", "Pendiente de revisar hoy");
-
-    leftDiv.append(dotSpan, titleSpan, countSpan, ownSpan, todaySpan);
+    leftDiv.append(dotSpan, titleSpan, countSpan, ownSpan);
 
     const actionsDiv = document.createElement("div");
     actionsDiv.className = "vault-item-actions";
 
-    const statusPill = document.createElement("span");
-    statusPill.className = `vault-status-txt ${isRestored ? "is-ok" : "is-pend"}`;
-    statusPill.textContent = isRestored ? t("vaultStatusRestored", "Restaurado") : t("vaultStatusPending", "Pendiente");
-    statusPill.title = isRestored ? t("titleRestoredOk") : t("titleRestore0Ram");
-    actionsDiv.appendChild(statusPill);
+    const todayBtn = document.createElement("button");
+    todayBtn.type = "button";
+    if (dailyStatus === "done") {
+      todayBtn.className = "vault-today-pill is-done";
+      todayBtn.textContent = t("vaultTodayBadgeDone", "✅ Hoy");
+      todayBtn.title = t(
+        "vaultTodayDoneTitle",
+        `Trabajada hoy: ${todayInfo.searches} búsquedas · ${todayInfo.copies} copias · ${todayInfo.datesCount} fecha(s)`,
+        { searches: todayInfo.searches, copies: todayInfo.copies, dates: todayInfo.datesCount }
+      );
+      todayBtn.disabled = true;
+    } else {
+      const isPend = dailyStatus === "pending";
+      todayBtn.className = `vault-today-pill ${isPend ? "is-pending" : "is-free"}`;
+      todayBtn.textContent = isPend
+        ? t("vaultTodayBadgePending", "⏳ Pendiente")
+        : t("vaultTodayBadgeFree", "➖ Libre");
+      todayBtn.title = isPend
+        ? t("vaultTodayToggleToFreeTitle", "En tu cola de hoy (Pendiente). Clic para marcar como Libre hoy")
+        : t("vaultTodayToggleToPendingTitle", "Libre hoy (fuera de tu cola). Clic para marcar como Pendiente hoy");
+      todayBtn.addEventListener("click", async () => {
+        const stPlan = await browser.storage.local.get(DAILY_ZONE_PLAN_KEY).catch(() => ({}));
+        const nextPlan = toggleZoneInDailyPlan(stPlan?.[DAILY_ZONE_PLAN_KEY], key, getLocalDateKeyFromMs());
+        await safeStorageSet({ [DAILY_ZONE_PLAN_KEY]: nextPlan });
+        await refreshVaultListUI(false);
+      });
+    }
+    actionsDiv.appendChild(todayBtn);
 
-    if (!isRestored) {
-      const restBtn = document.createElement("button");
-      restBtn.type = "button";
-      restBtn.className = "mini-btn primary-rest btn-restore-one";
+    const restBtn = document.createElement("button");
+    restBtn.type = "button";
+    if (isRestored) {
+      restBtn.className = "mini-btn is-restored-btn";
+      restBtn.textContent = t("vaultRestoreStatusOkBtn", "✓ Restaurado");
+      restBtn.title = t("vaultRestoreDoneTitle", `Respaldo restaurado completo en Firefox (${count} pestañas). Clic para ver detalle o usa ⋯ → 📂 Abrir.`, { total: count });
+      restBtn.addEventListener("click", () => {
+        showBackupBanner(
+          "success",
+          t("bannerVaultAlreadyRestoredInfo", `✅ Respaldo restaurado en Firefox: «${grp.title}» (${count} pestañas listas). Usa ⋯ → 📂 Abrir para desplegarlo.`, { title: grp.title, count })
+        );
+      });
+    } else {
+      restBtn.className = isPartial ? "mini-btn is-partial-rest btn-restore-one" : "mini-btn primary-rest btn-restore-one";
       restBtn.dataset.key = key;
-      restBtn.title = t("titleRestore0Ram");
-      restBtn.textContent = t("btnRestoreShort", "Restaurar");
+      restBtn.textContent = isPartial
+        ? t("vaultRestorePartialShort", `Restaurar +${missingCount}`, { count: missingCount })
+        : t("btnRestoreShort", "Restaurar");
+      restBtn.title = isPartial
+        ? t("vaultRestorePartialTitle", `Respaldo parcial en Firefox: faltan ${missingCount} de ${count} pestaña(s). Clic para completar en modo 0 RAM.`, { missing: missingCount, total: count })
+        : t("vaultRestorePendingTitle", `Pendiente de restaurar en Firefox (0/${count} pestañas). Clic para restaurar contraído en modo 0 RAM.`, { total: count });
       restBtn.addEventListener("click", async () => {
         showBackupBanner("sync", t("bannerRestoringGroup"));
         const r = await browser.runtime.sendMessage({ action: "restoreSingleVaultGroup", groupKey: key });
@@ -1765,8 +1857,8 @@ async function refreshVaultListUI(notifyUser = false) {
           showBackupBanner("error", `❌ ${r?.error || formatUserFriendlyError(null)}`);
         }
       });
-      actionsDiv.appendChild(restBtn);
     }
+    actionsDiv.appendChild(restBtn);
 
     const moreMenu = document.createElement("details");
     moreMenu.className = "row-more-menu";
@@ -2222,7 +2314,7 @@ browser.storage.onChanged.addListener((changes, area) => {
       refreshVaultListUI(false);
     }
   }
-  if (area === "local" && (changes[WORK_STATS_KEY] || changes.savedGroupsVault)) {
+  if (area === "local" && (changes[WORK_STATS_KEY] || changes.savedGroupsVault || changes[DAILY_ZONE_PLAN_KEY])) {
     refreshDailyChecklistUI();
     const bView = document.getElementById("backupView");
     if (bView && !bView.classList.contains("hidden")) {

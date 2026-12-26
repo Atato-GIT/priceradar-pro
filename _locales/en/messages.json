@@ -4735,5 +4735,77 @@
   },
   "ownAvailDirectConfirmedTitle": {
     "message": "Confirmed directly on the Booking.com property page"
+  },
+  "dailyChecklistNoPlan": {
+    "message": "📋 Today: no plan"
+  },
+  "dailyChecklistChooseToday": {
+    "message": "📋 Pick today"
+  },
+  "dailyChecklistChooseTodayTitle": {
+    "message": "Pick in Groups which zones you will work today"
+  },
+  "btnEmptyChooseTodayZones": {
+    "message": "📋 Pick today's zones (0/{total})"
+  },
+  "vaultTodayBadgePending": {
+    "message": "⏳ Pending"
+  },
+  "vaultTodayBadgeFree": {
+    "message": "➖ Free"
+  },
+  "vaultTodayToggleToFreeTitle": {
+    "message": "In today's queue (Pending). Click to mark as Free today"
+  },
+  "vaultTodayToggleToPendingTitle": {
+    "message": "Free today (out of queue). Click to mark as Pending today"
+  },
+  "vaultTodayFilterFree": {
+    "message": "➖ Free"
+  },
+  "vaultPlanBtnAllPending": {
+    "message": "☑️ All"
+  },
+  "vaultPlanBtnAllPendingTitle": {
+    "message": "Mark all zones as Pending for today"
+  },
+  "vaultPlanBtnAllFree": {
+    "message": "⬜ Clear"
+  },
+  "vaultPlanBtnAllFreeTitle": {
+    "message": "Set all unworked zones to Free today"
+  },
+  "vaultPlanBtnRepeatPrev": {
+    "message": "🔁 Yesterday"
+  },
+  "vaultPlanBtnRepeatPrevTitle": {
+    "message": "Repeat the zone selection from the previous workday"
+  },
+  "vaultRestorePartialShort": {
+    "message": "Restore +{count}"
+  },
+  "vaultRestoreStatusOkBtn": {
+    "message": "✓ Restored"
+  },
+  "vaultRestorePendingTitle": {
+    "message": "Pending restore in Firefox (0/{total} tabs). Click to restore collapsed in 0 RAM mode."
+  },
+  "vaultRestorePartialTitle": {
+    "message": "Partial backup in Firefox: missing {missing} of {total} tab(s). Click to complete in 0 RAM mode."
+  },
+  "vaultRestoreDoneTitle": {
+    "message": "Backup fully restored in Firefox ({total} tabs). Click for details or use ⋯ → 📂 Open."
+  },
+  "bannerVaultAlreadyRestoredInfo": {
+    "message": "✅ Backup restored in Firefox: \"{title}\" ({count} tabs ready). Use ⋯ → 📂 Open to expand it."
+  },
+  "mgrFilterFreeToday": {
+    "message": "➖ Free today"
+  },
+  "mgrTodayCardPending": {
+    "message": "⏳ Pending today"
+  },
+  "mgrTodayCardFree": {
+    "message": "➖ Free today"
   }
 }

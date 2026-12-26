@@ -302,9 +302,9 @@ if (browser?.storage?.onChanged) {
     if (changes[UNDO_HISTORY_KEY] || changes[REDO_HISTORY_KEY]) {
       refreshUndoButtonUI();
     }
-    if (changes[WORK_STATS_KEY]) {
+    if (changes[WORK_STATS_KEY] || changes[DAILY_ZONE_PLAN_KEY]) {
       cachedVaultSnapshot = null;
-      if (typeof renderManagerWorkStats === "function") renderManagerWorkStats();
+      if (changes[WORK_STATS_KEY] && typeof renderManagerWorkStats === "function") renderManagerWorkStats();
       renderVaultGrid();
     }
     if (changes.syncState) {
@@ -1049,30 +1049,39 @@ async function renderVaultGrid(opts = null) {
   let currentWin;
   let allWins;
   let workStatsRaw;
+  let dailyPlanRaw;
 
   if (useCache) {
     res = cachedVaultSnapshot.res;
     currentWin = cachedVaultSnapshot.currentWin;
     allWins = cachedVaultSnapshot.allWins;
     workStatsRaw = cachedVaultSnapshot.workStatsRaw;
+    dailyPlanRaw = cachedVaultSnapshot.dailyPlanRaw;
   } else {
     let wsStored;
     [res, currentWin, allWins, wsStored] = await Promise.all([
       safeBgSendMessage({ action: "captureOpenGroupsToVault", notifyBadge: false, pruneMissing: false }),
       browser.windows && browser.windows.getCurrent ? browser.windows.getCurrent().catch(() => null) : Promise.resolve(null),
       browser.windows && browser.windows.getAll ? browser.windows.getAll({}).catch(() => []) : Promise.resolve([]),
-      browser.storage.local.get(WORK_STATS_KEY).catch(() => ({}))
+      browser.storage.local.get([WORK_STATS_KEY, DAILY_ZONE_PLAN_KEY]).catch(() => ({}))
     ]);
     if (mySeq !== vaultRenderSeq) return;
     workStatsRaw = wsStored?.[WORK_STATS_KEY] || null;
-    cachedVaultSnapshot = { res, currentWin, allWins, workStatsRaw };
+    dailyPlanRaw = wsStored?.[DAILY_ZONE_PLAN_KEY] || null;
+    cachedVaultSnapshot = { res, currentWin, allWins, workStatsRaw, dailyPlanRaw };
     await updateStorageQuotaUI();
     await refreshUndoButtonUI();
     if (mySeq !== vaultRenderSeq) return;
   }
   const vault = Object.assign(Object.create(null), res?.vault || {});
-  const todayChecklist = computeTodayZonesChecklist(vault, workStatsRaw, Date.now(), "");
+  const todayChecklist = computeTodayZonesChecklist(vault, workStatsRaw, Date.now(), "", dailyPlanRaw);
   lastMgrDailyChecklist = todayChecklist;
+  const btnMgrPlanAll = document.getElementById("btnMgrPlanAll");
+  const btnMgrPlanClear = document.getElementById("btnMgrPlanClear");
+  const btnMgrPlanPrev = document.getElementById("btnMgrPlanPrev");
+  if (btnMgrPlanAll) btnMgrPlanAll.classList.toggle("hidden", todayChecklist.freeCount === 0);
+  if (btnMgrPlanClear) btnMgrPlanClear.classList.toggle("hidden", todayChecklist.pendingCount === 0);
+  if (btnMgrPlanPrev) btnMgrPlanPrev.classList.toggle("hidden", !(todayChecklist.hasPrevPlan && todayChecklist.plannedTotal === 0));
   const btnMgrCopyDailyReport = document.getElementById("btnMgrCopyDailyReport");
   if (btnMgrCopyDailyReport) {
     if (todayChecklist.workedCount > 0) {
@@ -1186,9 +1195,11 @@ async function renderVaultGrid(opts = null) {
     if (vaultActiveFilter === "pending" && isRestored) return;
     if (vaultActiveFilter === "restored" && !isRestored) return;
     const todayInfo = Object.hasOwn(todayChecklist.byKey, key) ? todayChecklist.byKey[key] : null;
-    const isWorkedToday = Boolean(todayInfo && todayInfo.workedToday);
-    if (vaultActiveFilter === "todo_today" && isWorkedToday) return;
-    if (vaultActiveFilter === "done_today" && !isWorkedToday) return;
+    const dailyStatus = todayInfo ? todayInfo.dailyStatus : "free";
+    const isWorkedToday = dailyStatus === "done";
+    if (vaultActiveFilter === "todo_today" && dailyStatus !== "pending") return;
+    if (vaultActiveFilter === "done_today" && dailyStatus !== "done") return;
+    if (vaultActiveFilter === "free_today" && dailyStatus !== "free") return;
     const liveOcc = liveInfo?.occupancyHealth || null;
     const liveMissingOrdered = Array.isArray(liveOcc?.missingOrdered) ? liveOcc.missingOrdered : [];
     if (vaultActiveFilter === "gaps" && (!ladder.hasLadder || ladder.missing.length === 0) && !liveOcc?.hasDuplicates && liveMissingOrdered.length === 0 && !liveOcc?.isMisordered) return;
@@ -1344,6 +1355,9 @@ async function renderVaultGrid(opts = null) {
       restBtn.style.padding = "6px";
       restBtn.style.fontSize = "11.5px";
       restBtn.textContent = t("mgrBtnRestoreMissing", `Restaurar (${missingCount})`, { count: missingCount });
+      restBtn.title = (liveInfo && missingCount < count)
+        ? t("vaultRestorePartialTitle", `Respaldo parcial en Firefox: faltan ${missingCount} de ${count} pestaña(s). Clic para completar en modo 0 RAM.`, { missing: missingCount, total: count })
+        : t("vaultRestorePendingTitle", `Pendiente de restaurar en Firefox (0/${count} pestañas). Clic para restaurar contraído en modo 0 RAM.`, { total: count });
       restBtn.addEventListener("click", async () => {
         restBtn.disabled = true;
         restBtn.textContent = t("mgrBtnRestoring");
@@ -1443,22 +1457,38 @@ async function renderVaultGrid(opts = null) {
     const metaBadgesRow = document.createElement("div");
     metaBadgesRow.className = "vault-diag-row";
 
-    const todayPill = document.createElement("span");
-    todayPill.className = `vault-today-pill ${isWorkedToday ? "is-done" : "is-todo"}`;
-    todayPill.textContent = isWorkedToday
-      ? t(
-          "mgrTodayCardDone",
-          `✅ Hoy (${todayInfo.searches}🔍 · ${todayInfo.copies}📋)`,
-          { searches: todayInfo.searches, copies: todayInfo.copies }
-        )
-      : t("mgrTodayCardTodo", "⏳ Pendiente hoy");
-    todayPill.title = isWorkedToday
-      ? t(
-          "vaultTodayDoneTitle",
-          `Trabajada hoy: ${todayInfo.searches} búsquedas · ${todayInfo.copies} copias · ${todayInfo.datesCount} fecha(s)`,
-          { searches: todayInfo.searches, copies: todayInfo.copies, dates: todayInfo.datesCount }
-        )
-      : t("vaultTodayTodoTitle", "Pendiente de revisar hoy");
+    const todayPill = document.createElement("button");
+    todayPill.type = "button";
+    if (dailyStatus === "done") {
+      todayPill.className = "vault-today-pill is-done";
+      todayPill.disabled = true;
+      todayPill.textContent = t(
+        "mgrTodayCardDone",
+        `✅ Hoy (${todayInfo.searches}🔍 · ${todayInfo.copies}📋)`,
+        { searches: todayInfo.searches, copies: todayInfo.copies }
+      );
+      todayPill.title = t(
+        "vaultTodayDoneTitle",
+        `Trabajada hoy: ${todayInfo.searches} búsquedas · ${todayInfo.copies} copias · ${todayInfo.datesCount} fecha(s)`,
+        { searches: todayInfo.searches, copies: todayInfo.copies, dates: todayInfo.datesCount }
+      );
+    } else {
+      const isPend = dailyStatus === "pending";
+      todayPill.className = `vault-today-pill ${isPend ? "is-pending" : "is-free"}`;
+      todayPill.textContent = isPend
+        ? t("mgrTodayCardPending", "⏳ Pendiente hoy")
+        : t("mgrTodayCardFree", "➖ Libre hoy");
+      todayPill.title = isPend
+        ? t("vaultTodayToggleToFreeTitle", "En tu cola de hoy (Pendiente). Clic para marcar como Libre hoy")
+        : t("vaultTodayToggleToPendingTitle", "Libre hoy (fuera de tu cola). Clic para marcar como Pendiente hoy");
+      todayPill.addEventListener("click", async () => {
+        const stPlan = await browser.storage.local.get(DAILY_ZONE_PLAN_KEY).catch(() => ({}));
+        const nextPlan = toggleZoneInDailyPlan(stPlan?.[DAILY_ZONE_PLAN_KEY], key, getLocalDateKeyFromMs());
+        await safeStorageSet({ [DAILY_ZONE_PLAN_KEY]: nextPlan });
+        cachedVaultSnapshot = null;
+        await renderVaultGrid();
+      });
+    }
     metaBadgesRow.appendChild(todayPill);
 
     if (grp.searchDestination && normalizeTextAscii(grp.searchDestination) !== normalizeTextAscii(grp.title)) {
@@ -1666,6 +1696,7 @@ async function renderVaultGrid(opts = null) {
     restored: restoredGroupsCount,
     todo_today: todayChecklist.pendingCount,
     done_today: todayChecklist.workedCount,
+    free_today: todayChecklist.freeCount,
     gaps: gapsGroupsCount,
     mismatch: mismatchGroupsCount
   };
@@ -1695,6 +1726,37 @@ btnVaultSelectAll.addEventListener("click", () => {
   cachedVaultEntries.forEach(([k]) => selectedVaultKeys.add(k));
   renderVaultGrid();
 });
+
+const btnMgrPlanAllRef = document.getElementById("btnMgrPlanAll");
+const btnMgrPlanClearRef = document.getElementById("btnMgrPlanClear");
+const btnMgrPlanPrevRef = document.getElementById("btnMgrPlanPrev");
+if (btnMgrPlanAllRef) {
+  btnMgrPlanAllRef.addEventListener("click", async () => {
+    const st = await browser.storage.local.get(["savedGroupsVault", DAILY_ZONE_PLAN_KEY]).catch(() => ({}));
+    const nextPlan = setAllZonesInDailyPlan(st?.[DAILY_ZONE_PLAN_KEY], Object.keys(st?.savedGroupsVault || {}), true, getLocalDateKeyFromMs());
+    await safeStorageSet({ [DAILY_ZONE_PLAN_KEY]: nextPlan });
+    cachedVaultSnapshot = null;
+    await renderVaultGrid();
+  });
+}
+if (btnMgrPlanClearRef) {
+  btnMgrPlanClearRef.addEventListener("click", async () => {
+    const st = await browser.storage.local.get(DAILY_ZONE_PLAN_KEY).catch(() => ({}));
+    const nextPlan = setAllZonesInDailyPlan(st?.[DAILY_ZONE_PLAN_KEY], [], false, getLocalDateKeyFromMs());
+    await safeStorageSet({ [DAILY_ZONE_PLAN_KEY]: nextPlan });
+    cachedVaultSnapshot = null;
+    await renderVaultGrid();
+  });
+}
+if (btnMgrPlanPrevRef) {
+  btnMgrPlanPrevRef.addEventListener("click", async () => {
+    const st = await browser.storage.local.get(["savedGroupsVault", DAILY_ZONE_PLAN_KEY]).catch(() => ({}));
+    const nextPlan = repeatPreviousDailyPlan(st?.[DAILY_ZONE_PLAN_KEY], Object.keys(st?.savedGroupsVault || {}), getLocalDateKeyFromMs());
+    await safeStorageSet({ [DAILY_ZONE_PLAN_KEY]: nextPlan });
+    cachedVaultSnapshot = null;
+    await renderVaultGrid();
+  });
+}
 
 let lastMgrDailyChecklist = null;
 const btnMgrCopyDailyReportRef = document.getElementById("btnMgrCopyDailyReport");

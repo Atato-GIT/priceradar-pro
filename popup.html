@@ -1249,7 +1249,9 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 96px;
+      max-width: 88px;
+      flex: 1;
+      min-width: 48px;
     }
     .daily-checklist-bar {
       display: flex;
@@ -1314,14 +1316,19 @@
     }
     .vault-today-strip {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 5px;
+      flex-direction: column;
+      gap: 4px;
       margin: 0 0 6px 0;
-      padding: 4px 6px;
+      padding: 5px 6px;
       border-radius: var(--radius-sm);
       background: var(--bg-panel);
       border: 1px solid var(--border-subtle);
+    }
+    .vault-today-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
       flex-wrap: wrap;
     }
     .vault-today-summary {
@@ -1336,9 +1343,11 @@
       display: inline-flex;
       gap: 3px;
       align-items: center;
+      flex-wrap: wrap;
       min-width: 0;
     }
-    .vault-today-fbtn {
+    .vault-today-fbtn,
+    .vault-plan-btn {
       padding: 1px 5px;
       font-size: 9.8px;
       font-variant-numeric: tabular-nums;
@@ -1350,22 +1359,46 @@
       color: var(--btn-primary-text);
     }
     .vault-today-pill {
-      font-size: 9.8px;
+      font-size: 9.6px;
       font-weight: 700;
-      padding: 1px 4px;
+      padding: 2px 5px;
       border-radius: 999px;
       flex-shrink: 0;
       white-space: nowrap;
+      line-height: 1.25;
+      cursor: pointer;
     }
     .vault-today-pill.is-done {
       background: var(--success-bg);
       color: var(--success-text);
       border: 1px solid rgba(46, 160, 67, 0.35);
+      cursor: default;
     }
-    .vault-today-pill.is-todo {
+    .vault-today-pill.is-pending {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border: 1px solid rgba(210, 153, 34, 0.45);
+    }
+    .vault-today-pill.is-pending:hover,
+    .vault-today-pill.is-free:hover {
+      border-color: var(--blue-accent);
+    }
+    .vault-today-pill.is-free {
       background: var(--bg-card);
       color: var(--text-muted);
       border: 1px solid var(--border-color);
+    }
+    .mini-btn.is-restored-btn {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: rgba(46, 160, 67, 0.4);
+      font-weight: 600;
+    }
+    .mini-btn.is-partial-rest {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border-color: rgba(210, 153, 34, 0.45);
+      font-weight: 600;
     }
     .preview-insp-toggle {
       background: transparent;
@@ -4766,15 +4799,21 @@
         <span><span data-i18n="lblTotalPrefix">Total:</span> <span id="vaultTabCount" class="hl">0</span> <span data-i18n="lblTabsUnit">pestañas</span></span>
       </label>
       <div id="vaultTodayBar" class="vault-today-strip hidden">
-        <span id="vaultTodaySummaryTxt" class="vault-today-summary">📋 Hoy: 0/0</span>
+        <div class="vault-today-row-top">
+          <span id="vaultTodaySummaryTxt" class="vault-today-summary">📋 Hoy: 0/0</span>
+          <div class="daily-checklist-actions">
+            <button type="button" id="btnVaultPlanAll" class="mini-btn vault-plan-btn" data-i18n="vaultPlanBtnAllPending" data-i18n-title="vaultPlanBtnAllPendingTitle">☑️ Todas</button>
+            <button type="button" id="btnVaultPlanClear" class="mini-btn vault-plan-btn hidden" data-i18n="vaultPlanBtnAllFree" data-i18n-title="vaultPlanBtnAllFreeTitle">⬜ Libres</button>
+            <button type="button" id="btnVaultPlanPrev" class="mini-btn vault-plan-btn hidden" data-i18n="vaultPlanBtnRepeatPrev" data-i18n-title="vaultPlanBtnRepeatPrevTitle">🔁 Ayer</button>
+            <button type="button" id="btnVaultCopyDailyReport" class="mini-btn daily-report-icon-btn hidden" data-i18n="btnCopyDailyReportShort">📄 Informe</button>
+            <button type="button" id="btnVaultJumpNextZone" class="mini-btn daily-checklist-next-btn hidden" data-i18n="vaultTodayJumpNextShort">⏭️ Sig.</button>
+          </div>
+        </div>
         <div class="vault-today-filters" role="group" data-i18n-aria-label="mgrVaultFiltersAria" aria-label="Filtros de bóveda">
           <button type="button" class="mini-btn vault-today-fbtn active" data-pvf="all" data-i18n="vaultTodayFilterAll">Todas</button>
           <button type="button" class="mini-btn vault-today-fbtn" data-pvf="todo" data-i18n="vaultTodayFilterTodo">⏳ Pend.</button>
           <button type="button" class="mini-btn vault-today-fbtn" data-pvf="done" data-i18n="vaultTodayFilterDone">✅ Hoy</button>
-        </div>
-        <div class="daily-checklist-actions">
-          <button type="button" id="btnVaultCopyDailyReport" class="mini-btn daily-report-icon-btn hidden" data-i18n="btnCopyDailyReportShort">📄 Informe</button>
-          <button type="button" id="btnVaultJumpNextZone" class="mini-btn daily-checklist-next-btn hidden" data-i18n="vaultTodayJumpNextShort">⏭️ Sig.</button>
+          <button type="button" class="mini-btn vault-today-fbtn" data-pvf="free" data-i18n="vaultTodayFilterFree">➖ Libres</button>
         </div>
       </div>
       <div id="vaultListContainer" class="vault-list">

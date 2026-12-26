@@ -5422,8 +5422,97 @@ function normalizeWorkZoneEventMeta(rawZone) {
   return { zKey, label };
 }
 
-function computeTodayZonesChecklist(vaultObj, workStatsRaw, nowMs = Date.now(), activeZoneName = "") {
+const DAILY_ZONE_PLAN_KEY = "brpDailyZonePlan";
+
+function normalizeDailyZonePlan(rawPlan, todayKey = getLocalDateKeyFromMs()) {
+  const cleanKeyList = (arr) => {
+    if (!Array.isArray(arr)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const v of arr) {
+      const s = String(v || "").trim();
+      if (!s || seen.has(s)) continue;
+      seen.add(s);
+      out.push(s);
+      if (out.length >= 200) break;
+    }
+    return out;
+  };
+  if (!rawPlan || typeof rawPlan !== "object") {
+    return { date: todayKey, selectedKeys: [], prevDate: "", prevSelectedKeys: [] };
+  }
+  const rawDate = isValidIsoDateStr(rawPlan.date) ? String(rawPlan.date) : "";
+  const rawSel = cleanKeyList(rawPlan.selectedKeys);
+  const rawPrevDate = isValidIsoDateStr(rawPlan.prevDate) ? String(rawPlan.prevDate) : "";
+  const rawPrevSel = cleanKeyList(rawPlan.prevSelectedKeys);
+
+  if (rawDate === todayKey) {
+    return {
+      date: todayKey,
+      selectedKeys: rawSel,
+      prevDate: rawPrevDate,
+      prevSelectedKeys: rawPrevSel
+    };
+  }
+  // Opción A: al cambiar de día (00:00), todas las zonas arrancan en "Libre" y se recuerda el plan anterior
+  if (rawDate && rawDate !== todayKey) {
+    return {
+      date: todayKey,
+      selectedKeys: [],
+      prevDate: rawSel.length > 0 ? rawDate : rawPrevDate,
+      prevSelectedKeys: rawSel.length > 0 ? rawSel : rawPrevSel
+    };
+  }
+  return {
+    date: todayKey,
+    selectedKeys: [],
+    prevDate: rawPrevDate,
+    prevSelectedKeys: rawPrevSel
+  };
+}
+
+function toggleZoneInDailyPlan(rawPlan, groupKey, todayKey = getLocalDateKeyFromMs()) {
+  const plan = normalizeDailyZonePlan(rawPlan, todayKey);
+  const gk = String(groupKey || "").trim();
+  if (!gk) return plan;
+  const set = new Set(plan.selectedKeys);
+  if (set.has(gk)) set.delete(gk);
+  else set.add(gk);
+  return {
+    ...plan,
+    date: todayKey,
+    selectedKeys: Array.from(set).slice(0, 200)
+  };
+}
+
+function setAllZonesInDailyPlan(rawPlan, allKeys, makePending, todayKey = getLocalDateKeyFromMs()) {
+  const plan = normalizeDailyZonePlan(rawPlan, todayKey);
+  if (!makePending) {
+    return { ...plan, date: todayKey, selectedKeys: [] };
+  }
+  const seen = new Set();
+  const out = [];
+  for (const k of (Array.isArray(allKeys) ? allKeys : [])) {
+    const s = String(k || "").trim();
+    if (!s || seen.has(s)) continue;
+    seen.add(s);
+    out.push(s);
+    if (out.length >= 200) break;
+  }
+  return { ...plan, date: todayKey, selectedKeys: out };
+}
+
+function repeatPreviousDailyPlan(rawPlan, validKeys, todayKey = getLocalDateKeyFromMs()) {
+  const plan = normalizeDailyZonePlan(rawPlan, todayKey);
+  const validSet = new Set((Array.isArray(validKeys) ? validKeys : []).map(k => String(k || "").trim()).filter(Boolean));
+  const filtered = plan.prevSelectedKeys.filter(k => validSet.has(k));
+  return { ...plan, date: todayKey, selectedKeys: filtered };
+}
+
+function computeTodayZonesChecklist(vaultObj, workStatsRaw, nowMs = Date.now(), activeZoneName = "", dailyPlanRaw = null) {
   const todayKey = getLocalDateKeyFromMs(nowMs);
+  const plan = normalizeDailyZonePlan(dailyPlanRaw, todayKey);
+  const selectedSet = new Set(plan.selectedKeys);
   const stats = normalizeWorkStatsState(workStatsRaw);
   const todayZones = (stats.days && stats.days[todayKey] && stats.days[todayKey].zones)
     ? stats.days[todayKey].zones
@@ -5443,6 +5532,8 @@ function computeTodayZonesChecklist(vaultObj, workStatsRaw, nowMs = Date.now(), 
   const items = [];
   const byKey = Object.create(null);
   let workedCount = 0;
+  let pendingCount = 0;
+  let freeCount = 0;
 
   for (const [key, grp] of entries) {
     const title = String(grp?.title || key).trim();
@@ -5459,16 +5550,23 @@ function computeTodayZonesChecklist(vaultObj, workStatsRaw, nowMs = Date.now(), 
     const datesCount = dSet.size;
     const activeSec = Math.max(0, Math.round(Number(zRec?.activeSec) || 0));
     const workedToday = searches > 0 || copies > 0 || datesCount > 0;
-    if (workedToday) workedCount++;
+    const plannedToday = selectedSet.has(key);
+    const dailyStatus = workedToday ? "done" : (plannedToday ? "pending" : "free");
+    if (dailyStatus === "done") workedCount++;
+    else if (dailyStatus === "pending") pendingCount++;
+    else freeCount++;
 
-    const item = { key, title, zKey, workedToday, searches, copies, datesCount, activeSec };
+    const item = { key, title, zKey, workedToday, plannedToday, dailyStatus, searches, copies, datesCount, activeSec };
     items.push(item);
     byKey[key] = item;
   }
 
   const totalZones = items.length;
-  const pendingItems = items.filter(it => !it.workedToday);
-  const pendingCount = pendingItems.length;
+  const plannedTotal = workedCount + pendingCount;
+  const noPlanYet = totalZones > 0 && plannedTotal === 0;
+  const allPlannedDone = plannedTotal > 0 && pendingCount === 0;
+  const hasPrevPlan = plan.prevSelectedKeys.some(k => Object.hasOwn(byKey, k));
+  const pendingItems = items.filter(it => it.dailyStatus === "pending");
   const activeKey = normalizeZoneRuleKey(activeZoneName || "");
   const activeAscii = normalizeTextAscii(activeZoneName || "");
   const activeIdx = (activeKey && activeKey !== "general")
@@ -5481,12 +5579,12 @@ function computeTodayZonesChecklist(vaultObj, workStatsRaw, nowMs = Date.now(), 
     if (activeIdx >= 0) {
       for (let step = 1; step < items.length; step++) {
         const cand = items[(activeIdx + step) % items.length];
-        if (!cand.workedToday) {
+        if (cand.dailyStatus === "pending") {
           nextPending = cand;
           break;
         }
       }
-      if (!nextPending && !items[activeIdx].workedToday) {
+      if (!nextPending && items[activeIdx].dailyStatus === "pending") {
         onlyActivePending = true;
       }
     } else {
@@ -5499,6 +5597,11 @@ function computeTodayZonesChecklist(vaultObj, workStatsRaw, nowMs = Date.now(), 
     totalZones,
     workedCount,
     pendingCount,
+    freeCount,
+    plannedTotal,
+    noPlanYet,
+    allPlannedDone,
+    hasPrevPlan,
     items,
     byKey,
     pendingItems,

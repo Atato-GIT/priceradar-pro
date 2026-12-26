@@ -964,6 +964,22 @@
       color: var(--text-muted);
       border: 1px solid var(--border-color);
     }
+    .vault-today-pill.is-pending {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border: 1px solid rgba(210, 153, 34, 0.45);
+      cursor: pointer;
+    }
+    .vault-today-pill.is-free {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+    }
+    .vault-today-pill.is-pending:hover,
+    .vault-today-pill.is-free:hover {
+      border-color: var(--blue-accent);
+    }
     .vault-dest-pill {
       display: inline-block;
       font-size: 10.5px;
@@ -2087,6 +2103,9 @@
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
           <button type="button" id="btnRestoreAllVault" class="btn primary" data-i18n="mgrBtnRestoreAll" data-i18n-aria-label="mgrBtnRestoreAll">📥 Restaurar Todos los Pendientes</button>
+          <button type="button" id="btnMgrPlanAll" class="btn hidden" data-i18n="vaultPlanBtnAllPending" data-i18n-title="vaultPlanBtnAllPendingTitle">☑️ Todas</button>
+          <button type="button" id="btnMgrPlanClear" class="btn hidden" data-i18n="vaultPlanBtnAllFree" data-i18n-title="vaultPlanBtnAllFreeTitle">⬜ Libres</button>
+          <button type="button" id="btnMgrPlanPrev" class="btn hidden" data-i18n="vaultPlanBtnRepeatPrev" data-i18n-title="vaultPlanBtnRepeatPrevTitle">🔁 Ayer</button>
           <button type="button" id="btnMgrJumpNextZone" class="btn hidden"></button>
           <button type="button" id="btnMgrCopyDailyReport" class="btn hidden"></button>
           <button type="button" id="btnUndoVaultAction" class="btn" disabled data-i18n="mgrBtnUndoEmpty" data-i18n-title="mgrBtnUndoEmptyTitle" title="Sin snapshots reversibles aún">↩️ Deshacer</button>
@@ -2102,6 +2121,7 @@
           <button type="button" class="vault-filter-btn" data-vfilter="restored" data-i18n="mgrFilterRestored">✅ Restaurados</button>
           <button type="button" class="vault-filter-btn" data-vfilter="todo_today" data-i18n="mgrFilterTodoToday">⏳ Pend. hoy</button>
           <button type="button" class="vault-filter-btn" data-vfilter="done_today" data-i18n="mgrFilterDoneToday">✅ Hoy</button>
+          <button type="button" class="vault-filter-btn" data-vfilter="free_today" data-i18n="mgrFilterFreeToday">➖ Libres hoy</button>
           <button type="button" class="vault-filter-btn" data-vfilter="gaps" data-i18n="mgrFilterGaps">👥 Huecos</button>
           <button type="button" class="vault-filter-btn" data-vfilter="mismatch" data-i18n="mgrFilterMismatch">📍 Destino</button>
           <button type="button" id="btnVaultQuickSelectAll" class="vault-filter-btn" data-i18n="mgrBtnSelectVisible">☑️ Seleccionar</button>

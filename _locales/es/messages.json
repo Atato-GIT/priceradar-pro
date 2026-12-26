@@ -4735,5 +4735,77 @@
   },
   "ownAvailDirectConfirmedTitle": {
     "message": "Confirmado directamente en la ficha de Booking.com"
+  },
+  "dailyChecklistNoPlan": {
+    "message": "📋 Hoy: sin plan"
+  },
+  "dailyChecklistChooseToday": {
+    "message": "📋 Elegir hoy"
+  },
+  "dailyChecklistChooseTodayTitle": {
+    "message": "Selecciona en Grupos qué zonas vas a trabajar hoy"
+  },
+  "btnEmptyChooseTodayZones": {
+    "message": "📋 Elegir zonas de hoy (0/{total})"
+  },
+  "vaultTodayBadgePending": {
+    "message": "⏳ Pendiente"
+  },
+  "vaultTodayBadgeFree": {
+    "message": "➖ Libre"
+  },
+  "vaultTodayToggleToFreeTitle": {
+    "message": "En tu cola de hoy (Pendiente). Clic para marcar como Libre hoy"
+  },
+  "vaultTodayToggleToPendingTitle": {
+    "message": "Libre hoy (fuera de tu cola). Clic para marcar como Pendiente hoy"
+  },
+  "vaultTodayFilterFree": {
+    "message": "➖ Libres"
+  },
+  "vaultPlanBtnAllPending": {
+    "message": "☑️ Todas"
+  },
+  "vaultPlanBtnAllPendingTitle": {
+    "message": "Marcar todas las zonas como Pendientes para trabajar hoy"
+  },
+  "vaultPlanBtnAllFree": {
+    "message": "⬜ Libres"
+  },
+  "vaultPlanBtnAllFreeTitle": {
+    "message": "Pasar todas las zonas no trabajadas a Libre hoy"
+  },
+  "vaultPlanBtnRepeatPrev": {
+    "message": "🔁 Ayer"
+  },
+  "vaultPlanBtnRepeatPrevTitle": {
+    "message": "Repetir la selección de zonas de la jornada anterior"
+  },
+  "vaultRestorePartialShort": {
+    "message": "Restaurar +{count}"
+  },
+  "vaultRestoreStatusOkBtn": {
+    "message": "✓ Restaurado"
+  },
+  "vaultRestorePendingTitle": {
+    "message": "Pendiente de restaurar en Firefox (0/{total} pestañas). Clic para restaurar contraído en modo 0 RAM."
+  },
+  "vaultRestorePartialTitle": {
+    "message": "Respaldo parcial en Firefox: faltan {missing} de {total} pestaña(s). Clic para completar en modo 0 RAM."
+  },
+  "vaultRestoreDoneTitle": {
+    "message": "Respaldo restaurado completo en Firefox ({total} pestañas). Clic para ver detalle o usa ⋯ → 📂 Abrir."
+  },
+  "bannerVaultAlreadyRestoredInfo": {
+    "message": "✅ Respaldo restaurado en Firefox: «{title}» ({count} pestañas listas). Usa ⋯ → 📂 Abrir para desplegarlo."
+  },
+  "mgrFilterFreeToday": {
+    "message": "➖ Libres hoy"
+  },
+  "mgrTodayCardPending": {
+    "message": "⏳ Pendiente hoy"
+  },
+  "mgrTodayCardFree": {
+    "message": "➖ Libre hoy"
   }
 }
