@@ -1615,13 +1615,17 @@ if (btnVaultCopyDailyReport) {
 const btnVaultPlanAll = document.getElementById("btnVaultPlanAll");
 const btnVaultPlanClear = document.getElementById("btnVaultPlanClear");
 const btnVaultPlanPrev = document.getElementById("btnVaultPlanPrev");
+let popupVaultRenderSeq = 0;
+let isRefreshingPopupVault = false;
+let cachedPopupVaultLiveMap = Object.create(null);
+
 if (btnVaultPlanAll) {
   btnVaultPlanAll.addEventListener("click", async () => {
     const st = await browser.storage.local.get(["savedGroupsVault", DAILY_ZONE_PLAN_KEY]).catch(() => ({}));
     const allKeys = Object.keys(st?.savedGroupsVault || {});
     const nextPlan = setAllZonesInDailyPlan(st?.[DAILY_ZONE_PLAN_KEY], allKeys, true, getLocalDateKeyFromMs());
     await safeStorageSet({ [DAILY_ZONE_PLAN_KEY]: nextPlan });
-    await refreshVaultListUI(false);
+    await renderVaultListFromStorageCache();
   });
 }
 if (btnVaultPlanClear) {
@@ -1629,7 +1633,7 @@ if (btnVaultPlanClear) {
     const st = await browser.storage.local.get(DAILY_ZONE_PLAN_KEY).catch(() => ({}));
     const nextPlan = setAllZonesInDailyPlan(st?.[DAILY_ZONE_PLAN_KEY], [], false, getLocalDateKeyFromMs());
     await safeStorageSet({ [DAILY_ZONE_PLAN_KEY]: nextPlan });
-    await refreshVaultListUI(false);
+    await renderVaultListFromStorageCache();
   });
 }
 if (btnVaultPlanPrev) {
@@ -1638,41 +1642,79 @@ if (btnVaultPlanPrev) {
     const allKeys = Object.keys(st?.savedGroupsVault || {});
     const nextPlan = repeatPreviousDailyPlan(st?.[DAILY_ZONE_PLAN_KEY], allKeys, getLocalDateKeyFromMs());
     await safeStorageSet({ [DAILY_ZONE_PLAN_KEY]: nextPlan });
-    await refreshVaultListUI(false);
+    await renderVaultListFromStorageCache();
   });
 }
 document.querySelectorAll(".vault-today-fbtn").forEach(btn => {
   btn.addEventListener("click", () => {
     popupVaultTodayFilter = btn.dataset.pvf || "all";
     document.querySelectorAll(".vault-today-fbtn").forEach(b => b.classList.toggle("active", b === btn));
-    refreshVaultListUI(false);
+    renderVaultListFromStorageCache();
   });
 });
 
+async function renderVaultListFromStorageCache() {
+  const mySeq = ++popupVaultRenderSeq;
+  const st = await browser.storage.local.get([
+    "savedGroupsVault",
+    "propertiesCatalog",
+    WORK_STATS_KEY,
+    DAILY_ZONE_PLAN_KEY
+  ]).catch(() => ({}));
+  if (mySeq !== popupVaultRenderSeq) return;
+  const vault = st?.savedGroupsVault || {};
+  const catalogItems = normalizePropertiesCatalog(st?.propertiesCatalog).items || [];
+  const todayChecklist = await refreshDailyChecklistUI(
+    vault,
+    st?.[WORK_STATS_KEY] || null,
+    st?.[DAILY_ZONE_PLAN_KEY] || null
+  );
+  if (mySeq !== popupVaultRenderSeq) return;
+  renderPopupVaultRows(vault, cachedPopupVaultLiveMap, catalogItems, todayChecklist, false);
+}
+
 async function refreshVaultListUI(notifyUser = false) {
+  const mySeq = ++popupVaultRenderSeq;
+  isRefreshingPopupVault = true;
   if (notifyUser) {
     showBackupBanner("sync", t("bannerSyncingVault"));
   }
 
-  const [res, catStored] = await Promise.all([
-    browser.runtime.sendMessage({
-      action: "captureOpenGroupsToVault",
-      notifyBadge: notifyUser,
-      pruneMissing: Boolean(notifyUser)
-    }),
-    browser.storage.local.get(["propertiesCatalog", WORK_STATS_KEY, DAILY_ZONE_PLAN_KEY])
-  ]);
+  try {
+    const [res, catStored] = await Promise.all([
+      browser.runtime.sendMessage({
+        action: "captureOpenGroupsToVault",
+        notifyBadge: notifyUser,
+        pruneMissing: Boolean(notifyUser)
+      }),
+      browser.storage.local.get(["propertiesCatalog", WORK_STATS_KEY, DAILY_ZONE_PLAN_KEY])
+    ]);
+    if (mySeq !== popupVaultRenderSeq) return;
 
-  if (!res || !res.ok) {
-    const errMsg = res?.error || t("unknownError", "Desconocido");
-    showBackupBanner("error", t("errVaultSync", `❌ Error al sincronizar bóveda: ${errMsg}`, { error: errMsg }));
-    return;
+    if (!res || !res.ok) {
+      const errMsg = res?.error || t("unknownError", "Desconocido");
+      showBackupBanner("error", t("errVaultSync", `❌ Error al sincronizar bóveda: ${errMsg}`, { error: errMsg }));
+      return;
+    }
+
+    const vault = res.vault || {};
+    cachedPopupVaultLiveMap = res.liveMap || Object.create(null);
+    const catalogItems = normalizePropertiesCatalog(catStored?.propertiesCatalog).items || [];
+    const todayChecklist = await refreshDailyChecklistUI(
+      vault,
+      catStored?.[WORK_STATS_KEY] || null,
+      catStored?.[DAILY_ZONE_PLAN_KEY] || null
+    );
+    if (mySeq !== popupVaultRenderSeq) return;
+    renderPopupVaultRows(vault, cachedPopupVaultLiveMap, catalogItems, todayChecklist, notifyUser);
+  } finally {
+    if (mySeq === popupVaultRenderSeq) {
+      isRefreshingPopupVault = false;
+    }
   }
+}
 
-  const vault = res.vault || {};
-  const catalogItems = normalizePropertiesCatalog(catStored?.propertiesCatalog).items || [];
-  const todayChecklist = await refreshDailyChecklistUI(vault, catStored?.[WORK_STATS_KEY] || null, catStored?.[DAILY_ZONE_PLAN_KEY] || null);
-  const liveMap = res.liveMap || {};
+function renderPopupVaultRows(vault, liveMap, catalogItems, todayChecklist, notifyUser = false) {
   const entries = Object.entries(vault).sort((a, b) =>
     String(a[1].title || "").localeCompare(String(b[1].title || ""), "es", { sensitivity: "base" })
   );
@@ -1782,6 +1824,11 @@ async function refreshVaultListUI(notifyUser = false) {
     const countSpan = document.createElement("span");
     countSpan.className = "vault-item-count";
     countSpan.textContent = `${count}p`;
+    countSpan.title = t(
+      "vaultTabCountTitle",
+      `${count} pestaña(s) de Booking.com guardada(s) en el grupo «${grp.title}»`,
+      { count, zone: grp.title }
+    );
 
     const ownCount = catalogItems.filter(
       it => normalizeTextAscii(it.zone) === normalizeTextAscii(grp.title)
@@ -1789,7 +1836,17 @@ async function refreshVaultListUI(notifyUser = false) {
     const ownSpan = document.createElement("span");
     ownSpan.className = `vault-item-own ${ownCount > 0 ? "has-own" : ""}`;
     ownSpan.textContent = `⭐ ${ownCount}`;
-    ownSpan.title = t("vaultOwnPropsCountTitle", `${ownCount} alojamiento(s) propio(s) registrado(s) en "${grp.title}"`, { count: ownCount, zone: grp.title });
+    ownSpan.title = ownCount > 0
+      ? t(
+          "vaultOwnPropsCountTitle",
+          `${ownCount} alojamiento(s) propio(s) registrado(s) en «${grp.title}» (usados para comparar y copiar tarifas)`,
+          { count: ownCount, zone: grp.title }
+        )
+      : t(
+          "vaultOwnPropsZeroTitle",
+          `0 alojamientos propios registrados en «${grp.title}». Agrégalos en ⭐ Propios para calcular tarifas.`,
+          { zone: grp.title }
+        );
 
     leftDiv.append(dotSpan, titleSpan, countSpan, ownSpan);
 
@@ -1814,13 +1871,19 @@ async function refreshVaultListUI(notifyUser = false) {
         ? t("vaultTodayBadgePending", "⏳ Pendiente")
         : t("vaultTodayBadgeFree", "➖ Libre");
       todayBtn.title = isPend
-        ? t("vaultTodayToggleToFreeTitle", "En tu cola de hoy (Pendiente). Clic para marcar como Libre hoy")
-        : t("vaultTodayToggleToPendingTitle", "Libre hoy (fuera de tu cola). Clic para marcar como Pendiente hoy");
+        ? t("vaultTodayToggleToFreeTitle", "Se trabajará hoy (en tu cola de pendientes). Haz clic para pasarla a «Libre».")
+        : t("vaultTodayToggleToPendingTitle", "Libre hoy (no está en tu cola). Haz clic para marcarla como «Pendiente» y trabajarla hoy.");
       todayBtn.addEventListener("click", async () => {
-        const stPlan = await browser.storage.local.get(DAILY_ZONE_PLAN_KEY).catch(() => ({}));
-        const nextPlan = toggleZoneInDailyPlan(stPlan?.[DAILY_ZONE_PLAN_KEY], key, getLocalDateKeyFromMs());
-        await safeStorageSet({ [DAILY_ZONE_PLAN_KEY]: nextPlan });
-        await refreshVaultListUI(false);
+        if (todayBtn.disabled) return;
+        todayBtn.disabled = true;
+        try {
+          const stPlan = await browser.storage.local.get(DAILY_ZONE_PLAN_KEY).catch(() => ({}));
+          const nextPlan = toggleZoneInDailyPlan(stPlan?.[DAILY_ZONE_PLAN_KEY], key, getLocalDateKeyFromMs());
+          await safeStorageSet({ [DAILY_ZONE_PLAN_KEY]: nextPlan });
+          await renderVaultListFromStorageCache();
+        } finally {
+          todayBtn.disabled = false;
+        }
       });
     }
     actionsDiv.appendChild(todayBtn);
@@ -1830,7 +1893,7 @@ async function refreshVaultListUI(notifyUser = false) {
     if (isRestored) {
       restBtn.className = "mini-btn is-restored-btn";
       restBtn.textContent = t("vaultRestoreStatusOkBtn", "✓ Restaurado");
-      restBtn.title = t("vaultRestoreDoneTitle", `Respaldo restaurado completo en Firefox (${count} pestañas). Clic para ver detalle o usa ⋯ → 📂 Abrir.`, { total: count });
+      restBtn.title = t("vaultRestoreDoneTitle", `Grupo completo en tu barra de Firefox (${count} pestañas). Haz clic para ver detalle o usa ⋯ → 📂 Abrir para desplegarlo.`, { total: count });
       restBtn.addEventListener("click", () => {
         showBackupBanner(
           "success",
@@ -1844,8 +1907,8 @@ async function refreshVaultListUI(notifyUser = false) {
         ? t("vaultRestorePartialShort", `Restaurar +${missingCount}`, { count: missingCount })
         : t("btnRestoreShort", "Restaurar");
       restBtn.title = isPartial
-        ? t("vaultRestorePartialTitle", `Respaldo parcial en Firefox: faltan ${missingCount} de ${count} pestaña(s). Clic para completar en modo 0 RAM.`, { missing: missingCount, total: count })
-        : t("vaultRestorePendingTitle", `Pendiente de restaurar en Firefox (0/${count} pestañas). Clic para restaurar contraído en modo 0 RAM.`, { total: count });
+        ? t("vaultRestorePartialTitle", `Faltan ${missingCount} de ${count} pestañas en tu grupo de Firefox. Haz clic para añadirlas en modo dormido (0 RAM).`, { missing: missingCount, total: count })
+        : t("vaultRestorePendingTitle", `Crea este grupo (${count} pestañas) en la barra de Firefox en modo dormido (0 RAM), sin cargar páginas todavía.`, { total: count });
       restBtn.addEventListener("click", async () => {
         showBackupBanner("sync", t("bannerRestoringGroup"));
         const r = await browser.runtime.sendMessage({ action: "restoreSingleVaultGroup", groupKey: key });
@@ -1864,8 +1927,13 @@ async function refreshVaultListUI(notifyUser = false) {
     moreMenu.className = "row-more-menu";
     const moreSum = document.createElement("summary");
     moreSum.textContent = "⋯";
-    moreSum.title = t("btnRowMoreTitle", "Más acciones");
-    moreSum.setAttribute("aria-label", `${t("btnRowMoreTitle", "Más acciones")}: ${grp.title}`);
+    const moreTitle = t(
+      "vaultRowMoreDetailedTitle",
+      `Más acciones para «${grp.title}»: abrir y desplegar en Firefox o eliminar de la bóveda`,
+      { zone: grp.title }
+    );
+    moreSum.title = moreTitle;
+    moreSum.setAttribute("aria-label", moreTitle);
     const morePop = document.createElement("div");
     morePop.className = "row-more-pop";
 
@@ -2310,15 +2378,15 @@ browser.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes.propertiesCatalog) {
     renderPopupPropsView();
     const bView = document.getElementById("backupView");
-    if (bView && !bView.classList.contains("hidden")) {
-      refreshVaultListUI(false);
+    if (bView && !bView.classList.contains("hidden") && !isRefreshingPopupVault && !document.querySelector("details.row-more-menu[open]")) {
+      renderVaultListFromStorageCache();
     }
   }
   if (area === "local" && (changes[WORK_STATS_KEY] || changes.savedGroupsVault || changes[DAILY_ZONE_PLAN_KEY])) {
     refreshDailyChecklistUI();
     const bView = document.getElementById("backupView");
-    if (bView && !bView.classList.contains("hidden")) {
-      refreshVaultListUI(false);
+    if (bView && !bView.classList.contains("hidden") && !isRefreshingPopupVault && !document.querySelector("details.row-more-menu[open]")) {
+      renderVaultListFromStorageCache();
     }
   }
   if (area === "session" && changes.brpSessionTabTelemetry) {
@@ -4669,6 +4737,14 @@ document.addEventListener("keydown", (e) => {
     } else if (!onboardingModal.classList.contains("hidden")) {
       e.preventDefault();
       closeOnboarding();
+    } else if (document.querySelector("details.row-more-menu[open]")) {
+      e.preventDefault();
+      let focusSummary = null;
+      document.querySelectorAll("details.row-more-menu[open]").forEach(m => {
+        m.open = false;
+        if (!focusSummary) focusSummary = m.querySelector("summary");
+      });
+      if (focusSummary) focusSummary.focus();
     } else if (popupZoneRuleEditor && !popupZoneRuleEditor.classList.contains("hidden")) {
       e.preventDefault();
       if (activeChipPopoverPax !== null) {

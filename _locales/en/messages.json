@@ -4146,7 +4146,7 @@
     "message": "✅ {ready} ready (🚫 {ignored} ign.)"
   },
   "vaultOwnPropsCountTitle": {
-    "message": "{count} own listing(s) registered in \"{zone}\""
+    "message": "{count} own property(ies) registered in \"{zone}\" (used to compare and copy rates)"
   },
   "stateReadySingle": {
     "message": "✅ 1 ready"
@@ -4755,10 +4755,10 @@
     "message": "➖ Free"
   },
   "vaultTodayToggleToFreeTitle": {
-    "message": "In today's queue (Pending). Click to mark as Free today"
+    "message": "Scheduled for today (in your pending queue). Click to switch to \"Free\"."
   },
   "vaultTodayToggleToPendingTitle": {
-    "message": "Free today (out of queue). Click to mark as Pending today"
+    "message": "Free today (not in your queue). Click to mark as \"Pending\" and work it today."
   },
   "vaultTodayFilterFree": {
     "message": "➖ Free"
@@ -4788,13 +4788,13 @@
     "message": "✓ Restored"
   },
   "vaultRestorePendingTitle": {
-    "message": "Pending restore in Firefox (0/{total} tabs). Click to restore collapsed in 0 RAM mode."
+    "message": "Creates this group ({total} tabs) in the Firefox tab bar in sleeping mode (0 RAM), without loading pages yet."
   },
   "vaultRestorePartialTitle": {
-    "message": "Partial backup in Firefox: missing {missing} of {total} tab(s). Click to complete in 0 RAM mode."
+    "message": "Missing {missing} of {total} tabs in your Firefox group. Click to add them in sleeping mode (0 RAM)."
   },
   "vaultRestoreDoneTitle": {
-    "message": "Backup fully restored in Firefox ({total} tabs). Click for details or use ⋯ → 📂 Open."
+    "message": "Full group already in your Firefox tab bar ({total} tabs). Click for details or use ⋯ → 📂 Open to expand it."
   },
   "bannerVaultAlreadyRestoredInfo": {
     "message": "✅ Backup restored in Firefox: \"{title}\" ({count} tabs ready). Use ⋯ → 📂 Open to expand it."
@@ -4807,5 +4807,29 @@
   },
   "mgrTodayCardFree": {
     "message": "➖ Free today"
+  },
+  "vaultTabCountTitle": {
+    "message": "{count} Booking.com tab(s) saved in group \"{zone}\""
+  },
+  "vaultOwnPropsZeroTitle": {
+    "message": "0 own properties registered in \"{zone}\". Add them in ⭐ Own to calculate rates."
+  },
+  "vaultRowMoreDetailedTitle": {
+    "message": "More actions for \"{zone}\": open & expand in Firefox or remove from vault"
+  },
+  "vaultTodaySummaryTitle": {
+    "message": "Today's progress: zones worked vs. zones marked as pending"
+  },
+  "vaultFilterAllTitle": {
+    "message": "Show all zones saved in the vault"
+  },
+  "vaultFilterTodoTitle": {
+    "message": "Show only zones marked as Pending for today"
+  },
+  "vaultFilterDoneTitle": {
+    "message": "Show only zones already worked today (included in daily report)"
+  },
+  "vaultFilterFreeTitle": {
+    "message": "Show only zones marked as Free today (out of your queue)"
   }
 }

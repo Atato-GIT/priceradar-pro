@@ -469,7 +469,7 @@
       border-color: var(--blue-accent);
       color: var(--blue-accent);
     }
-    .vault-item:nth-child(n+3):nth-last-child(-n+2) .row-more-pop {
+    .vault-item:nth-child(n+3):nth-last-child(-n+3) .row-more-pop {
       top: auto;
       bottom: calc(100% + 3px);
     }
@@ -4800,7 +4800,7 @@
       </label>
       <div id="vaultTodayBar" class="vault-today-strip hidden">
         <div class="vault-today-row-top">
-          <span id="vaultTodaySummaryTxt" class="vault-today-summary">📋 Hoy: 0/0</span>
+          <span id="vaultTodaySummaryTxt" class="vault-today-summary" data-i18n-title="vaultTodaySummaryTitle" title="Progreso de tu jornada de hoy: zonas trabajadas frente a las marcadas como pendientes">📋 Hoy: 0/0</span>
           <div class="daily-checklist-actions">
             <button type="button" id="btnVaultPlanAll" class="mini-btn vault-plan-btn" data-i18n="vaultPlanBtnAllPending" data-i18n-title="vaultPlanBtnAllPendingTitle">☑️ Todas</button>
             <button type="button" id="btnVaultPlanClear" class="mini-btn vault-plan-btn hidden" data-i18n="vaultPlanBtnAllFree" data-i18n-title="vaultPlanBtnAllFreeTitle">⬜ Libres</button>
@@ -4810,10 +4810,10 @@
           </div>
         </div>
         <div class="vault-today-filters" role="group" data-i18n-aria-label="mgrVaultFiltersAria" aria-label="Filtros de bóveda">
-          <button type="button" class="mini-btn vault-today-fbtn active" data-pvf="all" data-i18n="vaultTodayFilterAll">Todas</button>
-          <button type="button" class="mini-btn vault-today-fbtn" data-pvf="todo" data-i18n="vaultTodayFilterTodo">⏳ Pend.</button>
-          <button type="button" class="mini-btn vault-today-fbtn" data-pvf="done" data-i18n="vaultTodayFilterDone">✅ Hoy</button>
-          <button type="button" class="mini-btn vault-today-fbtn" data-pvf="free" data-i18n="vaultTodayFilterFree">➖ Libres</button>
+          <button type="button" class="mini-btn vault-today-fbtn active" data-pvf="all" data-i18n="vaultTodayFilterAll" data-i18n-title="vaultFilterAllTitle">Todas</button>
+          <button type="button" class="mini-btn vault-today-fbtn" data-pvf="todo" data-i18n="vaultTodayFilterTodo" data-i18n-title="vaultFilterTodoTitle">⏳ Pend.</button>
+          <button type="button" class="mini-btn vault-today-fbtn" data-pvf="done" data-i18n="vaultTodayFilterDone" data-i18n-title="vaultFilterDoneTitle">✅ Hoy</button>
+          <button type="button" class="mini-btn vault-today-fbtn" data-pvf="free" data-i18n="vaultTodayFilterFree" data-i18n-title="vaultFilterFreeTitle">➖ Libres</button>
         </div>
       </div>
       <div id="vaultListContainer" class="vault-list">

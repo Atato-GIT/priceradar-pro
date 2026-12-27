@@ -761,6 +761,30 @@ async function captureOpenGroupsToVault(notifyBadge = false, includeLiveMap = tr
 
     const stored = await browser.storage.local.get("savedGroupsVault");
     const rawVault = Object.assign(Object.create(null), stored.savedGroupsVault || {});
+    const serializeVaultForDiff = (v) => {
+      const keys = Object.keys(v || {}).sort();
+      const out = [];
+      for (const k of keys) {
+        const g = v[k];
+        if (!g) continue;
+        const tabs = Array.isArray(g.tabs)
+          ? g.tabs.map(t => [
+              String(t?.title || ""),
+              String(t?.url || ""),
+              String(t?.fingerprint || "")
+            ])
+          : [];
+        out.push([
+          k,
+          String(g.title || ""),
+          String(g.searchDestination || ""),
+          String(g.color || ""),
+          tabs
+        ]);
+      }
+      return JSON.stringify(out);
+    };
+    const prevVaultSignature = serializeVaultForDiff(rawVault);
 
     for (const k of Object.keys(rawVault)) {
       const item = rawVault[k];
@@ -876,11 +900,24 @@ async function captureOpenGroupsToVault(notifyBadge = false, includeLiveMap = tr
           }
         }
 
+        const nextGroupTitle = gTitle;
+        const nextGroupDest = String(existingGroup?.searchDestination || "").trim();
+        const nextGroupColor = normalizeFirefoxColor(grp.color);
+        const existingTabsNorm = Array.isArray(existingGroup?.tabs)
+          ? JSON.stringify(existingGroup.tabs.map(t => [String(t?.title || ""), String(t?.url || ""), String(t?.fingerprint || "")]))
+          : "";
+        const nextTabsNorm = JSON.stringify(finalTabs.map(t => [String(t?.title || ""), String(t?.url || ""), String(t?.fingerprint || "")]));
+        const groupChanged = !existingGroup
+          || String(existingGroup.title || "") !== nextGroupTitle
+          || String(existingGroup.searchDestination || "").trim() !== nextGroupDest
+          || normalizeFirefoxColor(existingGroup.color) !== nextGroupColor
+          || existingTabsNorm !== nextTabsNorm;
+
         rawVault[key] = {
-          title: gTitle,
-          searchDestination: String(existingGroup?.searchDestination || "").trim(),
-          color: normalizeFirefoxColor(grp.color),
-          updatedAt: new Date().toISOString(),
+          title: nextGroupTitle,
+          searchDestination: nextGroupDest,
+          color: nextGroupColor,
+          updatedAt: (!groupChanged && existingGroup.updatedAt) ? existingGroup.updatedAt : new Date().toISOString(),
           tabs: finalTabs
         };
         capturedGroups++;
@@ -888,7 +925,11 @@ async function captureOpenGroupsToVault(notifyBadge = false, includeLiveMap = tr
     }
 
     const sortedVault = buildSortedVaultPreservingCase(rawVault);
-    const saveRes = await safeStorageSet({ savedGroupsVault: sortedVault });
+    const nextVaultSignature = serializeVaultForDiff(sortedVault);
+    const vaultChanged = nextVaultSignature !== prevVaultSignature;
+    const saveRes = vaultChanged
+      ? await safeStorageSet({ savedGroupsVault: sortedVault })
+      : { ok: true, prunedLogs: false };
     if (!saveRes.ok) {
       throw new Error(saveRes.error || "No se pudo guardar la bóveda en storage.local.");
     }

@@ -4146,7 +4146,7 @@
     "message": "✅ {ready} listas (🚫 {ignored} ign.)"
   },
   "vaultOwnPropsCountTitle": {
-    "message": "{count} alojamiento(s) propio(s) registrado(s) en \"{zone}\""
+    "message": "{count} alojamiento(s) propio(s) registrado(s) en «{zone}» (usados para comparar y copiar tarifas)"
   },
   "stateReadySingle": {
     "message": "✅ 1 lista"
@@ -4755,10 +4755,10 @@
     "message": "➖ Libre"
   },
   "vaultTodayToggleToFreeTitle": {
-    "message": "En tu cola de hoy (Pendiente). Clic para marcar como Libre hoy"
+    "message": "Se trabajará hoy (en tu cola de pendientes). Haz clic para pasarla a «Libre»."
   },
   "vaultTodayToggleToPendingTitle": {
-    "message": "Libre hoy (fuera de tu cola). Clic para marcar como Pendiente hoy"
+    "message": "Libre hoy (no está en tu cola). Haz clic para marcarla como «Pendiente» y trabajarla hoy."
   },
   "vaultTodayFilterFree": {
     "message": "➖ Libres"
@@ -4788,13 +4788,13 @@
     "message": "✓ Restaurado"
   },
   "vaultRestorePendingTitle": {
-    "message": "Pendiente de restaurar en Firefox (0/{total} pestañas). Clic para restaurar contraído en modo 0 RAM."
+    "message": "Crea este grupo ({total} pestañas) en la barra de Firefox en modo dormido (0 RAM), sin cargar páginas todavía."
   },
   "vaultRestorePartialTitle": {
-    "message": "Respaldo parcial en Firefox: faltan {missing} de {total} pestaña(s). Clic para completar en modo 0 RAM."
+    "message": "Faltan {missing} de {total} pestañas en tu grupo de Firefox. Haz clic para añadirlas en modo dormido (0 RAM)."
   },
   "vaultRestoreDoneTitle": {
-    "message": "Respaldo restaurado completo en Firefox ({total} pestañas). Clic para ver detalle o usa ⋯ → 📂 Abrir."
+    "message": "Grupo completo en tu barra de Firefox ({total} pestañas). Haz clic para ver detalle o usa ⋯ → 📂 Abrir para desplegarlo."
   },
   "bannerVaultAlreadyRestoredInfo": {
     "message": "✅ Respaldo restaurado en Firefox: «{title}» ({count} pestañas listas). Usa ⋯ → 📂 Abrir para desplegarlo."
@@ -4807,5 +4807,29 @@
   },
   "mgrTodayCardFree": {
     "message": "➖ Libre hoy"
+  },
+  "vaultTabCountTitle": {
+    "message": "{count} pestaña(s) de Booking.com guardada(s) en el grupo «{zone}»"
+  },
+  "vaultOwnPropsZeroTitle": {
+    "message": "0 alojamientos propios registrados en «{zone}». Agrégalos en ⭐ Propios para calcular tarifas."
+  },
+  "vaultRowMoreDetailedTitle": {
+    "message": "Más acciones para «{zone}»: abrir y desplegar en Firefox o eliminar de la bóveda"
+  },
+  "vaultTodaySummaryTitle": {
+    "message": "Progreso de tu jornada de hoy: zonas trabajadas frente a las marcadas como pendientes"
+  },
+  "vaultFilterAllTitle": {
+    "message": "Mostrar todas las zonas guardadas en la bóveda"
+  },
+  "vaultFilterTodoTitle": {
+    "message": "Mostrar solo las zonas marcadas como Pendientes para trabajar hoy"
+  },
+  "vaultFilterDoneTitle": {
+    "message": "Mostrar solo las zonas ya trabajadas hoy (entran en el informe diario)"
+  },
+  "vaultFilterFreeTitle": {
+    "message": "Mostrar solo las zonas marcadas como Libres hoy (fuera de tu cola)"
   }
 }

@@ -1247,6 +1247,11 @@ async function renderVaultGrid(opts = null) {
     const pillSpan = document.createElement("span");
     pillSpan.className = "tab-pill";
     pillSpan.textContent = `${count} ${t("mgrTabsUnit")}`;
+    pillSpan.title = t(
+      "vaultTabCountTitle",
+      `${count} pestaña(s) de Booking.com guardada(s) en el grupo «${grp.title}»`,
+      { count, zone: grp.title }
+    );
 
     topDiv.append(titleWrap, pillSpan);
 
@@ -1381,8 +1386,13 @@ async function renderVaultGrid(opts = null) {
     moreMenu.className = "mgr-more-menu";
     const moreSum = document.createElement("summary");
     moreSum.textContent = "⋯";
-    moreSum.title = t("btnRowMoreTitle", "Más acciones");
-    moreSum.setAttribute("aria-label", `${t("btnRowMoreTitle", "Más acciones")}: ${grp.title}`);
+    const moreTitle = t(
+      "vaultRowMoreDetailedTitle",
+      `Más acciones para «${grp.title}»: abrir y desplegar en Firefox o eliminar de la bóveda`,
+      { zone: grp.title }
+    );
+    moreSum.title = moreTitle;
+    moreSum.setAttribute("aria-label", moreTitle);
     const morePop = document.createElement("div");
     morePop.className = "mgr-more-pop";
 
