@@ -4831,5 +4831,35 @@
   },
   "vaultFilterFreeTitle": {
     "message": "Show only zones marked as Free today (out of your queue)"
+  },
+  "dailyReportPendingSection": {
+    "message": "- Pending:"
+  },
+  "msgDailyReportCopiedWithPending": {
+    "message": "✅ Daily report copied ({done} updated, {pending} pending)."
+  },
+  "ownAvailSummaryOneConfirmedOut": {
+    "message": "🔴 Own: Unavailable (confirmed)"
+  },
+  "ownAvailSummaryAllConfirmedOut": {
+    "message": "🔴 Own: 0/{total} · Confirmed: Unavailable"
+  },
+  "ownAvailSummaryMixedConfirmed": {
+    "message": "⚠️ Own: {avail}/{total} avail. · {unavail} unavail. (confirmed)"
+  },
+  "ownAvailStatusUnavailConfirmed": {
+    "message": "🔴 Unavailable (confirmed)"
+  },
+  "notifOwnAvailUnavailTitle": {
+    "message": "🔴 Unavailable — {name}"
+  },
+  "notifOwnAvailAvailTitle": {
+    "message": "🟢 Available — {name}"
+  },
+  "notifOwnAvailMinLosTitle": {
+    "message": "🟡 Minimum stay ({nights}N) — {name}"
+  },
+  "notifOwnAvailConfirmedDetail": {
+    "message": "Confirmed on Booking.com listing ({dates})"
   }
 }

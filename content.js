@@ -430,9 +430,9 @@
       availJumpRefBtn: "🎯 Ver ref. (#{pos})",
       availJumpNearbyRefBtn: "📍 Ver ref. cercana ({km} km)",
       hudHotelVerifyTitle: "🔎 Ficha verificada",
-      hudHotelVerifyAvail: "🟢 Disponible en Booking.com para {dates}",
-      hudHotelVerifyMinLos: "🟡 Estancia mínima de {nights} noches para {dates}",
-      hudHotelVerifyUnavail: "🔴 Sin disponibilidad para {dates} (posible reserva o cierre)",
+      hudHotelVerifyAvail: "🟢 Disponible para {dates} (confirmado)",
+      hudHotelVerifyMinLos: "🟡 Estancia mínima de {nights} noches para {dates} (confirmado)",
+      hudHotelVerifyUnavail: "🔴 No disponible para {dates} (confirmado)",
       availCloseTitle: "Ocultar aviso en esta vista",
       btnMarkOwnCard: "☆ Marcar Propio",
       btnUnmarkOwnCard: "✕ Quitar",
@@ -511,9 +511,9 @@
       availJumpRefBtn: "🎯 View ref. (#{pos})",
       availJumpNearbyRefBtn: "📍 View nearby ref. ({km} km)",
       hudHotelVerifyTitle: "🔎 Listing verified",
-      hudHotelVerifyAvail: "🟢 Available on Booking.com for {dates}",
-      hudHotelVerifyMinLos: "🟡 Minimum stay of {nights} nights for {dates}",
-      hudHotelVerifyUnavail: "🔴 Unavailable for {dates} (possibly booked or closed)",
+      hudHotelVerifyAvail: "🟢 Available for {dates} (confirmed)",
+      hudHotelVerifyMinLos: "🟡 Minimum stay of {nights} nights for {dates} (confirmed)",
+      hudHotelVerifyUnavail: "🔴 Unavailable for {dates} (confirmed)",
       availCloseTitle: "Dismiss banner for this view",
       btnMarkOwnCard: "☆ Mark Own",
       btnUnmarkOwnCard: "✕ Remove",
@@ -4379,20 +4379,27 @@
     const checkin = String(sp.get("checkin") || "").trim();
     const checkout = String(sp.get("checkout") || "").trim();
     const adults = Number(sp.get("group_adults") || 2);
-    if (!slug || !/^\d{4}-\d{2}-\d{2}$/.test(checkin) || !/^\d{4}-\d{2}-\d{2}$/.test(checkout) || checkout <= checkin) return;
+    if (!slug) return;
+    if (checkin && checkout && checkout <= checkin) return;
 
     const hasBookablePrice = Boolean(
       document.querySelector('#hprt-table .hprt-price-price, #hprt-table [data-testid="price-and-discounted-price"], .hprt-table .bui-price-display__value, [data-testid="availability-table"] [data-testid="price-and-discounted-price"], select.hprt-nos-select')
     );
-    const focusedEls = document.querySelectorAll('#hp_availability_style_changes, #availability_target, [data-testid="availability-section"], #maxotelRoomArea, .hp-rt__no-availability, .no_av_banner, [data-testid="no-availability-banner"]');
+    const hasNoAvailBanner = Boolean(
+      document.querySelector('#no_availability_msg, .hp-rt__no-availability, .hp-availability-no-rooms, .no_av_banner, [data-testid="no-availability-banner"], [data-testid*="no-availability"]')
+    );
+    const focusedEls = document.querySelectorAll('#hp_availability_style_changes, #availability_target, [data-testid="availability-section"], #maxotelRoomArea, #maxotel_rooms, .hprt-container, #no_availability_msg, .hp-rt__no-availability, .hp-availability-no-rooms, .no_av_banner, [data-testid="no-availability-banner"], [data-testid*="no-avail"], [data-testid*="soldout"], .bui-alert--error, .bui-alert--warning');
     let availText = "";
     focusedEls.forEach(el => {
       availText += " " + String(el.textContent || "");
     });
-    if (availText.trim().length < 25) {
-      availText = String(document.body?.innerText || "").slice(0, 12000);
+    let verdict = parseHotelPageAvailabilityText(availText, hasBookablePrice);
+    if (!verdict || verdict.status === "unknown") {
+      verdict = parseHotelPageAvailabilityText(String(document.body?.innerText || "").slice(0, 14000), hasBookablePrice);
     }
-    const verdict = parseHotelPageAvailabilityText(availText, hasBookablePrice);
+    if ((!verdict || verdict.status === "unknown") && !hasBookablePrice && hasNoAvailBanner) {
+      verdict = { status: "unavailable", minNights: null };
+    }
     if (!verdict || verdict.status === "unknown") return;
 
     const sig = `${slug}|${checkin}|${checkout}|${verdict.status}|${verdict.minNights || 0}`;
@@ -4400,7 +4407,7 @@
     lastHotelAvailSig = sig;
 
     const safeAdults = Number.isInteger(adults) && adults >= 1 && adults <= 30 ? adults : 2;
-    const datesLabel = `${checkin} → ${checkout}`;
+    const datesLabel = (checkin && checkout) ? `${checkin} → ${checkout}` : "";
     browser.runtime.sendMessage({
       action: "reportHotelPageAvailability",
       slug,
@@ -4412,14 +4419,15 @@
       minNights: verdict.minNights
     }).then(res => {
       if (res && res.ok && res.fromVerifyBtn) {
+        const finalDatesLabel = res.datesLabel || datesLabel;
         let kind = "ok";
-        let detail = getMsg("hudHotelVerifyAvail", `🟢 Disponible en Booking.com para ${datesLabel}`, { dates: datesLabel });
+        let detail = getMsg("hudHotelVerifyAvail", `🟢 Disponible para ${finalDatesLabel} (confirmado)`, { dates: finalDatesLabel });
         if (verdict.status === "minlos") {
           kind = "warn";
-          detail = getMsg("hudHotelVerifyMinLos", `🟡 Estancia mínima de ${verdict.minNights || 2} noches para ${datesLabel}`, { nights: verdict.minNights || 2, dates: datesLabel });
+          detail = getMsg("hudHotelVerifyMinLos", `🟡 Estancia mínima de ${verdict.minNights || 2} noches para ${finalDatesLabel} (confirmado)`, { nights: verdict.minNights || 2, dates: finalDatesLabel });
         } else if (verdict.status === "unavailable") {
           kind = "warn";
-          detail = getMsg("hudHotelVerifyUnavail", `🔴 Sin disponibilidad para ${datesLabel} (posible reserva o cierre)`, { dates: datesLabel });
+          detail = getMsg("hudHotelVerifyUnavail", `🔴 No disponible para ${finalDatesLabel} (confirmado)`, { dates: finalDatesLabel });
         }
         showBookingHudToast({
           kind,
@@ -4467,7 +4475,8 @@
   function scheduleHydrationPasses() {
     hydrationTimers.forEach(t => clearTimeout(t));
     hydrationTimers = [];
-    [500, 1600, 3500].forEach(ms => {
+    const delays = pathLower.startsWith("/hotel/") ? [500, 1600, 3500, 6500] : [500, 1600, 3500];
+    delays.forEach(ms => {
       const tid = setTimeout(() => {
         runFullPass(false);
       }, ms);
@@ -4479,6 +4488,7 @@
 
   function syncObserverState() {
     const needsObserver = extensionEnabled && Boolean(
+      pathLower.startsWith("/hotel/") ||
       catalogState.taggingModeEnabled ||
       catalogState.keywordPickerModeEnabled ||
       (catalogState.items || []).length > 0 ||

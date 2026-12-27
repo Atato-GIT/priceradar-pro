@@ -4831,5 +4831,35 @@
   },
   "vaultFilterFreeTitle": {
     "message": "Mostrar solo las zonas marcadas como Libres hoy (fuera de tu cola)"
+  },
+  "dailyReportPendingSection": {
+    "message": "- Pendiente:"
+  },
+  "msgDailyReportCopiedWithPending": {
+    "message": "✅ Informe diario copiado ({done} actualizadas, {pending} pendientes)."
+  },
+  "ownAvailSummaryOneConfirmedOut": {
+    "message": "🔴 Propio: No disponible (confirmado)"
+  },
+  "ownAvailSummaryAllConfirmedOut": {
+    "message": "🔴 Propios: 0/{total} · Confirmado: No disponible"
+  },
+  "ownAvailSummaryMixedConfirmed": {
+    "message": "⚠️ Propios: {avail}/{total} disp. · {unavail} no disp. (confirmado)"
+  },
+  "ownAvailStatusUnavailConfirmed": {
+    "message": "🔴 No disponible (confirmado)"
+  },
+  "notifOwnAvailUnavailTitle": {
+    "message": "🔴 No disponible — {name}"
+  },
+  "notifOwnAvailAvailTitle": {
+    "message": "🟢 Disponible — {name}"
+  },
+  "notifOwnAvailMinLosTitle": {
+    "message": "🟡 Estancia mínima ({nights}N) — {name}"
+  },
+  "notifOwnAvailConfirmedDetail": {
+    "message": "Confirmado en ficha de Booking.com ({dates})"
   }
 }

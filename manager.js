@@ -1780,8 +1780,16 @@ if (btnMgrCopyDailyReportRef) {
     try {
       await navigator.clipboard.writeText(text);
       const cnt = lastMgrDailyChecklist?.workedCount || 0;
-      showAlert("success", t("msgDailyReportCopied", `✅ Informe diario copiado (${cnt} zonas en orden alfabético).`, { count: cnt }));
-      recordPerfLog("INFO", "UI_CLICK", `Informe diario copiado desde Gestor (${cnt} zonas trabajadas hoy).`);
+      const pendCnt = Number(lastMgrDailyChecklist?.pendingCount) || 0;
+      showAlert(
+        "success",
+        pendCnt > 0
+          ? t("msgDailyReportCopiedWithPending", `✅ Informe diario copiado (${cnt} actualizadas, ${pendCnt} pendientes).`, { done: cnt, pending: pendCnt })
+          : t("msgDailyReportCopied", `✅ Informe diario copiado (${cnt} zonas en orden alfabético).`, { count: cnt })
+      );
+      recordPerfLog("INFO", "UI_CLICK", pendCnt > 0
+        ? `Informe diario copiado desde Gestor (${cnt} actualizadas, ${pendCnt} pendientes).`
+        : `Informe diario copiado desde Gestor (${cnt} zonas trabajadas hoy).`);
     } catch {
       showAlert("error", t("errDailyReportCopy", "❌ No se pudo copiar el informe al portapapeles."));
     }

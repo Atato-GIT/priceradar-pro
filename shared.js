@@ -5611,10 +5611,14 @@ function computeTodayZonesChecklist(vaultObj, workStatsRaw, nowMs = Date.now(), 
 }
 
 function buildDailyZonesReportText(checklist, nowMs = Date.now()) {
-  const worked = (Array.isArray(checklist?.items) ? checklist.items : [])
+  const allItems = Array.isArray(checklist?.items) ? checklist.items : [];
+  const worked = allItems
     .filter(it => it && it.workedToday && String(it.title || "").trim())
     .sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "es", { sensitivity: "base" }));
   if (worked.length === 0) return "";
+  const pending = allItems
+    .filter(it => it && it.dailyStatus === "pending" && !it.workedToday && String(it.title || "").trim())
+    .sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "es", { sensitivity: "base" }));
   const d = new Date(Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now());
   const dd = String(d.getDate()).padStart(2, "0");
   const mm = String(d.getMonth() + 1).padStart(2, "0");
@@ -5622,8 +5626,14 @@ function buildDailyZonesReportText(checklist, nowMs = Date.now()) {
   const dateStr = `${dd}/${mm}/${yyyy}`;
   const header = t("dailyReportHeader", `Informe Precios ${dateStr}`, { date: dateStr });
   const section = t("dailyReportSection", "Zonas actualizadas:");
-  const bullets = worked.map(it => `- ${String(it.title).trim()}`).join("\n");
-  return `${header}\n\n${section}\n${bullets}`;
+  const bullets = worked.map(it => `* ${String(it.title).trim()}`).join("\n");
+  let out = `${header}\n\n${section}\n${bullets}`;
+  if (pending.length > 0) {
+    const pendSection = t("dailyReportPendingSection", "- Pendiente:");
+    const pendLines = pending.map(it => String(it.title).trim()).join("\n");
+    out += `\n\n${pendSection}\n${pendLines}`;
+  }
+  return out;
 }
 
 function sanitizeTopCompetitorsList(rawList, maxItems = 5) {
@@ -5686,7 +5696,7 @@ function parseHotelPageAvailabilityText(rawText, hasBookablePrice = false) {
   const txt = String(rawText || "").replace(/\s+/g, " ").trim();
   if (!txt) return { status: "unknown", minNights: null };
 
-  const minLosRx = /(?:estancia\s+m[ií]nima\s+de|m[ií]nimo\s+de?|minimum\s+stay\s+of|minimum\s+of|at\s+least|s[eé]jour\s+minimum\s+de|soggiorno\s+minimo\s+di|estadia\s+m[ií]nima\s+de|mindestaufenthalt\s+von)\s+(\d{1,2})\s*(?:noches?|nights?|nuits?|notti|noites?|n[aä]chte?n?)/i;
+  const minLosRx = /(?:estancia\s+m[ií]nima(?:\s+de|:\s*)|m[ií]nimo\s+de?|minimum\s+stay\s+of|minimum\s+of|at\s+least|s[eé]jour\s+minimum\s+de|soggiorno\s+minimo\s+di|estadia\s+m[ií]nima\s+de|mindestaufenthalt\s+von)\s*(\d{1,2})\s*(?:noches?|nights?|nuits?|notti|noites?|n[aä]chte?n?)/i;
   const minM = txt.match(minLosRx);
   if (minM) {
     const n = Number(minM[1]);
@@ -5695,7 +5705,7 @@ function parseHotelPageAvailabilityText(rawText, hasBookablePrice = false) {
     }
   }
 
-  const unavailRx = /no tenemos disponibilidad en nuestra web|no hay disponibilidad para las fechas|sin disponibilidad para estas fechas|sin disponibilidad en estas fechas|este alojamiento no tiene disponibilidad|se han agotado las habitaciones|no se puede reservar en estas fechas|we have no availability on our site|no availability on our site|no availability for (?:your |these )?dates|sold out on our site|no rooms available for|not available for your selected dates|aucune disponibilit[eé] sur notre site|non abbiamo disponibilit[aà]|sem disponibilidade no nosso site|keine verf[uü]gbarkeit auf unserer seite|geen beschikbaarheid op onze site/i;
+  const unavailRx = /no tenemos disponibilidad(?:[^.\n]{0,55})?(?:en nuestra web|para estas fechas|para las fechas|en estas fechas|para este alojamiento|en este alojamiento)?|no tenemos habitaciones disponibles|no hay disponibilidad|sin disponibilidad|alojamiento no disponible|no disponible (?:en nuestra web|para estas fechas|en estas fechas|para las fechas)|lo sentimos[^.\n]{0,40}no (?:hay|tenemos) disponibilidad|este alojamiento no (?:tiene disponibilidad|se puede reservar|est[aá] disponible)|se han agotado las habitaciones|no quedan habitaciones|no se puede reservar en estas fechas|todas las habitaciones est[aá]n ocupadas|we (?:have no|don['’]t have(?: any)?) (?:rooms? )?availability(?:[^.\n]{0,55})?(?:on our site|for (?:your |these )?dates)?|no availability (?:on our site|for (?:your |these |selected )?dates)|this property has no availability|sold out(?: on our site| for (?:your |these )?dates)?|no rooms available|not available for (?:your selected |these )?dates|aucune disponibilit[eé] sur notre site|non abbiamo disponibilit[aà]|sem disponibilidade no nosso site|keine verf[uü]gbarkeit auf unserer seite|geen beschikbaarheid op onze site/i;
   if (unavailRx.test(txt)) {
     return { status: "unavailable", minNights: null };
   }
@@ -5718,6 +5728,7 @@ function evaluateOwnPropertiesAvailability(zoneOwnItems, tabRecords, opts = {}) 
   let availableCount = 0;
   let minLosCount = 0;
   let unavailableCount = 0;
+  let confirmedUnavailableCount = 0;
   let unconfirmedCount = 0;
   let unknownCount = 0;
 
@@ -5782,8 +5793,10 @@ function evaluateOwnPropertiesAvailability(zoneOwnItems, tabRecords, opts = {}) 
 
     if (status === "available") availableCount++;
     else if (status === "minlos") minLosCount++;
-    else if (status === "unavailable") unavailableCount++;
-    else if (status === "unconfirmed") unconfirmedCount++;
+    else if (status === "unavailable") {
+      unavailableCount++;
+      if (verifiedDirect) confirmedUnavailableCount++;
+    } else if (status === "unconfirmed") unconfirmedCount++;
     else unknownCount++;
 
     const eligibleAdults = eligibleTabs
@@ -5821,9 +5834,11 @@ function evaluateOwnPropertiesAvailability(zoneOwnItems, tabRecords, opts = {}) 
     availableCount,
     minLosCount,
     unavailableCount,
+    confirmedUnavailableCount,
     unconfirmedCount,
     unknownCount,
     allUnavailable: totalOwn > 0 && unavailableCount === totalOwn,
+    allConfirmedUnavailable: totalOwn > 0 && unavailableCount === totalOwn && confirmedUnavailableCount === totalOwn,
     checkin,
     checkout,
     countryCode

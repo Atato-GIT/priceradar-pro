@@ -5434,11 +5434,20 @@ async function handleReportHotelPageAvailability(req, senderTabId = null, sender
   if (!m) return { ok: false, error: "Not a hotel listing." };
   const urlCc = m[1].toLowerCase();
   const urlSlug = String(m[2] || "").trim().toLowerCase();
+  const nowMs = Date.now();
+  prunePendingHotelVerifyTabs(nowMs);
+  const pendingMeta = Number.isInteger(senderTabId) ? (pendingHotelVerifyTabs.get(senderTabId) || null) : null;
   const urlCheckin = String(u.searchParams.get("checkin") || "").trim();
   const urlCheckout = String(u.searchParams.get("checkout") || "").trim();
-  const urlAdultsNum = Number(u.searchParams.get("group_adults") || 2);
+  const effectiveCheckin = isValidIsoDateStr(urlCheckin)
+    ? urlCheckin
+    : (isValidIsoDateStr(pendingMeta?.checkin) ? pendingMeta.checkin : "");
+  const effectiveCheckout = isValidIsoDateStr(urlCheckout)
+    ? urlCheckout
+    : (isValidIsoDateStr(pendingMeta?.checkout) ? pendingMeta.checkout : "");
+  const urlAdultsNum = Number(u.searchParams.get("group_adults") || pendingMeta?.adults || 2);
   const urlAdults = (Number.isInteger(urlAdultsNum) && urlAdultsNum >= 1 && urlAdultsNum <= 30) ? urlAdultsNum : 2;
-  if (!urlSlug || !isValidIsoDateStr(urlCheckin) || !isValidIsoDateStr(urlCheckout) || urlCheckout <= urlCheckin) {
+  if (!urlSlug || !isValidIsoDateStr(effectiveCheckin) || !isValidIsoDateStr(effectiveCheckout) || effectiveCheckout <= effectiveCheckin) {
     return { ok: false, error: "Missing valid dates." };
   }
   const status = String(req?.status || "").trim();
@@ -5447,27 +5456,51 @@ async function handleReportHotelPageAvailability(req, senderTabId = null, sender
   }
   const rawMin = Number(req?.minNights);
   const minNights = status === "minlos" && Number.isInteger(rawMin) && rawMin >= 2 && rawMin <= 30 ? rawMin : (status === "minlos" ? 2 : null);
-  const nowMs = Date.now();
   await runSessionWriteMutex(async () => {
     const availCache = await readSessionObj(SESSION_KEYS.AVAIL);
     pruneFlatSessionMap(availCache, nowMs);
-    availCache[`hotelCheck|${urlSlug}|${urlCheckin}|${urlCheckout}`] = {
+    const entry = {
       status,
       minNights,
       adults: urlAdults,
       countryCode: urlCc,
       updatedAt: nowMs
     };
+    availCache[`hotelCheck|${urlSlug}|${effectiveCheckin}|${effectiveCheckout}`] = entry;
+    if (pendingMeta?.slug && pendingMeta.slug !== urlSlug) {
+      availCache[`hotelCheck|${pendingMeta.slug}|${effectiveCheckin}|${effectiveCheckout}`] = entry;
+    }
     await writeSessionObj(SESSION_KEYS.AVAIL, availCache);
   });
-  prunePendingHotelVerifyTabs(nowMs);
-  const fromVerifyBtn = Number.isInteger(senderTabId) && pendingHotelVerifyTabs.has(senderTabId);
+  const fromVerifyBtn = Boolean(pendingMeta);
+  const datesLabel = `${effectiveCheckin} → ${effectiveCheckout}`;
   if (fromVerifyBtn) {
-    const meta = pendingHotelVerifyTabs.get(senderTabId);
     pendingHotelVerifyTabs.delete(senderTabId);
-    recordPerfLog("INFO", "AVAIL_VERIFY", `Ficha "${meta?.propName || urlSlug}" verificada (${urlCheckin}→${urlCheckout}): ${status}${minNights ? ` (${minNights}N)` : ""}.`);
+    const propLabel = pendingMeta?.propName || urlSlug;
+    let kind = "ok";
+    let notifTitle = t("notifOwnAvailAvailTitle", `🟢 Disponible — ${propLabel}`, { name: propLabel });
+    if (status === "unavailable") {
+      kind = "warn";
+      notifTitle = t("notifOwnAvailUnavailTitle", `🔴 No disponible — ${propLabel}`, { name: propLabel });
+    } else if (status === "minlos") {
+      kind = "warn";
+      notifTitle = t("notifOwnAvailMinLosTitle", `🟡 Estancia mínima (${minNights || 2}N) — ${propLabel}`, { nights: minNights || 2, name: propLabel });
+    }
+    const notifDetail = t("notifOwnAvailConfirmedDetail", `Confirmado en ficha de Booking.com (${datesLabel})`, { dates: datesLabel });
+    const targetGroupId = Number.isInteger(pendingMeta?.groupId) ? pendingMeta.groupId : null;
+    recordNotificationToHistory(
+      { kind, title: notifTitle, detail: notifDetail },
+      targetGroupId,
+      pendingMeta?.zoneName || ""
+    ).catch(() => {});
+    maybeShowDesktopNotification({
+      title: notifTitle,
+      message: notifDetail,
+      idPrefix: "brp_avail"
+    }).catch(() => {});
+    recordPerfLog("INFO", "AVAIL_VERIFY", `Ficha "${propLabel}" verificada (${datesLabel}): ${status}${minNights ? ` (${minNights}N)` : ""}.`);
   }
-  return { ok: true, fromVerifyBtn, status, minNights };
+  return { ok: true, fromVerifyBtn, status, minNights, datesLabel };
 }
 
 async function handleVerifyOwnPropertyDirect(req) {
@@ -5480,6 +5513,11 @@ async function handleVerifyOwnPropertyDirect(req) {
     pendingHotelVerifyTabs.set(tab.id, {
       slug: String(req?.slug || "").trim().toLowerCase(),
       propName: sanitizeTruncatedText(req?.propName || req?.slug || "", 90),
+      checkin: String(req?.checkin || "").trim(),
+      checkout: String(req?.checkout || "").trim(),
+      adults: Number(req?.adults) || 2,
+      groupId: (req?.groupId !== null && req?.groupId !== undefined && Number.isInteger(Number(req.groupId))) ? Number(req.groupId) : null,
+      zoneName: sanitizeTruncatedText(req?.zoneName || "", 80),
       createdAt: nowMs
     });
   }
@@ -5504,9 +5542,11 @@ function computeGroupOwnAvailabilitySummary(groupTitle, activeTabs, tabsCache, a
       availableCount: 0,
       minLosCount: 0,
       unavailableCount: 0,
+      confirmedUnavailableCount: 0,
       unconfirmedCount: 0,
       unknownCount: 0,
       allUnavailable: false,
+      allConfirmedUnavailable: false,
       checkin: "",
       checkout: "",
       countryCode: String(detectedCountryCode || "").toLowerCase()

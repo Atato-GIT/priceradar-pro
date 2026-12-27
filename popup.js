@@ -97,11 +97,21 @@ function renderOwnAvailabilityPanel(ownAvail) {
   ownAvailPanel.classList.remove("hidden", "is-ok", "is-warn", "is-danger");
   if (ownAvail.allUnavailable) {
     ownAvailPanel.classList.add("is-danger");
-    ownAvailSummary.textContent = t(
-      "ownAvailSummaryAllOut",
-      `🔴 Propios: 0/${ownAvail.totalOwn} · Todos sin disponibilidad (posible reserva)`,
-      { total: ownAvail.totalOwn }
-    );
+    if (ownAvail.allConfirmedUnavailable) {
+      ownAvailSummary.textContent = ownAvail.totalOwn === 1
+        ? t("ownAvailSummaryOneConfirmedOut", "🔴 Propio: No disponible (confirmado)")
+        : t(
+            "ownAvailSummaryAllConfirmedOut",
+            `🔴 Propios: 0/${ownAvail.totalOwn} · Confirmado: No disponible`,
+            { total: ownAvail.totalOwn }
+          );
+    } else {
+      ownAvailSummary.textContent = t(
+        "ownAvailSummaryAllOut",
+        `🔴 Propios: 0/${ownAvail.totalOwn} · Todos sin disponibilidad (posible reserva)`,
+        { total: ownAvail.totalOwn }
+      );
+    }
     const outKey = `${ownAvail.checkin}|${ownAvail.checkout}|${ownAvail.totalOwn}`;
     if (lastOwnAvailAllOutAutoKey !== outKey) {
       lastOwnAvailAllOutAutoKey = outKey;
@@ -117,11 +127,19 @@ function renderOwnAvailabilityPanel(ownAvail) {
   } else {
     ownAvailPanel.classList.add("is-warn");
     const otherCnt = ownAvail.totalOwn - ownAvail.availableCount;
-    ownAvailSummary.textContent = t(
-      "ownAvailSummaryMixed",
-      `⚠️ Propios: ${ownAvail.availableCount}/${ownAvail.totalOwn} disp. · ${otherCnt} sin disp./revisar`,
-      { avail: ownAvail.availableCount, total: ownAvail.totalOwn, other: otherCnt }
-    );
+    if (ownAvail.unconfirmedCount === 0 && ownAvail.confirmedUnavailableCount > 0 && ownAvail.minLosCount === 0) {
+      ownAvailSummary.textContent = t(
+        "ownAvailSummaryMixedConfirmed",
+        `⚠️ Propios: ${ownAvail.availableCount}/${ownAvail.totalOwn} disp. · ${ownAvail.confirmedUnavailableCount} no disp. (confirmado)`,
+        { avail: ownAvail.availableCount, total: ownAvail.totalOwn, unavail: ownAvail.confirmedUnavailableCount }
+      );
+    } else {
+      ownAvailSummary.textContent = t(
+        "ownAvailSummaryMixed",
+        `⚠️ Propios: ${ownAvail.availableCount}/${ownAvail.totalOwn} disp. · ${otherCnt} sin disp./revisar`,
+        { avail: ownAvail.availableCount, total: ownAvail.totalOwn, other: otherCnt }
+      );
+    }
   }
 
   ownAvailList.replaceChildren();
@@ -152,7 +170,9 @@ function renderOwnAvailabilityPanel(ownAvail) {
       if (it.verifiedDirect) pill.title = t("ownAvailDirectConfirmedTitle", "Confirmado directamente en la ficha de Booking.com");
     } else if (it.status === "unavailable") {
       pill.className = "own-avail-pill is-unavail";
-      pill.textContent = t("ownAvailStatusUnavail", "🔴 Sin disp.") + vSuffix;
+      pill.textContent = it.verifiedDirect
+        ? t("ownAvailStatusUnavailConfirmed", "🔴 No disponible (confirmado)")
+        : t("ownAvailStatusUnavail", "🔴 Sin disp.");
       pill.title = it.verifiedDirect
         ? t("ownAvailDirectConfirmedTitle", "Confirmado directamente en la ficha de Booking.com")
         : t("ownAvailUnavailTitle", "No aparece disponible en ningún escalón cargado (posible reserva o cierre manual)");
@@ -179,7 +199,9 @@ function renderOwnAvailabilityPanel(ownAvail) {
             checkin: ownAvail.checkin,
             checkout: ownAvail.checkout,
             adults: it.checkAdults || 2,
-            propName: it.name
+            propName: it.name,
+            groupId: Number.isInteger(Number(groupSelect?.value)) ? Number(groupSelect.value) : null,
+            zoneName: typeof getPopupActiveZoneName === "function" ? getPopupActiveZoneName() : ""
           }).finally(() => {
             setTimeout(() => { vBtn.disabled = false; }, 1200);
           });
@@ -1416,10 +1438,18 @@ async function copyDailyZonesReport(triggerBtn = null, showInVaultBanner = false
       triggerBtn.textContent = "✅";
       setTimeout(() => { triggerBtn.textContent = prevTxt; }, 1600);
     }
+    const pendCnt = Number(cl?.pendingCount) || 0;
     if (showInVaultBanner) {
-      showBackupBanner("success", t("msgDailyReportCopied", `✅ Informe diario copiado (${cl.workedCount} zonas en orden alfabético).`, { count: cl.workedCount }));
+      showBackupBanner(
+        "success",
+        pendCnt > 0
+          ? t("msgDailyReportCopiedWithPending", `✅ Informe diario copiado (${cl.workedCount} actualizadas, ${pendCnt} pendientes).`, { done: cl.workedCount, pending: pendCnt })
+          : t("msgDailyReportCopied", `✅ Informe diario copiado (${cl.workedCount} zonas en orden alfabético).`, { count: cl.workedCount })
+      );
     }
-    recordPerfLog("INFO", "UI_CLICK", `Informe diario copiado (${cl.workedCount} zonas trabajadas hoy).`);
+    recordPerfLog("INFO", "UI_CLICK", pendCnt > 0
+      ? `Informe diario copiado (${cl.workedCount} actualizadas, ${pendCnt} pendientes).`
+      : `Informe diario copiado (${cl.workedCount} zonas trabajadas hoy).`);
   } catch {
     if (showInVaultBanner) {
       showBackupBanner("error", t("errDailyReportCopy", "❌ No se pudo copiar el informe al portapapeles."));
