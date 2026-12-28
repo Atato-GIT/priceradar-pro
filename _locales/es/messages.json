@@ -275,12 +275,6 @@
   "btnOpenShort": {
     "message": "📂 Abrir"
   },
-  "titleRestoredOk": {
-    "message": "Grupo ya restaurado en Firefox"
-  },
-  "titleRestore0Ram": {
-    "message": "Restaurar en modo contraído (0 RAM)"
-  },
   "titleOpenGroup": {
     "message": "Abrir y desplegar este grupo en Firefox"
   },
@@ -2281,9 +2275,6 @@
   },
   "btnDeleteShort": {
     "message": "🗑️ Eliminar"
-  },
-  "btnRowMoreTitle": {
-    "message": "Más acciones"
   },
   "vaultStatusPending": {
     "message": "Pendiente"
@@ -4553,14 +4544,8 @@
   "vaultTodayBadgeDone": {
     "message": "✅ Hoy"
   },
-  "vaultTodayBadgeTodo": {
-    "message": "⏳"
-  },
   "vaultTodayDoneTitle": {
     "message": "Trabajada hoy: {searches} búsquedas · {copies} copias · {dates} fecha(s)"
-  },
-  "vaultTodayTodoTitle": {
-    "message": "Pendiente de revisar hoy"
   },
   "vaultTodayFilterAll": {
     "message": "Todas"
@@ -4585,9 +4570,6 @@
   },
   "mgrTodayCardDone": {
     "message": "✅ Hoy ({searches}🔍 · {copies}📋)"
-  },
-  "mgrTodayCardTodo": {
-    "message": "⏳ Pendiente hoy"
   },
   "mgrBtnJumpNextZone": {
     "message": "⏭️ Siguiente pendiente: {zone}"

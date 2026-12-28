@@ -2241,6 +2241,7 @@ function updateActiveBlockHighlight(checkinIso, checkoutIso) {
 }
 
 let syncStateWatchdogTimer = null;
+let latestSyncStateSnapshot = null;
 let progressCreepTimer = null;
 let syncTargetProgressPct = 0;
 let syncCreepCapPct = 0;
@@ -2296,10 +2297,16 @@ window.addEventListener("pagehide", () => {
 
 function renderProgressState(syncState) {
   if (!syncState) return;
+  latestSyncStateSnapshot = syncState;
 
   if (syncState.active) {
     const wasSyncActive = isSyncActive;
     isSyncActive = true;
+    if (statusDiv) statusDiv.classList.remove("is-booting");
+    if (currentExtensionEnabled) {
+      if (emptyControlPanel) emptyControlPanel.classList.add("hidden");
+      if (controlActiveBody) controlActiveBody.classList.remove("hidden");
+    }
     syncHealthBar.classList.add("hidden");
     if (pastDateAlertBar) pastDateAlertBar.classList.add("hidden");
     if (alertDeckWrap) alertDeckWrap.classList.add("hidden");
@@ -2349,7 +2356,7 @@ function renderProgressState(syncState) {
     } else {
       progressText.textContent = syncState.opLabel
         ? t("progressUpdatingNamed", `${syncState.opLabel} (${current}/${total})${etaTag}`, { op: syncState.opLabel, current, total, eta: etaTag })
-        : t("progressUpdating", "", { current, total, eta: etaTag });
+        : t("progressUpdating", `⏳ ${current}/${total}${etaTag}`, { current, total, eta: etaTag });
     }
     const roundedPct = Math.round(visualProgressPct);
     progressPercent.textContent = `${roundedPct}%`;
@@ -2390,6 +2397,7 @@ function renderProgressState(syncState) {
     isSyncActive = false;
     lockUI(false);
     progressContainer.classList.add("hidden");
+    statusDiv.classList.remove("is-booting");
     statusDiv.classList.remove("hidden");
     if (syncState.msg) {
       statusDiv.textContent = syncState.msg;
@@ -2882,7 +2890,7 @@ async function syncGroupDatePreview(groupId) {
         }
       }
 
-      renderPopupPropsView();
+      renderPopupPropsView(batchedStore?.propertiesCatalog || null);
       return stateBreakdown;
     }
   }
@@ -3056,9 +3064,12 @@ if (btnFixOccupancyReorder) {
   });
 }
 
-async function initPopupGroups(logOpenEvent = false) {
+async function initPopupGroups(logOpenEvent = false, preloaded = null) {
   const t0 = performance.now();
-  const groups = (await browser.tabGroups.query({})).filter(g => g.title && !isPhantomGroupTitle(g.title));
+  const rawGroups = Array.isArray(preloaded?.groups)
+    ? preloaded.groups
+    : await browser.tabGroups.query({});
+  const groups = rawGroups.filter(g => g.title && !isPhantomGroupTitle(g.title));
   groupSelect.replaceChildren();
 
   if (emptyControlPanel && controlActiveBody) {
@@ -3067,6 +3078,7 @@ async function initPopupGroups(logOpenEvent = false) {
     controlActiveBody.classList.toggle("hidden", isEmpty || !currentExtensionEnabled);
   }
   if (groups.length === 0) {
+    if (statusDiv) statusDiv.classList.remove("is-booting");
     groupSelect.classList.remove("hidden");
     const sgr = document.getElementById("singleGroupReadout");
     if (sgr) sgr.classList.add("hidden");
@@ -3106,8 +3118,12 @@ async function initPopupGroups(logOpenEvent = false) {
   });
 
   const [stored, activeTabsRes, allOpenTabsForSelect] = await Promise.all([
-    browser.storage.local.get(["selectedGroupId", "syncState"]).catch(() => ({})),
-    browser.tabs.query({ active: true, currentWindow: true }).catch(() => []),
+    preloaded?.stored
+      ? Promise.resolve(preloaded.stored)
+      : browser.storage.local.get(["selectedGroupId", "syncState"]).catch(() => ({})),
+    Array.isArray(preloaded?.activeTabs)
+      ? Promise.resolve(preloaded.activeTabs)
+      : browser.tabs.query({ active: true, currentWindow: true }).catch(() => []),
     hasDupNames ? browser.tabs.query({}).catch(() => []) : Promise.resolve([])
   ]);
   isSyncActive = Boolean(stored.syncState && stored.syncState.active);
@@ -3161,11 +3177,16 @@ async function initPopupGroups(logOpenEvent = false) {
     }
   }
 
-  const breakdown = await syncGroupDatePreview(Number(groupSelect.value));
-
   if (stored.syncState && stored.syncState.active) {
     renderProgressState(stored.syncState);
   }
+
+  const breakdown = await syncGroupDatePreview(Number(groupSelect.value));
+
+  if (stored.syncState && stored.syncState.active && latestSyncStateSnapshot?.active) {
+    renderProgressState(latestSyncStateSnapshot);
+  }
+  if (statusDiv) statusDiv.classList.remove("is-booting");
   refreshDailyChecklistUI().catch(() => {});
 
   if (logOpenEvent && breakdown) {
@@ -4444,28 +4465,49 @@ function renderInteractiveZoneRuleStepsAndPresets(catalogObj, zoneName, adultsLi
 }
 
 async function initPopup() {
-  await initI18nLanguage();
-  applyI18nToDOM(document);
   const rmVer = document.getElementById("popupRoadmapCurVer");
   if (rmVer) rmVer.textContent = APP_DISPLAY_VERSION;
-  const [stored] = await Promise.all([
-    browser.storage.local.get([
-      "extensionEnabled",
-      "extensionMeta",
-      "pendingUpdateNotice",
-      "themeConfig",
-      "hasSeenOnboarding",
-      "propertiesCatalog",
-      "autoCopyAfterCascade",
-      CALENDAR_SCAN_HISTORY_KEY
-    ]).catch(() => ({})),
-    refreshPopupPermissionsUI(),
-    refreshPopupHeaderUndoUI(),
-    syncBookingHostPermissionBanner()
-  ]);
+
+  // Stage 0 Fast-Path: leer estado crítico y pestañas en paralelo ANTES de cargar diccionarios i18n
+  const earlyStoragePromise = browser.storage.local.get([
+    "syncState",
+    "uiLanguage",
+    "selectedGroupId",
+    "extensionEnabled",
+    "extensionMeta",
+    "pendingUpdateNotice",
+    "themeConfig",
+    "hasSeenOnboarding",
+    "propertiesCatalog",
+    "autoCopyAfterCascade",
+    CALENDAR_SCAN_HISTORY_KEY
+  ]).catch(() => ({}));
+  const earlyGroupsPromise = browser.tabGroups.query({}).catch(() => []);
+  const earlyActiveTabPromise = browser.tabs.query({ active: true, currentWindow: true }).catch(() => []);
+
+  const stored = await earlyStoragePromise;
+  const fallbackTheme = {
+    mode: "dark",
+    seasonMode: "auto",
+    custom: { bgDark: "#0d1117", bgPanel: "#161b22", accent: "#58a6ff" }
+  };
+  applyThemeToDOM(stored.themeConfig || fallbackTheme);
+  applyPopupPowerState(stored.extensionEnabled !== false, false);
+  renderAutoCopyToggleUI(stored.autoCopyAfterCascade === true);
+  if (stored.extensionEnabled !== false && stored.syncState && stored.syncState.active) {
+    renderProgressState(stored.syncState);
+  }
+  if (statusDiv) statusDiv.classList.remove("is-booting");
+
+  await initI18nLanguage(stored.uiLanguage || "auto");
+  applyI18nToDOM(document);
+
   renderLastUpdatedMetaUI(stored.extensionMeta);
   applyPopupPowerState(stored.extensionEnabled !== false, false);
   renderAutoCopyToggleUI(stored.autoCopyAfterCascade === true);
+  if (latestSyncStateSnapshot && latestSyncStateSnapshot.active && stored.extensionEnabled !== false) {
+    renderProgressState(latestSyncStateSnapshot);
+  }
   if (stored.extensionEnabled === false) {
     browser.runtime.sendMessage({ action: "handleRestReminderAction", subAction: "consume_pending_game" }).then((rr) => {
       if (rr && rr.ok && rr.pendingGameLaunch && typeof globalThis.__brpLaunchRelaxFromRest === "function") {
@@ -4478,11 +4520,7 @@ async function initPopup() {
   browser.runtime.sendMessage({ action: "pingWorkActivity", category: "config" }).catch(() => {});
   setSelectedCalendarDate(getTodayISO());
   setActiveDecimalSeparator(normalizeDecimalSeparator(stored.propertiesCatalog?.decimalSeparator));
-  applyThemeToDOM(stored.themeConfig || {
-    mode: "dark",
-    seasonMode: "auto",
-    custom: { bgDark: "#0d1117", bgPanel: "#161b22", accent: "#58a6ff" }
-  });
+  applyThemeToDOM(stored.themeConfig || fallbackTheme);
 
   if (!stored.hasSeenOnboarding) {
     renderOnboardingStep(0);
@@ -4492,13 +4530,17 @@ async function initPopup() {
     showUpdateNoticeCard(stored.pendingUpdateNotice, false);
   }
 
-  // Apertura instantánea paralela: evita doble render de Propios cuando hay grupo activo
+  // Apertura instantánea paralela: permisos, deshacer y campana NO bloquean la carga de grupos ni la animación
+  const [preGroups, preActiveTabs] = await Promise.all([earlyGroupsPromise, earlyActiveTabPromise]);
   const [didRenderFromGroups] = await Promise.all([
-    initPopupGroups(true),
+    initPopupGroups(true, { groups: preGroups, stored, activeTabs: preActiveTabs }),
+    refreshPopupPermissionsUI(),
+    refreshPopupHeaderUndoUI(),
+    syncBookingHostPermissionBanner(),
     typeof refreshPopupNotifBadge === "function" ? refreshPopupNotifBadge() : Promise.resolve()
   ]);
   if (!didRenderFromGroups) {
-    await renderPopupPropsView();
+    await renderPopupPropsView(stored.propertiesCatalog || null);
   }
 }
 
@@ -4919,9 +4961,11 @@ async function savePopupCatalog(nextCatalog, logMsg = "", undoSpec = null) {
   await renderPopupPropsView();
 }
 
-async function renderPopupPropsView() {
-  const stored = await browser.storage.local.get("propertiesCatalog");
-  const catalog = normalizePropertiesCatalog(stored.propertiesCatalog);
+async function renderPopupPropsView(catalogOverride = null) {
+  const rawCatalog = catalogOverride
+    ? catalogOverride
+    : (await browser.storage.local.get("propertiesCatalog")).propertiesCatalog;
+  const catalog = normalizePropertiesCatalog(rawCatalog);
   const activeZone = getPopupActiveZoneName();
   const normZone = normalizeTextAscii(activeZone);
 

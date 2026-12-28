@@ -1201,6 +1201,8 @@ async function waitForConcurrencySlot(inFlightSet, maxConcurrent = MAX_CONCURREN
     if (inFlightSet.size < maxConcurrent) return;
     await new Promise(resolve => setTimeout(resolve, 260));
   }
+  // Si el usuario canceló la operación, salir sin registrar falso aviso de tope de espera (22 s)
+  if (cancelRequested) return;
   // Solo si una pestaña supera el tope de seguridad (22 s) en carga real, liberar su cupo sin abortarla y registrar aviso
   if (inFlightSet.size >= maxConcurrent) {
     const oldest = inFlightSet.values().next().value;

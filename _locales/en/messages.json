@@ -275,12 +275,6 @@
   "btnOpenShort": {
     "message": "📂 Open"
   },
-  "titleRestoredOk": {
-    "message": "Group already restored in Firefox"
-  },
-  "titleRestore0Ram": {
-    "message": "Restore collapsed (0 RAM)"
-  },
   "titleOpenGroup": {
     "message": "Open and expand this group in Firefox"
   },
@@ -2281,9 +2275,6 @@
   },
   "btnDeleteShort": {
     "message": "🗑️ Delete"
-  },
-  "btnRowMoreTitle": {
-    "message": "More actions"
   },
   "vaultStatusPending": {
     "message": "Pending"
@@ -4553,14 +4544,8 @@
   "vaultTodayBadgeDone": {
     "message": "✅ Today"
   },
-  "vaultTodayBadgeTodo": {
-    "message": "⏳"
-  },
   "vaultTodayDoneTitle": {
     "message": "Worked today: {searches} searches · {copies} copies · {dates} date(s)"
-  },
-  "vaultTodayTodoTitle": {
-    "message": "Pending review today"
   },
   "vaultTodayFilterAll": {
     "message": "All"
@@ -4585,9 +4570,6 @@
   },
   "mgrTodayCardDone": {
     "message": "✅ Today ({searches}🔍 · {copies}📋)"
-  },
-  "mgrTodayCardTodo": {
-    "message": "⏳ Pending today"
   },
   "mgrBtnJumpNextZone": {
     "message": "⏭️ Next pending: {zone}"

@@ -423,6 +423,7 @@
     #status.is-err::before { background: var(--danger-text, #f85149); }
     #status.is-sync { color: var(--blue-accent); }
     #status.is-sync::before { background: var(--blue-accent, #58a6ff); }
+    #status.is-booting { visibility: hidden; }
     /* Menú compacto ⋯ en filas de Grupos (Anexo D P0) */
     .vault-status-txt {
       font-size: 10px;
@@ -4577,7 +4578,7 @@
     </div>
 
     <div class="status-row-wrap">
-      <div id="status" style="flex: 1;" role="status" aria-live="polite" data-i18n="statusReady">Listo para sincronizar</div>
+      <div id="status" class="is-booting" style="flex: 1;" role="status" aria-live="polite" data-i18n="statusReady">Listo para sincronizar</div>
       <button type="button" id="btnQuickUndoRule" class="mini-btn hidden" style="padding: 2px 6px; font-size: 10px; white-space: nowrap;" data-i18n="btnQuickUndoCtrlZ" title="Ctrl+Z">↩️ Deshacer</button>
     </div>
     </div>
