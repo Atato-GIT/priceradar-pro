@@ -453,7 +453,7 @@
     "message": "🖱️ Interfaz, Aperturas y Clics"
   },
   "logFilterVault": {
-    "message": "💾 Bóveda, SHA-256 y Archivos"
+    "message": "💾 Bóveda, Seguridad y Archivos"
   },
   "btnLogRefresh": {
     "message": "🔄 Act."
@@ -1953,7 +1953,7 @@
     "message": "Abrir el Centro de Ayuda completo de Precios Radar Pro"
   },
   "guidePageTitle": {
-    "message": "Centro de Ayuda — Precios Radar Pro v1.1.0-beta.1"
+    "message": "Centro de Ayuda — Precios Radar Pro v1.1.0-beta.2"
   },
   "guideSearchPh": {
     "message": "🔎 Buscar en el Centro de Ayuda (ej. cifrado, verde, atajos, patrones, deshacer)..."
@@ -2088,7 +2088,7 @@
     "message": "⚠️ Patrón intercalado o repetitivo detectado (ej. 1a2b3c4d o 121212). Usa una clave menos predecible."
   },
   "mgrImportDecrypting": {
-    "message": "🔓 Descifrando respaldo con AES-256-GCM (PBKDF2 600k)..."
+    "message": "🔓 Abriendo copia protegida con contraseña..."
   },
   "mgrCopyPathFallback": {
     "message": "ℹ️ Copia manualmente esta ruta: {path}"
@@ -2790,7 +2790,7 @@
     "message": "🔎 Validar {date} (1N)"
   },
   "hkCopyPrices": {
-    "message": "Copiar precios sugeridos + aviso visual (HUD)."
+    "message": "Copiar precios sugeridos con aviso en pantalla."
   },
   "hkShowLastNotice": {
     "message": "Volver a mostrar la última notificación en Booking.com."
@@ -3015,7 +3015,7 @@
     "message": "Cerrar pestañas duplicadas"
   },
   "btnOccCompleteAria": {
-    "message": "Completar escalones faltantes"
+    "message": "Completar pestañas de adultos faltantes"
   },
   "btnOccConvertAria": {
     "message": "Ajustar pestañas duplicadas"
@@ -3207,7 +3207,7 @@
     "message": "Filtrar catálogo por zona"
   },
   "mgrCompleteLadderBtnTitle": {
-    "message": "Crear en modo 0 RAM los escalones faltantes ({missing})"
+    "message": "Crear dormidas (0 RAM) las pestañas de adultos que faltan ({missing})"
   },
   "mgrCustomMarginsAria": {
     "message": "Márgenes por Pax o rango"
@@ -3252,7 +3252,7 @@
     "message": "Escalera completa de ocupación ({values} adultos)"
   },
   "mgrLadderMissingTitle": {
-    "message": "Faltan escalones intermedios de huéspedes: {missing} adultos"
+    "message": "Faltan búsquedas intermedias de adultos: {missing} huéspedes"
   },
   "mgrLogFilterAria": {
     "message": "Filtrar eventos de bitácora"
@@ -3645,7 +3645,7 @@
     "message": "Suavizar -1: OFF"
   },
   "copyPreviewFlatToggleTitle": {
-    "message": "Aplica margen -1 cuando un mismo competidor mantiene el mismo precio en varios escalones Pax"
+    "message": "Aplica -1 progresivo cuando el mismo competidor mantiene el mismo precio en varias capacidades"
   },
   "hudFlatCompSmoothedNote": {
     "message": "🛡️ Ajuste de seguridad: «{name}» mantiene el mismo precio ({price}) entre {range}. Se ajustó a -1 para evitar bajadas excesivas."
@@ -3696,7 +3696,7 @@
     "message": "⚠️ Tope 1N desactivado: la tarifa 2N supera a la referencia 1N."
   },
   "copyPreviewNoCompGapNote": {
-    "message": "ℹ️ Sin competencia en {range} — tarifa derivada sin hundir escalones inferiores."
+    "message": "ℹ️ Sin competencia en {range} — precio calculado sin arrastrar hacia abajo a las capacidades menores."
   },
   "hudNoCompGapNote": {
     "message": "ℹ️ Sin comp. en {range} — derivado desde mercado activo"
@@ -4002,13 +4002,13 @@
     "message": "Ir a la pestaña de {pax}p en Booking.com"
   },
   "previewRowAnomalyBadgeTitle": {
-    "message": "Anomalía de precio detectada en este escalón"
+    "message": "Precio inusual detectado en esta capacidad"
   },
   "previewRowNearbyBadgeTitle": {
     "message": "Referencia cercana fuera de zona dentro del radio configurado"
   },
   "previewRowExtrapolatedBadgeTitle": {
-    "message": "Sin competencia local directa: estimado desde los escalones locales inferiores"
+    "message": "Sin competencia local directa: estimado a partir de las capacidades locales menores"
   },
   "previewRowOrigPriceBadgeTitle": {
     "message": "Calculado usando precio original sin descuento"
@@ -4053,7 +4053,7 @@
     "message": "🎯 Solo {pax}p"
   },
   "popupRuleChipOnlyPaxTitle": {
-    "message": "Ignora el resto de escalones para buscar y copiar únicamente {pax}p"
+    "message": "Omite el resto de capacidades para buscar y copiar solo {pax}p"
   },
   "popupRuleChipRestoreAll": {
     "message": "↺ Todos"
@@ -4065,7 +4065,7 @@
     "message": "⚡ {count} pestaña(s) omitida(s) ({range})"
   },
   "copyPreviewIgnoredPaxNote": {
-    "message": "🚫 Escalones ignorados (no cargados ni copiados): {range}"
+    "message": "🚫 Capacidades omitidas (no se cargan ni se copian): {range}"
   },
   "bgNoPendingTabs": {
     "message": "✅ Sin pestañas pendientes."
@@ -4398,7 +4398,7 @@
     "message": "Excluye competidores «Nuevo en Booking.com», sin nota o con menos de 10 comentarios para evitar referencias poco fiables."
   },
   "helpTipAvailAlerts": {
-    "message": "Avisa si un alojamiento propio no aparece (reservado/MinLOS 2N) o figura agotado en la fecha."
+    "message": "Avisa si alguno de tus alojamientos no aparece (reservado o estancia mínima de 2 noches) o figura agotado en esa fecha."
   },
   "helpTipCopyGreen": {
     "message": "Al pegar en Excel/Calc pinta en verde los precios que no necesitan cambio frente al publicado."
@@ -4638,7 +4638,7 @@
     "message": "📍 Ref. cercana ({km} km)"
   },
   "inspDerivedNote": {
-    "message": "Escalón derivado en cascada (pestaña no cargada por regla de ocupación)."
+    "message": "Precio estimado automáticamente a partir de la capacidad superior (pestaña omitida por la regla de ocupación)."
   },
   "inspEmptyNote": {
     "message": "Sin competidores válidos en esta pestaña (o recarga la pestaña si acabas de abrir Firefox)."

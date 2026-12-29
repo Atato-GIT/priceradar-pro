@@ -357,7 +357,7 @@ const SVG_PATHS = {
 const GLOSSARY_BY_LANG = {
   es: {
     pax: ["Ocupación (Pax)", "Número de adultos en una búsqueda de Booking.com (por ejemplo, 4p significa búsqueda para 4 adultos)."],
-    minlos: ["Estancia mínima (MinLOS 2N)", "Restricción del alojamiento que exige reservar al menos 2 noches; por eso no aparece al buscar 1 sola noche."],
+    minlos: ["Estancia mínima (2N)", "Restricción del alojamiento que exige reservar al menos 2 noches; por eso no aparece al buscar 1 sola noche."],
     suelo: ["Tarifa suelo (Mín.)", "El precio mínimo por noche por debajo del cual no quieres bajar (Pax 2 y Pax 3+). La extensión nunca sugerirá precios menores."],
     ref: ["Competidor de referencia (REF. PRECIO)", "El competidor válido más cercano con el que se calcula tu precio recomendado según la posición objetivo y el margen de tu zona."],
     smartdiff: ["Comparar cambios (Smart Diff)", "Comparador de respaldos .JSON en el Gestor que detecta qué grupos o pestañas son nuevos respecto a Firefox para añadir solo las diferencias sin duplicar."],
@@ -373,7 +373,7 @@ const GLOSSARY_BY_LANG = {
   },
   en: {
     pax: ["Occupancy (Pax)", "Number of adults in a Booking.com search tab (for example, 4p means a search for 4 adults)."],
-    minlos: ["Minimum Stay (MinLOS 2N)", "A listing rule requiring at least 2 nights, which hides the property from 1-night searches."],
+    minlos: ["Minimum Stay (2N)", "A listing rule requiring at least 2 nights, which hides the property from 1-night searches."],
     suelo: ["Floor Rate (Min)", "The lowest nightly rate you accept (Pax 2 and Pax 3+). The extension never recommends pricing below your floor."],
     ref: ["Reference Competitor (REF. PRICE)", "The benchmark competitor used to calculate your suggested rate according to your zone's target rank and margin."],
     smartdiff: ["Compare Changes (Smart Diff)", "Backup .JSON analyzer in the Manager that compares your open groups against the file and adds only new groups or missing tabs without duplicates."],
@@ -826,16 +826,16 @@ function renderTaskCards(lang) {
         { icon: "calendar", time: "1 min", title: "Dates & Holidays", desc: "Nights, 2N blocks & auto holidays.", target: "#sec-dates", step: null },
         { icon: "star", time: "4 min", title: "Mark Own & Copy Rates", desc: "Preview 👁️ and paste to Excel.", target: "#sec-copy-prices", step: null },
         { icon: "wrench", time: "2 min", title: "Keep Groups Tidy", desc: "Equalize, Unify, Sort, Fill & Merge.", target: "#sec-group-health", step: null },
-        { icon: "sliders", time: "3 min", title: "Pricing Rules & Filters", desc: "Rank Guard #2/#3, Ignore Pax, Cascade & 14 toggles.", target: "#sec-pricing-rules", step: null },
-        { icon: "shield", time: "2 min", title: "Manager & Backups", desc: "4-tab Manager, Smart Diff, Stats & Undo (5).", target: "#sec-manager-map", step: null }
+        { icon: "sliders", time: "3 min", title: "Pricing Rules & Filters", desc: "Rank Guard #2/#3, Ignore Pax, Cascade & 15 switches.", target: "#sec-pricing-rules", step: null },
+        { icon: "shield", time: "2 min", title: "Manager & Backups", desc: "4-tab Manager, Compare Changes, Stats & Undo (5).", target: "#sec-manager-map", step: null }
       ]
     : [
         { icon: "rocket", time: "3 min", title: "Empezar", desc: "Primera vez con la extensión.", target: "#sec-wizard", step: 0 },
         { icon: "calendar", time: "1 min", title: "Fechas y festivos", desc: "Noches, bloques 2N y festivos auto.", target: "#sec-dates", step: null },
         { icon: "star", time: "4 min", title: "Marcar propios y copiar", desc: "Vista previa 👁️ y pegado en Excel.", target: "#sec-copy-prices", step: null },
         { icon: "wrench", time: "2 min", title: "Mantener el grupo ordenado", desc: "Igualar, Unificar, Ordenar, Completar y Fusionar.", target: "#sec-group-health", step: null },
-        { icon: "sliders", time: "3 min", title: "Configurar reglas de precio", desc: "Guardia #2/#3, Ignorar Pax, Cascada y 14 filtros.", target: "#sec-pricing-rules", step: null },
-        { icon: "shield", time: "2 min", title: "Gestor y respaldos", desc: "Gestor 4 pestañas, Smart Diff, Stats y Deshacer.", target: "#sec-manager-map", step: null }
+        { icon: "sliders", time: "3 min", title: "Configurar reglas de precio", desc: "Guardia #2/#3, Ignorar Pax, Cascada y 15 opciones.", target: "#sec-pricing-rules", step: null },
+        { icon: "shield", time: "2 min", title: "Gestor y respaldos", desc: "Gestor 4 pestañas, Comparar cambios, Estadísticas y Deshacer.", target: "#sec-manager-map", step: null }
       ];
 
   guideTasksGrid.replaceChildren();
@@ -1199,25 +1199,25 @@ function getReferenceSections(lang) {
         ["Break Reminder (50 min default + custom)", "Enabled by default: suggests a 30s relax game first, then a real 15-min break with rotating fun facts/quotes. Custom interval must be > 30 min and distinct from presets.", "#sec-group-health"],
         ["Complete Occupancy Ladder", "Auto-creates missing guest-count tabs (Gaps) in 0 RAM or awake.", "#sec-group-health"],
         ["Copy Day 1 / Day 2 & 👁️ View", "Previews Pax/Rate/Keep/Update and copies columns to Excel/Calc.", "#sec-copy-prices"],
-        ["Custom HEX & Quick Profiles", "Custom color pickers and curated presets with WCAG AA guard.", "#sec-themes"],
+        ["Custom HEX & Quick Profiles", "Custom color pickers and curated presets with automatic readability contrast.", "#sec-themes"],
         ["Danger Zone (Delete All)", "Isolated vault clear control backed by automatic Undo snapshot.", "#sec-manager-map"],
         ["Density (Standard / Compact)", "Adjusts Popup vertical spacing for laptop screens.", "#sec-themes"],
         ["Dev & Info (Changelog, Specs, Legal)", "Update timestamp, hotkeys, 8/8 Self-Test, logs, roadmap & legal info.", "#sec-popup-map"],
         ["Duplicate Groups (Merge/Keep/Close)", "Resolves repeated Firefox groups for the same destination.", "#sec-group-health"],
         ["Edit Group (Name, Color, Dest)", "Renames or updates a vault group's metadata via the ⋯ menu.", "#sec-manager-map"],
-        ["Encrypted .JSON Backup", "Local AES-256-GCM + PBKDF2 (600k) encrypted export/import.", "#sec-vault-backups"],
+        ["Encrypted .JSON Backup", "Password-protected local .JSON export/import.", "#sec-vault-backups"],
         ["Equalize", "Syncs drifted tabs in a group back to a single date.", "#sec-group-health"],
         ["Excess Pax (Adjust)", "Closes or keeps tabs above your zone's maximum guest capacity.", "#sec-group-health"],
         ["Flat-rate competitor smoothing", "Prevents sharp drops after partial no-competitor gaps and warns on ribbon & 👁️ View.", "#sec-copy-prices"],
         ["Floor Rates (Min Pax 2 / Pax 3+)", "Minimum nightly rates the pricing engine will never undercut.", "#sec-pricing-rules"],
         ["Global Keywords & Visual Picker (🎯)", "Highlights key terms across Booking.com controls/cards or lets you click/select phrases directly on Booking.com.", "#sec-own-props"],
-        ["Filter Parity & 1-Click Propagation", "Detects filter mismatches (nflt / order) vs the master tab and offers 1-click propagation when filters change.", "#sec-dates"],
+        ["Filter Parity & 1-Click Propagation", "Detects filter or sort mismatches vs the master tab and offers 1-click propagation when filters change.", "#sec-dates"],
         ["Ignore new / < 10 reviews", "Excludes unrated or low-review competitors from REF. PRICE.", "#sec-pricing-rules"],
         ["Ignored competitors per zone (🚫)", "Exclude non-comparable listings in 1 click and restore anytime.", "#sec-pricing-rules"],
         ["Interactive calendar (Sun/Moon/Eclipse 24h)", "Quick ⚡ 1N/2N buttons, double-click 1N, 2 consecutive days 2N, and 24h per-zone scan icons.", "#sec-dates"],
         ["Keyboard Shortcuts (Alt+Shift+Arrows)", "Shift nights or 2N blocks without opening the Popup.", "#sec-dates"],
         ["Currency Mismatch Safety Pause", "Pauses floor math & suggestions automatically if Booking currency ≠ configured base currency.", "#sec-own-props"],
-        ["Local Self-Test (8/8)", "Runs integrity checks on MV3 storage, crypto, APIs and Booking.com DOM (Popup → Dev & Info).", "#sec-popup-map"],
+        ["Extension Health Check (8/8)", "Checks local storage, password protection, browser features and Booking.com reading (Popup → Dev & Info).", "#sec-popup-map"],
         ["Logs (ISO dates, filters, ×N)", "Timestamped diagnostics with consecutive grouping and WARN/ERR highlights.", "#sec-manager-map"],
         ["Manager (4 tabs)", "Full-tab Vault, Catalog, Audit & Work Stats workspace.", "#sec-manager-map"],
         ["Margins (default, 2N ×2/×1, per-Pax/range)", "Configures nightly or total-2N undercuts per guest count.", "#sec-pricing-rules"],
@@ -1230,8 +1230,8 @@ function getReferenceSections(lang) {
         ["Refresh & Wake", "Reloads open tabs or wakes sleeping (0 RAM) tabs 2 at a time.", "#sec-group-health"],
         ["Restore / Open / Delete (⋯ menu)", "Per-group vault controls without clutter or accidental deletes.", "#sec-popup-map"],
         ["Save to Local Vault only", "Imports groups from backup without opening any tabs in Firefox.", "#sec-manager-map"],
-        ["Smart Diff (Compare Changes)", "Imports only new groups or missing tabs from .JSON backups.", "#sec-manager-map"],
-        ["Sold Out & MinLOS (2N) alerts", "Distinguishes true sold-out listings from 2-night minimum stay rules.", "#sec-own-props"],
+        ["Compare Changes (Smart Diff)", "Imports only new groups or missing tabs from .JSON backups.", "#sec-manager-map"],
+        ["Sold Out & Minimum Stay (2N) alerts", "Distinguishes true sold-out listings from 2-night minimum stay rules.", "#sec-own-props"],
         ["Sort (Max → 2p)", "Orders group tabs from largest to smallest guest count.", "#sec-group-health"],
         ["Stats (Hours, Zones, Dates, Duration & CSV)", "Tracks 100% local active time plus cascade load duration (avg/min/max) filtered by exact date or zone, with formula-safe CSV export.", "#sec-manager-map"],
         ["Storage Quota pill", "Displays local vault usage in KB and percentage.", "#sec-manager-map"],
@@ -1262,7 +1262,7 @@ function getReferenceSections(lang) {
         ["Permisos del navegador (🔐)", "Activa o revoca Booking.com, portapapeles y notificaciones desde Dev & Info o Auditoría.", "#sec-popup-map"],
         ["Competidores ignorados (🚫)", "Excluye alojamientos atípicos por zona y restáuralos en 1 clic.", "#sec-pricing-rules"],
         ["Usar #1 / #2 / #3 (competidores)", "Botones discretos en Booking.com para cambiar o recuperar #1 en 1 clic.", "#sec-pricing-rules"],
-        ["Alertas Sold Out y MinLOS (2N)", "Distingue alojamientos agotados de restricciones de estancia mínima 2N.", "#sec-own-props"],
+        ["Alertas de agotado y estancia mínima (2N)", "Distingue alojamientos agotados de restricciones de estancia mínima 2N.", "#sec-own-props"],
         ["Análisis competitivo (15 interruptores + radio)", "Controla zonas cercanas, mín. Pax 2+, ranking, nuevos/<10, disponibilidad, pegado en verde, tarifa plana, sin dto., Auto-copiar al estar listos (excluye aviso «Precios listos»), avisos/sonido, filtros, propios sugeridos y radio cercano.", "#sec-pricing-rules"],
         ["Plan diario e Informe diario (Pendiente / Libre / Hoy)", "Cada día empieza Libre a las 00:00. Cambia el estado en 1 clic, usa Todas / Libres / Ayer, salta a la siguiente zona pendiente (durmiendo la anterior) y copia el informe diario A–Z con actualizadas (* ) y - Pendiente:.", "#sec-popup-map"],
         ["Inspector de competidores (dentro de 👁️ Ver)", "Despliega cualquier fila de precio para ver por qué se sugiere, qué competidores se usaron y excluir cualquiera en 1 clic.", "#sec-copy-prices"],
@@ -1272,13 +1272,13 @@ function getReferenceSections(lang) {
         ["Animaciones sutiles", "Activa o desactiva animaciones por temporada en Popup, Gestor y Booking.com.", "#sec-themes"],
         ["Aplicar regla a la zona", "Propaga la posición objetivo y márgenes a todas las propiedades de la zona.", "#sec-manager-map"],
         ["Atajos globales (Alt+Shift+Flechas)", "Cambia noches o bloques 2N sin abrir el Popup.", "#sec-dates"],
-        ["Autotest local (8/8)", "Verifica almacenamiento local, Web Crypto, APIs y DOM de Booking.com (Popup → Dev & Info).", "#sec-popup-map"],
+        ["Comprobar estado de la extensión (8/8)", "Comprueba almacenamiento local, protección por contraseña, permisos y lectura de Booking.com (Popup → Dev & Info).", "#sec-popup-map"],
         ["Pausa automática por divisa distinta", "Detiene sugerencias y suelo si la divisa en Booking difiere de tu divisa base.", "#sec-own-props"],
         ["Bloques 2N (Dom/Lun → Vie/Sáb)", "Consulta bloques de 2 noches en 1 clic o con Alt+Shift+↑/↓.", "#sec-dates"],
         ["Botón ⏻ y Modo descanso (Zzz)", "Pausa Booking.com (0 CPU) con escena estacional y minijuegos de 30 s.", "#sec-group-health"],
         ["Capturar abiertos", "Guarda tus grupos abiertos de Firefox en la Bóveda Local.", "#sec-popup-map"],
         ["Color competidor de referencia", "Cambia el color visual de la tarjeta 🎯 REF. PRECIO en Booking.com.", "#sec-pricing-rules"],
-        ["Colores HEX y Perfiles rápidos", "Paletas rápidas (Esmeralda, Púrpura...) y colores HEX con control WCAG AA.", "#sec-themes"],
+        ["Colores HEX y Perfiles rápidos", "Paletas rápidas (Esmeralda, Púrpura...) y colores HEX con contraste automático para lectura cómoda.", "#sec-themes"],
         ["Completar escalera", "Crea escalones de ocupación faltantes (Huecos) en modo 0 RAM o despiertos.", "#sec-group-health"],
         ["Copiar Día 1 / Día 2 y 👁️ Ver", "Previsualiza Pax/Tarifa/Mantener/Actualizar y copia columnas a Excel/Calc.", "#sec-copy-prices"],
         ["Cuota de almacenamiento", "Muestra el uso real de la bóveda en KB y porcentaje.", "#sec-manager-map"],
@@ -1304,16 +1304,16 @@ function getReferenceSections(lang) {
         ["Modo Viajero y 10 Temporadas", "Icono, barra de carga y escena de descanso adaptados a cada temporada.", "#sec-themes"],
         ["Ordenar (Max → 2p)", "Ordena las pestañas del grupo de mayor a menor ocupación.", "#sec-group-health"],
         ["Palabras clave globales y Selector visual (🎯)", "Resalta frases en tarjetas/controles (como Ordenar por: Precio...) o permite elegir texto directamente en Booking.com.", "#sec-own-props"],
-        ["Paridad y propagación de filtros", "Detecta diferencias de filtros (nflt / order) respecto a la pestaña maestra y ofrece propagarlos en 1 clic al cambiar.", "#sec-dates"],
+        ["Paridad y propagación de filtros", "Detecta diferencias de filtros u orden respecto a la pestaña maestra y ofrece aplicarlas al resto en 1 clic.", "#sec-dates"],
         ["Patrones de Marca", "Detecta anuncios propios no registrados como «Posible propio».", "#sec-own-props"],
         ["Pax máximo", "Capacidad máxima por propiedad con aviso de subida en 1 clic.", "#sec-pricing-rules"],
         ["Permiso «Permitir siempre»", "Permiso único sobre www.booking.com para operar automáticamente.", "#sec-group-health"],
         ["Plantilla sin tarifas", "Exporta estructura de zonas sin tus precios mínimos locales.", "#sec-vault-backups"],
         ["Posición objetivo (#1 / #2 / #3)", "Elige qué posición de competidor sirve de referencia.", "#sec-pricing-rules"],
         ["Recuperar cerrados (recovery.jsonlz4)", "Extrae grupos cerrados de Firefox con pasos para Windows, macOS y Linux.", "#sec-manager-map"],
-        ["Respaldo .JSON cifrado", "Cifrado local AES-256-GCM + PBKDF2 600k con medidor híbrido (8–64).", "#sec-vault-backups"],
+        ["Respaldo .JSON cifrado", "Exporta e importa copias locales protegidas con contraseña segura (8–64 caracteres).", "#sec-vault-backups"],
         ["Restaurar / Abrir / Eliminar (menú ⋯)", "Acciones limpias por grupo en Popup y Bóveda sin borrados accidentales.", "#sec-popup-map"],
-        ["Smart Diff (Comparar cambios)", "Añade solo grupos o pestañas nuevos desde un respaldo .JSON.", "#sec-manager-map"],
+        ["Comparar cambios (Smart Diff)", "Añade solo grupos o pestañas nuevos desde un respaldo .JSON.", "#sec-manager-map"],
         ["Suavizado por hueco parcial", "Evita caídas bruscas cuando un competidor repite precio tras un hueco sin competencia.", "#sec-copy-prices"],
         ["Unificar destino", "Corrige pestañas desviadas a otra ciudad hacia el destino mayoritario.", "#sec-group-health"],
         ["Zona de peligro (Eliminar Todo)", "Vaciado global aislado y plegado con respaldo automático en Deshacer.", "#sec-manager-map"],
@@ -1465,7 +1465,7 @@ function getReferenceSections(lang) {
     {
       id: "sec-own-props",
       title: L("Mark your properties, brand patterns & Booking.com indicators", "Marcar propios, patrones de marca e indicadores en Booking.com"),
-      lead: L("Spot your ranking, nearby listings, Sold Out / MinLOS alerts and global keywords on Booking.com.", "Identifica tu posición, zonas cercanas, alertas Sold Out / MinLOS y palabras clave en Booking.com."),
+      lead: L("Spot your ranking, nearby listings, Sold Out / Minimum Stay alerts and global keywords on Booking.com.", "Identifica tu posición, zonas cercanas, alertas de agotado / estancia mínima y palabras clave en Booking.com."),
       synonyms: L("mark own tagging brand patterns nearby outside zone sold out minlos keywords clean mode", "marcar propio patrones marca zonas cercanas fuera zona sold out minlos palabras clave modo limpio"),
       build: () => [
         el("div", { className: "mock-card" }, [
@@ -1488,7 +1488,7 @@ function getReferenceSections(lang) {
           makeGlossBtn("Pax", "pax"), ", ",
           makeGlossBtn(L("Floor rate (Min)", "Tarifa suelo (Mín.)"), "suelo"), ", ",
           makeGlossBtn(L("REF. PRICE", "REF. PRECIO"), "ref"), L(" and ", " y "),
-          makeGlossBtn("MinLOS (2N)", "minlos"), "."
+          makeGlossBtn(L("Min. stay (2N)", "Estancia mín. (2N)"), "minlos"), "."
         ]),
         buildTable(
           [L("Feature", "Función"), L("What it does", "Qué hace")],
@@ -1498,7 +1498,7 @@ function getReferenceSections(lang) {
                 ["Brand Patterns & Proactive Alerts", "Save your company prefixes in Own. Unregistered listings matching them show a «Possible own» banner and trigger proactive HUD/desktop alerts with 1-click Add or Dismiss."],
                 ["Nearby / Outside zone listings", "Own properties shown below Booking.com's «outside searched area» divider are tagged with a quick zone picker so you can assign them to their true zone."],
                 ["Own-listing availability & 🔎 Listing check", "Checks whether your own listings show up across your open tabs (Available, Minimum stay, Unavailable, or hidden by filters). Click «🔎 Listing» to confirm directly on Booking.com and get instant confirmation («Unavailable» / «Available» / min. stay) on the page, in the 🔔 bell, and in the Popup."],
-                ["1-click card jumps & Currency Mismatch Pause", "Click «vs #X ↗» to scroll straight to the benchmark card, «⭐ Go to own» to cycle own properties, or «🎯 View ref.» on the top banner. If Booking.com's currency differs from your configured base currency (10 supported), floor math and suggestions pause automatically for safety."],
+                ["1-click card jumps & Currency Mismatch Pause", "Click «vs #X ↗» to scroll straight to the benchmark card, «⭐ Go to own» to cycle own properties, or «🎯 View ref.» on the top banner. If Booking.com's currency differs from your configured base currency (115+ supported), floor math and suggestions pause automatically for safety."],
                 ["Global Keywords, Visual Picker (🎯) & Clean Mode", "Highlight words or multi-node controls like «Sort by: Price (lowest first)» across Booking.com, or toggle «🎯 Pick on Booking» to capture phrases directly by hovering/clicking or selecting text. Unchecking «Highlight own» enables Clean Mode while keeping Copy active."]
               ]
             : [
@@ -1506,7 +1506,7 @@ function getReferenceSections(lang) {
                 ["Patrones de Marca y Aviso Proactivo", "Guarda el nombre de tu marca en Propios. Los anuncios coincidentes aún no registrados muestran «Posible propio» y lanzan un aviso proactivo con añadir o descartar en 1 clic."],
                 ["Zonas cercanas / Fuera de zona", "Los alojamientos propios bajo el separador «fuera de la zona buscada» muestran un selector rápido para asignarlos a su zona real."],
                 ["Disponibilidad de propios y botón 🔎 Ficha", "Revisa si tus alojamientos aparecen en tus pestañas abiertas (Disponible, Estancia mínima, Sin disponibilidad o filtrados). Pulsa «🔎 Ficha» para confirmarlo en su página de Booking.com y recibir confirmación inmediata («No disponible», «Disponible» o estancia mínima) en la ficha, la campana 🔔 y el Popup."],
-                ["Saltos rápidos y pausa por divisa distinta", "Pulsa «vs #X ↗» para ir al competidor de referencia, «⭐ Ir a propio» para alternar entre propios o «🎯 Ver ref.» en la cinta superior. Si la divisa de Booking difiere de tu divisa base configurada (10 soportadas), las sugerencias se pausan automáticamente por seguridad."],
+                ["Saltos rápidos y pausa por divisa distinta", "Pulsa «vs #X ↗» para ir al competidor de referencia, «⭐ Ir a propio» para alternar entre propios o «🎯 Ver ref.» en la cinta superior. Si la divisa de Booking difiere de tu divisa base configurada (+115 disponibles), las sugerencias se pausan automáticamente por seguridad."],
                 ["Palabras clave, Selector visual (🎯) y Modo limpio", "Resalta términos o controles multinodo como «Ordenar por: Precio (más bajo primero)», o activa «🎯 Elegir en Booking» para capturar texto haciendo clic o subrayándolo. Al desmarcar «Resaltar propios» se activa Modo limpio manteniendo Copiar activo."]
               ]
         )
@@ -1543,7 +1543,7 @@ function getReferenceSections(lang) {
                 ["Quick numerical example", `Competitor #1 = ${formatMoneyAmount(110, cachedGuideCurrency)} · Margin = −${formatMoneyAmount(1, cachedGuideCurrency)} · Floor = ${formatMoneyAmount(60, cachedGuideCurrency)} → Suggested rate = ${formatMoneyAmount(109, cachedGuideCurrency)} (if competitor drops to ${formatMoneyAmount(58, cachedGuideCurrency)}, the floor protects you at ${formatMoneyAmount(60, cachedGuideCurrency)}).`]
               ]
             : [
-                ["Opciones de análisis competitivo (14 interruptores + radio)", "Activa por separado: propios fuera de zona, alerta tarifa suelo (Pax 2+), ranking y sugerencias, ignorar nuevos / < 10 comentarios, alertas Sold Out / MinLOS, pegar en verde, suavizar tarifa plana (-1), precio original tachado sin dto., resaltar palabras clave, avisos listo/copiado en HUD y escritorio, sonido suave, paridad/propagación de filtros, avisos de posibles propios y Radio cercano sin competencia local (5–20 km)."],
+                ["Opciones de análisis competitivo (15 interruptores + radio)", "Activa por separado: propios fuera de zona, alerta tarifa suelo (Pax 2+), ranking y sugerencias, ignorar nuevos / < 10 comentarios, alertas de agotado y estancia mínima, pegar en verde, suavizar tarifa plana (-1), precio original tachado sin dto., resaltar palabras clave, Auto-copiar al estar listos (omite el aviso «Precios listos»), avisos listo/copiado, sonido suave, paridad/propagación de filtros, avisos de posibles propios y Radio cercano sin competencia local (5–20 km)."],
                 ["Extrapolación superior (📈 Est.) y cascada", "Si un escalón alto (ej. 8p) no tiene competencia local, se extrapola de forma segura usando la pendiente de los escalones locales inferiores (tope +25%, marcado «📈 Est.» en 👁️ Ver) sin aplastar las tarifas inferiores."],
                 ["Editor de reglas en 2 niveles y bloqueo seguro", "Elige una estrategia rápida (Estándar, Escalonada, Conservadora) o pulsa cualquier chip Pax para ajustarlo; abre «⚙️ Opciones avanzadas» para sintaxis, modo 2N y ajustes por zona. Al cargar pestañas o en cascada se bloquea temporalmente la edición de reglas."],
                 ["Precio original tachado sin descuento (🏷️)", "Si el competidor muestra oferta con precio tachado, pulsa «🏷️ Usar sin dto.» en 🎯 REF. PRECIO (o en Opciones) para calcular sobre su tarifa original en toda esa zona."],
@@ -1579,7 +1579,7 @@ function getReferenceSections(lang) {
           [L("Manager tool", "Herramienta del Gestor"), L("What it does", "Para qué sirve")],
           isEn
             ? [
-                ["Restore from Backup (Smart Diff) & Drag & Drop", "Loads or drops any .JSON backup (plain or encrypted), compares against open Firefox groups, lets you check/uncheck items and either Restore in 0 RAM or Save to Local Vault only (0 open tabs)."],
+                ["Restore from Backup (Compare Changes) & Drag & Drop", "Loads or drops any .JSON backup (plain or encrypted), compares against open Firefox groups, lets you check/uncheck items and either Restore in 0 RAM or Save to Local Vault only (0 open tabs)."],
                 ["Recover closed groups (recovery.jsonlz4)", "Decompresses Firefox's session backup locally (drag & drop supported) with step-by-step path copy tabs for Windows, macOS and Linux."],
                 ["Vault filters with live counters & search", "Press '/' to focus search, filter by All / Pending / Restored / Gaps / Destination with live counters, check storage quota, select visible groups and restore/export/delete in bulk."],
                 ["Above-the-fold Catalog («➕ New property» & KPIs)", "Keeps your property cards visible at the top behind clickable KPI chips and a collapsible «➕ New property» form + collapsible currency/decimal/reference color bar; also includes 1-click «Apply rule to zone»."],
@@ -1588,7 +1588,7 @@ function getReferenceSections(lang) {
                 ["Stats: 3 Categories, Date/Zone filters, Load time & CSV", "100% local daily tracker split across Searches, Configuration, and separate Rest/Mini-games (5-min inactivity cutoff) with Today / 7d / 30d / Month / All, exact date picker (Today/Yesterday), zone selector/search, clickable zone & day rows, cascade load duration (avg / min / max) per zone and formula-safe CSV export."]
               ]
             : [
-                ["Restaurar respaldo (Smart Diff) y Drag & Drop", "Carga o arrastra archivos .JSON (normales o cifrados), compara con tus grupos abiertos y permite Restaurar en 0 RAM o Guardar solo en bóveda (0 pestañas abiertas)."],
+                ["Restaurar respaldo (Comparar cambios) y Drag & Drop", "Carga o arrastra archivos .JSON (normales o cifrados), compara con tus grupos abiertos y permite Restaurar en 0 RAM o Guardar solo en bóveda (0 pestañas abiertas)."],
                 ["Recuperar cerrados (recovery.jsonlz4)", "Descomprime localmente la sesión de Firefox (admite arrastrar el archivo) con pestañas de ruta y copiado directo para Windows, macOS y Linux."],
                 ["Filtros con contador, búsqueda y cuota", "Pulsa '/' para buscar por nombre, filtra por Todos / Pendientes / Restaurados / Huecos / Destino con contadores en vivo, vigila la cuota, selecciona visibles y opera en bloque."],
                 ["Catálogo visible arriba («➕ Nuevo alojamiento» y KPIs)", "Prioriza tus tarjetas arriba con chips KPI clicables, formulario colapsable «➕ Nuevo alojamiento» y barra plegable de divisa/decimal/color; además aplica regla a toda la zona en 1 clic."],
@@ -1626,8 +1626,8 @@ function getReferenceSections(lang) {
         el("details", { className: "tech-subdetails" }, [
           el("summary", null, L("Technical security details (optional)", "Detalles técnicos de seguridad (opcional)")),
           el("p", { style: "margin: 6px 0 0 0; color: var(--text-muted);" }, L(
-            "Strict local Web Crypto AES-256-GCM + PBKDF2-SHA256 (600,000 iterations, NFKC normalization, AAD authenticated header, priceradar-pro-enc-v2 envelope without legacy fallbacks) and canonical SHA-256 integrity verification before decryption. Zero external network requests.",
-            "Cifrado local estricto Web Crypto AES-256-GCM + PBKDF2-SHA256 (600.000 iteraciones, normalización NFKC, cabecera autenticada AAD, formato priceradar-pro-enc-v2 sin compatibilidad heredada) con suma de integridad SHA-256 verificada antes de pedir contraseña. Cero conexiones externas."
+            "Your backups are protected strictly on your own computer using Firefox's built-in modern encryption with strong password protection and an integrity check before asking for your password. Zero external network requests.",
+            "Tus copias se protegen únicamente en tu propio equipo con el sistema moderno de cifrado integrado en Firefox, protección reforzada para la contraseña y comprobación de integridad antes de abrir el archivo. Cero conexiones externas."
           ))
         ])
       ]
@@ -1642,14 +1642,14 @@ function getReferenceSections(lang) {
           [L("Option", "Ajuste"), L("What it changes", "Qué cambia")],
           isEn
             ? [
-                ["Dark / Light / Auto / Custom HEX", "Switch appearance or pick custom background/panel/accent HEX colors with automatic WCAG AA contrast protection."],
+                ["Dark / Light / Auto / Custom HEX", "Switch appearance or pick custom background/panel/accent HEX colors with automatic readability contrast protection."],
                 ["Quick color profiles (Dark & Light bases)", "12 curated 1-click palettes (Radar, Emerald, Purple, Amber, Ruby, Cyan across Dark and Light bases) inside Custom mode."],
                 ["11 Seasonal Themes (10 Seasons + Travel Mode) & Live Preview", "Adapts the toolbar icon, progress loader and Sleep Mode scene automatically by date or manually (including Travel Mode), with a live «▶ Preview» button directly inside the Theme tab."],
                 ["Compact density & animations switch", "Compact tightens Popup spacing for 14-inch laptops; the animations toggle controls loaders, power-button motion and Booking.com overlays."],
                 ["Global ⏻ button & Sleep Mode (Zzz)", "Turns PriceRadar Pro off cleanly (0 DOM/CPU on Booking.com, Zzz badge) and wakes the animated desk character when turned back on."]
               ]
             : [
-                ["Oscuro / Claro / Auto / Custom HEX", "Cambia la apariencia o personaliza colores HEX de fondo, panel y acento con salvaguarda automática de contraste WCAG AA."],
+                ["Oscuro / Claro / Auto / Custom HEX", "Cambia la apariencia o personaliza colores HEX de fondo, panel y acento con protección automática de contraste para lectura cómoda."],
                 ["Perfiles rápidos (Base Oscura y Clara)", "12 paletas listas en 1 clic (Radar, Esmeralda, Púrpura, Ámbar, Rubí, Cian sobre base Oscura o Clara) dentro del modo personalizado."],
                 ["11 Temas Estacionales (10 Temporadas + Modo Viajero) y Vista Previa", "Adapta automáticamente el icono, la barra de carga y la escena de descanso según la fecha o la temporada elegida (con botón «▶ Probar» directamente en la pestaña Tema)."],
                 ["Densidad Compacta y animaciones", "Reduce márgenes en pantallas de 14\" y apaga/enciende todas las animaciones en Popup, Gestor y Booking.com."],
@@ -1669,7 +1669,7 @@ function getReferenceSections(lang) {
           isEn
             ? [
                 ["Do I need a Booking.com account?", "No. PriceRadar Pro only reads the public search pages already open in your Firefox tabs."],
-                ["Is any data sent to external servers?", "Never. 100% of your groups, floor rates, holidays, logs and AES-256-GCM backups stay locally inside Firefox (zero telemetry)."],
+                ["Is any data sent to external servers?", "Never. 100% of your groups, floor rates, holidays, logs and password-protected backups stay locally inside Firefox (zero telemetry)."],
                 ["What happens when I close Firefox?", "Saved groups remain in your Local Vault and can be restored suspended (0 RAM) in 1 click, or recovered from recovery.jsonlz4."],
                 ["Technical specs & legal notice", "Manifest V3 for Firefox 142+ (data_collection_permissions: none), GNU GPLv3 license, zero external dependencies, strict CSP. Independent tool by Atato—not affiliated with or endorsed by Booking.com."]
               ]

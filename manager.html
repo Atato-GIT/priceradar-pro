@@ -1928,8 +1928,8 @@
     <!-- MODAL DE CONTRASEÑA PARA RESPALDO CIFRADO AES-256-GCM (H6) -->
   <div id="mgrPassphraseModal" class="mgr-confirm-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="mgrPassModalTitle">
     <div class="mgr-confirm-card" style="border-color: var(--blue-accent); max-width: 420px;">
-      <h3 id="mgrPassModalTitle" class="mgr-confirm-title" style="color: var(--blue-accent);" data-i18n="mgrPassModalEncTitle">🔒 Cifrar Respaldo .JSON (AES-256-GCM)</h3>
-      <p id="mgrPassModalDesc" style="font-size: 12px; color: var(--text-muted); margin: 0 0 12px 0;" data-i18n="mgrPassModalEncDesc">Introduce una contraseña para cifrar el respaldo localmente con Web Crypto API (PBKDF2 600.000 iteraciones).</p>
+      <h3 id="mgrPassModalTitle" class="mgr-confirm-title" style="color: var(--blue-accent);" data-i18n="mgrPassModalEncTitle">🔒 Proteger copia con contraseña</h3>
+      <p id="mgrPassModalDesc" style="font-size: 12px; color: var(--text-muted); margin: 0 0 12px 0;" data-i18n="mgrPassModalEncDesc">Elige una contraseña para guardar tu archivo protegido en tu propio equipo. Sin ella no podrá abrirse.</p>
       <div style="display: flex; justify-content: space-between; align-items: center;"><label class="mgr-field-label" for="mgrPassInput" data-i18n="mgrPassLabel" style="margin-bottom: 0;">Contraseña (8 a 64 caracteres · letras y números)</label><span id="mgrPassLenCounter" style="font-size: 10.5px; color: var(--text-muted); font-weight: 700;">0/64</span></div>
       <input type="password" id="mgrPassInput" maxlength="64" class="mgr-text-input" autocomplete="new-password" data-i18n-placeholder="mgrPassPh" placeholder="Introduce contraseña segura...">
       <div id="mgrPassMeterBox" class="pass-meter-box hidden" aria-live="polite">
@@ -2011,7 +2011,7 @@
         <div class="export-opts-box">
           <label class="export-opt-chk">
             <input type="checkbox" id="chkMgrExportEncrypt">
-            <span data-i18n="mgrChkExportEncrypt">🔒 Proteger respaldo con contraseña (AES-256-GCM)</span>
+            <span data-i18n="mgrChkExportEncrypt">🔒 Proteger copia con contraseña</span>
           </label>
           <label class="export-opt-chk">
             <input type="checkbox" id="chkMgrExportNoRates">
@@ -2207,9 +2207,9 @@
               <input type="checkbox" id="chkMgrIgnoreNew" checked>
               <span data-i18n="mgrIgnoreNewToggleLabel">🛡️ Ignorar competidores «Nuevo en Booking.com» o &lt;10 comentarios</span>
             </label>
-            <label class="catalog-toggle-label" data-i18n-title="helpTipAvailAlerts" title="Avisa si un alojamiento propio no aparece (reservado/MinLOS 2N) o figura agotado en la fecha.">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipAvailAlerts" title="Avisa si alguno de tus alojamientos no aparece (reservado o estancia mínima de 2 noches) o figura agotado en esa fecha.">
               <input type="checkbox" id="chkMgrAvailAlerts" checked>
-              <span data-i18n="mgrAvailToggleLabel">🚫 Alertas Sold Out / Top 25 y MinLOS (1N vs 2N)</span>
+              <span data-i18n="mgrAvailToggleLabel">🚫 Avisos de disponibilidad y estancia mínima (1N vs 2N)</span>
             </label>
             <label class="catalog-toggle-label" data-i18n-title="helpTipCopyGreen" title="Al pegar en Excel/Calc pinta en verde los precios que no necesitan cambio frente al publicado.">
               <input type="checkbox" id="chkMgrCopyGreen" checked>
@@ -2599,7 +2599,7 @@
       <div class="vault-header" style="margin-bottom: 0; flex-wrap: wrap; gap: 10px;">
         <div>
           <h2 style="margin-bottom: 2px;" data-i18n="mgrSec5LogsTitle">5. Auditoría de Rendimiento y Logs de Ejecución</h2>
-          <span style="font-size: 12px; color: var(--text-muted);" data-i18n="mgrSec5LogsDesc">Monitor en milisegundos de descompresión, huella de integridad SHA-256, validación Smart Diff y tiempos de respuesta de Firefox.</span>
+          <span style="font-size: 12px; color: var(--text-muted);" data-i18n="mgrSec5LogsDesc">Historial de actividad, comprobación de archivos, comparativas y tiempos de carga de Firefox.</span>
         </div>
       </div>
 
@@ -2610,7 +2610,7 @@
             <option value="WARN_ERR" data-i18n="logFilterWarnErr">⚠️ Solo Alertas y Errores</option>
             <option value="CASCADE" data-i18n="logFilterCascade">⚡ Cascada, Fechas y Despertar</option>
             <option value="UI" data-i18n="logFilterUI">🖱️ Interfaz, Aperturas y Clics</option>
-            <option value="VAULT" data-i18n="logFilterVault">💾 Bóveda, SHA-256 y Archivos</option>
+            <option value="VAULT" data-i18n="logFilterVault">💾 Bóveda, Seguridad y Archivos</option>
           </select>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button type="button" id="btnMgrRefreshLogs" class="mini-link-btn" data-i18n="mgrBtnRefresh">🔄 Actualizar</button>

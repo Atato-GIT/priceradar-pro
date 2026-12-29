@@ -453,7 +453,7 @@
     "message": "🖱️ UI, Opens & Clicks"
   },
   "logFilterVault": {
-    "message": "💾 Vault, SHA-256 & Files"
+    "message": "💾 Vault, Security & Files"
   },
   "btnLogRefresh": {
     "message": "🔄 Refresh"
@@ -1953,7 +1953,7 @@
     "message": "Open the complete PriceRadar Pro Help Center"
   },
   "guidePageTitle": {
-    "message": "Help Center — PriceRadar Pro v1.1.0-beta.1"
+    "message": "Help Center — PriceRadar Pro v1.1.0-beta.2"
   },
   "guideSearchPh": {
     "message": "🔎 Search the Help Center (e.g. encryption, green, shortcuts, patterns, undo)..."
@@ -2088,7 +2088,7 @@
     "message": "⚠️ Interleaved or repeating pattern detected (e.g. 1a2b3c4d or 121212). Pick a less predictable key."
   },
   "mgrImportDecrypting": {
-    "message": "🔓 Decrypting backup with AES-256-GCM (PBKDF2 600k)..."
+    "message": "🔓 Opening password-protected backup..."
   },
   "mgrCopyPathFallback": {
     "message": "ℹ️ Copy this path manually: {path}"
@@ -2790,7 +2790,7 @@
     "message": "🔎 Validate {date} (1N)"
   },
   "hkCopyPrices": {
-    "message": "Copy suggested rates + visual HUD notice."
+    "message": "Copy suggested rates with an on-screen confirmation."
   },
   "hkShowLastNotice": {
     "message": "Replay the last notification on Booking.com."
@@ -3015,7 +3015,7 @@
     "message": "Close duplicate occupancy tabs"
   },
   "btnOccCompleteAria": {
-    "message": "Complete missing Pax steps"
+    "message": "Add missing guest-count tabs"
   },
   "btnOccConvertAria": {
     "message": "Adjust duplicate tabs"
@@ -3207,7 +3207,7 @@
     "message": "Filter catalog by zone"
   },
   "mgrCompleteLadderBtnTitle": {
-    "message": "Create missing steps in 0 RAM mode ({missing})"
+    "message": "Create missing guest-count tabs sleeping in 0 RAM ({missing})"
   },
   "mgrCustomMarginsAria": {
     "message": "Margins per Pax or range"
@@ -3252,7 +3252,7 @@
     "message": "Complete occupancy ladder ({values} adults)"
   },
   "mgrLadderMissingTitle": {
-    "message": "Missing guest steps: {missing} adults"
+    "message": "Missing intermediate adult searches: {missing} guests"
   },
   "mgrLogFilterAria": {
     "message": "Filter log events"
@@ -3645,7 +3645,7 @@
     "message": "Smooth -1: OFF"
   },
   "copyPreviewFlatToggleTitle": {
-    "message": "Applies a -1 margin when the same competitor keeps the same rate across multiple Pax steps"
+    "message": "Applies a gradual -1 adjustment when the same competitor keeps the same rate across guest counts"
   },
   "hudFlatCompSmoothedNote": {
     "message": "🛡️ Safety cap: «{name}» keeps the same rate ({price}) across {range}. Smoothed to -1 to prevent excessive drops."
@@ -3696,7 +3696,7 @@
     "message": "⚠️ 1N Cap is OFF: 2N rate exceeds 1N baseline."
   },
   "copyPreviewNoCompGapNote": {
-    "message": "ℹ️ No competition on {range} — rate derived without dragging lower Pax steps down."
+    "message": "ℹ️ No competitors in {range} — rate calculated without pulling smaller guest counts down."
   },
   "hudNoCompGapNote": {
     "message": "ℹ️ No comp. on {range} — derived from active market"
@@ -4002,13 +4002,13 @@
     "message": "Switch to the {pax}p Booking.com tab"
   },
   "previewRowAnomalyBadgeTitle": {
-    "message": "Price anomaly detected on this tier"
+    "message": "Unusual price detected for this guest count"
   },
   "previewRowNearbyBadgeTitle": {
     "message": "Nearby out-of-zone benchmark within configured radius"
   },
   "previewRowExtrapolatedBadgeTitle": {
-    "message": "No direct local competitor: estimated from lower local Pax tiers"
+    "message": "No direct local competitor: estimated from smaller local guest counts"
   },
   "previewRowOrigPriceBadgeTitle": {
     "message": "Calculated using original undiscounted price"
@@ -4053,7 +4053,7 @@
     "message": "🎯 Only {pax}p"
   },
   "popupRuleChipOnlyPaxTitle": {
-    "message": "Ignore all other capacities to search and copy only {pax}p"
+    "message": "Skip all other guest counts to search and copy only {pax}p"
   },
   "popupRuleChipRestoreAll": {
     "message": "↺ All"
@@ -4065,7 +4065,7 @@
     "message": "⚡ {count} tab(s) skipped ({range})"
   },
   "copyPreviewIgnoredPaxNote": {
-    "message": "🚫 Ignored capacities (not loaded or copied): {range}"
+    "message": "🚫 Skipped guest counts (not loaded or copied): {range}"
   },
   "bgNoPendingTabs": {
     "message": "✅ No pending tabs."
@@ -4398,7 +4398,7 @@
     "message": "Excludes \"New to Booking.com\", unrated, or <10-review competitors to avoid unreliable benchmarks."
   },
   "helpTipAvailAlerts": {
-    "message": "Alerts if an own listing is missing (booked/2N MinLOS) or marked sold out for the date."
+    "message": "Alerts you if one of your listings is missing (booked or 2-night minimum stay) or marked sold out for that date."
   },
   "helpTipCopyGreen": {
     "message": "Highlights unchanged prices in green when pasting into Excel/Calc."
@@ -4638,7 +4638,7 @@
     "message": "📍 Nearby ref ({km} km)"
   },
   "inspDerivedNote": {
-    "message": "Cascade-derived tier (tab skipped by occupancy rule)."
+    "message": "Price estimated automatically from the higher guest count (tab skipped by your occupancy rule)."
   },
   "inspEmptyNote": {
     "message": "No valid competitors on this tab (or reload the tab if Firefox was just restarted)."

@@ -4629,9 +4629,9 @@
               <input type="checkbox" id="chkPopupIgnoreNew" checked>
               <span data-i18n="lblToggleIgnoreNew">🛡️ Ignorar Nuevos / &lt;10 com.</span>
             </label>
-            <label class="popup-chk-row" style="margin-bottom: 0;" data-i18n-title="helpTipAvailAlerts" title="Avisa si un alojamiento propio no aparece (reservado/MinLOS 2N) o figura agotado en la fecha.">
+            <label class="popup-chk-row" style="margin-bottom: 0;" data-i18n-title="helpTipAvailAlerts" title="Avisa si alguno de tus alojamientos no aparece (reservado o estancia mínima de 2 noches) o figura agotado en esa fecha.">
               <input type="checkbox" id="chkPopupAvailAlerts" checked>
-              <span data-i18n="lblToggleAvailAlerts">🚫 Alertas Sold Out / MinLOS</span>
+              <span data-i18n="lblToggleAvailAlerts">🚫 Avisos sin disp. / estancia mín.</span>
             </label>
             <label class="popup-chk-row" style="margin-bottom: 0;" data-i18n-title="helpTipCopyGreen" title="Al pegar en Excel/Calc pinta en verde los precios que no necesitan cambio frente al publicado.">
               <input type="checkbox" id="chkPopupCopyGreen" checked>
@@ -5046,7 +5046,7 @@
       </details>
 
       <details id="accSelfTestDetails" class="acc-card">
-        <summary data-i18n="accSelfTest">🧪 Autotest Local (Salud MV3)</summary>
+        <summary data-i18n="accSelfTest">🧪 Comprobar estado de la extensión</summary>
         <div class="acc-body">
           <div style="display: flex; gap: 5px;">
             <button type="button" id="btnRunLocalSelfTest" class="action-btn primary" style="flex: 1;" data-i18n="btnRunSelfTest">🧪 Ejecutar Autotest (8 pruebas)</button>
@@ -5067,7 +5067,7 @@
               <option value="WARN_ERR" data-i18n="logFilterWarnErr">⚠️ Solo Alertas y Errores</option>
               <option value="CASCADE" data-i18n="logFilterCascade">⚡ Cascada, Fechas y Despertar</option>
               <option value="UI" data-i18n="logFilterUI">🖱️ Interfaz, Aperturas y Clics</option>
-              <option value="VAULT" data-i18n="logFilterVault">💾 Bóveda, SHA-256 y Archivos</option>
+              <option value="VAULT" data-i18n="logFilterVault">💾 Bóveda, Seguridad y Archivos</option>
             </select>
             <div style="display: flex; gap: 4px; justify-content: flex-end; flex-wrap: wrap;">
               <button type="button" id="btnRefreshPopupLogs" class="mini-btn" data-i18n="btnLogRefresh">🔄 Act.</button>
