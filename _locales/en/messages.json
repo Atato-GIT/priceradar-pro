@@ -1956,7 +1956,7 @@
     "message": "Help Center — PriceRadar Pro v1.1.0-beta.2"
   },
   "guideSearchPh": {
-    "message": "🔎 Search the Help Center (e.g. encryption, green, shortcuts, patterns, undo)..."
+    "message": "🔎 Search the guide (e.g. 2 nights, floors, copy, password, shortcuts)..."
   },
   "guideSearchClear": {
     "message": "Clear"
@@ -1965,7 +1965,7 @@
     "message": "{count} section(s) found"
   },
   "guideSearchEmpty": {
-    "message": "No sections match «{query}». Try words like dates, copy, encryption, patterns or undo."
+    "message": "No sections match «{query}». Try words like dates, 2 nights, copy, brand, or password."
   },
   "guideTocTitle": {
     "message": "Contents"
@@ -2151,7 +2151,7 @@
     "message": "Quick shortcuts"
   },
   "guideRefHeading": {
-    "message": "Quick reference (click to open)"
+    "message": "Topic-by-topic guide (click to open)"
   },
   "btnGuideLabel": {
     "message": "Help"

@@ -1956,7 +1956,7 @@
     "message": "Centro de Ayuda — Precios Radar Pro v1.1.0-beta.2"
   },
   "guideSearchPh": {
-    "message": "🔎 Buscar en el Centro de Ayuda (ej. cifrado, verde, atajos, patrones, deshacer)..."
+    "message": "🔎 Buscar en la guía (ej. 2 noches, mínimos, copiar, contraseña, atajos)..."
   },
   "guideSearchClear": {
     "message": "Limpiar"
@@ -1965,7 +1965,7 @@
     "message": "{count} sección(es) encontrada(s)"
   },
   "guideSearchEmpty": {
-    "message": "No hay secciones que coincidan con «{query}». Prueba con palabras como fechas, copiar, cifrado, patrones o deshacer."
+    "message": "No encontramos nada para «{query}». Prueba con palabras como fechas, 2 noches, copiar, marcas o contraseña."
   },
   "guideTocTitle": {
     "message": "Contenido"
@@ -2151,7 +2151,7 @@
     "message": "Atajos rápidos"
   },
   "guideRefHeading": {
-    "message": "Referencia rápida (haz clic para abrir)"
+    "message": "Guía paso a paso por tema (haz clic para abrir)"
   },
   "btnGuideLabel": {
     "message": "Ayuda"

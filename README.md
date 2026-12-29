@@ -12,7 +12,7 @@
 
 ## Español
 
-**Precios Radar Pro** es una extensión **100 % local** para Firefox que te ayuda a ahorrar tiempo al revisar precios en Booking.com. Reúne tus búsquedas en Grupos de Pestañas, cambia las fechas de todas a la vez, sugiere tarifas según tu competencia y guarda tus zonas sin enviar ningún dato fuera de tu navegador.
+**Precios Radar Pro** nació para ahorrarte tiempo al comparar precios en Booking.com: cuando un alojamiento admite hasta 7 personas, las tarifas cambian según la ocupación (2, 3, 4, 5, 6 y 7 huéspedes — Pax 2 a 7) y revisar cada fecha obliga a actualizar 6 pestañas una por una. Agrupa tus búsquedas por zona en Firefox, cambia todas las fechas con 1 clic y obtén precios sugeridos según tus reglas, **100 % local y privado**.
 
 ### Qué puedes hacer
 - **Cambiar fechas en todas tus pestañas a la vez (1N y 2N):** Avanza o retrocede fechas en todo el grupo de Firefox (de 2 en 2 para evitar bloqueos), con atajos de teclado (`Alt+Shift+←/→/↑/↓`) y aviso si alguna pestaña se queda desfasada.
@@ -29,7 +29,7 @@
 
 ## English
 
-**PriceRadar Pro** is a **100% local** Firefox extension that saves time when checking prices on Booking.com. Keep your searches in Firefox Tab Groups, shift dates across every tab at once, get clear price suggestions based on your competitors, and save your zones privately inside your browser.
+**PriceRadar Pro** was built to save time when comparing prices on Booking.com: when a property sleeps up to 7 guests, prices vary by occupancy (2, 3, 4, 5, 6, and 7 guests — Pax 2 to 7), which usually means updating 6 search tabs one by one. Group your searches by zone in Firefox, update every date in one click, and get suggested rates based on your own rules—**100% local and private**.
 
 ### What you can do
 - **Sync dates across every tab (1N & 2N):** Move check-in/check-out dates across an entire Firefox Tab Group (2 tabs at a time to stay safe), with keyboard shortcuts (`Alt+Shift+←/→/↑/↓`) and automatic desync protection.
