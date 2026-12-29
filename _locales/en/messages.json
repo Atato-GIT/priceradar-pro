@@ -3,7 +3,7 @@
     "message": "PriceRadar Pro"
   },
   "appDescription": {
-    "message": "Independent cascade date navigator (1N & 2N), portable tab-group vault, highlighter, and own-property catalog for Booking.com."
+    "message": "Sync Booking.com dates across tabs, compare competitor prices, highlight your listings, and keep your groups 100% local."
   },
   "cmdNextDay": {
     "message": "Advance +1 Night (1N) on active group"
@@ -240,13 +240,13 @@
     "message": "Remove property"
   },
   "lblPortabilityCenter": {
-    "message": "Portability & Restore Hub (No Auto-Close)"
+    "message": "Backups & restore"
   },
   "backupCenterNote": {
-    "message": "To upload .json or recovery.jsonlz4 files without Firefox closing the popup when opening your file picker, use the pinned Manager tab:"
+    "message": "To upload backup files without Firefox closing this window, open the Manager in a pinned tab:"
   },
   "btnOpenFullManager": {
-    "message": "🗂️ Open Manager & Catalog (Pinned Tab)"
+    "message": "🗂️ Open full Manager"
   },
   "btnCaptureOpen": {
     "message": "🔄 Capture Open"
@@ -282,13 +282,13 @@
     "message": "Delete from vault"
   },
   "bannerSyncingVault": {
-    "message": "⏳ Syncing open groups with local vault..."
+    "message": "⏳ Saving your open groups..."
   },
   "bannerNoOpenBooking": {
     "message": "⚠️ No open groups with Booking.com tabs found."
   },
   "bannerVaultUpdated": {
-    "message": "✅ Vault updated [{time}]: {count} groups ({tabs} tabs) stored."
+    "message": "✅ Backup updated [{time}]: {count} groups ({tabs} tabs) saved."
   },
   "bannerRestoringGroup": {
     "message": "⏳ Restoring collapsed group in Firefox (0 RAM)..."
@@ -297,13 +297,13 @@
     "message": "⏳ Opening and expanding group in Firefox..."
   },
   "bannerExportingJson": {
-    "message": "⏳ Generating .JSON backup with SHA-256 integrity checksum..."
+    "message": "⏳ Preparing backup file (.json)..."
   },
   "bannerExportEmpty": {
     "message": "❌ No groups or catalog properties to export."
   },
   "bannerExportDone": {
-    "message": "✅ .JSON backup exported ({count} groups, SHA-256 checksum) [{time}]."
+    "message": "✅ Backup saved ({count} groups) [{time}]."
   },
   "confirmDeleteTitle": {
     "message": "🗑️ Confirm deletion"
@@ -414,7 +414,7 @@
     "message": "Built for analysts performing manual comparative analysis and Revenue Management across vacation rentals on Booking.com."
   },
   "devSpec1": {
-    "message": "Multi-Device Portability (USB / JSON): A → Z backups, SHA-256 integrity checksum, and Z → A compensated 0-RAM restore."
+    "message": "Move between computers (.json): saves your groups A → Z, checks file integrity, and restores them sleeping to save RAM."
   },
   "devSpec2": {
     "message": "2-Night Shield: Strips volatile parameters (force_referer, chal_t, sid), post-load date guard, and random jitter."
@@ -501,28 +501,28 @@
     "message": "Step 1 of 3"
   },
   "ob1Title": {
-    "message": "1. Group your tabs by zone"
+    "message": "1. Group your tabs for a zone"
   },
   "ob1Desc": {
-    "message": "Open one Booking.com destination across guest counts (e.g. 6p, 5p, 4p, 3p, 2p) inside a Firefox Tab Group. Pick your base currency below (you can change it anytime in 🎨 Theme)."
+    "message": "Open one Booking.com zone across different guest counts (for example 6, 5, 4, 3 and 2 guests) and put them in a Firefox Tab Group. Pick your currency below (changeable anytime in 🎨 Theme)."
   },
   "ob2Step": {
     "message": "Step 2 of 3"
   },
   "ob2Title": {
-    "message": "2. Shift dates & spot holidays in 1 click"
+    "message": "2. Change every date in 1 click"
   },
   "ob2Desc": {
-    "message": "Use the Navigation & Blocks card (◀ −1 / +1 Night ▶, 1N/2N calendar with auto country holidays, 2N blocks) or Alt+Shift+Arrows. Isolate a single capacity with 🎯 Only Xp."
+    "message": "Use ◀ / ▶, the calendar, or the 2-night buttons (or Alt+Shift+Arrows) to update every tab in the zone at once and spot holidays automatically."
   },
   "ob3Step": {
     "message": "Step 3 of 3"
   },
   "ob3Title": {
-    "message": "3. Mark own listings, preview 👁️ & copy"
+    "message": "3. Mark your listings & copy prices"
   },
   "ob3Desc": {
-    "message": "Grant ✨ Always allow once on Booking.com, turn on 🏷️ 1-Click Tagging for your listings, inspect rates with 👁️ View and paste into Excel/Calc. Open 📖 Help Center ↗ to explore every feature."
+    "message": "Turn on ✨ Always allow once, use 🏷️ 1-Click Tagging on your listings, check the reason in 👁️ View, and copy the column to Excel or Calc. Open 📖 Help anytime for more tips."
   },
   "btnCancel": {
     "message": "Cancel"
@@ -534,10 +534,10 @@
     "message": "💾 Save changes"
   },
   "mgrPageTitle": {
-    "message": "PriceRadar Pro v1.1.0-beta.1 — Vault & Catalog Manager"
+    "message": "PriceRadar Pro v1.1.0-beta.2 — Zones & Catalog Manager"
   },
   "mgrTopTitle": {
-    "message": "PriceRadar Pro — Vault & Restore Manager"
+    "message": "PriceRadar Pro — Zones & Backups Manager"
   },
   "mgrTopSubtitle": {
     "message": "Created by Atato | Persistent pinned tab immune to popup focus loss"
@@ -600,7 +600,7 @@
     "message": "3. Local Vault Group Viewer"
   },
   "mgrSec3Desc": {
-    "message": "Sorted A to Z. Restore, open, edit, or delete individual groups, or clear the entire vault."
+    "message": "Your saved zones sorted A to Z. Restore, open, edit, delete individual groups, or clear the list."
   },
   "mgrBtnDeleteAll": {
     "message": "🗑️ Delete All"
@@ -669,10 +669,10 @@
     "message": "No groups match the current search or active filter."
   },
   "mgrVaultEmptyInitial": {
-    "message": "Local vault is empty. Capture open groups, extract recovery.jsonlz4, or import a .JSON backup."
+    "message": "No saved zones yet. Save your open groups, recover a previous Firefox session, or import a .json backup."
   },
   "mgrVaultEmptyCleared": {
-    "message": "Local vault cleared successfully. Capture open groups or import a .JSON backup anytime."
+    "message": "Saved list cleared. Save your open groups or import a .json backup anytime."
   },
   "mgrSec4CatalogTitle": {
     "message": "4. Own Properties & Global Keywords Catalog (Highlight)"
@@ -756,7 +756,7 @@
     "message": "5. Performance Audit & Execution Logs"
   },
   "mgrSec5LogsDesc": {
-    "message": "Millisecond monitor for decompression, SHA-256 integrity checks, Smart Diff validation, and Firefox response times."
+    "message": "Activity log, file checks, backup comparisons, and Firefox loading times."
   },
   "mgrBtnDownloadLog": {
     "message": "💾 Download .LOG"
@@ -816,7 +816,7 @@
     "message": "📥 Save {sel} Selected to Local Vault Only (No Tabs Opened)"
   },
   "shaOkNotice": {
-    "message": "✅ File integrity (SHA-256) verified: no corruption or truncation detected."
+    "message": "✅ File checked: complete and free of errors."
   },
   "ladderMissing": {
     "message": "missing:"
@@ -939,7 +939,7 @@
     "message": "🛠️ Adjust ({count})"
   },
   "btnOccConvertTitle": {
-    "message": "Convert duplicate tab(s) into missing adult tier(s) inheriting the group's dates and destination"
+    "message": "Switch the duplicate tab to the missing guest count while keeping the same dates and destination"
   },
   "btnOccCloseDup": {
     "message": "🧹 Close dup."
@@ -999,7 +999,7 @@
     "message": "e.g. 3p: 52, 6p: 60, 8p: 75"
   },
   "mgrCustomRatesHint": {
-    "message": "If left empty, adds +{step1}/adult up to Pax 6 and inherits the floor on Pax 7+. No step may drop below the previous Pax."
+    "message": "If left empty, adds +{step1} per guest up to 6 guests and reuses that floor from 7+. No capacity can drop below the previous one."
   },
   "mgrLadderPreviewPrefix": {
     "message": "Effective ladder (1N):"
@@ -1020,7 +1020,7 @@
     "message": "👥 Open tabs missing: {missing}"
   },
   "mgrLiveGapTitle": {
-    "message": "Your open Firefox tabs in this group are missing occupancy tiers within its active range"
+    "message": "Some guest counts are missing in this group's open Firefox tabs"
   },
   "mgrConfirmCompleteLiveTitle": {
     "message": "✨ Complete live ladder"
@@ -1071,10 +1071,10 @@
     "message": "💱 Catalog base currency:"
   },
   "lblToggleAvailAlerts": {
-    "message": "🚫 Sold Out / MinLOS alerts"
+    "message": "🚫 Unavail. / min-stay alerts"
   },
   "mgrAvailToggleLabel": {
-    "message": "🚫 Sold Out / Top 25 & MinLOS (1N vs 2N) alerts"
+    "message": "🚫 Availability & minimum-stay alerts (1N vs 2N)"
   },
   "popupCurrMismatchWarn": {
     "message": "💱 Booking currency ({page}) ≠ Configured ({cfg}) — comparator paused"
@@ -1245,7 +1245,7 @@
     "message": "⏳ Loading tabs ({ready}/{total})..."
   },
   "copyPricesIncomplete": {
-    "message": "⏳ Missing prices on {missingCount} step(s) ({missingList}). Wait for analysis to finish before copying."
+    "message": "⏳ Still waiting for prices on {missingCount} tab(s) ({missingList}). Wait for them to finish loading before copying."
   },
   "copyPricesMissingTooltip": {
     "message": "Pending analysis: {missingList}. Button unlocks once {total}/{total} are ready."
@@ -1443,7 +1443,7 @@
     "message": "📋 Export structure only without rates (team template)"
   },
   "mgrChkExportEncrypt": {
-    "message": "🔒 Protect backup with password (AES-256-GCM)"
+    "message": "🔒 Protect backup with password"
   },
   "popupChkExportNoRates": {
     "message": "📋 Rate-free template"
@@ -1464,16 +1464,16 @@
     "message": "No reversible snapshots yet (saved automatically before deleting, pruning or importing)"
   },
   "mgrPassModalEncTitle": {
-    "message": "🔒 Encrypt .JSON Backup (AES-256-GCM)"
+    "message": "🔒 Protect backup with password"
   },
   "mgrPassModalEncDesc": {
-    "message": "Enter a passphrase to encrypt locally with AES-256-GCM + PBKDF2 (600,000 iterations + AAD authenticated header)."
+    "message": "Choose a password to keep this file protected on your computer. It cannot be opened without it."
   },
   "mgrPassModalDecTitle": {
     "message": "🔓 Decrypt Protected Backup (.JSON)"
   },
   "mgrPassModalDecDesc": {
-    "message": "This file is encrypted with AES-256-GCM. Enter the password used at export to open it in Smart Diff."
+    "message": "This file is password-protected. Enter the password to view and restore your groups."
   },
   "mgrPassLabel": {
     "message": "Passphrase (8 to 64 chars · letters and numbers)"
@@ -1512,10 +1512,10 @@
     "message": "Cancel"
   },
   "lblCustomContrastWarn": {
-    "message": "⚠️ Low WCAG AA contrast ({ratio}:1 < 4.5:1) on text/accent. Adjust background or accent for readability."
+    "message": "⚠️ Low contrast between background and text ({ratio}:1 < 4.5:1). Adjust colors for easier reading."
   },
   "accSelfTest": {
-    "message": "🧪 Local Self-Test (MV3 Health)"
+    "message": "🧪 Check extension health"
   },
   "btnRunSelfTest": {
     "message": "🧪 Run Self-Test (8 checks)"
@@ -1539,7 +1539,7 @@
     "message": "❌ {err} critical failure(s) ({ok}/{total} OK · {ms} ms)"
   },
   "mgrLegalFooter": {
-    "message": "PriceRadar Pro v1.1.0-beta.1 — Independent tool created by Atato (100% local, zero telemetry). Not affiliated with, sponsored by, or endorsed by Booking.com."
+    "message": "PriceRadar Pro v1.1.0-beta.2 — Independent tool created by Atato (100% local, zero tracking or data sent). Not affiliated with Booking.com."
   },
   "shaJsonSyntaxErr": {
     "message": "❌ Corrupted or manually edited file (broken JSON structure)."
@@ -2034,7 +2034,7 @@
     "message": "No Booking.com tab group is open"
   },
   "emptyControlDesc": {
-    "message": "Open a saved group from your Local Vault or follow the 3-step quick guide to set up your first zone."
+    "message": "Open a saved group from «💾 Groups» or follow the 3-step quick guide to set up your first zone."
   },
   "btnEmptyOpenVault": {
     "message": "📂 Open from Local Vault"
@@ -3051,16 +3051,16 @@
     "message": "Wake suspended tabs"
   },
   "clV0711Badge": {
-    "message": "v1.1.0 Beta 1 — Internal Test (Auto-Copy, Global Currencies & Rest Reminder)"
+    "message": "v1.1.0 Beta 2 — Daily Plan, Inspector, Availability & Clearer Copy"
   },
   "clV0711Item1": {
-    "message": "Strict per-night 2N ≤ 1N cap, hardened #2/#3 Rank Guard (never undercutting #1), Ignore Pax / 🎯 Only Xp, cascade step (-1/-2/-5) and cross-tab filter parity/propagation."
+    "message": "Daily zone plan in Groups (Free / Pending / Today), 1-click jump to the next zone, and daily report with updated and pending lists."
   },
   "clV0711Item2": {
-    "message": "Proactive possible-own alerts from brand patterns, visual «🎯 Pick on Booking» keyword selector, ready/copied HUD & desktop notifications and Pro Statistics (CSV)."
+    "message": "Competitor inspector inside 👁️ View, own-listing availability alerts with 1-click listing verification (🔎 Listing), and Auto-Copy when ready."
   },
   "clV0711Item3": {
-    "message": "ES/EN Help Center, 12 quick presets (WCAG 2.1 AA), zero-legacy AES-256-GCM crypto, GNU GPLv3 license, MV3 session resilience and fail-closed IPC security."
+    "message": "115+ world currencies, 2-step break reminder, instant Popup startup, and simpler, clearer wording across the entire extension."
   },
   "colorBlue": {
     "message": "Blue"
@@ -3375,13 +3375,13 @@
     "message": "Unknown"
   },
   "updateBannerV0711Item1": {
-    "message": "Rank #2/#3 Guard, Ignore Pax / 🎯 Only Xp, configurable cascade step (-1, -2, -5), and continuous progress loader."
+    "message": "Daily zone plan (Free / Pending / Today), 1-click jump, and daily report with updated and pending lists."
   },
   "updateBannerV0711Item2": {
-    "message": "3-category Statistics (Searches / Config / Rest) with exact date, zone and avg/min/max load duration, 0-RAM copy and static holiday banner."
+    "message": "Competitor inspector in 👁️ View, availability alerts with 1-click listing check (🔎 Listing), and Auto-Copy."
   },
   "updateBannerV0711Item3": {
-    "message": "Help Center, 12 Dark/Light WCAG AA quick presets, strict zero-legacy crypto, GNU GPLv3 license and hardened IPC security."
+    "message": "115+ world currencies, break reminder, instant startup, and clearer wording across the extension."
   },
   "calQuickApply1N": {
     "message": "⚡ 1N ({d1})"
@@ -4683,7 +4683,7 @@
     "message": "🟢 Avail. ({pax})"
   },
   "ownAvailStatusMinLos": {
-    "message": "🟡 MinLOS ({nights}N)"
+    "message": "🟡 Min. stay ({nights}N)"
   },
   "ownAvailStatusUnavail": {
     "message": "🔴 Unavail."
@@ -4698,7 +4698,7 @@
     "message": "🔎 Check"
   },
   "ownAvailBtnVerifyTitle": {
-    "message": "Open direct Booking.com listing for \"{name}\" to confirm availability or MinLOS"
+    "message": "Open the direct Booking.com page for \"{name}\" to confirm if it is available or requires a minimum stay"
   },
   "ownAvailNoSlugTitle": {
     "message": "No saved URL: tag this property once on Booking.com to enable direct check"
@@ -4710,10 +4710,10 @@
     "message": "Own properties availability status"
   },
   "ownAvailUnavailTitle": {
-    "message": "Not available in any loaded occupancy tier (possibly booked or closed)"
+    "message": "Not available in any loaded tab (possibly booked or closed)"
   },
   "ownAvailUnconfirmedTitle": {
-    "message": "Not visible in loaded results (may be beyond Top 25 or hidden by active filters)"
+    "message": "Not shown in the first results (may be lower down or hidden by active filters)"
   },
   "ownAvailDirectConfirmedTitle": {
     "message": "Confirmed directly on the Booking.com property page"

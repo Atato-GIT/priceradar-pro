@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "__MSG_appName__",
-  "version": "1.0.99",
-  "version_name": "1.1.0 Beta 1",
+  "version": "1.0.99.2",
+  "version_name": "1.1.0 Beta 2",
   "default_locale": "es",
   "author": "Atato",
   "description": "__MSG_appDescription__",

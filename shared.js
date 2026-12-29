@@ -1,12 +1,12 @@
-// PriceRadar Pro / Precios Radar Pro v1.1.0-beta.1 - Shared Security, URL Sanitizer, Seasonal Icons, SHA-256, WCAG 2.1 AA & Centralized IPC Logger by Atato
+// PriceRadar Pro / Precios Radar Pro v1.1.0-beta.2 - Shared Security, URL Sanitizer, Seasonal Icons, SHA-256, WCAG 2.1 AA & Centralized IPC Logger by Atato
 
 const APP_DISPLAY_VERSION = (() => {
   try {
     const m = typeof browser !== "undefined" && browser?.runtime?.getManifest ? browser.runtime.getManifest() : null;
     const raw = m && (m.version_name || m.version) ? String(m.version_name || m.version).trim() : "";
-    return raw ? (/^v/i.test(raw) ? raw : `v${raw}`) : "v1.1.0-beta.1";
+    return raw ? (/^v/i.test(raw) ? raw : `v${raw}`) : "v1.1.0-beta.2";
   } catch {
-    return "v1.1.0-beta.1";
+    return "v1.1.0-beta.2";
   }
 })();
 const MAX_JSON_FILE_BYTES = 4 * 1024 * 1024;   // Límite seguro de 4 MB para respaldos .json

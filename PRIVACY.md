@@ -3,7 +3,7 @@
 **Last updated / Última actualización:** December 2026  
 **Developer / Desarrollador:** Atato  
 **Gecko Add-on ID:** `priceradar-pro@atato.dev`  
-**Version / Versión:** 1.1.0 Beta 1 (`1.0.99`)
+**Version / Versión:** 1.1.0 Beta 2 (`1.0.99.2`)
 
 ---
 

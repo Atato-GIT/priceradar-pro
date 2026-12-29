@@ -3,7 +3,7 @@
     "message": "Precios Radar Pro"
   },
   "appDescription": {
-    "message": "Asistente local de cascada (1N/2N), bóveda cifrada, resaltado visual, paridad de filtros y catálogo propio para Booking.com."
+    "message": "Sincroniza fechas en Booking.com, compara precios con tu competencia, resalta tus alojamientos y guarda tus grupos 100 % local."
   },
   "cmdNextDay": {
     "message": "Avanzar +1 Noche (1N) en el grupo activo"
@@ -240,13 +240,13 @@
     "message": "Quitar alojamiento"
   },
   "lblPortabilityCenter": {
-    "message": "Centro de Portabilidad y Restauración (Sin Cierres)"
+    "message": "Copias de seguridad y restauración"
   },
   "backupCenterNote": {
-    "message": "Para subir archivos .json o recovery.jsonlz4 sin que Firefox cierre la ventana al abrir el Explorador, utiliza el gestor en pestaña fija:"
+    "message": "Para subir archivos de respaldo sin que Firefox cierre esta ventana, abre el Gestor en una pestaña fija:"
   },
   "btnOpenFullManager": {
-    "message": "🗂️ Abrir Gestor y Catálogo (Pestaña Fija)"
+    "message": "🗂️ Abrir Gestor completo"
   },
   "btnCaptureOpen": {
     "message": "🔄 Capturar Abiertos"
@@ -282,13 +282,13 @@
     "message": "Eliminar de la bóveda"
   },
   "bannerSyncingVault": {
-    "message": "⏳ Sincronizando grupos abiertos con la bóveda local..."
+    "message": "⏳ Guardando tus grupos abiertos..."
   },
   "bannerNoOpenBooking": {
     "message": "⚠️ No se detectaron grupos abiertos con pestañas de Booking.com."
   },
   "bannerVaultUpdated": {
-    "message": "✅ Respaldo actualizado [{time}]: {count} grupos ({tabs} pestañas) en bóveda."
+    "message": "✅ Copia actualizada [{time}]: {count} grupos ({tabs} pestañas) guardados."
   },
   "bannerRestoringGroup": {
     "message": "⏳ Restaurando grupo contraído en Firefox (0 RAM)..."
@@ -297,13 +297,13 @@
     "message": "⏳ Abriendo y desplegando grupo en Firefox..."
   },
   "bannerExportingJson": {
-    "message": "⏳ Generando archivo .JSON con huella de integridad SHA-256..."
+    "message": "⏳ Preparando archivo de respaldo (.json)..."
   },
   "bannerExportEmpty": {
     "message": "❌ No hay grupos ni alojamientos en catálogo para exportar."
   },
   "bannerExportDone": {
-    "message": "✅ Respaldo .JSON exportado ({count} grupos, integridad SHA-256) [{time}]."
+    "message": "✅ Respaldo guardado ({count} grupos) [{time}]."
   },
   "confirmDeleteTitle": {
     "message": "🗑️ Confirmar eliminación"
@@ -414,7 +414,7 @@
     "message": "Diseñado para analistas que realizan análisis comparativo manual y Revenue Management sobre alojamientos turísticos en Booking.com."
   },
   "devSpec1": {
-    "message": "Portabilidad Multi-Equipo (USB / JSON): Respaldo A → Z, huella de integridad SHA-256 e inyección compensada (Z → A) en modo 0-RAM."
+    "message": "Copias entre equipos (.json): guarda tus grupos en orden A → Z, comprueba que el archivo no esté dañado y restáuralos dormidos para no gastar RAM."
   },
   "devSpec2": {
     "message": "Blindaje de 2 Noches: Purga de parámetros parásitos (force_referer, chal_t, sid), guardia post-carga y jitter aleatorio."
@@ -501,28 +501,28 @@
     "message": "Paso 1 de 3"
   },
   "ob1Title": {
-    "message": "1. Agrupa tus pestañas por zona"
+    "message": "1. Reúne tus pestañas de una zona"
   },
   "ob1Desc": {
-    "message": "Abre en Booking.com un destino con varias ocupaciones (ej. 6p, 5p, 4p, 3p, 2p) dentro de un Grupo de Pestañas de Firefox. Elige tu divisa base abajo (puedes cambiarla luego en 🎨 Tema)."
+    "message": "Abre en Booking.com una misma zona con varias capacidades (por ejemplo 6, 5, 4, 3 y 2 huéspedes) y agrúpalas en Firefox. Elige tu moneda abajo (puedes cambiarla después en 🎨 Tema)."
   },
   "ob2Step": {
     "message": "Paso 2 de 3"
   },
   "ob2Title": {
-    "message": "2. Cambia fechas y revisa festivos en 1 clic"
+    "message": "2. Cambia todas las fechas en 1 clic"
   },
   "ob2Desc": {
-    "message": "Usa la tarjeta Navegación y Bloques (◀ −1 / +1 Noche ▶, calendario 1N/2N con festivos automáticos, bloques 2N) o Alt+Shift+Flechas. Puedes aislar un Pax con 🎯 Solo Xp."
+    "message": "Usa ◀ / ▶, el calendario o los botones de 2 noches (también con Alt+Shift+Flechas) para mover todas las pestañas de la zona a la vez y detectar festivos automáticamente."
   },
   "ob3Step": {
     "message": "Paso 3 de 3"
   },
   "ob3Title": {
-    "message": "3. Marca propios, revisa con 👁️ Ver y copia"
+    "message": "3. Marca tus alojamientos y copia precios"
   },
   "ob3Desc": {
-    "message": "Concede una vez ✨ Permitir siempre en Booking.com, activa 🏷️ Marcado 1-Clic para tus alojamientos, revisa la columna con 👁️ Ver y pega en Excel/Calc. Abre 📖 Centro de Ayuda ↗ para ver todas las funciones."
+    "message": "Activa ✨ Permitir siempre una sola vez, usa 🏷️ Marcado 1-Clic sobre tus anuncios, revisa el porqué en 👁️ Ver y copia la columna a Excel o Calc. Si quieres más detalle, abre 📖 Ayuda."
   },
   "btnCancel": {
     "message": "Cancelar"
@@ -534,10 +534,10 @@
     "message": "💾 Guardar cambios"
   },
   "mgrPageTitle": {
-    "message": "Precios Radar Pro v1.1.0-beta.1 — Gestor de Bóveda y Catálogo"
+    "message": "Precios Radar Pro v1.1.0-beta.2 — Gestor de Zonas y Catálogo"
   },
   "mgrTopTitle": {
-    "message": "Precios Radar Pro — Gestor de Bóveda y Restauración"
+    "message": "Precios Radar Pro — Gestor de Zonas y Copias"
   },
   "mgrTopSubtitle": {
     "message": "Desarrollado por Atato | Ventana persistente inmune a cierres de foco"
@@ -600,7 +600,7 @@
     "message": "3. Visor de Grupos Almacenados en la Bóveda Local"
   },
   "mgrSec3Desc": {
-    "message": "Ordenados de la A a la Z. Puedes restaurar, abrir, editar o eliminar grupos individuales o vaciar toda la bóveda."
+    "message": "Tus zonas guardadas de la A a la Z. Puedes restaurarlas, abrirlas, editarlas, eliminarlas o vaciar la lista."
   },
   "mgrBtnDeleteAll": {
     "message": "🗑️ Eliminar Todo"
@@ -669,10 +669,10 @@
     "message": "No hay grupos que coincidan con la búsqueda o el filtro activo."
   },
   "mgrVaultEmptyInitial": {
-    "message": "La bóveda local está vacía. Captura grupos abiertos, extrae recovery.jsonlz4 o importa un archivo .JSON."
+    "message": "Aún no tienes zonas guardadas. Guarda tus grupos abiertos, recupera una sesión anterior de Firefox o importa un archivo .json."
   },
   "mgrVaultEmptyCleared": {
-    "message": "Bóveda local vaciada correctamente. Puedes capturar grupos abiertos o importar un respaldo .JSON cuando quieras."
+    "message": "Lista vaciada correctamente. Puedes guardar tus grupos abiertos o importar una copia .json cuando quieras."
   },
   "mgrSec4CatalogTitle": {
     "message": "4. Catálogo de Alojamientos Propios y Palabras Clave (Highlight)"
@@ -756,7 +756,7 @@
     "message": "5. Auditoría de Rendimiento y Logs de Ejecución"
   },
   "mgrSec5LogsDesc": {
-    "message": "Monitor en milisegundos de descompresión, huella de integridad SHA-256, validación Smart Diff y tiempos de respuesta de Firefox."
+    "message": "Historial de actividad, comprobación de archivos, comparativas y tiempos de carga de Firefox."
   },
   "mgrBtnDownloadLog": {
     "message": "💾 Descargar .LOG"
@@ -816,7 +816,7 @@
     "message": "📥 Guardar {sel} Seleccionados Solo en Bóveda (Sin Abrir en Barra)"
   },
   "shaOkNotice": {
-    "message": "✅ Integridad de archivo (SHA-256) verificada: sin corrupción ni truncamiento."
+    "message": "✅ Archivo comprobado: está completo y sin errores."
   },
   "ladderMissing": {
     "message": "falta:"
@@ -939,7 +939,7 @@
     "message": "🛠️ Ajustar ({count})"
   },
   "btnOccConvertTitle": {
-    "message": "Convierte la(s) pestaña(s) duplicada(s) al escalón de adultos faltante heredando fechas y destino del grupo"
+    "message": "Cambia la pestaña duplicada a la capacidad que falta, manteniendo las mismas fechas y destino"
   },
   "btnOccCloseDup": {
     "message": "🧹 Cerrar dup."
@@ -999,7 +999,7 @@
     "message": "Ej. 3p: 52, 6p: 60, 8p: 75"
   },
   "mgrCustomRatesHint": {
-    "message": "Si queda vacío, aplica +{step1}/adulto hasta Pax 6 y hereda el piso en Pax 7+. Ningún escalón puede bajar del Pax anterior."
+    "message": "Si lo dejas vacío, suma +{step1} por huésped hasta 6 personas y repite ese precio desde 7+. Ninguna capacidad puede quedar por debajo de la anterior."
   },
   "mgrLadderPreviewPrefix": {
     "message": "Escalera efectiva (1N):"
@@ -1020,7 +1020,7 @@
     "message": "👥 En barra faltan: {missing}"
   },
   "mgrLiveGapTitle": {
-    "message": "En las pestañas abiertas de Firefox faltan escalones de ocupación respecto al rango activo"
+    "message": "Faltan algunas capacidades en las pestañas abiertas de este grupo"
   },
   "mgrConfirmCompleteLiveTitle": {
     "message": "✨ Completar escalera en barra"
@@ -1071,10 +1071,10 @@
     "message": "💱 Divisa base del catálogo:"
   },
   "lblToggleAvailAlerts": {
-    "message": "🚫 Alertas Sold Out / MinLOS"
+    "message": "🚫 Avisos sin disp. / estancia mín."
   },
   "mgrAvailToggleLabel": {
-    "message": "🚫 Alertas Sold Out / Top 25 y MinLOS (1N vs 2N)"
+    "message": "🚫 Avisos de disponibilidad y estancia mínima (1N vs 2N)"
   },
   "popupCurrMismatchWarn": {
     "message": "💱 Divisa Booking ({page}) ≠ Configurada ({cfg}) — comparador en pausa"
@@ -1245,7 +1245,7 @@
     "message": "⏳ Cargando pestañas ({ready}/{total})..."
   },
   "copyPricesIncomplete": {
-    "message": "⏳ Faltan precios en {missingCount} escalón(es) ({missingList}). Espera a que terminen de analizarse antes de copiar."
+    "message": "⏳ Aún faltan precios en {missingCount} pestaña(s) ({missingList}). Espera a que terminen de cargar antes de copiar."
   },
   "copyPricesMissingTooltip": {
     "message": "Pendientes de analizar: {missingList}. El botón se activará al completarse {total}/{total}."
@@ -1443,7 +1443,7 @@
     "message": "📋 Exportar solo estructura sin tarifas (plantilla de equipo)"
   },
   "mgrChkExportEncrypt": {
-    "message": "🔒 Proteger respaldo con contraseña (AES-256-GCM)"
+    "message": "🔒 Proteger copia con contraseña"
   },
   "popupChkExportNoRates": {
     "message": "📋 Plantilla sin tarifas"
@@ -1464,16 +1464,16 @@
     "message": "Sin snapshots reversibles aún (se guardan automáticamente antes de borrar, podar o importar)"
   },
   "mgrPassModalEncTitle": {
-    "message": "🔒 Cifrar Respaldo .JSON (AES-256-GCM)"
+    "message": "🔒 Proteger copia con contraseña"
   },
   "mgrPassModalEncDesc": {
-    "message": "Introduce una contraseña para cifrar localmente con AES-256-GCM + PBKDF2 (600.000 iteraciones + cabecera autenticada AAD)."
+    "message": "Elige una contraseña para guardar tu archivo protegido en tu propio equipo. Sin ella no podrá abrirse."
   },
   "mgrPassModalDecTitle": {
     "message": "🔓 Descifrar Respaldo Protegido (.JSON)"
   },
   "mgrPassModalDecDesc": {
-    "message": "Este archivo está cifrado con AES-256-GCM. Introduce la contraseña usada al exportarlo para abrirlo en Smart Diff."
+    "message": "Este archivo está protegido con contraseña. Escríbela para ver y restaurar tus grupos."
   },
   "mgrPassLabel": {
     "message": "Contraseña (8 a 64 caracteres · letras y números)"
@@ -1512,10 +1512,10 @@
     "message": "Cancelar"
   },
   "lblCustomContrastWarn": {
-    "message": "⚠️ Bajo contraste WCAG AA ({ratio}:1 < 4.5:1) en texto/acento. Ajusta el fondo o el acento para mejor legibilidad."
+    "message": "⚠️ Poco contraste entre fondo y texto ({ratio}:1 < 4.5:1). Ajusta los colores para leerlo mejor."
   },
   "accSelfTest": {
-    "message": "🧪 Autotest Local (Salud MV3)"
+    "message": "🧪 Comprobar estado de la extensión"
   },
   "btnRunSelfTest": {
     "message": "🧪 Ejecutar Autotest (8 pruebas)"
@@ -1539,7 +1539,7 @@
     "message": "❌ {err} fallo(s) crítico(s) ({ok}/{total} OK · {ms} ms)"
   },
   "mgrLegalFooter": {
-    "message": "Precios Radar Pro v1.1.0-beta.1 — Herramienta independiente creada por Atato (100 % local, sin telemetría). Extensión no afiliada, patrocinada ni respaldada oficialmente por Booking.com."
+    "message": "Precios Radar Pro v1.1.0-beta.2 — Herramienta independiente creada por Atato (100 % local, sin seguimiento ni envío de datos). No afiliada a Booking.com."
   },
   "shaJsonSyntaxErr": {
     "message": "❌ Archivo corrupto o editado manualmente (estructura JSON dañada)."
@@ -2034,7 +2034,7 @@
     "message": "No hay ningún grupo de Booking.com abierto"
   },
   "emptyControlDesc": {
-    "message": "Abre un grupo guardado en tu Bóveda Local o sigue la guía rápida en 3 pasos para crear el primero."
+    "message": "Abre un grupo guardado en «💾 Grupos» o sigue la guía rápida de 3 pasos para crear el primero."
   },
   "btnEmptyOpenVault": {
     "message": "📂 Abrir grupo de la Bóveda"
@@ -3051,16 +3051,16 @@
     "message": "Despertar pestañas suspendidas"
   },
   "clV0711Badge": {
-    "message": "v1.1.0 Beta 1 — Prueba Interna (Auto-copiar, Monedas Globales y Descanso)"
+    "message": "v1.1.0 Beta 2 — Plan diario, Inspector, Disponibilidad y Textos claros"
   },
   "clV0711Item1": {
-    "message": "Tope estricto 2N ≤ 1N por noche, Guardia #2/#3 blindada (sin adelantar al #1), Ignorar Pax / 🎯 Solo Xp, paso de cascada (-1/-2/-5) y paridad/propagación de filtros."
+    "message": "Plan diario en Grupos (Libre / Pendiente / Hoy), salto rápido a la siguiente zona e informe diario con zonas actualizadas y pendientes."
   },
   "clV0711Item2": {
-    "message": "Alertas proactivas de posibles propios por marca, selector visual «🎯 Elegir en Booking», avisos de precios listos/copiados en HUD o escritorio y Estadísticas Pro (CSV)."
+    "message": "Inspector de competidores dentro de 👁️ Ver, aviso de disponibilidad de tus alojamientos con verificación en ficha (🔎 Ficha) y Auto-copiar al terminar."
   },
   "clV0711Item3": {
-    "message": "Centro de Ayuda ES/EN, 12 perfiles rápidos (WCAG 2.1 AA), cifrado AES-256-GCM sin legado, licencia GPLv3, resiliencia de sesión MV3 y seguridad IPC fail-closed."
+    "message": "Más de 115 monedas de todo el mundo, recordatorio de descanso en 2 pasos, arranque instantáneo del Popup y textos simplificados en toda la extensión."
   },
   "colorBlue": {
     "message": "Azul"
@@ -3375,13 +3375,13 @@
     "message": "Desconocido"
   },
   "updateBannerV0711Item1": {
-    "message": "Guardia #2/#3 (sin adelantar al #1), Ignorar Pax / 🎯 Solo Xp, paso de cascada (-1, -2, -5) y barra de carga continua."
+    "message": "Plan diario de zonas (Libre / Pendiente / Hoy), salto rápido e informe diario con actualizadas y pendientes."
   },
   "updateBannerV0711Item2": {
-    "message": "Estadísticas en 3 categorías (Búsquedas / Config. / Descanso) con fecha exacta, zona y duración media/mín/máx, copiado 0-RAM y banner festivo estático."
+    "message": "Inspector de competidores en 👁️ Ver, aviso de disponibilidad con verificación en ficha (🔎 Ficha) y Auto-copiar."
   },
   "updateBannerV0711Item3": {
-    "message": "Centro de Ayuda, 12 perfiles rápidos Oscura/Clara WCAG AA, cifrado estricto sin legado, licencia GPLv3 y seguridad IPC endurecida."
+    "message": "Más de 115 monedas, recordatorio de descanso, apertura instantánea y textos más claros en toda la extensión."
   },
   "calQuickApply1N": {
     "message": "⚡ 1N ({d1})"
@@ -4683,7 +4683,7 @@
     "message": "🟢 Disp. ({pax})"
   },
   "ownAvailStatusMinLos": {
-    "message": "🟡 MinLOS ({nights}N)"
+    "message": "🟡 Estancia mín. ({nights}N)"
   },
   "ownAvailStatusUnavail": {
     "message": "🔴 Sin disp."
@@ -4698,7 +4698,7 @@
     "message": "🔎 Ficha"
   },
   "ownAvailBtnVerifyTitle": {
-    "message": "Abrir la ficha directa de «{name}» en Booking.com para confirmar disponibilidad o MinLOS"
+    "message": "Abrir la ficha directa de «{name}» en Booking.com para confirmar si está disponible o pide estancia mínima"
   },
   "ownAvailNoSlugTitle": {
     "message": "Sin URL guardada: marca este alojamiento 1 vez en Booking.com para activar la verificación directa"
@@ -4710,10 +4710,10 @@
     "message": "Estado de disponibilidad de alojamientos propios"
   },
   "ownAvailUnavailTitle": {
-    "message": "No aparece disponible en ningún escalón cargado (posible reserva o cierre manual)"
+    "message": "No aparece disponible en ninguna pestaña cargada (puede estar reservado o cerrado)"
   },
   "ownAvailUnconfirmedTitle": {
-    "message": "No apareció en los resultados visibles (puede estar fuera del Top 25 o excluido por filtros activos)"
+    "message": "No salió entre los primeros resultados (puede estar más abajo o filtrado)"
   },
   "ownAvailDirectConfirmedTitle": {
     "message": "Confirmado directamente en la ficha de Booking.com"
