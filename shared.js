@@ -5879,6 +5879,8 @@ function normalizeWorkStatsState(raw) {
           const zActiveSec = Math.max(0, Math.round(Number(zObj.activeSec) || 0));
           const zDurMs = Math.max(0, Math.round(Number(zObj.searchDurationMs) || 0));
           const zTimed = Math.max(0, Math.round(Number(zObj.timedSearches) || 0));
+          const zTabsCount = Math.max(0, Math.round(Number(zObj.tabsCount) || 0));
+          const zSlowEvents = Math.max(0, Math.round(Number(zObj.slowEvents) || 0));
           const zMinMs = zTimed > 0 ? Math.max(0, Math.round(Number(zObj.minSearchDurationMs) || 0)) : 0;
           const zMaxMs = zTimed > 0 ? Math.max(zMinMs, Math.round(Number(zObj.maxSearchDurationMs) || 0)) : 0;
           zEntries.push([
@@ -5890,6 +5892,8 @@ function normalizeWorkStatsState(raw) {
               copies,
               searchDurationMs: zDurMs,
               timedSearches: zTimed,
+              tabsCount: zTabsCount,
+              slowEvents: zSlowEvents,
               minSearchDurationMs: zMinMs,
               maxSearchDurationMs: zMaxMs,
               dates1N: d1,
@@ -5920,6 +5924,8 @@ function normalizeWorkStatsState(raw) {
         copies: Math.max(0, Math.round(Number(dRec.copies) || 0)),
         searchDurationMs: Math.max(0, Math.round(Number(dRec.searchDurationMs) || 0)),
         timedSearches: dTimed,
+        tabsCount: Math.max(0, Math.round(Number(dRec.tabsCount) || 0)),
+        slowEvents: Math.max(0, Math.round(Number(dRec.slowEvents) || 0)),
         zones: cleanZones
       };
     }
@@ -5942,6 +5948,8 @@ function ensureWorkStatsDayZoneRecord(dayObj, zKey, zLabel) {
       copies: 0,
       searchDurationMs: 0,
       timedSearches: 0,
+      tabsCount: 0,
+      slowEvents: 0,
       minSearchDurationMs: 0,
       maxSearchDurationMs: 0,
       dates1N: [],
@@ -5960,7 +5968,7 @@ function applyWorkActivityEvent(rawState, event = {}, nowMs = Date.now()) {
   const todayKey = getLocalDateKeyFromMs(ts);
   let structGrew = false;
   if (!state.days[todayKey]) {
-    state.days[todayKey] = { activeSec: 0, searchSec: 0, configSec: 0, restSec: 0, gamesPlayed: 0, searches: 0, copies: 0, searchDurationMs: 0, timedSearches: 0, zones: Object.create(null) };
+    state.days[todayKey] = { activeSec: 0, searchSec: 0, configSec: 0, restSec: 0, gamesPlayed: 0, searches: 0, copies: 0, searchDurationMs: 0, timedSearches: 0, tabsCount: 0, slowEvents: 0, zones: Object.create(null) };
     structGrew = true;
   }
   const day = state.days[todayKey];
@@ -5995,7 +6003,7 @@ function applyWorkActivityEvent(rawState, event = {}, nowMs = Date.now()) {
           const prevSec = Math.max(0, Math.round((midnightMs - state.lastActivityAt) / 1000));
           const todaySec = Math.max(0, Math.round((ts - midnightMs) / 1000));
           if (!state.days[prevKey]) {
-            state.days[prevKey] = { activeSec: 0, searchSec: 0, configSec: 0, restSec: 0, gamesPlayed: 0, searches: 0, copies: 0, searchDurationMs: 0, timedSearches: 0, zones: Object.create(null) };
+            state.days[prevKey] = { activeSec: 0, searchSec: 0, configSec: 0, restSec: 0, gamesPlayed: 0, searches: 0, copies: 0, searchDurationMs: 0, timedSearches: 0, tabsCount: 0, slowEvents: 0, zones: Object.create(null) };
             structGrew = true;
           }
           state.days[prevKey].activeSec += prevSec;
@@ -6052,9 +6060,17 @@ function applyWorkActivityEvent(rawState, event = {}, nowMs = Date.now()) {
       const validDur = evType === "search" && Number.isFinite(rawDur) && rawDur > 0
         ? Math.max(100, Math.min(WORK_STATS_MAX_CASCADE_DURATION_MS, Math.round(rawDur)))
         : 0;
+      const validTabs = validDur > 0
+        ? Math.max(0, Math.min(30, Math.round(Number(event?.tabsCount) || 0)))
+        : 0;
+      const validSlow = validDur > 0
+        ? Math.max(0, Math.min(5, Math.round(Number(event?.slowEvents) || 0)))
+        : 0;
       if (validDur > 0) {
         day.searchDurationMs += validDur;
         day.timedSearches += 1;
+        day.tabsCount = (day.tabsCount || 0) + validTabs;
+        day.slowEvents = (day.slowEvents || 0) + validSlow;
       }
       if (evZoneMeta.zKey) {
         const { zRec } = ensureWorkStatsDayZoneRecord(day, evZoneMeta.zKey, evZoneMeta.label);
@@ -6063,6 +6079,8 @@ function applyWorkActivityEvent(rawState, event = {}, nowMs = Date.now()) {
           if (validDur > 0) {
             zRec.searchDurationMs += validDur;
             zRec.timedSearches += 1;
+            zRec.tabsCount = (zRec.tabsCount || 0) + validTabs;
+            zRec.slowEvents = (zRec.slowEvents || 0) + validSlow;
             zRec.minSearchDurationMs = zRec.minSearchDurationMs > 0 ? Math.min(zRec.minSearchDurationMs, validDur) : validDur;
             zRec.maxSearchDurationMs = Math.max(zRec.maxSearchDurationMs || 0, validDur);
           }
@@ -6102,6 +6120,25 @@ function applyWorkActivityEvent(rawState, event = {}, nowMs = Date.now()) {
     }
   }
   return state;
+}
+
+function classifyBookingNetworkHealth(avgPerTabMs, slowEvents, timedSearches, fallbackAvgCascadeMs = 0) {
+  const timed = Math.max(0, Math.round(Number(timedSearches) || 0));
+  if (timed <= 0) {
+    return { level: "none", avgPerTabMs: 0, slowRatioPct: 0, isLegacyEstimate: false };
+  }
+  const slow = Math.max(0, Math.round(Number(slowEvents) || 0));
+  const slowRatioPct = Math.round((slow / Math.max(1, timed)) * 100);
+  const perTab = Math.round(Number(avgPerTabMs) || 0);
+  if (perTab > 0) {
+    const level = (perTab > 5200 || slowRatioPct >= 25)
+      ? "slow"
+      : ((perTab > 3500 || slowRatioPct >= 10) ? "moderate" : "fast");
+    return { level, avgPerTabMs: perTab, slowRatioPct, isLegacyEstimate: false };
+  }
+  const fbCascade = Math.round(Number(fallbackAvgCascadeMs) || 0);
+  const fbLevel = fbCascade > 42000 ? "slow" : (fbCascade > 24000 ? "moderate" : "fast");
+  return { level: fbLevel, avgPerTabMs: 0, slowRatioPct, isLegacyEstimate: true };
 }
 
 function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = Date.now()) {
@@ -6160,6 +6197,8 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
   let totalCopies = 0;
   let totalSearchDurationMs = 0;
   let totalTimedSearches = 0;
+  let totalTabsCount = 0;
+  let totalSlowEvents = 0;
   let globalMinDurationMs = 0;
   let globalMaxDurationMs = 0;
   const globalDates1N = new Set();
@@ -6182,6 +6221,8 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
     let dayScopedCopies = 0;
     let dayScopedDurMs = 0;
     let dayScopedTimed = 0;
+    let dayScopedTabs = 0;
+    let dayScopedSlow = 0;
 
     for (const [zk, zObj] of Object.entries(dZones)) {
       if (filterZoneKey && zk !== filterZoneKey) continue;
@@ -6191,6 +6232,8 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
       dayScopedCopies += zObj.copies || 0;
       dayScopedDurMs += zObj.searchDurationMs || 0;
       dayScopedTimed += zObj.timedSearches || 0;
+      dayScopedTabs += zObj.tabsCount || 0;
+      dayScopedSlow += zObj.slowEvents || 0;
 
       if ((zObj.timedSearches || 0) > 0) {
         const zMin = zObj.minSearchDurationMs || 0;
@@ -6208,6 +6251,8 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
           copies: 0,
           searchDurationMs: 0,
           timedSearches: 0,
+          tabsCount: 0,
+          slowEvents: 0,
           minSearchDurationMs: 0,
           maxSearchDurationMs: 0,
           dates1N: new Set(),
@@ -6222,6 +6267,8 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
       aggZ.copies += zObj.copies || 0;
       aggZ.searchDurationMs += zObj.searchDurationMs || 0;
       aggZ.timedSearches += zObj.timedSearches || 0;
+      aggZ.tabsCount += zObj.tabsCount || 0;
+      aggZ.slowEvents += zObj.slowEvents || 0;
       if ((zObj.timedSearches || 0) > 0) {
         if ((zObj.minSearchDurationMs || 0) > 0) {
           aggZ.minSearchDurationMs = aggZ.minSearchDurationMs > 0
@@ -6254,6 +6301,8 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
       totalCopies += dayScopedCopies;
       totalSearchDurationMs += dayScopedDurMs;
       totalTimedSearches += dayScopedTimed;
+      totalTabsCount += dayScopedTabs;
+      totalSlowEvents += dayScopedSlow;
       dailyRows.push({
         dateKey: dk,
         activeSec: dayScopedActiveSec,
@@ -6265,6 +6314,9 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
         copies: dayScopedCopies,
         avgSearchDurationMs: dayScopedTimed > 0 ? Math.round(dayScopedDurMs / dayScopedTimed) : 0,
         timedSearches: dayScopedTimed,
+        tabsCount: dayScopedTabs,
+        slowEvents: dayScopedSlow,
+        avgPerTabMs: dayScopedTabs > 0 ? Math.round(dayScopedDurMs / dayScopedTabs) : 0,
         zonesCount: dayZoneCount,
         days1NCount: day1N.size,
         days2NCount: day2N.size
@@ -6279,6 +6331,8 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
       const dCopies = dRec.copies || 0;
       const dDurMs = dRec.searchDurationMs || dayScopedDurMs;
       const dTimed = dRec.timedSearches || dayScopedTimed;
+      const dTabs = dRec.tabsCount || dayScopedTabs;
+      const dSlow = dRec.slowEvents || dayScopedSlow;
       totalActiveSec += dActive;
       totalSearchSec += dSearch;
       totalConfigSec += dConfig;
@@ -6288,6 +6342,8 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
       totalCopies += dCopies;
       totalSearchDurationMs += dDurMs;
       totalTimedSearches += dTimed;
+      totalTabsCount += dTabs;
+      totalSlowEvents += dSlow;
       dailyRows.push({
         dateKey: dk,
         activeSec: dActive,
@@ -6299,6 +6355,9 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
         copies: dCopies,
         avgSearchDurationMs: dTimed > 0 ? Math.round(dDurMs / dTimed) : 0,
         timedSearches: dTimed,
+        tabsCount: dTabs,
+        slowEvents: dSlow,
+        avgPerTabMs: dTabs > 0 ? Math.round(dDurMs / dTabs) : 0,
         zonesCount: dayZoneCount,
         days1NCount: day1N.size,
         days2NCount: day2N.size
@@ -6307,22 +6366,41 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
   }
 
   const shareDenomSec = filterZoneKey ? periodTotalActiveSec : totalActiveSec;
-  const zonesBreakdown = Array.from(zoneAggMap.values()).map(z => ({
-    key: z.key,
-    label: z.label,
-    activeSec: z.activeSec,
-    activeSharePct: shareDenomSec > 0 ? Math.round((z.activeSec / shareDenomSec) * 100) : 0,
-    searches: z.searches,
-    copies: z.copies,
-    searchDurationMs: z.searchDurationMs,
-    timedSearches: z.timedSearches,
-    avgSearchDurationMs: z.timedSearches > 0 ? Math.round(z.searchDurationMs / z.timedSearches) : 0,
-    minSearchDurationMs: z.minSearchDurationMs,
-    maxSearchDurationMs: z.maxSearchDurationMs,
-    days1NCount: z.dates1N.size,
-    days2NCount: z.dates2N.size,
-    daysUniqueCount: z.datesUnion.size
-  })).sort((a, b) => (b.activeSec - a.activeSec) || (b.searches - a.searches) || (b.copies - a.copies) || a.label.localeCompare(b.label));
+  const zonesBreakdown = Array.from(zoneAggMap.values()).map(z => {
+    const zAvgMs = z.timedSearches > 0 ? Math.round(z.searchDurationMs / z.timedSearches) : 0;
+    const zAvgPerTabMs = z.tabsCount > 0 ? Math.round(z.searchDurationMs / z.tabsCount) : 0;
+    return {
+      key: z.key,
+      label: z.label,
+      activeSec: z.activeSec,
+      activeSharePct: shareDenomSec > 0 ? Math.round((z.activeSec / shareDenomSec) * 100) : 0,
+      searches: z.searches,
+      copies: z.copies,
+      searchDurationMs: z.searchDurationMs,
+      timedSearches: z.timedSearches,
+      tabsCount: z.tabsCount,
+      slowEvents: z.slowEvents,
+      avgSearchDurationMs: zAvgMs,
+      avgPerTabMs: zAvgPerTabMs,
+      bookingHealth: classifyBookingNetworkHealth(zAvgPerTabMs, z.slowEvents, z.timedSearches, zAvgMs),
+      minSearchDurationMs: z.minSearchDurationMs,
+      maxSearchDurationMs: z.maxSearchDurationMs,
+      days1NCount: z.dates1N.size,
+      days2NCount: z.dates2N.size,
+      daysUniqueCount: z.datesUnion.size
+    };
+  }).sort((a, b) => (b.activeSec - a.activeSec) || (b.searches - a.searches) || (b.copies - a.copies) || a.label.localeCompare(b.label));
+
+  const avgSearchDurationMs = totalTimedSearches > 0 ? Math.round(totalSearchDurationMs / totalTimedSearches) : 0;
+  const avgPerTabMs = totalTabsCount > 0 ? Math.round(totalSearchDurationMs / totalTabsCount) : 0;
+  const bookingHealth = classifyBookingNetworkHealth(avgPerTabMs, totalSlowEvents, totalTimedSearches, avgSearchDurationMs);
+  const copiesPerHour = (totalActiveSec >= 300 && totalCopies > 0)
+    ? Math.round(((totalCopies * 3600) / totalActiveSec) * 10) / 10
+    : 0;
+  const estimatedWaitSec = Math.round(totalSearchDurationMs / 1000);
+  const estimatedSlowExtraSec = (totalTabsCount > 0 && avgPerTabMs > 3200)
+    ? Math.round(((avgPerTabMs - 3000) * totalTabsCount) / 1000)
+    : 0;
 
   return {
     period: validPeriod,
@@ -6341,9 +6419,16 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
     activeSharePct: filterZoneKey && periodTotalActiveSec > 0 ? Math.round((totalActiveSec / periodTotalActiveSec) * 100) : (totalActiveSec > 0 ? 100 : 0),
     totalSearches,
     totalCopies,
+    copiesPerHour,
     totalSearchDurationMs,
     timedSearches: totalTimedSearches,
-    avgSearchDurationMs: totalTimedSearches > 0 ? Math.round(totalSearchDurationMs / totalTimedSearches) : 0,
+    totalTabsCount,
+    totalSlowEvents,
+    avgSearchDurationMs,
+    avgPerTabMs,
+    bookingHealth,
+    estimatedWaitSec,
+    estimatedSlowExtraSec,
     minSearchDurationMs: globalMinDurationMs,
     maxSearchDurationMs: globalMaxDurationMs,
     distinctZonesCount: zonesBreakdown.length,
@@ -6395,6 +6480,148 @@ function formatPeriodLabelForCsv(period, isEn) {
   return map[period] || (isEn ? "Today" : "Hoy");
 }
 
+function buildWorkStatsNaturalReport(agg, lang = "es") {
+  const isEn = lang === "en";
+  const periodLabel = agg?.specificDate
+    ? agg.specificDate
+    : formatPeriodLabelForCsv(agg?.period || "today", isEn);
+  const scopeTitle = agg?.zoneLabel
+    ? `${periodLabel} · ${agg.zoneLabel}`
+    : periodLabel;
+  const header = isEn
+    ? `Activity Report — PriceRadar Pro (${scopeTitle})`
+    : `Informe Estadístico — Precios Radar Pro (${scopeTitle})`;
+
+  const totalSearches = Number(agg?.totalSearches) || 0;
+  const totalCopies = Number(agg?.totalCopies) || 0;
+  const totalActiveSec = Number(agg?.totalActiveSec) || 0;
+  const totalSearchSec = Number(agg?.totalSearchSec) || 0;
+  const totalConfigSec = Number(agg?.totalConfigSec) || 0;
+  const totalRestSec = Number(agg?.totalRestSec) || 0;
+  const totalGames = Number(agg?.totalGamesPlayed) || 0;
+  const zonesCount = Number(agg?.distinctZonesCount) || 0;
+  const daysUnique = Number(agg?.distinctCalendarDaysCount) || 0;
+  const copiesPerHour = Number(agg?.copiesPerHour) || 0;
+  const avgDurMs = Number(agg?.avgSearchDurationMs) || 0;
+  const avgPerTabMs = Number(agg?.avgPerTabMs) || 0;
+  const waitSec = Number(agg?.estimatedWaitSec) || 0;
+  const extraSlowSec = Number(agg?.estimatedSlowExtraSec) || 0;
+  const slowEvents = Number(agg?.totalSlowEvents) || 0;
+  const health = agg?.bookingHealth || { level: "none", avgPerTabMs: 0, slowRatioPct: 0, isLegacyEstimate: false };
+  const healthLevel = health.level || "none";
+
+  const hasData = totalActiveSec > 0 || totalSearches > 0 || totalCopies > 0 || totalRestSec > 0;
+  if (!hasData) {
+    const emptyMsg = isEn
+      ? "No activity recorded for this filter yet. As you update dates or copy rates, a plain-language summary of your pace and Booking.com loading speed will appear here."
+      : "Todavía no hay actividad registrada en este filtro. A medida que cambies fechas o copies precios, aquí verás una explicación clara de tu ritmo y la velocidad de Booking.com.";
+    return { hasData: false, healthLevel: "none", headline: emptyMsg, paragraphs: [emptyMsg], fullText: `${header}\n\n${emptyMsg}` };
+  }
+
+  const paragraphs = [];
+  const activeStr = formatDurationShort(totalActiveSec, lang);
+  const splitParts = [];
+  if (totalSearchSec > 0 && totalConfigSec > 0) {
+    splitParts.push(
+      isEn
+        ? `${formatDurationShort(totalSearchSec, lang)} searching and ${formatDurationShort(totalConfigSec, lang)} configuring`
+        : `${formatDurationShort(totalSearchSec, lang)} en búsquedas y ${formatDurationShort(totalConfigSec, lang)} en configuración`
+    );
+  }
+  const splitSuffix = splitParts.length > 0 ? ` (${splitParts[0]})` : "";
+  const paceSuffix = copiesPerHour > 0
+    ? (isEn ? `, at an average pace of ${copiesPerHour} columns per hour` : `, a un ritmo medio de ${String(copiesPerHour).replace(".", ",")} columnas por hora`)
+    : "";
+  paragraphs.push(
+    isEn
+      ? `Activity & pace: You stayed active for ${activeStr}${splitSuffix}, completing ${totalSearches} searches across ${zonesCount} zone(s) and ${daysUnique} calendar day(s). You copied ${totalCopies} rate column(s)${paceSuffix}.`
+      : `Actividad y ritmo: Trabajaste ${activeStr}${splitSuffix}, realizando ${totalSearches} búsquedas en ${zonesCount} zona(s) y ${daysUnique} día(s) calendario. Copiaste ${totalCopies} columna(s) de precios${paceSuffix}.`
+  );
+
+  if (healthLevel !== "none") {
+    const avgSecStr = formatDurationMsCompact(avgDurMs);
+    const perTabSecStr = avgPerTabMs > 0 ? formatDurationMsCompact(avgPerTabMs) : "";
+    const waitStr = formatDurationShort(waitSec, lang);
+    if (health.isLegacyEstimate) {
+      const legacyLabel = healthLevel === "slow"
+        ? (isEn ? "slow/heavy" : "lento o pesado")
+        : (healthLevel === "moderate" ? (isEn ? "slightly heavy" : "algo pesado") : (isEn ? "smooth" : "fluido"));
+      paragraphs.push(
+        isEn
+          ? `Booking.com & network speed: Average load time was ${avgSecStr} per update (${legacyLabel} estimate based on total wait of ${waitStr}). Larger zones with more tabs take proportionally longer; exact per-tab speed will sharpen automatically on your next searches.`
+          : `Velocidad de Booking.com y red: Cada búsqueda tardó una media de ${avgSecStr} (ritmo estimado ${legacyLabel}, sumando ${waitStr} de espera). Ten en cuenta que las zonas con más pestañas tardan proporcionalmente más; en tus próximas búsquedas verás la velocidad exacta por pestaña.`
+      );
+    } else {
+      const speedLabel = healthLevel === "slow"
+        ? (isEn ? "slow/heavy (likely Booking.com or VPN instability)" : "lento o pesado (posible carga de Booking.com o VPN inestable)")
+        : (healthLevel === "moderate"
+          ? (isEn ? "moderately heavy" : "algo pesado")
+          : (isEn ? "smooth and fast" : "fluido y rápido"));
+      const slowPart = slowEvents > 0
+        ? (isEn ? ` ${slowEvents} delayed load(s) were detected without dropping tabs.` : ` Se detectaron ${slowEvents} carga(s) demorada(s) sin cortar tus pestañas.`)
+        : "";
+      const extraPart = extraSlowSec >= 60
+        ? (isEn ? ` Slowness added roughly ${formatDurationShort(extraSlowSec, lang)} compared to a smooth ~3 s/tab pace.` : ` La lentitud externa añadió unos ${formatDurationShort(extraSlowSec, lang)} respecto a un ritmo fluido de ~3 s por pestaña.`)
+        : "";
+      paragraphs.push(
+        isEn
+          ? `Booking.com & network speed: Loading felt ${speedLabel}, averaging ${perTabSecStr} per tab (${avgSecStr} per group update, ${waitStr} total wait). Remember that zones with more tabs scale proportionally with Booking.com speed.${slowPart}${extraPart}`
+          : `Velocidad de Booking.com y red: La respuesta fue ${speedLabel}, con una media de ${perTabSecStr} por pestaña (${avgSecStr} por búsqueda completa, ${waitStr} de espera acumulada). Las zonas con más pestañas dependen proporcionalmente de la rapidez de Booking.com.${slowPart}${extraPart}`
+      );
+    }
+  }
+
+  const zones = Array.isArray(agg?.zonesBreakdown) ? agg.zonesBreakdown : [];
+  if (zones.length > 0 && !agg?.zoneKey) {
+    const topZone = zones[0];
+    const timedZones = zones.filter(z => (z.timedSearches || 0) > 0);
+    if (timedZones.length >= 2) {
+      const metricOf = (z) => (z.avgPerTabMs > 0 ? z.avgPerTabMs : z.avgSearchDurationMs);
+      const sortedBySpeed = [...timedZones].sort((a, b) => metricOf(a) - metricOf(b));
+      const fastest = sortedBySpeed[0];
+      const slowest = sortedBySpeed[sortedBySpeed.length - 1];
+      const fVal = fastest.avgPerTabMs > 0 ? `${formatDurationMsCompact(fastest.avgPerTabMs)}/p` : formatDurationMsCompact(fastest.avgSearchDurationMs);
+      const sVal = slowest.avgPerTabMs > 0 ? `${formatDurationMsCompact(slowest.avgPerTabMs)}/p` : formatDurationMsCompact(slowest.avgSearchDurationMs);
+      paragraphs.push(
+        isEn
+          ? `Zones breakdown: "${topZone.label}" took the most active time (${formatDurationShort(topZone.activeSec, lang)}, ${topZone.searches} searches). Fastest response was "${fastest.label}" (${fVal}), while "${slowest.label}" was the heaviest (${sVal}).`
+          : `Desglose por zonas: «${topZone.label}» absorbió más tiempo (${formatDurationShort(topZone.activeSec, lang)}, ${topZone.searches} búsquedas). La más ágil fue «${fastest.label}» (${fVal}) y la más pesada fue «${slowest.label}» (${sVal}).`
+      );
+    } else {
+      paragraphs.push(
+        isEn
+          ? `Zones breakdown: Most activity focused on "${topZone.label}" (${formatDurationShort(topZone.activeSec, lang)}, ${topZone.searches} searches, ${topZone.copies} copies).`
+          : `Desglose por zonas: La mayor actividad se concentró en «${topZone.label}» (${formatDurationShort(topZone.activeSec, lang)}, ${topZone.searches} búsquedas, ${topZone.copies} copias).`
+      );
+    }
+  }
+
+  if (totalRestSec > 0) {
+    const gamesNote = totalGames > 0
+      ? (isEn ? ` (${totalGames} mini-game round(s))` : ` (${totalGames} partida(s) de minijuego)`)
+      : "";
+    paragraphs.push(
+      isEn
+        ? `Breaks & wellbeing: You logged ${formatDurationShort(totalRestSec, lang)} of rest${gamesNote}—great job pacing your session.`
+        : `Descansos y bienestar: Registraste ${formatDurationShort(totalRestSec, lang)} de pausa${gamesNote}. Buen ritmo de descanso.`
+    );
+  } else if (totalActiveSec >= 3000) {
+    paragraphs.push(
+      isEn
+        ? `Breaks & wellbeing: You worked ${activeStr} without logged breaks. Taking a short pause every 50 minutes helps keep pricing decisions sharp.`
+        : `Descansos y bienestar: Llevas ${activeStr} sin pausas registradas. Hacer un pequeño descanso cada 50 minutos ayuda a mantener la claridad al revisar tarifas.`
+    );
+  }
+
+  return {
+    hasData: true,
+    healthLevel,
+    headline: paragraphs[0],
+    paragraphs,
+    fullText: `${header}\n\n${paragraphs.join("\n\n")}`
+  };
+}
+
 function buildWorkStatsCsv(aggData, lang = "es") {
   const isEn = lang === "en";
   const lines = [];
@@ -6424,6 +6651,10 @@ function buildWorkStatsCsv(aggData, lang = "es") {
     aggData?.totalGamesPlayed || 0,
     isEn ? "Avg Search Duration" : "Duración media búsqueda",
     formatDurationMsCompact(aggData?.avgSearchDurationMs || 0),
+    isEn ? "Avg / Tab" : "Media / pestaña",
+    formatDurationMsCompact(aggData?.avgPerTabMs || 0),
+    isEn ? "Booking / Net" : "Booking / Red",
+    aggData?.bookingHealth?.level || "none",
     isEn ? "Fastest" : "Mínima",
     formatDurationMsCompact(aggData?.minSearchDurationMs || 0),
     isEn ? "Slowest" : "Máxima",
@@ -6444,6 +6675,8 @@ function buildWorkStatsCsv(aggData, lang = "es") {
     isEn ? "Active Time (s)" : "Tiempo activo (s)",
     isEn ? "Active Time" : "Tiempo activo",
     isEn ? "Avg Duration (s)" : "Media (s)",
+    isEn ? "Avg / Tab (s)" : "Media / pestaña (s)",
+    isEn ? "Booking / Net" : "Booking / Red",
     isEn ? "Min Duration (s)" : "Mín (s)",
     isEn ? "Max Duration (s)" : "Máx (s)",
     isEn ? "Searches" : "Búsquedas",
@@ -6457,6 +6690,8 @@ function buildWorkStatsCsv(aggData, lang = "es") {
       z.activeSec || 0,
       formatDurationShort(z.activeSec || 0, lang),
       z.avgSearchDurationMs > 0 ? (z.avgSearchDurationMs / 1000).toFixed(2) : "",
+      z.avgPerTabMs > 0 ? (z.avgPerTabMs / 1000).toFixed(2) : "",
+      z.bookingHealth?.level || "none",
       z.minSearchDurationMs > 0 ? (z.minSearchDurationMs / 1000).toFixed(2) : "",
       z.maxSearchDurationMs > 0 ? (z.maxSearchDurationMs / 1000).toFixed(2) : "",
       z.searches,

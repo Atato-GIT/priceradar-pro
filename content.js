@@ -4475,7 +4475,7 @@
   function scheduleHydrationPasses() {
     hydrationTimers.forEach(t => clearTimeout(t));
     hydrationTimers = [];
-    const delays = pathLower.startsWith("/hotel/") ? [500, 1600, 3500, 6500] : [500, 1600, 3500];
+    const delays = pathLower.startsWith("/hotel/") ? [500, 1600, 3500, 6500, 11000] : [500, 1600, 3500, 7000, 12000];
     delays.forEach(ms => {
       const tid = setTimeout(() => {
         runFullPass(false);
@@ -4485,6 +4485,7 @@
   }
 
   let observedTargetNode = null;
+  let lastFocusRescanMs = 0;
 
   function syncObserverState() {
     const needsObserver = extensionEnabled && Boolean(
@@ -4498,11 +4499,31 @@
     const targetNode = document.querySelector('#bodyconstraint, #basiclayout, [data-testid="search-page-main"], main') || document.body;
     if (needsObserver && targetNode) {
       if (!observer) {
-        observer = new MutationObserver(() => scheduleScan(300));
+        observer = new MutationObserver((mutations) => {
+          if (isMutatingDom) return;
+          let shouldFastAttrRescan = false;
+          for (const m of mutations) {
+            if (m.type === "childList") {
+              scheduleScan(300);
+              return;
+            }
+            if (
+              m.type === "attributes" &&
+              catalogState.highlightEnabled &&
+              (catalogState.items || []).length > 0 &&
+              m.target &&
+              m.target.nodeType === 1 &&
+              ((m.target.matches && m.target.matches(CARD_SELECTORS)) || (m.target.closest && m.target.closest(CARD_SELECTORS)))
+            ) {
+              shouldFastAttrRescan = true;
+            }
+          }
+          if (shouldFastAttrRescan) scheduleScan(180);
+        });
       }
-      if (observedTargetNode !== targetNode) {
+      if (!observedTargetNode || !observedTargetNode.isConnected || observedTargetNode !== targetNode) {
         observer.disconnect();
-        observer.observe(targetNode, { childList: true, subtree: true });
+        observer.observe(targetNode, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
         observedTargetNode = targetNode;
       }
     } else if (!needsObserver && observer) {
@@ -4600,6 +4621,13 @@
         lastAvailSyncSig = "";
       refreshFromStorageAndPaint(false);
     }
+  });
+  window.addEventListener("focus", () => {
+    if (document.hidden || !extensionEnabled) return;
+    const nowMs = Date.now();
+    if (nowMs - lastFocusRescanMs < 1500) return;
+    lastFocusRescanMs = nowMs;
+    scheduleScan(120);
   });
   window.addEventListener("pageshow", () => {
     contentBootTimeMs = Date.now();

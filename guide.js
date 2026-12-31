@@ -1585,7 +1585,7 @@ function getReferenceSections(lang) {
                 ["Above-the-fold Catalog («➕ New property» & KPIs)", "Keeps your property cards visible at the top behind clickable KPI chips and a collapsible «➕ New property» form + collapsible currency/decimal/reference color bar; also includes 1-click «Apply rule to zone»."],
                 ["Edit group & Danger Zone", "Edit a group's name, color or search destination via the ⋯ menu (migrates zone rules & ignored competitors automatically). «Delete All» is isolated inside the folded Danger Zone at the bottom and always saves an Undo snapshot first."],
                 ["Audit: Filters, ×N grouping & .LOG export", "Filters events (All, Warnings/Errors, Cascade, UI, Vault), collapses repeated consecutive entries with ×N badges and exports full or anonymized logs."],
-                ["Stats: 3 Categories, Date/Zone filters, Load time & CSV", "100% local daily tracker split across Searches, Configuration, and separate Rest/Mini-games (5-min inactivity cutoff) with Today / 7d / 30d / Month / All, exact date picker (Today/Yesterday), zone selector/search, clickable zone & day rows, cascade load duration (avg / min / max) per zone and formula-safe CSV export."]
+                ["Stats: 3 Categories, Booking Speed & Explained Report", "100% local daily tracker split across Searches, Configuration, and Rest/Mini-games (5-min inactivity cutoff) with Today / 7d / 30d / Month / All, exact date picker, zone filter, per-tab Booking.com / network speed indicator, plain-language summary report (copyable), clickable rows, and formula-safe CSV export."]
               ]
             : [
                 ["Restaurar respaldo (Comparar cambios) y Drag & Drop", "Carga o arrastra archivos .JSON (normales o cifrados), compara con tus grupos abiertos y permite Restaurar en 0 RAM o Guardar solo en bóveda (0 pestañas abiertas)."],
@@ -1594,7 +1594,7 @@ function getReferenceSections(lang) {
                 ["Catálogo visible arriba («➕ Nuevo alojamiento» y KPIs)", "Prioriza tus tarjetas arriba con chips KPI clicables, formulario colapsable «➕ Nuevo alojamiento» y barra plegable de divisa/decimal/color; además aplica regla a toda la zona en 1 clic."],
                 ["Editar grupo y Zona de peligro", "Cambia nombre, destino o color desde el menú ⋯ (migra automáticamente reglas de zona e ignorados). «Eliminar Todo» está aislado en la Zona de peligro plegada y siempre crea antes una copia en Deshacer."],
                 ["Auditoría: Filtros, ×N y descarga .LOG", "Filtra eventos (Todos, Avisos/Errores, Cascada, UI, Bóveda), agrupa repeticiones seguidas con ×N y descarga bitácora completa o anonimizada."],
-                ["Estadísticas: 3 Categorías, Fecha/Zona, Duración y CSV", "Registro 100 % local separado en Búsquedas, Configuración y Descanso/Juegos (inactividad tras 5 min) con filtros Hoy / 7d / 30d / Mes / Todo, fecha exacta (Hoy/Ayer) y zona, filas clicables, duración de carga por zona (media / mín / máx) y exportación CSV protegida."]
+                ["Estadísticas: 3 Categorías, Velocidad Booking e Informe", "Registro 100 % local separado en Búsquedas, Configuración y Descanso/Juegos (inactividad tras 5 min) con filtros Hoy / 7d / 30d / Mes / Todo, fecha exacta y zona, semáforo de velocidad por pestaña de Booking.com/red, resumen explicado en lenguaje natural (copiable), filas clicables y exportación CSV protegida."]
               ]
         )
       ]

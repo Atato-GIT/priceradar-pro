@@ -1551,7 +1551,7 @@ function buildDirectTargetUrl(rawUrl, targetIn, targetOut) {
 }
 
 // Guardia de verificación post-carga: protege contra recortes de checkout y /city/ SIN abortar nunca pestañas en "loading"
-async function verifyAndFixTabDates(expectedTargets, onProgress = null) {
+async function verifyAndFixTabDates(expectedTargets, onProgress = null, metaOut = null) {
   if (!expectedTargets || expectedTargets.size === 0) return 0;
 
   const nowStart = Date.now();
@@ -1688,6 +1688,9 @@ async function verifyAndFixTabDates(expectedTargets, onProgress = null) {
       "DATE_GUARD",
       `${deferredLoadingCount} pestaña(s) aún cargando tras sondeo pasivo (18s); verificación diferida al completar carga sin interrumpir conexiones.`
     );
+  }
+  if (metaOut && typeof metaOut === "object") {
+    metaOut.deferredLoadingCount = deferredLoadingCount;
   }
   return correctedCount;
 }
@@ -4638,6 +4641,7 @@ function runCascadeProcess(groupId, mode, customDate = null, triggerSource = "UI
             total,
             pct: pctVal,
             etaSec: etaSecVal,
+            slowNet: timedOutTabIds.size > 0,
             msg: cascadeOpLabel
           }
         });
@@ -4792,6 +4796,7 @@ function runCascadeProcess(groupId, mode, customDate = null, triggerSource = "UI
       }
 
       let guardFixedCount = 0;
+      const verifyMeta = { deferredLoadingCount: 0 };
       if (expectedTargets.size > 0 && !cancelRequested) {
         guardFixedCount = await verifyAndFixTabDates(expectedTargets, async (doneCount, expTotal) => {
           if (cancelRequested || !isOperationGenActive(cascadeGenId)) return;
@@ -4811,10 +4816,11 @@ function runCascadeProcess(groupId, mode, customDate = null, triggerSource = "UI
               total,
               pct: pctVal,
               etaSec: doneCount < expTotal ? Math.max(1, Math.ceil((expTotal - doneCount) * 1.2)) : 0,
+              slowNet: timedOutTabIds.size > 0,
               msg: cascadeOpLabel
             }
           });
-        });
+        }, verifyMeta);
       }
 
       const isSingleNightMode = ["nextDay", "prevDay", "customDate"].includes(mode);
@@ -4866,7 +4872,8 @@ function runCascadeProcess(groupId, mode, customDate = null, triggerSource = "UI
             if (safeTitle) {
               persistCalendarScanDates(safeTitle, cDates, cNights).catch(() => {});
             }
-            recordWorkActivity({ type: "search", zone: safeTitle, nights: cNights, dates: cDates, durationMs: cascadeLoadDurationMs }).catch(() => {});
+            const cascadeSlowEvents = (timedOutTabIds.size > 0 || verifyMeta.deferredLoadingCount >= 2) ? 1 : 0;
+            recordWorkActivity({ type: "search", zone: safeTitle, nights: cNights, dates: cDates, durationMs: cascadeLoadDurationMs, tabsCount: updatedCount, slowEvents: cascadeSlowEvents }).catch(() => {});
           }).catch(() => {});
         }
       }

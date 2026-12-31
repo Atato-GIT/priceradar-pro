@@ -4843,5 +4843,32 @@
   },
   "notifOwnAvailConfirmedDetail": {
     "message": "Confirmado en ficha de Booking.com ({dates})"
+  },
+  "progressSlowNetHint": {
+    "message": "🌐 Booking o tu VPN va lento — esperando sin cortar tus pestañas…"
+  },
+  "mgrStatsNarrativeTitle": {
+    "message": "📝 Resumen explicado de tus datos"
+  },
+  "mgrBtnCopyStatsReport": {
+    "message": "📋 Copiar informe"
+  },
+  "mgrStatsReportCopied": {
+    "message": "📋 Informe estadístico copiado al portapapeles."
+  },
+  "statsHealthFast": {
+    "message": "Booking fluido"
+  },
+  "statsHealthModerate": {
+    "message": "Booking algo pesado"
+  },
+  "statsHealthSlow": {
+    "message": "Booking o red lenta"
+  },
+  "statsKpiCopiesPaceSub": {
+    "message": "⚡ {pace} cols/h"
+  },
+  "statsPerTabShort": {
+    "message": "{sec}/p"
   }
 }

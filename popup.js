@@ -322,6 +322,7 @@ const progressContainer = document.getElementById("progressContainer");
 const progressText = document.getElementById("progressText");
 const progressPercent = document.getElementById("progressPercent");
 const progressBarFill = document.getElementById("progressBarFill");
+const progressSlowNetHint = document.getElementById("progressSlowNetHint");
 const progressSeasonStage = document.getElementById("progressSeasonStage");
 const progressSeasonMover = document.getElementById("progressSeasonMover");
 const progressSeasonTarget = document.getElementById("progressSeasonTarget");
@@ -2361,6 +2362,7 @@ function renderProgressState(syncState) {
     const roundedPct = Math.round(visualProgressPct);
     progressPercent.textContent = `${roundedPct}%`;
     if (progressBarBgEl) progressBarBgEl.setAttribute("aria-valuenow", String(roundedPct));
+    if (progressSlowNetHint) progressSlowNetHint.classList.toggle("hidden", !Boolean(syncState.slowNet));
     scheduleSyncWatchdog();
     progressBarFill.classList.toggle("is-active-sync", !isSyncPhaseCooldown);
     progressBarFill.style.width = `${visualProgressPct}%`;
@@ -2393,6 +2395,7 @@ function renderProgressState(syncState) {
     syncCreepCapPct = 0;
     visualProgressPct = 0;
     progressBarFill.classList.remove("is-active-sync");
+    if (progressSlowNetHint) progressSlowNetHint.classList.add("hidden");
     if (progressBarBgEl) progressBarBgEl.setAttribute("aria-valuenow", "0");
     isSyncActive = false;
     lockUI(false);
@@ -2882,8 +2885,7 @@ async function syncGroupDatePreview(groupId) {
       if (copyPricesBar && btnCopyGroupPrices) {
         if (bookingTabs.length > 0 && !isSyncActive) {
           copyPricesBar.classList.remove("hidden");
-          await refreshCopyPricesButtonState(groupId, occHealth.orderLabel || "", mySeq);
-          if (mySeq !== previewRequestSeq) return null;
+          refreshCopyPricesButtonState(groupId, occHealth.orderLabel || "", mySeq).catch(() => {});
         } else {
           copyPricesReadyState = false;
           copyPricesBar.classList.add("hidden");

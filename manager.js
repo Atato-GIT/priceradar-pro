@@ -5139,6 +5139,9 @@ function activateManagerTab(paneId, persist = true) {
     try {
       sessionStorage.setItem("brp_mgr_active_tab", validPane);
     } catch {}
+    if (window.scrollY > 0) {
+      try { window.scrollTo({ top: 0, behavior: "instant" }); } catch { window.scrollTo(0, 0); }
+    }
   }
 
   // Al entrar en la pestaña Auditoría y Logs, desplegar y refrescar automáticamente la consola
@@ -5160,8 +5163,13 @@ const statKpiSearches = document.getElementById("statKpiSearches");
 const statKpiZones = document.getElementById("statKpiZones");
 const statKpiDays = document.getElementById("statKpiDays");
 const statKpiCopies = document.getElementById("statKpiCopies");
+const statKpiCopiesSub = document.getElementById("statKpiCopiesSub");
 const statKpiRest = document.getElementById("statKpiRest");
 const statKpiRestSub = document.getElementById("statKpiRestSub");
+const mgrStatsSummaryCard = document.getElementById("mgrStatsSummaryCard");
+const mgrStatsHealthBadge = document.getElementById("mgrStatsHealthBadge");
+const mgrStatsSummaryBody = document.getElementById("mgrStatsSummaryBody");
+const btnMgrCopyStatsReport = document.getElementById("btnMgrCopyStatsReport");
 const mgrStatsZonesBody = document.getElementById("mgrStatsZonesBody");
 const mgrStatsDaysBody = document.getElementById("mgrStatsDaysBody");
 const btnMgrExportStatsCsv = document.getElementById("btnMgrExportStatsCsv");
@@ -5339,22 +5347,59 @@ async function renderManagerWorkStats(periodOverride = undefined) {
         statKpiHoursSub.textContent = "";
       }
     }
+    const getHealthBadgeInfo = (level) => {
+      if (level === "fast") return { cls: "is-fast", dot: "🟢", label: t("statsHealthFast", "Booking fluido") };
+      if (level === "moderate") return { cls: "is-moderate", dot: "🟡", label: t("statsHealthModerate", "Booking algo pesado") };
+      if (level === "slow") return { cls: "is-slow", dot: "🔴", label: t("statsHealthSlow", "Booking o red lenta") };
+      return { cls: "", dot: "", label: "" };
+    };
     if (statKpiAvgDur) statKpiAvgDur.textContent = formatDurationMsCompact(agg.avgSearchDurationMs);
     if (statKpiAvgDurSub) {
-      statKpiAvgDurSub.textContent = agg.timedSearches > 0
-        ? `${formatDurationMsCompact(agg.minSearchDurationMs)} · ${formatDurationMsCompact(agg.maxSearchDurationMs)}`
-        : "";
+      if (agg.avgPerTabMs > 0) {
+        const hi = getHealthBadgeInfo(agg.bookingHealth?.level);
+        const perTabTxt = t("statsPerTabShort", `${formatDurationMsCompact(agg.avgPerTabMs)}/p`, { sec: formatDurationMsCompact(agg.avgPerTabMs) });
+        statKpiAvgDurSub.textContent = `${hi.dot ? `${hi.dot} ` : ""}${perTabTxt} · ${formatDurationMsCompact(agg.minSearchDurationMs)}–${formatDurationMsCompact(agg.maxSearchDurationMs)}`;
+      } else {
+        statKpiAvgDurSub.textContent = agg.timedSearches > 0
+          ? `${formatDurationMsCompact(agg.minSearchDurationMs)} · ${formatDurationMsCompact(agg.maxSearchDurationMs)}`
+          : "";
+      }
     }
     if (statKpiSearches) statKpiSearches.textContent = String(agg.totalSearches || 0);
     if (statKpiZones) statKpiZones.textContent = String(agg.distinctZonesCount || 0);
     if (statKpiDays) statKpiDays.textContent = String(agg.distinctCalendarDaysCount || 0);
     if (statKpiCopies) statKpiCopies.textContent = String(agg.totalCopies || 0);
+    if (statKpiCopiesSub) {
+      const paceVal = Number(agg.copiesPerHour) || 0;
+      const paceFmt = lang === "en" ? String(paceVal) : String(paceVal).replace(".", ",");
+      statKpiCopiesSub.textContent = paceVal > 0
+        ? t("statsKpiCopiesPaceSub", `⚡ ${paceFmt} cols/h`, { pace: paceFmt })
+        : "";
+    }
     if (statKpiRest) statKpiRest.textContent = formatDurationShort(agg.totalRestSec || 0, lang);
     if (statKpiRestSub) {
       const gCnt = Number(agg.totalGamesPlayed) || 0;
       statKpiRestSub.textContent = gCnt > 0
         ? t("statsKpiRestGamesSub", `${gCnt} partida(s)`, { count: gCnt })
         : "";
+    }
+
+    if (mgrStatsSummaryCard && mgrStatsSummaryBody) {
+      const report = buildWorkStatsNaturalReport(agg, lang);
+      if (mgrStatsHealthBadge) {
+        const hi = getHealthBadgeInfo(report.healthLevel);
+        mgrStatsHealthBadge.className = `mgr-stats-health-badge${hi.cls ? ` ${hi.cls}` : ""}${hi.label ? "" : " hidden"}`;
+        mgrStatsHealthBadge.textContent = hi.label ? `${hi.dot} ${hi.label}` : "";
+      }
+      mgrStatsSummaryBody.replaceChildren();
+      for (const pText of (report.paragraphs || [])) {
+        const p = document.createElement("p");
+        p.textContent = pText;
+        mgrStatsSummaryBody.appendChild(p);
+      }
+      if (btnMgrCopyStatsReport) {
+        btnMgrCopyStatsReport.disabled = !report.hasData;
+      }
     }
 
     renderActiveStatsFilterChips(agg, lang);
@@ -5406,7 +5451,21 @@ async function renderManagerWorkStats(periodOverride = undefined) {
           tdTime.appendChild(timeWrap);
           tr.appendChild(tdTime);
 
-          appendAlignedCell(tr, formatDurationMsCompact(z.avgSearchDurationMs), true, false);
+          const tdAvgZ = document.createElement("td");
+          tdAvgZ.style.padding = "6px 4px";
+          tdAvgZ.style.textAlign = "right";
+          const avgMain = document.createElement("span");
+          avgMain.textContent = formatDurationMsCompact(z.avgSearchDurationMs);
+          tdAvgZ.appendChild(avgMain);
+          if (z.avgPerTabMs > 0) {
+            const zHi = getHealthBadgeInfo(z.bookingHealth?.level);
+            const zSub = document.createElement("span");
+            zSub.className = "stats-per-tab-sub";
+            const zPtTxt = t("statsPerTabShort", `${formatDurationMsCompact(z.avgPerTabMs)}/p`, { sec: formatDurationMsCompact(z.avgPerTabMs) });
+            zSub.textContent = `${zHi.dot ? `${zHi.dot} ` : ""}${zPtTxt}`;
+            tdAvgZ.appendChild(zSub);
+          }
+          tr.appendChild(tdAvgZ);
           const minMaxTxt = z.timedSearches > 0
             ? `${formatDurationMsCompact(z.minSearchDurationMs)} / ${formatDurationMsCompact(z.maxSearchDurationMs)}`
             : "—";
@@ -5506,6 +5565,26 @@ if (mgrStatsZoneSearch) {
   mgrStatsZoneSearch.addEventListener("input", () => {
     activeMgrStatsZoneQuery = mgrStatsZoneSearch.value || "";
     renderManagerWorkStats();
+  });
+}
+
+if (btnMgrCopyStatsReport) {
+  btnMgrCopyStatsReport.addEventListener("click", async () => {
+    btnMgrCopyStatsReport.disabled = true;
+    try {
+      const st = await browser.storage.local.get(WORK_STATS_KEY);
+      const lang = getResolvedUiLang();
+      const agg = aggregateWorkStatsForPeriod(st[WORK_STATS_KEY], buildCurrentStatsFilterOpts());
+      const report = buildWorkStatsNaturalReport(agg, lang);
+      if (report.hasData) {
+        const ok = await copyRichOrPlainToClipboard(report.fullText);
+        if (ok) showAlert("success", t("mgrStatsReportCopied", "📋 Informe estadístico copiado al portapapeles."));
+      }
+    } catch (err) {
+      showAlert("error", formatUserFriendlyError(err));
+    } finally {
+      btnMgrCopyStatsReport.disabled = false;
+    }
   });
 }
 

@@ -1743,6 +1743,71 @@
       gap: 6px;
       font-size: 11.5px;
     }
+    .mgr-stats-summary-card {
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-color);
+      border-left: 3px solid var(--blue-accent);
+      border-radius: 8px;
+      background: var(--bg-dark);
+    }
+    .mgr-stats-summary-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .mgr-stats-summary-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mgr-stats-health-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      color: var(--text-main);
+    }
+    .mgr-stats-health-badge.is-fast {
+      color: var(--success-text);
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+    .mgr-stats-health-badge.is-moderate {
+      color: var(--warning-text);
+      border-color: var(--warning);
+      background: var(--warning-bg);
+    }
+    .mgr-stats-health-badge.is-slow {
+      color: var(--danger-text);
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+    .mgr-stats-summary-body p {
+      margin: 0 0 6px 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+    .mgr-stats-summary-body p:last-child {
+      margin-bottom: 0;
+    }
+    .stats-per-tab-sub {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 1px;
+    }
     .mgr-filter-chip {
       display: inline-flex;
       align-items: center;
@@ -2694,12 +2759,24 @@
           <div style="padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-dark);">
             <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;" data-i18n="statsKpiCopiesLbl">📋 Columnas copiadas</div>
             <div id="statKpiCopies" style="font-size: 20px; font-weight: 800; color: var(--success-text); margin-top: 2px;">0</div>
+            <div id="statKpiCopiesSub" style="font-size: 10.5px; color: var(--text-muted); margin-top: 2px;"></div>
           </div>
           <div style="padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-dark);">
             <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;" data-i18n="statsKpiRestLbl">🎮 Descanso / Juegos</div>
             <div id="statKpiRest" style="font-size: 20px; font-weight: 800; color: var(--text-main); margin-top: 2px;">0m</div>
             <div id="statKpiRestSub" style="font-size: 10.5px; color: var(--text-muted); margin-top: 2px;"></div>
           </div>
+        </div>
+
+        <div id="mgrStatsSummaryCard" class="mgr-stats-summary-card" role="region" aria-labelledby="statsNarrativeHeading">
+          <div class="mgr-stats-summary-head">
+            <div class="mgr-stats-summary-title-wrap">
+              <h3 id="statsNarrativeHeading" style="margin: 0; font-size: 13.5px; color: var(--text-main);" data-i18n="mgrStatsNarrativeTitle">📝 Resumen explicado de tus datos</h3>
+              <span id="mgrStatsHealthBadge" class="mgr-stats-health-badge hidden"></span>
+            </div>
+            <button type="button" id="btnMgrCopyStatsReport" class="mini-link-btn" style="padding: 4px 10px; font-size: 11.5px;" data-i18n="mgrBtnCopyStatsReport">📋 Copiar informe</button>
+          </div>
+          <div id="mgrStatsSummaryBody" class="mgr-stats-summary-body" aria-live="polite"></div>
         </div>
 
         <div class="grid-2">

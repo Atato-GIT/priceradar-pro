@@ -4843,5 +4843,32 @@
   },
   "notifOwnAvailConfirmedDetail": {
     "message": "Confirmed on Booking.com listing ({dates})"
+  },
+  "progressSlowNetHint": {
+    "message": "🌐 Booking or your VPN is slow — waiting without cutting your tabs…"
+  },
+  "mgrStatsNarrativeTitle": {
+    "message": "📝 Plain-language summary of your data"
+  },
+  "mgrBtnCopyStatsReport": {
+    "message": "📋 Copy report"
+  },
+  "mgrStatsReportCopied": {
+    "message": "📋 Activity report copied to clipboard."
+  },
+  "statsHealthFast": {
+    "message": "Booking smooth"
+  },
+  "statsHealthModerate": {
+    "message": "Booking slightly slow"
+  },
+  "statsHealthSlow": {
+    "message": "Booking or network slow"
+  },
+  "statsKpiCopiesPaceSub": {
+    "message": "⚡ {pace} cols/h"
+  },
+  "statsPerTabShort": {
+    "message": "{sec}/tab"
   }
 }
