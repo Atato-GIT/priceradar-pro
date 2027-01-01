@@ -1,4 +1,4 @@
-// PriceRadar Pro / Precios Radar Pro v1.0.0 - Popup Controller (DOM Calendar, Active Block Highlight, Sync Health Equalizer, Seasonal Icon & SHA-256) by Atato
+// PriceRadar Pro / Precios Radar Pro v1.1.0 - Popup Controller (DOM Calendar, Active Block Highlight, Sync Health Equalizer, Seasonal Icon & SHA-256) by Atato
 
 const groupSelect = document.getElementById("groupSelect");
 const statusDiv = document.getElementById("status");
@@ -83,6 +83,144 @@ let lastActiveGroupAdultsList = [6, 5, 4, 3, 2];
 const btnFixOccupancyReorder = document.getElementById("btnFixOccupancyReorder");
 const availabilityStatusBar = document.getElementById("availabilityStatusBar");
 const availabilityStatusText = document.getElementById("availabilityStatusText");
+const ownAvailPanel = document.getElementById("ownAvailPanel");
+const ownAvailSummary = document.getElementById("ownAvailSummary");
+const ownAvailList = document.getElementById("ownAvailList");
+let lastOwnAvailAllOutAutoKey = "";
+
+function renderOwnAvailabilityPanel(ownAvail) {
+  if (!ownAvailPanel || !ownAvailSummary || !ownAvailList) return;
+  if (!ownAvail || !ownAvail.totalOwn || ownAvail.unknownCount === ownAvail.totalOwn || isSyncActive) {
+    ownAvailPanel.classList.add("hidden");
+    return;
+  }
+  ownAvailPanel.classList.remove("hidden", "is-ok", "is-warn", "is-danger");
+  if (ownAvail.allUnavailable) {
+    ownAvailPanel.classList.add("is-danger");
+    if (ownAvail.allConfirmedUnavailable) {
+      ownAvailSummary.textContent = ownAvail.totalOwn === 1
+        ? t("ownAvailSummaryOneConfirmedOut", "🔴 Propio: No disponible (confirmado)")
+        : t(
+            "ownAvailSummaryAllConfirmedOut",
+            `🔴 Propios: 0/${ownAvail.totalOwn} · Confirmado: No disponible`,
+            { total: ownAvail.totalOwn }
+          );
+    } else {
+      ownAvailSummary.textContent = t(
+        "ownAvailSummaryAllOut",
+        `🔴 Propios: 0/${ownAvail.totalOwn} · Todos sin disponibilidad (posible reserva)`,
+        { total: ownAvail.totalOwn }
+      );
+    }
+    const outKey = `${ownAvail.checkin}|${ownAvail.checkout}|${ownAvail.totalOwn}`;
+    if (lastOwnAvailAllOutAutoKey !== outKey) {
+      lastOwnAvailAllOutAutoKey = outKey;
+      ownAvailPanel.open = true;
+    }
+  } else if (ownAvail.availableCount === ownAvail.totalOwn) {
+    ownAvailPanel.classList.add("is-ok");
+    ownAvailSummary.textContent = t(
+      "ownAvailSummaryAllOk",
+      `🟢 Propios: ${ownAvail.availableCount}/${ownAvail.totalOwn} disponibles`,
+      { avail: ownAvail.availableCount, total: ownAvail.totalOwn }
+    );
+  } else {
+    ownAvailPanel.classList.add("is-warn");
+    const otherCnt = ownAvail.totalOwn - ownAvail.availableCount;
+    if (ownAvail.unconfirmedCount === 0 && ownAvail.confirmedUnavailableCount > 0 && ownAvail.minLosCount === 0) {
+      ownAvailSummary.textContent = t(
+        "ownAvailSummaryMixedConfirmed",
+        `⚠️ Propios: ${ownAvail.availableCount}/${ownAvail.totalOwn} disp. · ${ownAvail.confirmedUnavailableCount} no disp. (confirmado)`,
+        { avail: ownAvail.availableCount, total: ownAvail.totalOwn, unavail: ownAvail.confirmedUnavailableCount }
+      );
+    } else {
+      ownAvailSummary.textContent = t(
+        "ownAvailSummaryMixed",
+        `⚠️ Propios: ${ownAvail.availableCount}/${ownAvail.totalOwn} disp. · ${otherCnt} sin disp./revisar`,
+        { avail: ownAvail.availableCount, total: ownAvail.totalOwn, other: otherCnt }
+      );
+    }
+  }
+
+  ownAvailList.replaceChildren();
+  (ownAvail.items || []).forEach(it => {
+    const row = document.createElement("div");
+    row.className = "own-avail-row";
+    const nm = document.createElement("span");
+    nm.className = "own-avail-name";
+    nm.textContent = it.name;
+    nm.title = it.name;
+
+    const right = document.createElement("div");
+    right.className = "own-avail-right";
+    const pill = document.createElement("span");
+    const vSuffix = it.verifiedDirect ? t("ownAvailVerifiedSuffix", " · ficha") : "";
+    if (it.status === "available") {
+      pill.className = "own-avail-pill is-ok";
+      const paxTxt = Array.isArray(it.availablePax) && it.availablePax.length > 0
+        ? (it.availablePax.length === 1 ? `${it.availablePax[0]}p` : `${it.availablePax[0]}–${it.availablePax[it.availablePax.length - 1]}p`)
+        : "";
+      pill.textContent = (paxTxt
+        ? t("ownAvailStatusAvailPax", `🟢 Disp. (${paxTxt})`, { pax: paxTxt })
+        : t("ownAvailStatusAvail", "🟢 Disponible")) + vSuffix;
+      if (it.verifiedDirect) pill.title = t("ownAvailDirectConfirmedTitle", "Confirmado directamente en la ficha de Booking.com");
+    } else if (it.status === "minlos") {
+      pill.className = "own-avail-pill is-minlos";
+      pill.textContent = t("ownAvailStatusMinLos", `🟡 MinLOS (${it.minNights || 2}N)`, { nights: it.minNights || 2 }) + vSuffix;
+      if (it.verifiedDirect) pill.title = t("ownAvailDirectConfirmedTitle", "Confirmado directamente en la ficha de Booking.com");
+    } else if (it.status === "unavailable") {
+      pill.className = "own-avail-pill is-unavail";
+      pill.textContent = it.verifiedDirect
+        ? t("ownAvailStatusUnavailConfirmed", "🔴 No disponible (confirmado)")
+        : t("ownAvailStatusUnavail", "🔴 Sin disp.");
+      pill.title = it.verifiedDirect
+        ? t("ownAvailDirectConfirmedTitle", "Confirmado directamente en la ficha de Booking.com")
+        : t("ownAvailUnavailTitle", "No aparece disponible en ningún escalón cargado (posible reserva o cierre manual)");
+    } else {
+      pill.className = "own-avail-pill is-unconf";
+      pill.textContent = t("ownAvailStatusUnconfirmed", "⚪ Top 25 / filtros");
+      pill.title = t("ownAvailUnconfirmedTitle", "No apareció en los resultados visibles (puede estar fuera del Top 25 o excluido por filtros activos)");
+    }
+    right.appendChild(pill);
+
+    if ((it.status === "unavailable" || it.status === "unconfirmed") && !it.verifiedDirect) {
+      if (it.canVerifyDirect) {
+        const vBtn = document.createElement("button");
+        vBtn.type = "button";
+        vBtn.className = "mini-btn own-avail-verify-btn";
+        vBtn.textContent = t("ownAvailBtnVerify", "🔎 Ficha");
+        vBtn.title = t("ownAvailBtnVerifyTitle", `Abrir la ficha directa de «${it.name}» en Booking.com para confirmar disponibilidad o MinLOS`, { name: it.name });
+        vBtn.addEventListener("click", () => {
+          vBtn.disabled = true;
+          browser.runtime.sendMessage({
+            action: "verifyOwnPropertyDirect",
+            slug: it.slug,
+            countryCode: ownAvail.countryCode || "",
+            checkin: ownAvail.checkin,
+            checkout: ownAvail.checkout,
+            adults: it.checkAdults || 2,
+            propName: it.name,
+            groupId: Number.isInteger(Number(groupSelect?.value)) ? Number(groupSelect.value) : null,
+            zoneName: typeof getPopupActiveZoneName === "function" ? getPopupActiveZoneName() : ""
+          }).finally(() => {
+            setTimeout(() => { vBtn.disabled = false; }, 1200);
+          });
+        });
+        right.appendChild(vBtn);
+      } else {
+        const infoSp = document.createElement("span");
+        infoSp.style.fontSize = "10px";
+        infoSp.style.color = "var(--text-muted)";
+        infoSp.textContent = "ℹ️";
+        infoSp.title = t("ownAvailNoSlugTitle", "Sin URL guardada: marca este alojamiento 1 vez en Booking.com para activar la verificación directa");
+        right.appendChild(infoSp);
+      }
+    }
+
+    row.append(nm, right);
+    ownAvailList.appendChild(row);
+  });
+}
 const filterParityAlertBar = document.getElementById("filterParityAlertBar");
 const filterParityAlertText = document.getElementById("filterParityAlertText");
 const btnEqualizeFilters = document.getElementById("btnEqualizeFilters");
@@ -184,6 +322,7 @@ const progressContainer = document.getElementById("progressContainer");
 const progressText = document.getElementById("progressText");
 const progressPercent = document.getElementById("progressPercent");
 const progressBarFill = document.getElementById("progressBarFill");
+const progressSlowNetHint = document.getElementById("progressSlowNetHint");
 const progressSeasonStage = document.getElementById("progressSeasonStage");
 const progressSeasonMover = document.getElementById("progressSeasonMover");
 const progressSeasonTarget = document.getElementById("progressSeasonTarget");
@@ -1267,29 +1406,346 @@ if (btnPopupQuickUndoProp) {
   btnPopupQuickUndoProp.addEventListener("click", () => runPopupQuickUndo("prop"));
 }
 
+const dailyChecklistBar = document.getElementById("dailyChecklistBar");
+const btnChecklistOpenGroups = document.getElementById("btnChecklistOpenGroups");
+const btnControlJumpNextZone = document.getElementById("btnControlJumpNextZone");
+const btnControlCopyDailyReport = document.getElementById("btnControlCopyDailyReport");
+const dailyChecklistDonePill = document.getElementById("dailyChecklistDonePill");
+const vaultTodayBar = document.getElementById("vaultTodayBar");
+const vaultTodaySummaryTxt = document.getElementById("vaultTodaySummaryTxt");
+const btnVaultJumpNextZone = document.getElementById("btnVaultJumpNextZone");
+const btnVaultCopyDailyReport = document.getElementById("btnVaultCopyDailyReport");
+let popupVaultTodayFilter = "all";
+let cachedDailyChecklist = null;
+let isJumpingNextZone = false;
+const expandedInspectorPaxSet = new Set();
+
+async function copyDailyZonesReport(triggerBtn = null, showInVaultBanner = false) {
+  let cl = cachedDailyChecklist;
+  if (!cl) {
+    cl = await refreshDailyChecklistUI();
+  }
+  const text = buildDailyZonesReportText(cl, Date.now());
+  if (!text) {
+    if (showInVaultBanner) {
+      showBackupBanner("info", t("msgDailyReportEmpty", "ℹ️ Aún no hay zonas trabajadas hoy para generar el informe."));
+    }
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    if (triggerBtn) {
+      const prevTxt = triggerBtn.textContent;
+      triggerBtn.textContent = "✅";
+      setTimeout(() => { triggerBtn.textContent = prevTxt; }, 1600);
+    }
+    const pendCnt = Number(cl?.pendingCount) || 0;
+    if (showInVaultBanner) {
+      showBackupBanner(
+        "success",
+        pendCnt > 0
+          ? t("msgDailyReportCopiedWithPending", `✅ Informe diario copiado (${cl.workedCount} actualizadas, ${pendCnt} pendientes).`, { done: cl.workedCount, pending: pendCnt })
+          : t("msgDailyReportCopied", `✅ Informe diario copiado (${cl.workedCount} zonas en orden alfabético).`, { count: cl.workedCount })
+      );
+    }
+    recordPerfLog("INFO", "UI_CLICK", pendCnt > 0
+      ? `Informe diario copiado (${cl.workedCount} actualizadas, ${pendCnt} pendientes).`
+      : `Informe diario copiado (${cl.workedCount} zonas trabajadas hoy).`);
+  } catch {
+    if (showInVaultBanner) {
+      showBackupBanner("error", t("errDailyReportCopy", "❌ No se pudo copiar el informe al portapapeles."));
+    }
+  }
+}
+
+async function refreshDailyChecklistUI(vaultOverride = null, statsOverride = null, planOverride = null) {
+  let vault = vaultOverride;
+  let stats = statsOverride;
+  let plan = planOverride;
+  if (vault === null || stats === null || plan === null) {
+    const st = await browser.storage.local.get(["savedGroupsVault", WORK_STATS_KEY, DAILY_ZONE_PLAN_KEY]).catch(() => ({}));
+    if (vault === null) vault = st?.savedGroupsVault || {};
+    if (stats === null) stats = st?.[WORK_STATS_KEY] || null;
+    if (plan === null) plan = st?.[DAILY_ZONE_PLAN_KEY] || null;
+  }
+  const activeZone = typeof getPopupActiveZoneName === "function" ? getPopupActiveZoneName() : "";
+  const cl = computeTodayZonesChecklist(vault || {}, stats, Date.now(), activeZone, plan);
+  cachedDailyChecklist = cl;
+
+  if (dailyChecklistBar) {
+    dailyChecklistBar.classList.toggle("hidden", cl.totalZones === 0);
+  }
+  if (btnChecklistOpenGroups) {
+    if (cl.noPlanYet) {
+      btnChecklistOpenGroups.textContent = t("dailyChecklistNoPlan", "📋 Hoy: sin plan");
+      btnChecklistOpenGroups.title = t("dailyChecklistChooseTodayTitle", "Selecciona en Grupos qué zonas vas a trabajar hoy");
+      btnChecklistOpenGroups.classList.remove("is-all-done");
+    } else {
+      btnChecklistOpenGroups.textContent = t(
+        "dailyChecklistStat",
+        `📋 Hoy: ${cl.workedCount}/${cl.plannedTotal}`,
+        { done: cl.workedCount, total: cl.plannedTotal }
+      );
+      btnChecklistOpenGroups.title = t(
+        "dailyChecklistStatTitle",
+        `Progreso de zonas trabajadas hoy (${cl.workedCount} de ${cl.plannedTotal}). Clic para ver el checklist en Grupos.`,
+        { done: cl.workedCount, total: cl.plannedTotal }
+      );
+      btnChecklistOpenGroups.classList.toggle("is-all-done", cl.allPlannedDone);
+    }
+  }
+  const repTitle = t("btnCopyDailyReportIconTitle", `Copiar informe diario de zonas trabajadas hoy (${cl.workedCount})`, { count: cl.workedCount });
+  if (btnControlCopyDailyReport) {
+    btnControlCopyDailyReport.classList.toggle("hidden", cl.workedCount === 0);
+    btnControlCopyDailyReport.title = repTitle;
+    btnControlCopyDailyReport.setAttribute("aria-label", repTitle);
+  }
+  if (btnVaultCopyDailyReport) {
+    btnVaultCopyDailyReport.classList.toggle("hidden", cl.workedCount === 0);
+    btnVaultCopyDailyReport.textContent = t("btnCopyDailyReportShort", "📄 Informe");
+    btnVaultCopyDailyReport.title = repTitle;
+    btnVaultCopyDailyReport.setAttribute("aria-label", repTitle);
+  }
+
+  const curGid = Number(groupSelect?.value);
+  const hasActiveOpen = Number.isInteger(curGid) && curGid >= 0 && !groupSelect?.disabled;
+  if (btnControlJumpNextZone) {
+    if (cl.nextPending) {
+      btnControlJumpNextZone.classList.remove("hidden");
+      btnControlJumpNextZone.textContent = t("dailyChecklistNextBtn", `⏭️ Sig: ${cl.nextPending.title}`, { zone: cl.nextPending.title });
+      btnControlJumpNextZone.title = hasActiveOpen
+        ? t("dailyChecklistNextTitle", `Abrir y enfocar la siguiente zona pendiente hoy («${cl.nextPending.title}») e hibernar el grupo actual a 0 RAM`, { zone: cl.nextPending.title })
+        : t("dailyChecklistNextSimpleTitle", `Abrir y enfocar la siguiente zona pendiente hoy («${cl.nextPending.title}»)`, { zone: cl.nextPending.title });
+      btnControlJumpNextZone.disabled = isSyncActive || isJumpingNextZone;
+    } else if (cl.noPlanYet) {
+      btnControlJumpNextZone.classList.remove("hidden");
+      btnControlJumpNextZone.textContent = t("dailyChecklistChooseToday", "📋 Elegir hoy");
+      btnControlJumpNextZone.title = t("dailyChecklistChooseTodayTitle", "Selecciona en Grupos qué zonas vas a trabajar hoy");
+      btnControlJumpNextZone.disabled = isSyncActive || isJumpingNextZone;
+    } else {
+      btnControlJumpNextZone.classList.add("hidden");
+    }
+  }
+  if (dailyChecklistDonePill) {
+    if (cl.allPlannedDone) {
+      dailyChecklistDonePill.classList.remove("hidden");
+      dailyChecklistDonePill.textContent = t("dailyChecklistAllDone", "✅ 100% hoy");
+      dailyChecklistDonePill.title = t("dailyChecklistAllDoneTitle", "Todas las zonas planificadas ya tienen actividad registrada hoy");
+    } else if (cl.onlyActivePending) {
+      dailyChecklistDonePill.classList.remove("hidden");
+      dailyChecklistDonePill.textContent = t("dailyChecklistOnlyActive", "🎯 Última pendiente");
+      dailyChecklistDonePill.title = t("dailyChecklistOnlyActiveTitle", "Esta es la única zona pendiente de revisar hoy");
+    } else {
+      dailyChecklistDonePill.classList.add("hidden");
+    }
+  }
+  const emptyJumpBtn = document.getElementById("btnEmptyJumpNextZone");
+  if (emptyJumpBtn) {
+    if (cl.nextPending) {
+      emptyJumpBtn.classList.remove("hidden");
+      emptyJumpBtn.textContent = t(
+        "btnEmptyJumpNextZone",
+        `⏭️ Abrir pendiente: ${cl.nextPending.title} (${cl.workedCount}/${cl.plannedTotal})`,
+        { zone: cl.nextPending.title, done: cl.workedCount, total: cl.plannedTotal }
+      );
+      emptyJumpBtn.title = t("dailyChecklistNextSimpleTitle", `Abrir y enfocar la siguiente zona pendiente hoy («${cl.nextPending.title}»)`, { zone: cl.nextPending.title });
+      emptyJumpBtn.disabled = isSyncActive || isJumpingNextZone;
+    } else if (cl.noPlanYet) {
+      emptyJumpBtn.classList.remove("hidden");
+      emptyJumpBtn.textContent = t(
+        "btnEmptyChooseTodayZones",
+        `📋 Elegir zonas de hoy (0/${cl.totalZones})`,
+        { total: cl.totalZones }
+      );
+      emptyJumpBtn.title = t("dailyChecklistChooseTodayTitle", "Selecciona en Grupos qué zonas vas a trabajar hoy");
+      emptyJumpBtn.disabled = isSyncActive || isJumpingNextZone;
+    } else {
+      emptyJumpBtn.classList.add("hidden");
+    }
+  }
+  return cl;
+}
+
+async function runJumpToNextPendingZone(source = "control") {
+  if (isSyncActive || isJumpingNextZone) return;
+  let cl = cachedDailyChecklist;
+  if (!cl) {
+    cl = await refreshDailyChecklistUI();
+  }
+  if (!cl || !cl.nextPending) {
+    if (cl && cl.noPlanYet) {
+      activatePopupView("backupView");
+      refreshVaultListUI(false);
+    }
+    return;
+  }
+  const next = cl.nextPending;
+  const curGid = Number(groupSelect?.value);
+  const hibernateGroupId = (source !== "empty" && Number.isInteger(curGid) && curGid >= 0 && !groupSelect?.disabled)
+    ? curGid
+    : null;
+
+  isJumpingNextZone = true;
+  if (btnControlJumpNextZone) btnControlJumpNextZone.disabled = true;
+  if (btnVaultJumpNextZone) btnVaultJumpNextZone.disabled = true;
+  const emptyJumpBtn = document.getElementById("btnEmptyJumpNextZone");
+  if (emptyJumpBtn) emptyJumpBtn.disabled = true;
+
+  if (source === "vault") {
+    showBackupBanner("sync", t("bannerJumpingNextZone", `⏳ Abriendo siguiente zona pendiente («${next.title}»)...`, { zone: next.title }));
+  }
+
+  try {
+    const r = await browser.runtime.sendMessage({
+      action: "jumpToVaultGroup",
+      groupKey: next.key,
+      hibernateGroupId
+    });
+    if (r && r.ok) {
+      await initPopupGroups(false);
+      await refreshDailyChecklistUI();
+      if (source === "vault") {
+        await refreshVaultListUI(false);
+        showBackupBanner("success", r.msg);
+        activatePopupView("mainView");
+      }
+    } else {
+      showBackupBanner("error", `❌ ${r?.error || formatUserFriendlyError(null)}`);
+      if (source === "control" || source === "empty") {
+        activatePopupView("backupView");
+      }
+    }
+  } catch (err) {
+    showBackupBanner("error", `❌ ${formatUserFriendlyError(err)}`);
+  } finally {
+    isJumpingNextZone = false;
+    if (btnControlJumpNextZone) btnControlJumpNextZone.disabled = isSyncActive;
+    if (btnVaultJumpNextZone) btnVaultJumpNextZone.disabled = isSyncActive;
+    if (emptyJumpBtn) emptyJumpBtn.disabled = isSyncActive;
+  }
+}
+
+if (btnChecklistOpenGroups) {
+  btnChecklistOpenGroups.addEventListener("click", () => {
+    activatePopupView("backupView");
+    refreshVaultListUI(false);
+  });
+}
+if (btnControlJumpNextZone) {
+  btnControlJumpNextZone.addEventListener("click", () => runJumpToNextPendingZone("control"));
+}
+if (btnControlCopyDailyReport) {
+  btnControlCopyDailyReport.addEventListener("click", () => copyDailyZonesReport(btnControlCopyDailyReport, false));
+}
+if (btnVaultJumpNextZone) {
+  btnVaultJumpNextZone.addEventListener("click", () => runJumpToNextPendingZone("vault"));
+}
+if (btnVaultCopyDailyReport) {
+  btnVaultCopyDailyReport.addEventListener("click", () => copyDailyZonesReport(btnVaultCopyDailyReport, true));
+}
+const btnVaultPlanAll = document.getElementById("btnVaultPlanAll");
+const btnVaultPlanClear = document.getElementById("btnVaultPlanClear");
+const btnVaultPlanPrev = document.getElementById("btnVaultPlanPrev");
+let popupVaultRenderSeq = 0;
+let isRefreshingPopupVault = false;
+let cachedPopupVaultLiveMap = Object.create(null);
+
+if (btnVaultPlanAll) {
+  btnVaultPlanAll.addEventListener("click", async () => {
+    const st = await browser.storage.local.get(["savedGroupsVault", DAILY_ZONE_PLAN_KEY]).catch(() => ({}));
+    const allKeys = Object.keys(st?.savedGroupsVault || {});
+    const nextPlan = setAllZonesInDailyPlan(st?.[DAILY_ZONE_PLAN_KEY], allKeys, true, getLocalDateKeyFromMs());
+    await safeStorageSet({ [DAILY_ZONE_PLAN_KEY]: nextPlan });
+    await renderVaultListFromStorageCache();
+  });
+}
+if (btnVaultPlanClear) {
+  btnVaultPlanClear.addEventListener("click", async () => {
+    const st = await browser.storage.local.get(DAILY_ZONE_PLAN_KEY).catch(() => ({}));
+    const nextPlan = setAllZonesInDailyPlan(st?.[DAILY_ZONE_PLAN_KEY], [], false, getLocalDateKeyFromMs());
+    await safeStorageSet({ [DAILY_ZONE_PLAN_KEY]: nextPlan });
+    await renderVaultListFromStorageCache();
+  });
+}
+if (btnVaultPlanPrev) {
+  btnVaultPlanPrev.addEventListener("click", async () => {
+    const st = await browser.storage.local.get(["savedGroupsVault", DAILY_ZONE_PLAN_KEY]).catch(() => ({}));
+    const allKeys = Object.keys(st?.savedGroupsVault || {});
+    const nextPlan = repeatPreviousDailyPlan(st?.[DAILY_ZONE_PLAN_KEY], allKeys, getLocalDateKeyFromMs());
+    await safeStorageSet({ [DAILY_ZONE_PLAN_KEY]: nextPlan });
+    await renderVaultListFromStorageCache();
+  });
+}
+document.querySelectorAll(".vault-today-fbtn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    popupVaultTodayFilter = btn.dataset.pvf || "all";
+    document.querySelectorAll(".vault-today-fbtn").forEach(b => b.classList.toggle("active", b === btn));
+    renderVaultListFromStorageCache();
+  });
+});
+
+async function renderVaultListFromStorageCache() {
+  const mySeq = ++popupVaultRenderSeq;
+  const st = await browser.storage.local.get([
+    "savedGroupsVault",
+    "propertiesCatalog",
+    WORK_STATS_KEY,
+    DAILY_ZONE_PLAN_KEY
+  ]).catch(() => ({}));
+  if (mySeq !== popupVaultRenderSeq) return;
+  const vault = st?.savedGroupsVault || {};
+  const catalogItems = normalizePropertiesCatalog(st?.propertiesCatalog).items || [];
+  const todayChecklist = await refreshDailyChecklistUI(
+    vault,
+    st?.[WORK_STATS_KEY] || null,
+    st?.[DAILY_ZONE_PLAN_KEY] || null
+  );
+  if (mySeq !== popupVaultRenderSeq) return;
+  renderPopupVaultRows(vault, cachedPopupVaultLiveMap, catalogItems, todayChecklist, false);
+}
+
 async function refreshVaultListUI(notifyUser = false) {
+  const mySeq = ++popupVaultRenderSeq;
+  isRefreshingPopupVault = true;
   if (notifyUser) {
     showBackupBanner("sync", t("bannerSyncingVault"));
   }
 
-  const [res, catStored] = await Promise.all([
-    browser.runtime.sendMessage({
-      action: "captureOpenGroupsToVault",
-      notifyBadge: notifyUser,
-      pruneMissing: Boolean(notifyUser)
-    }),
-    browser.storage.local.get("propertiesCatalog")
-  ]);
+  try {
+    const [res, catStored] = await Promise.all([
+      browser.runtime.sendMessage({
+        action: "captureOpenGroupsToVault",
+        notifyBadge: notifyUser,
+        pruneMissing: Boolean(notifyUser)
+      }),
+      browser.storage.local.get(["propertiesCatalog", WORK_STATS_KEY, DAILY_ZONE_PLAN_KEY])
+    ]);
+    if (mySeq !== popupVaultRenderSeq) return;
 
-  if (!res || !res.ok) {
-    const errMsg = res?.error || t("unknownError", "Desconocido");
-    showBackupBanner("error", t("errVaultSync", `❌ Error al sincronizar bóveda: ${errMsg}`, { error: errMsg }));
-    return;
+    if (!res || !res.ok) {
+      const errMsg = res?.error || t("unknownError", "Desconocido");
+      showBackupBanner("error", t("errVaultSync", `❌ Error al sincronizar bóveda: ${errMsg}`, { error: errMsg }));
+      return;
+    }
+
+    const vault = res.vault || {};
+    cachedPopupVaultLiveMap = res.liveMap || Object.create(null);
+    const catalogItems = normalizePropertiesCatalog(catStored?.propertiesCatalog).items || [];
+    const todayChecklist = await refreshDailyChecklistUI(
+      vault,
+      catStored?.[WORK_STATS_KEY] || null,
+      catStored?.[DAILY_ZONE_PLAN_KEY] || null
+    );
+    if (mySeq !== popupVaultRenderSeq) return;
+    renderPopupVaultRows(vault, cachedPopupVaultLiveMap, catalogItems, todayChecklist, notifyUser);
+  } finally {
+    if (mySeq === popupVaultRenderSeq) {
+      isRefreshingPopupVault = false;
+    }
   }
+}
 
-  const vault = res.vault || {};
-  const catalogItems = normalizePropertiesCatalog(catStored?.propertiesCatalog).items || [];
-  const liveMap = res.liveMap || {};
+function renderPopupVaultRows(vault, liveMap, catalogItems, todayChecklist, notifyUser = false) {
   const entries = Object.entries(vault).sort((a, b) =>
     String(a[1].title || "").localeCompare(String(b[1].title || ""), "es", { sensitivity: "base" })
   );
@@ -1298,6 +1754,7 @@ async function refreshVaultListUI(notifyUser = false) {
   vaultListContainer.replaceChildren();
 
   if (entries.length === 0) {
+    if (vaultTodayBar) vaultTodayBar.classList.add("hidden");
     vaultGroupCount.textContent = "0";
     vaultTabCount.textContent = "0";
 
@@ -1314,10 +1771,62 @@ async function refreshVaultListUI(notifyUser = false) {
     return;
   }
 
+  if (vaultTodayBar) {
+    vaultTodayBar.classList.remove("hidden");
+    if (vaultTodaySummaryTxt) {
+      vaultTodaySummaryTxt.textContent = todayChecklist.noPlanYet
+        ? t("dailyChecklistNoPlan", "📋 Hoy: sin plan")
+        : t(
+            "dailyChecklistStat",
+            `📋 Hoy: ${todayChecklist.workedCount}/${todayChecklist.plannedTotal}`,
+            { done: todayChecklist.workedCount, total: todayChecklist.plannedTotal }
+          );
+    }
+    if (btnVaultPlanAll) btnVaultPlanAll.classList.toggle("hidden", todayChecklist.freeCount === 0);
+    if (btnVaultPlanClear) btnVaultPlanClear.classList.toggle("hidden", todayChecklist.pendingCount === 0);
+    if (btnVaultPlanPrev) btnVaultPlanPrev.classList.toggle("hidden", !(todayChecklist.hasPrevPlan && todayChecklist.plannedTotal === 0));
+    const fCounts = {
+      all: todayChecklist.totalZones,
+      todo: todayChecklist.pendingCount,
+      done: todayChecklist.workedCount,
+      free: todayChecklist.freeCount
+    };
+    document.querySelectorAll(".vault-today-fbtn").forEach(btn => {
+      const fKey = btn.dataset.pvf || "all";
+      const i18nKey = btn.getAttribute("data-i18n");
+      const baseTxt = i18nKey ? t(i18nKey, btn.textContent) : btn.textContent;
+      btn.textContent = `${baseTxt} (${Object.hasOwn(fCounts, fKey) ? fCounts[fKey] : 0})`;
+      btn.classList.toggle("active", fKey === popupVaultTodayFilter);
+    });
+    if (btnVaultJumpNextZone) {
+      if (todayChecklist.nextPending) {
+        btnVaultJumpNextZone.classList.remove("hidden");
+        btnVaultJumpNextZone.textContent = t("vaultTodayJumpNextShort", "⏭️ Sig.");
+        const curGid = Number(groupSelect?.value);
+        const hasActiveOpen = Number.isInteger(curGid) && curGid >= 0 && !groupSelect?.disabled;
+        btnVaultJumpNextZone.title = hasActiveOpen
+          ? t("dailyChecklistNextTitle", `Abrir y enfocar la siguiente zona pendiente hoy («${todayChecklist.nextPending.title}») e hibernar el grupo actual a 0 RAM`, { zone: todayChecklist.nextPending.title })
+          : t("dailyChecklistNextSimpleTitle", `Abrir y enfocar la siguiente zona pendiente hoy («${todayChecklist.nextPending.title}»)`, { zone: todayChecklist.nextPending.title });
+        btnVaultJumpNextZone.disabled = isSyncActive || isJumpingNextZone;
+      } else {
+        btnVaultJumpNextZone.classList.add("hidden");
+      }
+    }
+  }
+
+  let renderedVaultRows = 0;
+
   entries.forEach(([key, grp]) => {
     const tabs = grp.tabs || [];
     const count = tabs.length;
     totalTabs += count;
+    const todayInfo = Object.hasOwn(todayChecklist.byKey, key) ? todayChecklist.byKey[key] : null;
+    const dailyStatus = todayInfo ? todayInfo.dailyStatus : "free";
+    const isWorkedToday = dailyStatus === "done";
+    if (popupVaultTodayFilter === "todo" && dailyStatus !== "pending") return;
+    if (popupVaultTodayFilter === "done" && dailyStatus !== "done") return;
+    if (popupVaultTodayFilter === "free" && dailyStatus !== "free") return;
+    renderedVaultRows++;
     const dotColor = GROUP_COLOR_MAP[normalizeFirefoxColor(grp.color)] || "#58a6ff";
 
     const liveInfo = liveMap[key];
@@ -1326,6 +1835,7 @@ async function refreshVaultListUI(notifyUser = false) {
       ? tabs.filter(t => !liveFps.has(t.fingerprint || getTabFingerprint(t.url))).length
       : count;
     const isRestored = Boolean(liveInfo && missingCount === 0);
+    const isPartial = Boolean(liveInfo && missingCount > 0);
 
     const row = document.createElement("div");
     row.className = "vault-item";
@@ -1345,6 +1855,11 @@ async function refreshVaultListUI(notifyUser = false) {
     const countSpan = document.createElement("span");
     countSpan.className = "vault-item-count";
     countSpan.textContent = `${count}p`;
+    countSpan.title = t(
+      "vaultTabCountTitle",
+      `${count} pestaña(s) de Booking.com guardada(s) en el grupo «${grp.title}»`,
+      { count, zone: grp.title }
+    );
 
     const ownCount = catalogItems.filter(
       it => normalizeTextAscii(it.zone) === normalizeTextAscii(grp.title)
@@ -1352,26 +1867,79 @@ async function refreshVaultListUI(notifyUser = false) {
     const ownSpan = document.createElement("span");
     ownSpan.className = `vault-item-own ${ownCount > 0 ? "has-own" : ""}`;
     ownSpan.textContent = `⭐ ${ownCount}`;
-    ownSpan.title = t("vaultOwnPropsCountTitle", `${ownCount} alojamiento(s) propio(s) registrado(s) en "${grp.title}"`, { count: ownCount, zone: grp.title });
+    ownSpan.title = ownCount > 0
+      ? t(
+          "vaultOwnPropsCountTitle",
+          `${ownCount} alojamiento(s) propio(s) registrado(s) en «${grp.title}» (usados para comparar y copiar tarifas)`,
+          { count: ownCount, zone: grp.title }
+        )
+      : t(
+          "vaultOwnPropsZeroTitle",
+          `0 alojamientos propios registrados en «${grp.title}». Agrégalos en ⭐ Propios para calcular tarifas.`,
+          { zone: grp.title }
+        );
 
     leftDiv.append(dotSpan, titleSpan, countSpan, ownSpan);
 
     const actionsDiv = document.createElement("div");
     actionsDiv.className = "vault-item-actions";
 
-    const statusPill = document.createElement("span");
-    statusPill.className = `vault-status-txt ${isRestored ? "is-ok" : "is-pend"}`;
-    statusPill.textContent = isRestored ? t("vaultStatusRestored", "Restaurado") : t("vaultStatusPending", "Pendiente");
-    statusPill.title = isRestored ? t("titleRestoredOk") : t("titleRestore0Ram");
-    actionsDiv.appendChild(statusPill);
+    const todayBtn = document.createElement("button");
+    todayBtn.type = "button";
+    if (dailyStatus === "done") {
+      todayBtn.className = "vault-today-pill is-done";
+      todayBtn.textContent = t("vaultTodayBadgeDone", "✅ Hoy");
+      todayBtn.title = t(
+        "vaultTodayDoneTitle",
+        `Trabajada hoy: ${todayInfo.searches} búsquedas · ${todayInfo.copies} copias · ${todayInfo.datesCount} fecha(s)`,
+        { searches: todayInfo.searches, copies: todayInfo.copies, dates: todayInfo.datesCount }
+      );
+      todayBtn.disabled = true;
+    } else {
+      const isPend = dailyStatus === "pending";
+      todayBtn.className = `vault-today-pill ${isPend ? "is-pending" : "is-free"}`;
+      todayBtn.textContent = isPend
+        ? t("vaultTodayBadgePending", "⏳ Pendiente")
+        : t("vaultTodayBadgeFree", "➖ Libre");
+      todayBtn.title = isPend
+        ? t("vaultTodayToggleToFreeTitle", "Se trabajará hoy (en tu cola de pendientes). Haz clic para pasarla a «Libre».")
+        : t("vaultTodayToggleToPendingTitle", "Libre hoy (no está en tu cola). Haz clic para marcarla como «Pendiente» y trabajarla hoy.");
+      todayBtn.addEventListener("click", async () => {
+        if (todayBtn.disabled) return;
+        todayBtn.disabled = true;
+        try {
+          const stPlan = await browser.storage.local.get(DAILY_ZONE_PLAN_KEY).catch(() => ({}));
+          const nextPlan = toggleZoneInDailyPlan(stPlan?.[DAILY_ZONE_PLAN_KEY], key, getLocalDateKeyFromMs());
+          await safeStorageSet({ [DAILY_ZONE_PLAN_KEY]: nextPlan });
+          await renderVaultListFromStorageCache();
+        } finally {
+          todayBtn.disabled = false;
+        }
+      });
+    }
+    actionsDiv.appendChild(todayBtn);
 
-    if (!isRestored) {
-      const restBtn = document.createElement("button");
-      restBtn.type = "button";
-      restBtn.className = "mini-btn primary-rest btn-restore-one";
+    const restBtn = document.createElement("button");
+    restBtn.type = "button";
+    if (isRestored) {
+      restBtn.className = "mini-btn is-restored-btn";
+      restBtn.textContent = t("vaultRestoreStatusOkBtn", "✓ Restaurado");
+      restBtn.title = t("vaultRestoreDoneTitle", `Grupo completo en tu barra de Firefox (${count} pestañas). Haz clic para ver detalle o usa ⋯ → 📂 Abrir para desplegarlo.`, { total: count });
+      restBtn.addEventListener("click", () => {
+        showBackupBanner(
+          "success",
+          t("bannerVaultAlreadyRestoredInfo", `✅ Respaldo restaurado en Firefox: «${grp.title}» (${count} pestañas listas). Usa ⋯ → 📂 Abrir para desplegarlo.`, { title: grp.title, count })
+        );
+      });
+    } else {
+      restBtn.className = isPartial ? "mini-btn is-partial-rest btn-restore-one" : "mini-btn primary-rest btn-restore-one";
       restBtn.dataset.key = key;
-      restBtn.title = t("titleRestore0Ram");
-      restBtn.textContent = t("btnRestoreShort", "Restaurar");
+      restBtn.textContent = isPartial
+        ? t("vaultRestorePartialShort", `Restaurar +${missingCount}`, { count: missingCount })
+        : t("btnRestoreShort", "Restaurar");
+      restBtn.title = isPartial
+        ? t("vaultRestorePartialTitle", `Faltan ${missingCount} de ${count} pestañas en tu grupo de Firefox. Haz clic para añadirlas en modo dormido (0 RAM).`, { missing: missingCount, total: count })
+        : t("vaultRestorePendingTitle", `Crea este grupo (${count} pestañas) en la barra de Firefox en modo dormido (0 RAM), sin cargar páginas todavía.`, { total: count });
       restBtn.addEventListener("click", async () => {
         showBackupBanner("sync", t("bannerRestoringGroup"));
         const r = await browser.runtime.sendMessage({ action: "restoreSingleVaultGroup", groupKey: key });
@@ -1383,15 +1951,20 @@ async function refreshVaultListUI(notifyUser = false) {
           showBackupBanner("error", `❌ ${r?.error || formatUserFriendlyError(null)}`);
         }
       });
-      actionsDiv.appendChild(restBtn);
     }
+    actionsDiv.appendChild(restBtn);
 
     const moreMenu = document.createElement("details");
     moreMenu.className = "row-more-menu";
     const moreSum = document.createElement("summary");
     moreSum.textContent = "⋯";
-    moreSum.title = t("btnRowMoreTitle", "Más acciones");
-    moreSum.setAttribute("aria-label", `${t("btnRowMoreTitle", "Más acciones")}: ${grp.title}`);
+    const moreTitle = t(
+      "vaultRowMoreDetailedTitle",
+      `Más acciones para «${grp.title}»: abrir y desplegar en Firefox o eliminar de la bóveda`,
+      { zone: grp.title }
+    );
+    moreSum.title = moreTitle;
+    moreSum.setAttribute("aria-label", moreTitle);
     const morePop = document.createElement("div");
     morePop.className = "row-more-pop";
 
@@ -1451,6 +2024,15 @@ async function refreshVaultListUI(notifyUser = false) {
     row.append(leftDiv, actionsDiv);
     vaultListContainer.appendChild(row);
   });
+
+  if (renderedVaultRows === 0) {
+    const noMatchDiv = document.createElement("div");
+    noMatchDiv.className = "muted-note";
+    noMatchDiv.style.textAlign = "center";
+    noMatchDiv.style.padding = "12px";
+    noMatchDiv.textContent = t("vaultTodayFilterEmpty", "No hay zonas en esta vista del checklist diario.");
+    vaultListContainer.appendChild(noMatchDiv);
+  }
 
   vaultGroupCount.textContent = String(entries.length);
   vaultTabCount.textContent = String(totalTabs);
@@ -1614,6 +2196,8 @@ function lockUI(isLocked) {
   if (btnPopupMaxPaxUpgrade) btnPopupMaxPaxUpgrade.disabled = isLocked;
   if (btnEqualizeFilters) btnEqualizeFilters.disabled = isLocked;
   if (btnMarkSuggestedOwn) btnMarkSuggestedOwn.disabled = isLocked;
+  if (btnControlJumpNextZone) btnControlJumpNextZone.disabled = isLocked || isJumpingNextZone;
+  if (btnVaultJumpNextZone) btnVaultJumpNextZone.disabled = isLocked || isJumpingNextZone;
   updateZoneRuleEditorLockState();
 }
 
@@ -1658,6 +2242,7 @@ function updateActiveBlockHighlight(checkinIso, checkoutIso) {
 }
 
 let syncStateWatchdogTimer = null;
+let latestSyncStateSnapshot = null;
 let progressCreepTimer = null;
 let syncTargetProgressPct = 0;
 let syncCreepCapPct = 0;
@@ -1713,10 +2298,16 @@ window.addEventListener("pagehide", () => {
 
 function renderProgressState(syncState) {
   if (!syncState) return;
+  latestSyncStateSnapshot = syncState;
 
   if (syncState.active) {
     const wasSyncActive = isSyncActive;
     isSyncActive = true;
+    if (statusDiv) statusDiv.classList.remove("is-booting");
+    if (currentExtensionEnabled) {
+      if (emptyControlPanel) emptyControlPanel.classList.add("hidden");
+      if (controlActiveBody) controlActiveBody.classList.remove("hidden");
+    }
     syncHealthBar.classList.add("hidden");
     if (pastDateAlertBar) pastDateAlertBar.classList.add("hidden");
     if (alertDeckWrap) alertDeckWrap.classList.add("hidden");
@@ -1766,11 +2357,12 @@ function renderProgressState(syncState) {
     } else {
       progressText.textContent = syncState.opLabel
         ? t("progressUpdatingNamed", `${syncState.opLabel} (${current}/${total})${etaTag}`, { op: syncState.opLabel, current, total, eta: etaTag })
-        : t("progressUpdating", "", { current, total, eta: etaTag });
+        : t("progressUpdating", `⏳ ${current}/${total}${etaTag}`, { current, total, eta: etaTag });
     }
     const roundedPct = Math.round(visualProgressPct);
     progressPercent.textContent = `${roundedPct}%`;
     if (progressBarBgEl) progressBarBgEl.setAttribute("aria-valuenow", String(roundedPct));
+    if (progressSlowNetHint) progressSlowNetHint.classList.toggle("hidden", !Boolean(syncState.slowNet));
     scheduleSyncWatchdog();
     progressBarFill.classList.toggle("is-active-sync", !isSyncPhaseCooldown);
     progressBarFill.style.width = `${visualProgressPct}%`;
@@ -1803,10 +2395,12 @@ function renderProgressState(syncState) {
     syncCreepCapPct = 0;
     visualProgressPct = 0;
     progressBarFill.classList.remove("is-active-sync");
+    if (progressSlowNetHint) progressSlowNetHint.classList.add("hidden");
     if (progressBarBgEl) progressBarBgEl.setAttribute("aria-valuenow", "0");
     isSyncActive = false;
     lockUI(false);
     progressContainer.classList.add("hidden");
+    statusDiv.classList.remove("is-booting");
     statusDiv.classList.remove("hidden");
     if (syncState.msg) {
       statusDiv.textContent = syncState.msg;
@@ -1825,8 +2419,15 @@ browser.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes.propertiesCatalog) {
     renderPopupPropsView();
     const bView = document.getElementById("backupView");
-    if (bView && !bView.classList.contains("hidden")) {
-      refreshVaultListUI(false);
+    if (bView && !bView.classList.contains("hidden") && !isRefreshingPopupVault && !document.querySelector("details.row-more-menu[open]")) {
+      renderVaultListFromStorageCache();
+    }
+  }
+  if (area === "local" && (changes[WORK_STATS_KEY] || changes.savedGroupsVault || changes[DAILY_ZONE_PLAN_KEY])) {
+    refreshDailyChecklistUI();
+    const bView = document.getElementById("backupView");
+    if (bView && !bView.classList.contains("hidden") && !isRefreshingPopupVault && !document.querySelector("details.row-more-menu[open]")) {
+      renderVaultListFromStorageCache();
     }
   }
   if (area === "session" && changes.brpSessionTabTelemetry) {
@@ -1837,6 +2438,15 @@ browser.storage.onChanged.addListener((changes, area) => {
         refreshCopyPricesButtonState(gid);
       }
     }, 180);
+  }
+  if (area === "session" && changes.brpSessionAvailCache) {
+    if (sessionCopyRefreshTimer) clearTimeout(sessionCopyRefreshTimer);
+    sessionCopyRefreshTimer = setTimeout(() => {
+      const gid = Number(groupSelect.value);
+      if (!Number.isNaN(gid) && !isSyncActive) {
+        syncGroupDatePreview(gid);
+      }
+    }, 220);
   }
 });
 
@@ -2260,6 +2870,7 @@ async function syncGroupDatePreview(groupId) {
             availabilityStatusBar.classList.toggle("is-warn", isWarn);
             nextDeckAlerts.push("avail");
           }
+          renderOwnAvailabilityPanel(liveSummary?.ownAvailability || null);
         } catch {}
       }
 
@@ -2274,15 +2885,14 @@ async function syncGroupDatePreview(groupId) {
       if (copyPricesBar && btnCopyGroupPrices) {
         if (bookingTabs.length > 0 && !isSyncActive) {
           copyPricesBar.classList.remove("hidden");
-          await refreshCopyPricesButtonState(groupId, occHealth.orderLabel || "", mySeq);
-          if (mySeq !== previewRequestSeq) return null;
+          refreshCopyPricesButtonState(groupId, occHealth.orderLabel || "", mySeq).catch(() => {});
         } else {
           copyPricesReadyState = false;
           copyPricesBar.classList.add("hidden");
         }
       }
 
-      renderPopupPropsView();
+      renderPopupPropsView(batchedStore?.propertiesCatalog || null);
       return stateBreakdown;
     }
   }
@@ -2299,6 +2909,7 @@ async function syncGroupDatePreview(groupId) {
     if (filterParityAlertBar) filterParityAlertBar.classList.add("hidden");
     if (suggestedOwnAlertBar) suggestedOwnAlertBar.classList.add("hidden");
     if (availabilityStatusBar) availabilityStatusBar.classList.add("hidden");
+    if (ownAvailPanel) ownAvailPanel.classList.add("hidden");
   return stateBreakdown;
 }
 
@@ -2455,9 +3066,12 @@ if (btnFixOccupancyReorder) {
   });
 }
 
-async function initPopupGroups(logOpenEvent = false) {
+async function initPopupGroups(logOpenEvent = false, preloaded = null) {
   const t0 = performance.now();
-  const groups = (await browser.tabGroups.query({})).filter(g => g.title && !isPhantomGroupTitle(g.title));
+  const rawGroups = Array.isArray(preloaded?.groups)
+    ? preloaded.groups
+    : await browser.tabGroups.query({});
+  const groups = rawGroups.filter(g => g.title && !isPhantomGroupTitle(g.title));
   groupSelect.replaceChildren();
 
   if (emptyControlPanel && controlActiveBody) {
@@ -2466,6 +3080,7 @@ async function initPopupGroups(logOpenEvent = false) {
     controlActiveBody.classList.toggle("hidden", isEmpty || !currentExtensionEnabled);
   }
   if (groups.length === 0) {
+    if (statusDiv) statusDiv.classList.remove("is-booting");
     groupSelect.classList.remove("hidden");
     const sgr = document.getElementById("singleGroupReadout");
     if (sgr) sgr.classList.add("hidden");
@@ -2487,6 +3102,7 @@ async function initPopupGroups(logOpenEvent = false) {
     if (availabilityStatusBar) availabilityStatusBar.classList.add("hidden");
     updateActiveBlockHighlight(null, null);
     browser.runtime.sendMessage({ action: "refreshBadge", groupId: -1 }).catch(() => {});
+    refreshDailyChecklistUI().catch(() => {});
     if (logOpenEvent) {
       recordPerfLog("INFO", "POPUP_OPEN", "Popup abierto sin grupos activos en barra.", performance.now() - t0);
     }
@@ -2504,8 +3120,12 @@ async function initPopupGroups(logOpenEvent = false) {
   });
 
   const [stored, activeTabsRes, allOpenTabsForSelect] = await Promise.all([
-    browser.storage.local.get(["selectedGroupId", "syncState"]).catch(() => ({})),
-    browser.tabs.query({ active: true, currentWindow: true }).catch(() => []),
+    preloaded?.stored
+      ? Promise.resolve(preloaded.stored)
+      : browser.storage.local.get(["selectedGroupId", "syncState"]).catch(() => ({})),
+    Array.isArray(preloaded?.activeTabs)
+      ? Promise.resolve(preloaded.activeTabs)
+      : browser.tabs.query({ active: true, currentWindow: true }).catch(() => []),
     hasDupNames ? browser.tabs.query({}).catch(() => []) : Promise.resolve([])
   ]);
   isSyncActive = Boolean(stored.syncState && stored.syncState.active);
@@ -2559,11 +3179,17 @@ async function initPopupGroups(logOpenEvent = false) {
     }
   }
 
-  const breakdown = await syncGroupDatePreview(Number(groupSelect.value));
-
   if (stored.syncState && stored.syncState.active) {
     renderProgressState(stored.syncState);
   }
+
+  const breakdown = await syncGroupDatePreview(Number(groupSelect.value));
+
+  if (stored.syncState && stored.syncState.active && latestSyncStateSnapshot?.active) {
+    renderProgressState(latestSyncStateSnapshot);
+  }
+  if (statusDiv) statusDiv.classList.remove("is-booting");
+  refreshDailyChecklistUI().catch(() => {});
 
   if (logOpenEvent && breakdown) {
     const readyWord = breakdown.readyCount === 1 ? "lista" : "listas";
@@ -2772,6 +3398,8 @@ async function toggleExtensionPower(forceValue = null) {
 
 if (btnToggleExtensionPower) btnToggleExtensionPower.addEventListener("click", () => toggleExtensionPower());
 if (btnEmptyOpenVault) btnEmptyOpenVault.addEventListener("click", () => activatePopupView("backupView"));
+const btnEmptyJumpNextZone = document.getElementById("btnEmptyJumpNextZone");
+if (btnEmptyJumpNextZone) btnEmptyJumpNextZone.addEventListener("click", () => runJumpToNextPendingZone("empty"));
 if (btnEmptyStartGuide) btnEmptyStartGuide.addEventListener("click", () => openFullWebGuideTab("#sec-wizard"));
 
 function renderZoneRuleChips(parts) {
@@ -2795,6 +3423,16 @@ function renderCopyPreviewDrawer() {
   const rows = isDual2N ? payload.day1Rows : (Array.isArray(payload.rows) ? payload.rows : []);
   copyPricesPreviewBox.replaceChildren();
   if (rows.length === 0) return;
+
+  if (payload.ownAvailability && payload.ownAvailability.allUnavailable) {
+    const outDiv = document.createElement("div");
+    outDiv.className = "copy-prev-anomaly-bar";
+    outDiv.textContent = t(
+      "ownAvailAllOutPreviewNote",
+      "🔴 Ninguno de tus alojamientos propios aparece disponible para esta fecha — revisa si ya están reservados antes de copiar tarifas."
+    );
+    copyPricesPreviewBox.appendChild(outDiv);
+  }
 
   if (payload.priceAnomaly && payload.priceAnomaly.message) {
     const anomDiv = document.createElement("div");
@@ -3104,6 +3742,29 @@ function renderCopyPreviewDrawer() {
       b.title = t("previewRowExtrapolatedBadgeTitle", "Sin competencia local directa: estimado desde los escalones locales inferiores");
       paxBtn.appendChild(b);
     }
+    const insp = (payload.inspectorByPax && Object.hasOwn(payload.inspectorByPax, String(r.adults)))
+      ? payload.inspectorByPax[String(r.adults)]
+      : null;
+    const isInspExpanded = Boolean(insp && expandedInspectorPaxSet.has(r.adults));
+    if (insp) {
+      const inspToggleBtn = document.createElement("button");
+      inspToggleBtn.type = "button";
+      inspToggleBtn.className = "preview-insp-toggle";
+      inspToggleBtn.textContent = isInspExpanded ? "▾" : "▸";
+      inspToggleBtn.setAttribute("aria-expanded", String(isInspExpanded));
+      inspToggleBtn.title = t("inspToggleTitle", "Inspeccionar competidores y motivo del precio");
+      inspToggleBtn.setAttribute("aria-label", t("inspToggleAria", `Inspeccionar competidores de ${r.adults} adultos`, { pax: r.adults }));
+      inspToggleBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (expandedInspectorPaxSet.has(r.adults)) {
+          expandedInspectorPaxSet.delete(r.adults);
+        } else {
+          expandedInspectorPaxSet.add(r.adults);
+        }
+        renderCopyPreviewDrawer();
+      });
+      tdP.appendChild(inspToggleBtn);
+    }
     tdP.appendChild(paxBtn);
 
     const tdV = document.createElement("td");
@@ -3125,6 +3786,154 @@ function renderCopyPreviewDrawer() {
       tr.append(tdP, tdV, tdS);
     }
     tbody.appendChild(tr);
+
+    if (isInspExpanded && insp) {
+      const inspTr = document.createElement("tr");
+      inspTr.className = "preview-insp-row";
+      const inspTd = document.createElement("td");
+      inspTd.colSpan = isDual2N ? 4 : 3;
+      const box = document.createElement("div");
+      box.className = "preview-insp-box";
+
+      const reasonsDiv = document.createElement("div");
+      reasonsDiv.className = "preview-insp-reasons";
+      const addReasonChip = (txt) => {
+        const ch = document.createElement("span");
+        ch.className = "preview-insp-chip";
+        ch.textContent = txt;
+        reasonsDiv.appendChild(ch);
+      };
+      if (insp.refCompName && Number.isFinite(insp.refCompPricePerNight)) {
+        const refFmt = formatMoneyAmount(insp.refCompPricePerNight, prevCurr);
+        let refTxt = t("inspReasonRef", `🎯 Ref: ${insp.refCompName} (${refFmt})`, { name: insp.refCompName, price: refFmt });
+        if (Number.isFinite(insp.appliedMargin) && insp.appliedMargin !== 0) {
+          const mSign = insp.appliedMargin > 0 ? `+${insp.appliedMargin}` : `${insp.appliedMargin}`;
+          refTxt += ` · ${t("inspReasonMargin", `margen ${mSign}`, { margin: mSign })}`;
+        }
+        addReasonChip(refTxt);
+      }
+      if (insp.hitFloor && Number.isFinite(insp.floorMin)) {
+        addReasonChip(t("inspReasonFloor", `🧱 Suelo mínimo (${formatMoneyAmount(insp.floorMin, prevCurr)})`, { price: formatMoneyAmount(insp.floorMin, prevCurr) }));
+      }
+      if (insp.rankClamped) {
+        const pFmt = Number.isFinite(insp.prevRankPrice) ? formatMoneyAmount(insp.prevRankPrice, prevCurr) : "—";
+        addReasonChip(t("inspReasonRankGuard", `🔒 Guardia #${insp.targetRank} (evitó #${Math.max(1, insp.targetRank - 1)} a ${pFmt})`, { rank: insp.targetRank, prevRank: Math.max(1, insp.targetRank - 1), price: pFmt }));
+      }
+      if (insp.flatCompSmoothed) addReasonChip(t("inspReasonFlat", "🛡️ Tarifa plana (-1)"));
+      if (insp.cappedBy1N) addReasonChip(t("inspReasonCap1N", "🔒 Acotado por 1N"));
+      if (insp.liftedFromLowerMarket) addReasonChip(t("inspReasonExtrapolated", "📈 Estimado desde Pax inferior"));
+      if (insp.hierarchyAdjusted) addReasonChip(t("inspReasonHierarchy", "⛓️ Ajustado por jerarquía Pax"));
+      if (insp.isNearbyRef && Number.isFinite(insp.nearbyDistanceKm)) {
+        addReasonChip(t("inspReasonNearby", `📍 Ref. cercana (${formatDecimalNumberString(insp.nearbyDistanceKm)} km)`, { km: formatDecimalNumberString(insp.nearbyDistanceKm) }));
+      }
+      if (reasonsDiv.childElementCount > 0) box.appendChild(reasonsDiv);
+
+      if (insp.isDerived) {
+        const dNote = document.createElement("div");
+        dNote.className = "preview-insp-discards";
+        dNote.textContent = t("inspDerivedNote", "Escalón derivado en cascada (pestaña no cargada por regla de ocupación).");
+        box.appendChild(dNote);
+      } else if (Array.isArray(insp.topCompetitors) && insp.topCompetitors.length > 0) {
+        const listDiv = document.createElement("div");
+        listDiv.className = "preview-insp-comp-list";
+        const zoneForIgnore = String(payload.zoneName || "").trim();
+        insp.topCompetitors.forEach(c => {
+          const itemDiv = document.createElement("div");
+          itemDiv.className = `preview-insp-comp-item${c.isRef ? " is-ref" : ""}`;
+          const leftSp = document.createElement("div");
+          leftSp.className = "preview-insp-comp-left";
+          const rkSp = document.createElement("span");
+          rkSp.style.color = "var(--text-muted)";
+          rkSp.textContent = `#${c.rank}`;
+          const nmSp = document.createElement("span");
+          nmSp.className = "preview-insp-comp-name";
+          nmSp.textContent = c.name;
+          nmSp.title = c.name;
+          leftSp.append(rkSp, nmSp);
+          if (c.isRef) {
+            const rl = document.createElement("span");
+            rl.className = "preview-insp-role is-ref";
+            rl.textContent = t("inspRoleRef", "Ref");
+            leftSp.appendChild(rl);
+          } else if (insp.rankClamped && c.rank < insp.targetRank) {
+            const rl = document.createElement("span");
+            rl.className = "preview-insp-role is-avoided";
+            rl.textContent = t("inspRoleAvoided", "Evitado");
+            leftSp.appendChild(rl);
+          }
+          const rightSp = document.createElement("div");
+          rightSp.className = "preview-insp-comp-right";
+          if (c.isNearby && Number.isFinite(c.distanceKm)) {
+            const kmSp = document.createElement("span");
+            kmSp.style.color = "var(--text-muted)";
+            kmSp.style.fontSize = "9.5px";
+            kmSp.textContent = `📍${formatDecimalNumberString(c.distanceKm)}`;
+            rightSp.appendChild(kmSp);
+          }
+          const prSp = document.createElement("strong");
+          prSp.textContent = formatMoneyAmount(c.pricePerNight, prevCurr);
+          rightSp.appendChild(prSp);
+
+          const ignBtn = document.createElement("button");
+          ignBtn.type = "button";
+          ignBtn.className = "mini-btn preview-insp-ign-btn";
+          ignBtn.textContent = "🚫";
+          ignBtn.title = t("inspBtnIgnoreTitle", `Ignorar «${c.name}» en «${zoneForIgnore}» y recalcular al instante`, { name: c.name, zone: zoneForIgnore });
+          ignBtn.setAttribute("aria-label", t("inspBtnIgnoreAria", `Ignorar competidor ${c.name}`, { name: c.name }));
+          ignBtn.addEventListener("click", async () => {
+            ignBtn.disabled = true;
+            try {
+              const resIgn = await browser.runtime.sendMessage({
+                action: "catalogQuickToggleIgnoreCompetitor",
+                item: { name: c.name, slug: c.slug || "", zone: zoneForIgnore }
+              });
+              if (resIgn && resIgn.ok) {
+                if (Number.isInteger(Number(insp.tabId))) {
+                  await browser.tabs.sendMessage(Number(insp.tabId), { action: "republishTelemetry" }).catch(() => {});
+                }
+                await new Promise(resolve => setTimeout(resolve, 260));
+                const curGid = Number(groupSelect.value);
+                if (!Number.isNaN(curGid)) {
+                  await refreshCopyPricesButtonState(curGid);
+                }
+              } else {
+                ignBtn.disabled = false;
+              }
+            } catch {
+              ignBtn.disabled = false;
+            }
+          });
+          rightSp.appendChild(ignBtn);
+
+          itemDiv.append(leftSp, rightSp);
+          listDiv.appendChild(itemDiv);
+        });
+        box.appendChild(listDiv);
+      } else {
+        const emptyNote = document.createElement("div");
+        emptyNote.className = "preview-insp-discards";
+        emptyNote.textContent = t("inspEmptyNote", "Sin competidores válidos en esta pestaña (o recarga la pestaña si acabas de abrir Firefox).");
+        box.appendChild(emptyNote);
+      }
+
+      if (insp.discardSummary) {
+        const ds = insp.discardSummary;
+        const dParts = [];
+        if (ds.outsideZone > 0) dParts.push(t("inspDiscardOutside", `${ds.outsideZone} fuera de zona`, { count: ds.outsideZone }));
+        if (ds.manualIgnored > 0) dParts.push(t("inspDiscardManual", `${ds.manualIgnored} ignorado(s)`, { count: ds.manualIgnored }));
+        if (ds.lowQuality > 0) dParts.push(t("inspDiscardQuality", `${ds.lowQuality} baja calidad`, { count: ds.lowQuality }));
+        if (dParts.length > 0) {
+          const dLine = document.createElement("div");
+          dLine.className = "preview-insp-discards";
+          dLine.textContent = t("inspDiscardsLine", `Descartados: ${dParts.join(" · ")}`, { parts: dParts.join(" · ") });
+          box.appendChild(dLine);
+        }
+      }
+
+      inspTd.appendChild(box);
+      inspTr.appendChild(inspTd);
+      tbody.appendChild(inspTr);
+    }
   });
   tbl.appendChild(tbody);
   copyPricesPreviewBox.appendChild(tbl);
@@ -3217,7 +4026,45 @@ const btnUpdateNoticeClose = document.getElementById("btnUpdateNoticeClose");
 const btnUpdateNoticeDismiss = document.getElementById("btnUpdateNoticeDismiss");
 const btnUpdateNoticeGuide = document.getElementById("btnUpdateNoticeGuide");
 const btnPreviewUpdateNotice = document.getElementById("btnPreviewUpdateNotice");
+const monthlyWelcomeBanner = document.getElementById("monthlyWelcomeBanner");
+const monthlyWelcomeTitle = document.getElementById("monthlyWelcomeTitle");
+const monthlyWelcomeBody = document.getElementById("monthlyWelcomeBody");
+const btnMonthlyWelcomeClose = document.getElementById("btnMonthlyWelcomeClose");
+const btnMonthlyWelcomeDismiss = document.getElementById("btnMonthlyWelcomeDismiss");
 const popupZoneRulePresetsRow = document.getElementById("popupZoneRulePresetsRow");
+
+function dismissMonthlyWelcomeCard() {
+  if (monthlyWelcomeBanner) monthlyWelcomeBanner.classList.add("hidden");
+}
+if (btnMonthlyWelcomeClose) btnMonthlyWelcomeClose.addEventListener("click", dismissMonthlyWelcomeCard);
+if (btnMonthlyWelcomeDismiss) btnMonthlyWelcomeDismiss.addEventListener("click", dismissMonthlyWelcomeCard);
+
+async function maybeShowMonthlyWelcome(stored) {
+  try {
+    if (!monthlyWelcomeBanner || !stored || stored.extensionEnabled === false || !stored.hasSeenOnboarding) return;
+    const st = await browser.storage.local.get([MONTHLY_WELCOME_KEY, WORK_STATS_KEY, NOTIF_HISTORY_KEY]);
+    if (!shouldShowMonthlyWelcome(st[MONTHLY_WELCOME_KEY])) return;
+    const msg = pickMonthlyWelcomeMessage(st[WORK_STATS_KEY], getResolvedUiLang());
+    const nextHist = appendNotificationHistoryEntry(st[NOTIF_HISTORY_KEY], {
+      kind: "info",
+      title: msg.title,
+      detail: msg.body,
+      zone: ""
+    });
+    await safeStorageSet({
+      [MONTHLY_WELCOME_KEY]: {
+        lastShownMonth: msg.monthKey,
+        shownAt: Date.now(),
+        bucket: msg.bucket
+      },
+      [NOTIF_HISTORY_KEY]: nextHist
+    });
+    if (monthlyWelcomeTitle) monthlyWelcomeTitle.textContent = msg.title;
+    if (monthlyWelcomeBody) monthlyWelcomeBody.textContent = msg.body;
+    monthlyWelcomeBanner.classList.remove("hidden");
+    if (typeof refreshPopupNotifBadge === "function") refreshPopupNotifBadge();
+  } catch {}
+}
 
 function showUpdateNoticeCard(noticeObj, isPreview = false) {
   if (!updateNoticeBanner) return;
@@ -3658,38 +4505,62 @@ function renderInteractiveZoneRuleStepsAndPresets(catalogObj, zoneName, adultsLi
 }
 
 async function initPopup() {
-  await initI18nLanguage();
-  applyI18nToDOM(document);
   const rmVer = document.getElementById("popupRoadmapCurVer");
   if (rmVer) rmVer.textContent = APP_DISPLAY_VERSION;
-  const [stored] = await Promise.all([
-    browser.storage.local.get([
-      "extensionEnabled",
-      "extensionMeta",
-      "pendingUpdateNotice",
-      "themeConfig",
-      "hasSeenOnboarding",
-      "propertiesCatalog",
-      "autoCopyAfterCascade",
-      CALENDAR_SCAN_HISTORY_KEY
-    ]).catch(() => ({})),
-    refreshPopupPermissionsUI(),
-    refreshPopupHeaderUndoUI(),
-    syncBookingHostPermissionBanner()
-  ]);
+
+  // Stage 0 Fast-Path: leer estado crítico y pestañas en paralelo ANTES de cargar diccionarios i18n
+  const earlyStoragePromise = browser.storage.local.get([
+    "syncState",
+    "uiLanguage",
+    "selectedGroupId",
+    "extensionEnabled",
+    "extensionMeta",
+    "pendingUpdateNotice",
+    "themeConfig",
+    "hasSeenOnboarding",
+    "propertiesCatalog",
+    "autoCopyAfterCascade",
+    CALENDAR_SCAN_HISTORY_KEY
+  ]).catch(() => ({}));
+  const earlyGroupsPromise = browser.tabGroups.query({}).catch(() => []);
+  const earlyActiveTabPromise = browser.tabs.query({ active: true, currentWindow: true }).catch(() => []);
+
+  const stored = await earlyStoragePromise;
+  const fallbackTheme = {
+    mode: "dark",
+    seasonMode: "auto",
+    custom: { bgDark: "#0d1117", bgPanel: "#161b22", accent: "#58a6ff" }
+  };
+  applyThemeToDOM(stored.themeConfig || fallbackTheme);
+  applyPopupPowerState(stored.extensionEnabled !== false, false);
+  renderAutoCopyToggleUI(stored.autoCopyAfterCascade === true);
+  if (stored.extensionEnabled !== false && stored.syncState && stored.syncState.active) {
+    renderProgressState(stored.syncState);
+  }
+  if (statusDiv) statusDiv.classList.remove("is-booting");
+
+  await initI18nLanguage(stored.uiLanguage || "auto");
+  applyI18nToDOM(document);
+
   renderLastUpdatedMetaUI(stored.extensionMeta);
   applyPopupPowerState(stored.extensionEnabled !== false, false);
   renderAutoCopyToggleUI(stored.autoCopyAfterCascade === true);
+  if (latestSyncStateSnapshot && latestSyncStateSnapshot.active && stored.extensionEnabled !== false) {
+    renderProgressState(latestSyncStateSnapshot);
+  }
+  if (stored.extensionEnabled === false) {
+    browser.runtime.sendMessage({ action: "handleRestReminderAction", subAction: "consume_pending_game" }).then((rr) => {
+      if (rr && rr.ok && rr.pendingGameLaunch && typeof globalThis.__brpLaunchRelaxFromRest === "function") {
+        setTimeout(() => { globalThis.__brpLaunchRelaxFromRest(); }, 180);
+      }
+    }).catch(() => {});
+  }
   syncLanguageUIButtons();
   cachedCalendarScanHistory = pruneCalendarScanHistoryMap(stored[CALENDAR_SCAN_HISTORY_KEY]);
   browser.runtime.sendMessage({ action: "pingWorkActivity", category: "config" }).catch(() => {});
   setSelectedCalendarDate(getTodayISO());
   setActiveDecimalSeparator(normalizeDecimalSeparator(stored.propertiesCatalog?.decimalSeparator));
-  applyThemeToDOM(stored.themeConfig || {
-    mode: "dark",
-    seasonMode: "auto",
-    custom: { bgDark: "#0d1117", bgPanel: "#161b22", accent: "#58a6ff" }
-  });
+  applyThemeToDOM(stored.themeConfig || fallbackTheme);
 
   if (!stored.hasSeenOnboarding) {
     renderOnboardingStep(0);
@@ -3699,13 +4570,18 @@ async function initPopup() {
     showUpdateNoticeCard(stored.pendingUpdateNotice, false);
   }
 
-  // Apertura instantánea paralela: evita doble render de Propios cuando hay grupo activo
+  // Apertura instantánea paralela: permisos, deshacer y campana NO bloquean la carga de grupos ni la animación
+  const [preGroups, preActiveTabs] = await Promise.all([earlyGroupsPromise, earlyActiveTabPromise]);
   const [didRenderFromGroups] = await Promise.all([
-    initPopupGroups(true),
-    typeof refreshPopupNotifBadge === "function" ? refreshPopupNotifBadge() : Promise.resolve()
+    initPopupGroups(true, { groups: preGroups, stored, activeTabs: preActiveTabs }),
+    refreshPopupPermissionsUI(),
+    refreshPopupHeaderUndoUI(),
+    syncBookingHostPermissionBanner(),
+    typeof refreshPopupNotifBadge === "function" ? refreshPopupNotifBadge() : Promise.resolve(),
+    maybeShowMonthlyWelcome(stored)
   ]);
   if (!didRenderFromGroups) {
-    await renderPopupPropsView();
+    await renderPopupPropsView(stored.propertiesCatalog || null);
   }
 }
 
@@ -3974,6 +4850,14 @@ document.addEventListener("keydown", (e) => {
     } else if (!onboardingModal.classList.contains("hidden")) {
       e.preventDefault();
       closeOnboarding();
+    } else if (document.querySelector("details.row-more-menu[open]")) {
+      e.preventDefault();
+      let focusSummary = null;
+      document.querySelectorAll("details.row-more-menu[open]").forEach(m => {
+        m.open = false;
+        if (!focusSummary) focusSummary = m.querySelector("summary");
+      });
+      if (focusSummary) focusSummary.focus();
     } else if (popupZoneRuleEditor && !popupZoneRuleEditor.classList.contains("hidden")) {
       e.preventDefault();
       if (activeChipPopoverPax !== null) {
@@ -4035,7 +4919,15 @@ const obCurrencySelect = document.getElementById("obCurrencySelect");
 let popupActiveCurrency = DEFAULT_BASE_CURRENCY;
 const chkPopupHighlightKw = document.getElementById("chkPopupHighlightKw");
 const btnPopupKwPicker = document.getElementById("btnPopupKwPicker");
+const chkPopupAutoCopyReady = document.getElementById("chkPopupAutoCopyReady");
+const lblPopupNotifyReadyWrap = document.getElementById("lblPopupNotifyReadyWrap");
 const chkPopupNotifyReady = document.getElementById("chkPopupNotifyReady");
+const chkPopupRestReminderEnabled = document.getElementById("chkPopupRestReminderEnabled");
+const selPopupRestMinutes = document.getElementById("selPopupRestMinutes");
+const popupRestCustomRow = document.getElementById("popupRestCustomRow");
+const inpPopupRestCustomMin = document.getElementById("inpPopupRestCustomMin");
+const btnApplyPopupRestCustom = document.getElementById("btnApplyPopupRestCustom");
+const popupRestCustomErr = document.getElementById("popupRestCustomErr");
 const chkPopupNotifyCopy = document.getElementById("chkPopupNotifyCopy");
 const chkPopupDesktopNotif = document.getElementById("chkPopupDesktopNotif");
 const chkPopupNotifySound = document.getElementById("chkPopupNotifySound");
@@ -4110,9 +5002,11 @@ async function savePopupCatalog(nextCatalog, logMsg = "", undoSpec = null) {
   await renderPopupPropsView();
 }
 
-async function renderPopupPropsView() {
-  const stored = await browser.storage.local.get("propertiesCatalog");
-  const catalog = normalizePropertiesCatalog(stored.propertiesCatalog);
+async function renderPopupPropsView(catalogOverride = null) {
+  const rawCatalog = catalogOverride
+    ? catalogOverride
+    : (await browser.storage.local.get("propertiesCatalog")).propertiesCatalog;
+  const catalog = normalizePropertiesCatalog(rawCatalog);
   const activeZone = getPopupActiveZoneName();
   const normZone = normalizeTextAscii(activeZone);
 
@@ -4149,7 +5043,10 @@ async function renderPopupPropsView() {
   if (chkPopupCopyGreen) chkPopupCopyGreen.checked = catalog.copyHighlightUnchangedEnabled !== false;
   if (chkPopupSmoothFlatComp) chkPopupSmoothFlatComp.checked = catalog.smoothFlatCompetitorEnabled !== false;
   if (chkPopupUseOrigPrice) chkPopupUseOrigPrice.checked = Boolean(catalog.useOriginalUndiscountedPrice);
+  if (chkPopupAutoCopyReady) chkPopupAutoCopyReady.checked = Boolean(cachedAutoCopyEnabled);
   if (chkPopupNotifyReady) chkPopupNotifyReady.checked = catalog.notifyOnPricesReady !== false;
+  syncPopupAutoCopyNotifyMutualExclusionUI(cachedAutoCopyEnabled);
+  renderPopupRestReminderUI(catalog);
   if (chkPopupNotifyCopy) chkPopupNotifyCopy.checked = catalog.notifyOnCopy !== false;
   if (chkPopupDesktopNotif) chkPopupDesktopNotif.checked = Boolean(catalog.desktopNotificationsEnabled);
   if (chkPopupNotifySound) chkPopupNotifySound.checked = Boolean(catalog.notifySoundEnabled);
@@ -4269,6 +5166,7 @@ async function renderPopupPropsView() {
       catalog.copyHighlightUnchangedEnabled !== false,
       catalog.smoothFlatCompetitorEnabled !== false,
       Boolean(catalog.useOriginalUndiscountedPrice),
+      Boolean(cachedAutoCopyEnabled),
       catalog.notifyOnPricesReady !== false,
       catalog.notifyOnCopy !== false,
       Boolean(catalog.desktopNotificationsEnabled),
@@ -4276,14 +5174,14 @@ async function renderPopupPropsView() {
       catalog.filterPropagationPromptEnabled !== false,
       catalog.suggestedOwnAlertsEnabled !== false
     ].filter(Boolean).length;
-    popupAnalyticsCount.textContent = `(${activeCount}/14)`;
+    popupAnalyticsCount.textContent = `(${activeCount}/15)`;
   }
   if (activeZone) {
     renderPopupZoneRuleBar(catalog, activeZone, lastActiveGroupAdultsList);
   }
   popupActiveCurrency = normalizeCurrencyCode(catalog.currency, DEFAULT_BASE_CURRENCY);
-  if (popupCurrencySelect) popupCurrencySelect.value = popupActiveCurrency;
-  if (obCurrencySelect) obCurrencySelect.value = popupActiveCurrency;
+  if (popupCurrencySelect) populateCurrencySelect(popupCurrencySelect, popupActiveCurrency, getResolvedUiLang());
+  if (obCurrencySelect) populateCurrencySelect(obCurrencySelect, popupActiveCurrency, getResolvedUiLang());
   const cleanDecSep = normalizeDecimalSeparator(catalog.decimalSeparator);
   setActiveDecimalSeparator(cleanDecSep);
   if (popupDecimalSepSelect) popupDecimalSepSelect.value = cleanDecSep;
@@ -5156,11 +6054,106 @@ if (selPopupNearbyRadius) {
   });
 }
 
+function renderCurrencyExplorerResults(listEl, queryText, activeCode, onPick) {
+  if (!listEl) return;
+  const results = searchExtendedCurrencies(queryText, getResolvedUiLang());
+  listEl.replaceChildren();
+  if (results.length === 0) {
+    const empty = document.createElement("div");
+    empty.style.fontSize = "10.5px";
+    empty.style.color = "var(--text-muted)";
+    empty.style.padding = "4px";
+    empty.textContent = t("currSearchEmpty", "No se encontraron monedas.");
+    listEl.appendChild(empty);
+    return;
+  }
+  results.forEach(meta => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `curr-explorer-item${meta.code === activeCode ? " is-selected" : ""}`;
+    const left = document.createElement("span");
+    left.textContent = getResolvedUiLang() === "en" ? (meta.nameEn || meta.label) : (meta.nameEs || meta.label);
+    const right = document.createElement("strong");
+    right.textContent = `${meta.code} · ${meta.symbol}`;
+    btn.append(left, right);
+    btn.addEventListener("click", () => onPick(meta.code));
+    listEl.appendChild(btn);
+  });
+}
+
+function openPopupCurrExplorer(prefix) {
+  const isOb = prefix === "ob";
+  const box = document.getElementById(isOb ? "obCurrencyExplorer" : "popupCurrencyExplorer");
+  const inp = document.getElementById(isOb ? "obCurrencySearch" : "popupCurrencySearch");
+  const listEl = document.getElementById(isOb ? "obCurrencyResults" : "popupCurrencyResults");
+  if (!box || !listEl) return;
+  box.classList.remove("hidden");
+  renderCurrencyExplorerResults(listEl, inp ? inp.value : "", popupActiveCurrency, async (code) => {
+    box.classList.add("hidden");
+    await handlePopupCurrencyChange(code, isOb ? "Guía Inicial" : "Popup Tema");
+  });
+  if (inp) inp.focus();
+}
+
+function renderPopupRestReminderUI(catalog) {
+  const enabled = catalog?.restReminderEnabled !== false;
+  const mins = normalizeRestReminderMinutes(catalog?.restReminderMinutes, DEFAULT_REST_REMINDER_MINUTES);
+  if (chkPopupRestReminderEnabled) chkPopupRestReminderEnabled.checked = enabled;
+  if (selPopupRestMinutes) {
+    selPopupRestMinutes.disabled = !enabled;
+    const isPreset = REST_REMINDER_PRESET_MINUTES.includes(mins);
+    selPopupRestMinutes.value = isPreset ? String(mins) : "custom";
+    if (popupRestCustomRow) popupRestCustomRow.classList.toggle("hidden", isPreset || !enabled);
+    if (!isPreset && inpPopupRestCustomMin && document.activeElement !== inpPopupRestCustomMin) {
+      inpPopupRestCustomMin.value = String(mins);
+    }
+  }
+}
+
+function formatRestValidationError(reason) {
+  if (reason === "too_low") return t("errRestMinTooLow", "Debe ser mayor a 30 minutos (mínimo 31).");
+  if (reason === "too_high") return t("errRestMinTooHigh", "El máximo permitido es 240 minutos.");
+  if (reason === "is_preset") return t("errRestMinIsPreset", "Elige un valor distinto a 30, 45, 50, 60 o 90 min.");
+  return t("errRestMinInvalid", "Ingresa un número entero válido (> 30 min).");
+}
+
+function syncPopupAutoCopyNotifyMutualExclusionUI(autoOn) {
+  if (chkPopupAutoCopyReady) chkPopupAutoCopyReady.checked = Boolean(autoOn);
+  if (chkPopupNotifyReady) {
+    chkPopupNotifyReady.disabled = Boolean(autoOn);
+  }
+  if (lblPopupNotifyReadyWrap) {
+    lblPopupNotifyReadyWrap.classList.toggle("is-muted-disabled", Boolean(autoOn));
+    lblPopupNotifyReadyWrap.title = autoOn
+      ? t("helpTipNotifyReadyDisabledByAuto", "Desactivado porque Auto-copiar ya copia automáticamente y avisa al copiar.")
+      : t("helpTipNotifyReady", "Avisa cuando todas las pestañas tienen precios listos para copiar (solo disponible si Auto-copiar está desactivado).");
+  }
+}
+
+async function setPopupAutoCopyEnabled(nextOn) {
+  if (nextOn && !cachedClipPermGranted && browser?.permissions?.request) {
+    const granted = await browser.permissions.request({ permissions: ["clipboardWrite"] }).catch(() => false);
+    if (granted) cachedClipPermGranted = true;
+    refreshPopupPermissionsUI();
+  }
+  await safeStorageSet({ autoCopyAfterCascade: Boolean(nextOn) });
+  renderAutoCopyToggleUI(Boolean(nextOn));
+  showPopupToast(nextOn
+    ? t("msgAutoCopyEnabled", "⚡ Auto-copiado activado: copiará al estar listo (se omite el aviso de 'Precios listos').")
+    : t("msgAutoCopyDisabled", "⚡ Auto-copiado desactivado. Ya puedes usar el aviso de 'Precios listos'."));
+}
+
 async function handlePopupCurrencyChange(nextCurrRaw, sourceLabel) {
+  if (nextCurrRaw === CURRENCY_EXPLORE_OPTION_VALUE) {
+    if (popupCurrencySelect) popupCurrencySelect.value = popupActiveCurrency;
+    if (obCurrencySelect) obCurrencySelect.value = popupActiveCurrency;
+    openPopupCurrExplorer(sourceLabel === "Guía Inicial" ? "ob" : "popup");
+    return;
+  }
   const cleanCurr = normalizeCurrencyCode(nextCurrRaw, DEFAULT_BASE_CURRENCY);
   popupActiveCurrency = cleanCurr;
-  if (popupCurrencySelect) popupCurrencySelect.value = cleanCurr;
-  if (obCurrencySelect) obCurrencySelect.value = cleanCurr;
+  if (popupCurrencySelect) populateCurrencySelect(popupCurrencySelect, cleanCurr, getResolvedUiLang());
+  if (obCurrencySelect) populateCurrencySelect(obCurrencySelect, cleanCurr, getResolvedUiLang());
   const storedCat = await browser.storage.local.get("propertiesCatalog");
   const nextCat = normalizePropertiesCatalog(storedCat.propertiesCatalog);
   nextCat.currency = cleanCurr;
@@ -5170,6 +6163,91 @@ async function handlePopupCurrencyChange(nextCurrRaw, sourceLabel) {
   if (!Number.isNaN(gid)) {
     await syncGroupDatePreview(gid);
   }
+}
+
+const btnTogglePopupCurrExplorer = document.getElementById("btnTogglePopupCurrExplorer");
+const btnClosePopupCurrExplorer = document.getElementById("btnClosePopupCurrExplorer");
+const popupCurrencySearch = document.getElementById("popupCurrencySearch");
+const popupCurrencyExplorer = document.getElementById("popupCurrencyExplorer");
+const popupCurrencyResults = document.getElementById("popupCurrencyResults");
+if (btnTogglePopupCurrExplorer) {
+  btnTogglePopupCurrExplorer.addEventListener("click", () => {
+    if (!popupCurrencyExplorer) return;
+    if (popupCurrencyExplorer.classList.contains("hidden")) openPopupCurrExplorer("popup");
+    else popupCurrencyExplorer.classList.add("hidden");
+  });
+}
+if (btnClosePopupCurrExplorer && popupCurrencyExplorer) {
+  btnClosePopupCurrExplorer.addEventListener("click", () => popupCurrencyExplorer.classList.add("hidden"));
+}
+if (popupCurrencySearch && popupCurrencyResults) {
+  popupCurrencySearch.addEventListener("input", () => {
+    renderCurrencyExplorerResults(popupCurrencyResults, popupCurrencySearch.value, popupActiveCurrency, async (code) => {
+      if (popupCurrencyExplorer) popupCurrencyExplorer.classList.add("hidden");
+      await handlePopupCurrencyChange(code, "Explorador");
+    });
+  });
+}
+const btnCloseObCurrExplorer = document.getElementById("btnCloseObCurrExplorer");
+const obCurrencySearch = document.getElementById("obCurrencySearch");
+const obCurrencyExplorer = document.getElementById("obCurrencyExplorer");
+const obCurrencyResults = document.getElementById("obCurrencyResults");
+if (btnCloseObCurrExplorer && obCurrencyExplorer) {
+  btnCloseObCurrExplorer.addEventListener("click", () => obCurrencyExplorer.classList.add("hidden"));
+}
+if (obCurrencySearch && obCurrencyResults) {
+  obCurrencySearch.addEventListener("input", () => {
+    renderCurrencyExplorerResults(obCurrencyResults, obCurrencySearch.value, popupActiveCurrency, async (code) => {
+      if (obCurrencyExplorer) obCurrencyExplorer.classList.add("hidden");
+      await handlePopupCurrencyChange(code, "Guía Inicial");
+    });
+  });
+}
+
+if (chkPopupRestReminderEnabled) {
+  chkPopupRestReminderEnabled.addEventListener("change", async (e) => {
+    const enabled = Boolean(e.target.checked);
+    const st = await browser.storage.local.get("propertiesCatalog");
+    const nextCat = normalizePropertiesCatalog(st.propertiesCatalog);
+    nextCat.restReminderEnabled = enabled;
+    await savePopupCatalog(nextCat, `Recordatorio de descanso ${enabled ? "activado" : "desactivado"}.`);
+    renderPopupRestReminderUI(nextCat);
+  });
+}
+if (selPopupRestMinutes) {
+  selPopupRestMinutes.addEventListener("change", async (e) => {
+    const val = String(e.target.value);
+    if (popupRestCustomErr) popupRestCustomErr.classList.add("hidden");
+    if (val === "custom") {
+      if (popupRestCustomRow) popupRestCustomRow.classList.remove("hidden");
+      if (inpPopupRestCustomMin) inpPopupRestCustomMin.focus();
+      return;
+    }
+    if (popupRestCustomRow) popupRestCustomRow.classList.add("hidden");
+    const mins = normalizeRestReminderMinutes(val, DEFAULT_REST_REMINDER_MINUTES);
+    const st = await browser.storage.local.get("propertiesCatalog");
+    const nextCat = normalizePropertiesCatalog(st.propertiesCatalog);
+    nextCat.restReminderMinutes = mins;
+    await savePopupCatalog(nextCat, `Intervalo de descanso cambiado a ${mins} min.`);
+  });
+}
+if (btnApplyPopupRestCustom && inpPopupRestCustomMin) {
+  btnApplyPopupRestCustom.addEventListener("click", async () => {
+    const check = validateCustomRestReminderMinutes(inpPopupRestCustomMin.value);
+    if (!check.ok) {
+      if (popupRestCustomErr) {
+        popupRestCustomErr.textContent = formatRestValidationError(check.reason);
+        popupRestCustomErr.classList.remove("hidden");
+      }
+      return;
+    }
+    if (popupRestCustomErr) popupRestCustomErr.classList.add("hidden");
+    const st = await browser.storage.local.get("propertiesCatalog");
+    const nextCat = normalizePropertiesCatalog(st.propertiesCatalog);
+    nextCat.restReminderMinutes = check.value;
+    await savePopupCatalog(nextCat, `Intervalo de descanso personalizado fijado en ${check.value} min.`);
+    showPopupToast(t("msgRestCustomSaved", `⏱️ Recordatorio de descanso configurado cada ${check.value} min.`, { mins: check.value }));
+  });
 }
 
 if (popupCurrencySelect) {
@@ -5201,6 +6279,9 @@ if (chkPopupHighlightKw) {
 }
 if (btnPopupKwPicker) {
   btnPopupKwPicker.addEventListener("click", () => toggleCatalogFlag("keywordPickerModeEnabled"));
+}
+if (chkPopupAutoCopyReady) {
+  chkPopupAutoCopyReady.addEventListener("change", (e) => setPopupAutoCopyEnabled(Boolean(e.target.checked)));
 }
 if (chkPopupNotifyReady) {
   chkPopupNotifyReady.addEventListener("change", (e) => toggleCatalogFlag("notifyOnPricesReady", e.target.checked));
@@ -6530,6 +7611,7 @@ const btnQuickAutoCopyToggle = document.getElementById("btnQuickAutoCopyToggle")
 
 function renderAutoCopyToggleUI(enabled) {
   cachedAutoCopyEnabled = Boolean(enabled);
+  syncPopupAutoCopyNotifyMutualExclusionUI(cachedAutoCopyEnabled);
   if (!btnQuickAutoCopyToggle) return;
   const on = cachedAutoCopyEnabled;
   btnQuickAutoCopyToggle.classList.toggle("is-autocopy-on", on);
@@ -6542,18 +7624,7 @@ function renderAutoCopyToggleUI(enabled) {
 if (btnQuickAutoCopyToggle) {
   btnQuickAutoCopyToggle.addEventListener("click", async () => {
     try {
-      const nextOn = !cachedAutoCopyEnabled;
-      // SEC-M1: Invocar permissions.request() síncronamente dentro del gesto de usuario (antes de cualquier await)
-      if (nextOn && !cachedClipPermGranted && browser?.permissions?.request) {
-        const granted = await browser.permissions.request({ permissions: ["clipboardWrite"] }).catch(() => false);
-        if (granted) cachedClipPermGranted = true;
-        refreshPopupPermissionsUI();
-      }
-      await safeStorageSet({ autoCopyAfterCascade: nextOn });
-      renderAutoCopyToggleUI(nextOn);
-      showPopupToast(nextOn
-        ? t("msgAutoCopyEnabled", "⚡ Auto-copiado activado: copiará los precios al terminar cada cambio de fecha.")
-        : t("msgAutoCopyDisabled", "⚡ Auto-copiado desactivado."));
+      await setPopupAutoCopyEnabled(!cachedAutoCopyEnabled);
     } catch {}
   });
 }

@@ -1,4 +1,4 @@
-// PriceRadar Pro / Precios Radar Pro v1.0.0 - Background Engine, Unified Mutex Lock, Non-Destructive Vault Merge, Quota Guard & Boot Sync Recovery by Atato
+// PriceRadar Pro / Precios Radar Pro v1.1.0 - Background Engine, Unified Mutex Lock, Non-Destructive Vault Merge, Quota Guard & Boot Sync Recovery by Atato
 globalThis.__IS_BACKGROUND_CONTEXT__ = true;
 
 let cancelRequested = false;
@@ -761,6 +761,30 @@ async function captureOpenGroupsToVault(notifyBadge = false, includeLiveMap = tr
 
     const stored = await browser.storage.local.get("savedGroupsVault");
     const rawVault = Object.assign(Object.create(null), stored.savedGroupsVault || {});
+    const serializeVaultForDiff = (v) => {
+      const keys = Object.keys(v || {}).sort();
+      const out = [];
+      for (const k of keys) {
+        const g = v[k];
+        if (!g) continue;
+        const tabs = Array.isArray(g.tabs)
+          ? g.tabs.map(t => [
+              String(t?.title || ""),
+              String(t?.url || ""),
+              String(t?.fingerprint || "")
+            ])
+          : [];
+        out.push([
+          k,
+          String(g.title || ""),
+          String(g.searchDestination || ""),
+          String(g.color || ""),
+          tabs
+        ]);
+      }
+      return JSON.stringify(out);
+    };
+    const prevVaultSignature = serializeVaultForDiff(rawVault);
 
     for (const k of Object.keys(rawVault)) {
       const item = rawVault[k];
@@ -876,11 +900,24 @@ async function captureOpenGroupsToVault(notifyBadge = false, includeLiveMap = tr
           }
         }
 
+        const nextGroupTitle = gTitle;
+        const nextGroupDest = String(existingGroup?.searchDestination || "").trim();
+        const nextGroupColor = normalizeFirefoxColor(grp.color);
+        const existingTabsNorm = Array.isArray(existingGroup?.tabs)
+          ? JSON.stringify(existingGroup.tabs.map(t => [String(t?.title || ""), String(t?.url || ""), String(t?.fingerprint || "")]))
+          : "";
+        const nextTabsNorm = JSON.stringify(finalTabs.map(t => [String(t?.title || ""), String(t?.url || ""), String(t?.fingerprint || "")]));
+        const groupChanged = !existingGroup
+          || String(existingGroup.title || "") !== nextGroupTitle
+          || String(existingGroup.searchDestination || "").trim() !== nextGroupDest
+          || normalizeFirefoxColor(existingGroup.color) !== nextGroupColor
+          || existingTabsNorm !== nextTabsNorm;
+
         rawVault[key] = {
-          title: gTitle,
-          searchDestination: String(existingGroup?.searchDestination || "").trim(),
-          color: normalizeFirefoxColor(grp.color),
-          updatedAt: new Date().toISOString(),
+          title: nextGroupTitle,
+          searchDestination: nextGroupDest,
+          color: nextGroupColor,
+          updatedAt: (!groupChanged && existingGroup.updatedAt) ? existingGroup.updatedAt : new Date().toISOString(),
           tabs: finalTabs
         };
         capturedGroups++;
@@ -888,7 +925,11 @@ async function captureOpenGroupsToVault(notifyBadge = false, includeLiveMap = tr
     }
 
     const sortedVault = buildSortedVaultPreservingCase(rawVault);
-    const saveRes = await safeStorageSet({ savedGroupsVault: sortedVault });
+    const nextVaultSignature = serializeVaultForDiff(sortedVault);
+    const vaultChanged = nextVaultSignature !== prevVaultSignature;
+    const saveRes = vaultChanged
+      ? await safeStorageSet({ savedGroupsVault: sortedVault })
+      : { ok: true, prunedLogs: false };
     if (!saveRes.ok) {
       throw new Error(saveRes.error || "No se pudo guardar la bóveda en storage.local.");
     }
@@ -1160,6 +1201,8 @@ async function waitForConcurrencySlot(inFlightSet, maxConcurrent = MAX_CONCURREN
     if (inFlightSet.size < maxConcurrent) return;
     await new Promise(resolve => setTimeout(resolve, 260));
   }
+  // Si el usuario canceló la operación, salir sin registrar falso aviso de tope de espera (22 s)
+  if (cancelRequested) return;
   // Solo si una pestaña supera el tope de seguridad (22 s) en carga real, liberar su cupo sin abortarla y registrar aviso
   if (inFlightSet.size >= maxConcurrent) {
     const oldest = inFlightSet.values().next().value;
@@ -1508,7 +1551,7 @@ function buildDirectTargetUrl(rawUrl, targetIn, targetOut) {
 }
 
 // Guardia de verificación post-carga: protege contra recortes de checkout y /city/ SIN abortar nunca pestañas en "loading"
-async function verifyAndFixTabDates(expectedTargets, onProgress = null) {
+async function verifyAndFixTabDates(expectedTargets, onProgress = null, metaOut = null) {
   if (!expectedTargets || expectedTargets.size === 0) return 0;
 
   const nowStart = Date.now();
@@ -1645,6 +1688,9 @@ async function verifyAndFixTabDates(expectedTargets, onProgress = null) {
       "DATE_GUARD",
       `${deferredLoadingCount} pestaña(s) aún cargando tras sondeo pasivo (18s); verificación diferida al completar carga sin interrumpir conexiones.`
     );
+  }
+  if (metaOut && typeof metaOut === "object") {
+    metaOut.deferredLoadingCount = deferredLoadingCount;
   }
   return correctedCount;
 }
@@ -2292,6 +2338,49 @@ async function openAndActivateVaultGroup(groupKey) {
   } finally {
     releaseOperationLock(openOpName, lock.genId);
   }
+}
+
+async function jumpToVaultGroupWithHibernate(groupKey, hibernateGroupId = null) {
+  const t0 = performance.now();
+  const openRes = await openAndActivateVaultGroup(groupKey);
+  if (!openRes || !openRes.ok) {
+    return openRes;
+  }
+
+  const prevGid = Number(hibernateGroupId);
+  if (Number.isInteger(prevGid) && prevGid >= 0 && prevGid !== openRes.groupId) {
+    try {
+      const openGroups = await browser.tabGroups.query({}).catch(() => []);
+      const prevGrp = openGroups.find(g => g.id === prevGid);
+      if (prevGrp) {
+        const prevTabs = await browser.tabs.query({ groupId: prevGrp.id }).catch(() => []);
+        const discardIds = prevTabs.filter(tb => tb && !tb.active).map(tb => tb.id);
+        await enforceGroupCollapsedAndDiscarded(
+          prevGrp.id,
+          prevGrp.title || "",
+          normalizeFirefoxColor(prevGrp.color),
+          discardIds
+        );
+        const durLabel = formatDurationMs(performance.now() - t0);
+        const prevTitle = String(prevGrp.title || `#${prevGrp.id}`).trim();
+        const nextTitleMatch = openRes.msg && String(openRes.msg).match(/«([^»]+)»/);
+        const nextTitle = nextTitleMatch ? nextTitleMatch[1] : String(groupKey || "");
+        recordPerfLog("INFO", "VAULT_JUMP", `Salto 1-clic a "${nextTitle}" (anterior "${prevTitle}" hibernada a 0 RAM).`);
+        return {
+          ...openRes,
+          hibernatedPrev: true,
+          hibernatedTitle: prevTitle,
+          msg: t(
+            "bgVaultJumpHibernated",
+            `⏭️ Saltaste a «${nextTitle}» (anterior «${prevTitle}» hibernada a 0 RAM) [${durLabel}].`,
+            { title: nextTitle, prev: prevTitle, dur: durLabel }
+          )
+        };
+      }
+    } catch {}
+  }
+
+  return openRes;
 }
 
 
@@ -3268,7 +3357,7 @@ async function propagateFiltersToGroupProcess(groupId, sourceTabId = null, expli
 
       releaseOperationLock(opName, opGenId);
       if (!cancelRequested && updatedCount > 0) {
-        waitForGroupPricesReadyAndNotify(gid, { source: "FILTER_SYNC" }).catch(() => {});
+        dispatchPostLoadReadyOrAutoCopy(gid, { source: "FILTER_SYNC" }).catch(() => {});
       }
     } catch (err) {
       recordPerfLog("ERR", "FILTER_SYNC", `Error propagando filtros en grupo #${gid}: ${err.message}`);
@@ -3289,16 +3378,33 @@ async function propagateFiltersToGroupProcess(groupId, sourceTabId = null, expli
   return { started: true };
 }
 
+async function dispatchPostLoadReadyOrAutoCopy(groupId, triggerMeta = {}) {
+  const gid = Number(groupId);
+  if (!Number.isInteger(gid) || gid < 0) return;
+  try {
+    const stAc = await browser.storage.local.get("autoCopyAfterCascade");
+    if (stAc && stAc.autoCopyAfterCascade === true) {
+      pendingAutoCopyGen++;
+      pendingAutoCopy = { active: true, groupId: gid, requestedAt: Date.now() };
+      persistPendingAutoCopyState().catch(() => {});
+      setTimeout(() => { if (!isOperationLocked()) triggerPendingAutoCopyIfNeeded(gid).catch(() => {}); }, 450);
+      return;
+    }
+  } catch {}
+  waitForGroupPricesReadyAndNotify(gid, triggerMeta).catch(() => {});
+}
+
 async function waitForGroupPricesReadyAndNotify(groupId, triggerMeta = {}) {
   const gid = Number(groupId);
   if (!Number.isInteger(gid) || gid < 0) return;
   const myGen = ++pricesReadyWaitGen;
-  const st = await browser.storage.local.get("propertiesCatalog").catch(() => ({}));
+  const st = await browser.storage.local.get(["propertiesCatalog", "autoCopyAfterCascade"]).catch(() => ({}));
+  if (st?.autoCopyAfterCascade === true) return;
   const catCfg = normalizePropertiesCatalog(st?.propertiesCatalog);
   if (catCfg.notifyOnPricesReady === false) return;
 
   let readyRes = null;
-  for (let attempt = 0; attempt < 20; attempt++) {
+  for (let attempt = 0; attempt < 30; attempt++) {
     if (myGen !== pricesReadyWaitGen) return;
     if (pendingAutoCopy.active && pendingAutoCopy.groupId === gid) return;
     if (isOperationLocked()) {
@@ -3317,7 +3423,7 @@ async function waitForGroupPricesReadyAndNotify(groupId, triggerMeta = {}) {
     if (probe && probe.reason === "tabs_not_ready" && Number(probe.suspendedCount || 0) > 0 && Number(probe.loadingCount || 0) === 0) {
       return;
     }
-    await sleep(600);
+    await sleep(650);
   }
   if (!readyRes || myGen !== pricesReadyWaitGen) return;
   if (pendingAutoCopy.active && pendingAutoCopy.groupId === gid) return;
@@ -3386,10 +3492,10 @@ async function triggerPendingAutoCopyIfNeeded(groupId) {
     await persistPendingAutoCopyState();
     return;
   }
-  // Espera ampliada hasta 12s (16 x 750ms) para hidratación real de Booking.com tras cascada
+  // Espera ampliada hasta ~19.5s (26 x 750ms) para hidratación real y recargas DATE_GUARD tras cascada
   await setWorkingCursorOnGroupTabs(groupId, true);
   let probe = null;
-  for (let attempt = 0; attempt < 16; attempt++) {
+  for (let attempt = 0; attempt < 26; attempt++) {
     if (myGen !== pendingAutoCopyGen || !pendingAutoCopy.active || pendingAutoCopy.groupId !== Number(groupId)) {
       await setWorkingCursorOnGroupTabs(groupId, false);
       return;
@@ -3951,6 +4057,9 @@ async function recordWorkActivity(event = {}) {
     const nextState = applyWorkActivityEvent(st[WORK_STATS_KEY], event, Date.now());
     await safeStorageSet({ [WORK_STATS_KEY]: nextState });
   }).catch(() => {});
+  if (evType !== "rest") {
+    evaluateAndTriggerRestReminderIfDue(Date.now()).catch(() => {});
+  }
 }
 
 async function recordNotificationToHistory(payload, groupId = null, zoneHint = "") {
@@ -4532,6 +4641,7 @@ function runCascadeProcess(groupId, mode, customDate = null, triggerSource = "UI
             total,
             pct: pctVal,
             etaSec: etaSecVal,
+            slowNet: timedOutTabIds.size > 0,
             msg: cascadeOpLabel
           }
         });
@@ -4686,6 +4796,7 @@ function runCascadeProcess(groupId, mode, customDate = null, triggerSource = "UI
       }
 
       let guardFixedCount = 0;
+      const verifyMeta = { deferredLoadingCount: 0 };
       if (expectedTargets.size > 0 && !cancelRequested) {
         guardFixedCount = await verifyAndFixTabDates(expectedTargets, async (doneCount, expTotal) => {
           if (cancelRequested || !isOperationGenActive(cascadeGenId)) return;
@@ -4705,10 +4816,11 @@ function runCascadeProcess(groupId, mode, customDate = null, triggerSource = "UI
               total,
               pct: pctVal,
               etaSec: doneCount < expTotal ? Math.max(1, Math.ceil((expTotal - doneCount) * 1.2)) : 0,
+              slowNet: timedOutTabIds.size > 0,
               msg: cascadeOpLabel
             }
           });
-        });
+        }, verifyMeta);
       }
 
       const isSingleNightMode = ["nextDay", "prevDay", "customDate"].includes(mode);
@@ -4760,7 +4872,8 @@ function runCascadeProcess(groupId, mode, customDate = null, triggerSource = "UI
             if (safeTitle) {
               persistCalendarScanDates(safeTitle, cDates, cNights).catch(() => {});
             }
-            recordWorkActivity({ type: "search", zone: safeTitle, nights: cNights, dates: cDates, durationMs: cascadeLoadDurationMs }).catch(() => {});
+            const cascadeSlowEvents = (timedOutTabIds.size > 0 || verifyMeta.deferredLoadingCount >= 2) ? 1 : 0;
+            recordWorkActivity({ type: "search", zone: safeTitle, nights: cNights, dates: cDates, durationMs: cascadeLoadDurationMs, tabsCount: updatedCount, slowEvents: cascadeSlowEvents }).catch(() => {});
           }).catch(() => {});
         }
       }
@@ -4820,16 +4933,7 @@ function runCascadeProcess(groupId, mode, customDate = null, triggerSource = "UI
         if (pendingAutoCopy.active && pendingAutoCopy.groupId === Number(groupId)) {
           setTimeout(() => { if (!isOperationLocked()) triggerPendingAutoCopyIfNeeded(groupId).catch(() => {}); }, 300);
         } else if (cascadeCompletedNormally && updatedCount > 0 && !wasCancelledNow) {
-          browser.storage.local.get("autoCopyAfterCascade").then(stAc => {
-            if (stAc && stAc.autoCopyAfterCascade === true && !isOperationLocked()) {
-              pendingAutoCopyGen++;
-              pendingAutoCopy = { active: true, groupId: Number(groupId), requestedAt: Date.now() };
-              persistPendingAutoCopyState().catch(() => {});
-              setTimeout(() => { if (!isOperationLocked()) triggerPendingAutoCopyIfNeeded(groupId).catch(() => {}); }, 550);
-            } else {
-              waitForGroupPricesReadyAndNotify(groupId, { mode, triggerSource }).catch(() => {});
-            }
-          }).catch(() => {});
+          dispatchPostLoadReadyOrAutoCopy(groupId, { mode, triggerSource }).catch(() => {});
         }
       }
       if (!syncFinalized && stillOwned) {
@@ -4962,7 +5066,8 @@ const SESSION_KEYS = {
   AUTO_COPY: "brpSessionAutoCopy",
   TAB_LOAD_SINCE: "brpSessionTabLoadSince",
   GROUP_FILTERS: "brpSessionGroupMasterFilters",
-  FILTER_AND_OWN_MEMORY: "brpSessionFilterAndOwnMemory"
+  FILTER_AND_OWN_MEMORY: "brpSessionFilterAndOwnMemory",
+  REST_REMINDER: "brpSessionRestReminder"
 };
 const fallbackMemorySession = Object.create(null);
 
@@ -4975,6 +5080,93 @@ let tabLoadSinceHydrated = false;
 let tabLoadSincePersistTimer = null;
 let filterAndOwnMemoryHydrated = false;
 let filterAndOwnMemoryHydratePromise = null;
+let restReminderHydrated = false;
+let restReminderState = {
+  workStreakSec: 0,
+  lastWorkAtMs: 0,
+  phase: 0,
+  snoozedUntilMs: 0,
+  pendingGameLaunch: false,
+  breakUntilMs: 0,
+  lastTipIdx: -1
+};
+
+async function hydrateRestReminderStateOnce() {
+  if (restReminderHydrated) return;
+  restReminderHydrated = true;
+  try {
+    const saved = await readSessionObj(SESSION_KEYS.REST_REMINDER);
+    if (saved && typeof saved === "object") {
+      restReminderState = {
+        workStreakSec: Math.max(0, Number(saved.workStreakSec) || 0),
+        lastWorkAtMs: Math.max(0, Number(saved.lastWorkAtMs) || 0),
+        phase: Number(saved.phase) === 1 || Number(saved.phase) === 2 ? Number(saved.phase) : 0,
+        snoozedUntilMs: Math.max(0, Number(saved.snoozedUntilMs) || 0),
+        pendingGameLaunch: Boolean(saved.pendingGameLaunch),
+        breakUntilMs: Math.max(0, Number(saved.breakUntilMs) || 0),
+        lastTipIdx: Number.isInteger(Number(saved.lastTipIdx)) ? Number(saved.lastTipIdx) : -1
+      };
+    }
+  } catch {}
+}
+
+async function persistRestReminderState() {
+  restReminderHydrated = true;
+  try {
+    await writeSessionObj(SESSION_KEYS.REST_REMINDER, restReminderState);
+  } catch {}
+}
+
+async function evaluateAndTriggerRestReminderIfDue(nowMs = Date.now()) {
+  if (!(await isExtensionEnabledNow())) return;
+  await hydrateRestReminderStateOnce();
+  const st = await browser.storage.local.get("propertiesCatalog").catch(() => ({}));
+  const catCfg = normalizePropertiesCatalog(st?.propertiesCatalog);
+  if (catCfg.restReminderEnabled === false) return;
+
+  const limitSec = Math.max(30, normalizeRestReminderMinutes(catCfg.restReminderMinutes, DEFAULT_REST_REMINDER_MINUTES)) * 60;
+  restReminderState = advanceRestReminderStreakState(restReminderState, nowMs, REST_REMINDER_NATURAL_BREAK_MS);
+
+  if (restReminderState.workStreakSec >= limitSec && nowMs >= restReminderState.snoozedUntilMs && restReminderState.phase === 0) {
+    const uiLang = (await ensureI18nReady())?.lang || getResolvedUiLang();
+    const pick = pickWellnessMessage(uiLang, restReminderState.lastTipIdx, "any");
+    restReminderState.lastTipIdx = pick.idx;
+    restReminderState.phase = 1;
+    restReminderState.snoozedUntilMs = nowMs + 15 * 60 * 1000;
+    await persistRestReminderState();
+
+    const minsWorked = Math.round(restReminderState.workStreakSec / 60);
+    const title = t("hudRestReminderTitle", `⏱️ Hora de descansar (${minsWorked} min continuos)`, { mins: minsWorked });
+    const detail = t("hudRestReminderDetail", "Primero juega 30s para relajarte; luego te recomendaremos una pausa de 15 min.");
+    const payload = {
+      action: "showBookingHudToast",
+      kind: "info",
+      title,
+      detail,
+      infoText: pick.text,
+      playSound: Boolean(catCfg.notifySoundEnabled),
+      durationMs: 12000,
+      restReminderAction: {
+        phase: 1
+      }
+    };
+    await saveLastHudNotice(payload);
+    try {
+      const [activeTab] = await browser.tabs.query({ active: true, currentWindow: true });
+      if (activeTab && activeTab.id !== undefined && isValidBookingUrl(activeTab.url)) {
+        await browser.tabs.sendMessage(activeTab.id, payload).catch(() => {});
+      }
+    } catch {}
+    maybeShowDesktopNotification({
+      title,
+      message: [detail, pick.text].filter(Boolean).join("\n"),
+      idPrefix: "brp_rest"
+    }).catch(() => {});
+    recordPerfLog("INFO", "WELLNESS", `Recordatorio de descanso Fase 1 activado (${minsWorked} min continuos).`);
+    return;
+  }
+  await persistRestReminderState();
+}
 
 async function hydrateFilterAndOwnMemoryOnce() {
   if (filterAndOwnMemoryHydrated) return;
@@ -5223,6 +5415,204 @@ function pruneFlatSessionMap(rootObj, nowMs, maxKeys = LIVE_SESSION_MAX_KEYS) {
   }
 }
 
+const pendingHotelVerifyTabs = new Map();
+
+function prunePendingHotelVerifyTabs(nowMs = Date.now()) {
+  for (const [tid, meta] of pendingHotelVerifyTabs.entries()) {
+    if (!meta || (nowMs - (meta.createdAt || 0)) > 10 * 60 * 1000) {
+      pendingHotelVerifyTabs.delete(tid);
+    }
+  }
+  while (pendingHotelVerifyTabs.size > 20) {
+    const oldest = pendingHotelVerifyTabs.keys().next().value;
+    if (oldest === undefined) break;
+    pendingHotelVerifyTabs.delete(oldest);
+  }
+}
+
+async function handleReportHotelPageAvailability(req, senderTabId = null, senderTab = null) {
+  const urlRaw = String(senderTab?.url || "");
+  if (!urlRaw || !isValidBookingUrl(urlRaw)) return { ok: false, error: "Invalid sender tab." };
+  let u;
+  try {
+    u = new URL(urlRaw);
+  } catch {
+    return { ok: false, error: "Invalid URL." };
+  }
+  const m = u.pathname.match(/^\/hotel\/([a-z]{2})\/([^/.]+)/i);
+  if (!m) return { ok: false, error: "Not a hotel listing." };
+  const urlCc = m[1].toLowerCase();
+  const urlSlug = String(m[2] || "").trim().toLowerCase();
+  const nowMs = Date.now();
+  prunePendingHotelVerifyTabs(nowMs);
+  const pendingMeta = Number.isInteger(senderTabId) ? (pendingHotelVerifyTabs.get(senderTabId) || null) : null;
+  const urlCheckin = String(u.searchParams.get("checkin") || "").trim();
+  const urlCheckout = String(u.searchParams.get("checkout") || "").trim();
+  const effectiveCheckin = isValidIsoDateStr(urlCheckin)
+    ? urlCheckin
+    : (isValidIsoDateStr(pendingMeta?.checkin) ? pendingMeta.checkin : "");
+  const effectiveCheckout = isValidIsoDateStr(urlCheckout)
+    ? urlCheckout
+    : (isValidIsoDateStr(pendingMeta?.checkout) ? pendingMeta.checkout : "");
+  const urlAdultsNum = Number(u.searchParams.get("group_adults") || pendingMeta?.adults || 2);
+  const urlAdults = (Number.isInteger(urlAdultsNum) && urlAdultsNum >= 1 && urlAdultsNum <= 30) ? urlAdultsNum : 2;
+  if (!urlSlug || !isValidIsoDateStr(effectiveCheckin) || !isValidIsoDateStr(effectiveCheckout) || effectiveCheckout <= effectiveCheckin) {
+    return { ok: false, error: "Missing valid dates." };
+  }
+  const status = String(req?.status || "").trim();
+  if (!["available", "minlos", "unavailable"].includes(status)) {
+    return { ok: false, error: "Invalid status." };
+  }
+  const rawMin = Number(req?.minNights);
+  const minNights = status === "minlos" && Number.isInteger(rawMin) && rawMin >= 2 && rawMin <= 30 ? rawMin : (status === "minlos" ? 2 : null);
+  await runSessionWriteMutex(async () => {
+    const availCache = await readSessionObj(SESSION_KEYS.AVAIL);
+    pruneFlatSessionMap(availCache, nowMs);
+    const entry = {
+      status,
+      minNights,
+      adults: urlAdults,
+      countryCode: urlCc,
+      updatedAt: nowMs
+    };
+    availCache[`hotelCheck|${urlSlug}|${effectiveCheckin}|${effectiveCheckout}`] = entry;
+    if (pendingMeta?.slug && pendingMeta.slug !== urlSlug) {
+      availCache[`hotelCheck|${pendingMeta.slug}|${effectiveCheckin}|${effectiveCheckout}`] = entry;
+    }
+    await writeSessionObj(SESSION_KEYS.AVAIL, availCache);
+  });
+  const fromVerifyBtn = Boolean(pendingMeta);
+  const datesLabel = `${effectiveCheckin} → ${effectiveCheckout}`;
+  if (fromVerifyBtn) {
+    pendingHotelVerifyTabs.delete(senderTabId);
+    const propLabel = pendingMeta?.propName || urlSlug;
+    let kind = "ok";
+    let notifTitle = t("notifOwnAvailAvailTitle", `🟢 Disponible — ${propLabel}`, { name: propLabel });
+    if (status === "unavailable") {
+      kind = "warn";
+      notifTitle = t("notifOwnAvailUnavailTitle", `🔴 No disponible — ${propLabel}`, { name: propLabel });
+    } else if (status === "minlos") {
+      kind = "warn";
+      notifTitle = t("notifOwnAvailMinLosTitle", `🟡 Estancia mínima (${minNights || 2}N) — ${propLabel}`, { nights: minNights || 2, name: propLabel });
+    }
+    const notifDetail = t("notifOwnAvailConfirmedDetail", `Confirmado en ficha de Booking.com (${datesLabel})`, { dates: datesLabel });
+    const targetGroupId = Number.isInteger(pendingMeta?.groupId) ? pendingMeta.groupId : null;
+    recordNotificationToHistory(
+      { kind, title: notifTitle, detail: notifDetail },
+      targetGroupId,
+      pendingMeta?.zoneName || ""
+    ).catch(() => {});
+    maybeShowDesktopNotification({
+      title: notifTitle,
+      message: notifDetail,
+      idPrefix: "brp_avail"
+    }).catch(() => {});
+    recordPerfLog("INFO", "AVAIL_VERIFY", `Ficha "${propLabel}" verificada (${datesLabel}): ${status}${minNights ? ` (${minNights}N)` : ""}.`);
+  }
+  return { ok: true, fromVerifyBtn, status, minNights, datesLabel };
+}
+
+async function handleVerifyOwnPropertyDirect(req) {
+  const url = buildHotelDirectCheckUrl(req?.slug, req?.countryCode, req?.checkin, req?.checkout, req?.adults);
+  if (!url) return { ok: false, error: "Invalid listing URL or dates." };
+  const tab = await browser.tabs.create({ url, active: true });
+  const nowMs = Date.now();
+  prunePendingHotelVerifyTabs(nowMs);
+  if (tab && Number.isInteger(tab.id)) {
+    pendingHotelVerifyTabs.set(tab.id, {
+      slug: String(req?.slug || "").trim().toLowerCase(),
+      propName: sanitizeTruncatedText(req?.propName || req?.slug || "", 90),
+      checkin: String(req?.checkin || "").trim(),
+      checkout: String(req?.checkout || "").trim(),
+      adults: Number(req?.adults) || 2,
+      groupId: (req?.groupId !== null && req?.groupId !== undefined && Number.isInteger(Number(req.groupId))) ? Number(req.groupId) : null,
+      zoneName: sanitizeTruncatedText(req?.zoneName || "", 80),
+      createdAt: nowMs
+    });
+  }
+  recordPerfLog("INFO", "AVAIL_VERIFY", `Verificación directa abierta para "${sanitizeTruncatedText(req?.propName || req?.slug || "", 90)}" (${req?.checkin}→${req?.checkout}, ${req?.adults || 2}p).`);
+  return { ok: true, tabId: tab?.id ?? null, url };
+}
+
+function computeGroupOwnAvailabilitySummary(groupTitle, activeTabs, tabsCache, availCache, catCfg, detectedCountryCode) {
+  const itemsAll = Array.isArray(catCfg?.items) ? catCfg.items : [];
+  const zKey = normalizeZoneRuleKey(groupTitle || "");
+  const zAscii = normalizeTextAscii(groupTitle || "");
+  const zoneOwnItems = itemsAll.filter(it => {
+    if (!it || !it.id) return false;
+    const itZKey = normalizeZoneRuleKey(it.zone || "");
+    if (zKey && zKey !== "general" && itZKey) return itZKey === zKey;
+    return zAscii && normalizeTextAscii(it.zone || "") === zAscii;
+  });
+  if (zoneOwnItems.length === 0) {
+    return {
+      items: [],
+      totalOwn: 0,
+      availableCount: 0,
+      minLosCount: 0,
+      unavailableCount: 0,
+      confirmedUnavailableCount: 0,
+      unconfirmedCount: 0,
+      unknownCount: 0,
+      allUnavailable: false,
+      allConfirmedUnavailable: false,
+      checkin: "",
+      checkout: "",
+      countryCode: String(detectedCountryCode || "").toLowerCase()
+    };
+  }
+  let leadIn = "";
+  let leadOut = "";
+  for (const tab of (Array.isArray(activeTabs) ? activeTabs : [])) {
+    try {
+      const u = new URL(tab.url);
+      const ci = String(u.searchParams.get("checkin") || "").trim();
+      const co = String(u.searchParams.get("checkout") || "").trim();
+      if (isValidIsoDateStr(ci) && isValidIsoDateStr(co) && co > ci) {
+        leadIn = ci;
+        leadOut = co;
+        break;
+      }
+    } catch {}
+  }
+  const tabRecords = [];
+  for (const tab of (Array.isArray(activeTabs) ? activeTabs : [])) {
+    const rec = tabsCache && tabsCache[String(tab.id)];
+    if (!rec || rec.pageError) continue;
+    if (leadIn && rec.checkin && rec.checkin !== leadIn) continue;
+    if (leadOut && rec.checkout && rec.checkout !== leadOut) continue;
+    tabRecords.push({
+      adults: rec.adults,
+      nights: rec.nights,
+      allResultsLoaded: Boolean(rec.allResultsLoaded),
+      hasActiveFilters: Boolean(rec.hasActiveFilters),
+      availablePropIds: Array.isArray(rec.availablePropIds) ? rec.availablePropIds : [],
+      soldOutPropIds: Array.isArray(rec.soldOutPropIds) ? rec.soldOutPropIds : [],
+      notInTopPropIds: Array.isArray(rec.notInTopPropIds) ? rec.notInTopPropIds : [],
+      minLosPropIds: Array.isArray(rec.minLosPropIds) ? rec.minLosPropIds : [],
+      domBreakage: Boolean(rec.domBreakage)
+    });
+  }
+  const directChecksBySlug = Object.create(null);
+  if (leadIn && leadOut && availCache && typeof availCache === "object") {
+    for (const it of zoneOwnItems) {
+      const slug = String(it.slug || "").trim().toLowerCase();
+      if (!slug) continue;
+      const ck = `hotelCheck|${slug}|${leadIn}|${leadOut}`;
+      if (Object.hasOwn(availCache, ck) && availCache[ck]) {
+        directChecksBySlug[slug] = availCache[ck];
+      }
+    }
+  }
+  return evaluateOwnPropertiesAvailability(zoneOwnItems, tabRecords, {
+    directChecksBySlug,
+    countryCode: detectedCountryCode || "",
+    checkin: leadIn,
+    checkout: leadOut,
+    defaultAdults: 2
+  });
+}
+
 async function handleSyncPageAvailabilitySnapshot(req, senderTabId = null, senderTab = null) {
   if (!(await isExtensionEnabledNow())) {
     return { ok: true, minLosPropIds: [] };
@@ -5455,6 +5845,8 @@ async function _handleSyncPageAvailabilitySnapshotLocked(req, senderTabId = null
         destId: sanitizeTruncatedText(c.destId || "", 40),
         adults
       }));
+    const cleanTopComps = sanitizeTopCompetitorsList(req?.topCompetitors, 5);
+    const cleanDiscardSummary = sanitizeDiscardSummary(req?.discardSummary);
     tabsCache[String(senderTabId)] = {
       destKey,
       zoneKey: tabZoneKey,
@@ -5477,12 +5869,21 @@ async function _handleSyncPageAvailabilitySnapshotLocked(req, senderTabId = null
         : null,
       suggestedPrices: cleanPageError ? [] : cleanSugPrices,
       fallbackSuggested: cleanPageError ? null : cleanFb,
+      topCompetitors: cleanPageError ? [] : cleanTopComps,
+      discardSummary: cleanPageError ? null : cleanDiscardSummary,
       suggestedOwnCandidates: cleanPageError ? [] : cleanOwnCands,
       holidayMarketInsight: String(req?.holidayMarketInsight || "").slice(0, 220),
       maxPaxUpgrades: cleanPageError ? [] : cleanUpgrades,
       minLosNames: minLosPropIds.map(id => (Object.hasOwn(propNamesById, id) ? propNamesById[id] : id)),
       soldOutNames: soldOutPropIds.filter(id => !minLosPropIds.includes(id)).map(id => (Object.hasOwn(propNamesById, id) ? propNamesById[id] : id)),
       notInTopNames: notInTopPropIds.filter(id => !minLosPropIds.includes(id)).map(id => (Object.hasOwn(propNamesById, id) ? propNamesById[id] : id)),
+      availablePropIds: cleanPageError ? [] : availablePropIds,
+      soldOutPropIds: cleanPageError ? [] : soldOutPropIds,
+      notInTopPropIds: cleanPageError ? [] : notInTopPropIds,
+      minLosPropIds: cleanPageError ? [] : minLosPropIds,
+      allResultsLoaded: Boolean(req?.allResultsLoaded),
+      hasActiveFilters: Boolean(req?.hasActiveFilters),
+      domBreakage: Boolean(req?.domStats?.domBreakageSuspected),
       updatedAt: nowMs
     };
     await writeSessionObj(SESSION_KEYS.TABS, tabsCache);
@@ -5637,8 +6038,9 @@ async function handleGetGroupLiveStatusSummary(groupId) {
     const { minCompPax: liveMinComp, ignoredPax: liveIgnoredPax } = await resolveGroupMinCompetitivePaxById(groupId);
     const ignoredSetLive = new Set(liveIgnoredPax);
     const { activeTabs: tabs } = partitionTabsByMinCompPax(rawTabs.filter(t => t.url && isValidBookingUrl(t.url)), liveMinComp, liveIgnoredPax);
-    const [tabsCache, catStLive] = await Promise.all([
+    const [tabsCache, availCacheLive, catStLive] = await Promise.all([
       readSessionObj(SESSION_KEYS.TABS),
+      readSessionObj(SESSION_KEYS.AVAIL),
       browser.storage.local.get("propertiesCatalog")
     ]);
     const catCfgLive = normalizePropertiesCatalog(catStLive?.propertiesCatalog);
@@ -5709,10 +6111,12 @@ async function handleGetGroupLiveStatusSummary(groupId) {
       if (cnt > bestCc) { bestCc = cnt; detectedCountryCode = cc; }
     }
     let grpTitleNorm = "";
+    let grpTitleRaw = "";
     try {
       if (browser.tabGroups && browser.tabGroups.get) {
         const gObj = await browser.tabGroups.get(groupId);
-        grpTitleNorm = gObj && gObj.title ? `zone:${normalizeTextAscii(gObj.title)}` : "";
+        grpTitleRaw = gObj && gObj.title ? String(gObj.title).trim() : "";
+        grpTitleNorm = grpTitleRaw ? `zone:${normalizeTextAscii(grpTitleRaw)}` : "";
       }
     } catch {}
     if (detectedCountryCode && grpTitleNorm) {
@@ -5746,6 +6150,7 @@ async function handleGetGroupLiveStatusSummary(groupId) {
       ? computeGroupFilterParity(rawTabs, liveMinComp, ignoredSetLive)
       : { ok: true, hasMismatch: false, mismatchedTabs: [], mismatchCount: 0, summaryText: "" };
     const suggestedOwnCandidates = Object.values(suggestedOwnByKey).sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999));
+    const ownAvailability = computeGroupOwnAvailabilitySummary(grpTitleRaw, tabs, tabsCache, availCacheLive, catCfgLive, detectedCountryCode);
 
     return {
       ok: true,
@@ -5758,6 +6163,7 @@ async function handleGetGroupLiveStatusSummary(groupId) {
       maxPaxUpgrades: Object.values(upgradesByPropId),
       filterParity,
       suggestedOwnCandidates,
+      ownAvailability,
       errorTabs
     };
   } catch {
@@ -6194,9 +6600,10 @@ async function handleGetGroupSuggestedPricesForCopy(groupId, selectedPropName = 
     await hydrateFilterAndOwnMemoryOnce();
     await sessionWriteQueuePromise.catch(() => {});
 
-    let [tabs, tabsCache, ref1nCache, datePricesMap, catStore, grpMeta] = await Promise.all([
+    let [tabs, tabsCache, availCacheCopy, ref1nCache, datePricesMap, catStore, grpMeta] = await Promise.all([
       browser.tabs.query({ groupId }),
       readSessionObj(SESSION_KEYS.TABS),
+      readSessionObj(SESSION_KEYS.AVAIL),
       readSessionObj(SESSION_KEYS.REF1N),
       readSessionObj(SESSION_KEYS.DATE_PRICES),
       browser.storage.local.get(["propertiesCatalog", "copy1NCapMode"]),
@@ -6641,7 +7048,9 @@ async function handleGetGroupSuggestedPricesForCopy(groupId, selectedPropName = 
         nearbyPoolSize,
         isDerivedRow: isDerivedNow,
         n1Day1,
-        n1Day2
+        n1Day2,
+        topCompetitors: Array.isArray(validRec?.topCompetitors) ? validRec.topCompetitors : [],
+        discardSummary: validRec?.discardSummary || null
       });
     }
 
@@ -6706,7 +7115,9 @@ async function handleGetGroupSuggestedPricesForCopy(groupId, selectedPropName = 
           isFallback: false,
           isDerivedRow: true,
           n1Day1: dN1Day1,
-          n1Day2: dN1Day2
+          n1Day2: dN1Day2,
+          topCompetitors: [],
+          discardSummary: null
         });
         derivedCount++;
       }
@@ -7147,9 +7558,43 @@ async function handleGetGroupSuggestedPricesForCopy(groupId, selectedPropName = 
     }
     const copySugOwnCandidates = Object.values(copySugOwnMap).sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999));
 
+    const inspectorByPax = Object.create(null);
+    for (const r of activeColumnRows) {
+      if (!r || !Number.isInteger(r.adults)) continue;
+      inspectorByPax[String(r.adults)] = {
+        pax: r.adults,
+        tabId: Number.isInteger(Number(r.tabId)) ? Number(r.tabId) : null,
+        isDerived: Boolean(r.derivedByCascade || r.isDerivedRow),
+        noCompetitors: Boolean(r.noCompetitors),
+        liftedFromLowerMarket: Boolean(r.liftedFromLowerMarket),
+        extrapolatedStep: Number.isFinite(Number(r.extrapolatedStep)) ? Number(r.extrapolatedStep) : null,
+        flatCompSmoothed: Boolean(r.flatCompSmoothed),
+        rankClamped: Boolean(r.rankClamped),
+        targetRank: Number.isInteger(Number(r.targetRank)) ? Number(r.targetRank) : 1,
+        prevRankPrice: Number.isFinite(Number(r.prevRankPrice)) ? Number(r.prevRankPrice) : null,
+        cappedBy1N: Boolean(r.cappedBy1N),
+        hierarchyAdjusted: Boolean(r.hierarchyAdjusted),
+        usedOriginalPrice: Boolean(r.usedOriginalPrice),
+        isNearbyRef: Boolean(r.isNearbyRef),
+        nearbyDistanceKm: Number.isFinite(Number(r.nearbyDistanceKm)) ? Number(r.nearbyDistanceKm) : null,
+        floorMin: Number.isFinite(Number(r.floorMin)) ? Number(r.floorMin) : null,
+        hitFloor: Boolean(Number.isFinite(Number(r.floorMin)) && Number.isFinite(Number(r.value)) && r.value <= r.floorMin),
+        appliedMargin: Number.isFinite(Number(r.appliedMargin)) ? Number(r.appliedMargin) : null,
+        refCompName: String(r.refCompName || ""),
+        refCompKey: String(r.refCompKey || ""),
+        refCompPricePerNight: Number.isFinite(Number(r.refCompPricePerNight)) ? Number(r.refCompPricePerNight) : null,
+        topCompetitors: Array.isArray(r.topCompetitors) ? r.topCompetitors : [],
+        discardSummary: r.discardSummary || null
+      };
+    }
+
+    const ownAvailability = computeGroupOwnAvailabilitySummary(groupTitle, allBookingTabs, tabsCache, availCacheCopy, catCfg, holCtx?.countryCode || "");
+
     return {
       ok: true,
       zoneName: groupTitle,
+      ownAvailability,
+      inspectorByPax,
       ref1NCoverage,
       filterParity: copyFilterParity,
       suggestedOwnCandidates: copySugOwnCandidates,
@@ -7462,7 +7907,9 @@ const CONTENT_SCRIPT_ALLOWED_ACTIONS = new Set([
   "addKeywordFromPage",
   "setKeywordPickerMode",
   "dismissSuggestedOwnCandidate",
-  "copyGroupPricesFromHud"
+  "copyGroupPricesFromHud",
+  "handleRestReminderAction",
+  "reportHotelPageAvailability"
 ]);
 
 browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
@@ -7916,6 +8363,13 @@ browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
     return true;
   }
 
+  if (request.action === "jumpToVaultGroup") {
+    jumpToVaultGroupWithHibernate(String(request.groupKey || ""), request.hibernateGroupId)
+      .then(res => sendResponse(res))
+      .catch(err => sendResponse({ ok: false, error: formatUserFriendlyError(err) }));
+    return true;
+  }
+
   if (request.action === "applyDifferentialRestore") {
     executeDifferentialRestore(request.plan).then(res => sendResponse(res)).catch(err => sendResponse({ ok: false, error: formatUserFriendlyError(err) }));
     return true;
@@ -7953,6 +8407,21 @@ browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
     handleGetGroupLiveStatusSummary(request.groupId)
       .then(res => sendResponse(res))
       .catch(() => sendResponse({ ok: false, currencyAlert: null, minLosNames: [], soldOutNames: [], notInTopNames: [] }));
+    return true;
+  }
+
+  if (request.action === "reportHotelPageAvailability") {
+    const senderTabId = sender && sender.tab && Number.isInteger(sender.tab.id) ? sender.tab.id : null;
+    handleReportHotelPageAvailability(request, senderTabId, sender?.tab || null)
+      .then(res => sendResponse(res))
+      .catch(() => sendResponse({ ok: false }));
+    return true;
+  }
+
+  if (request.action === "verifyOwnPropertyDirect") {
+    handleVerifyOwnPropertyDirect(request)
+      .then(res => sendResponse(res))
+      .catch(err => sendResponse({ ok: false, error: formatUserFriendlyError(err) }));
     return true;
   }
 
@@ -10103,7 +10572,7 @@ browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
         releaseOperationLock(opName, opGenId);
         await updateBadgeCounter(gid, true);
         if (!cancelRequested && refreshedCount > 0) {
-          waitForGroupPricesReadyAndNotify(gid, { source: "TAB_REFRESH" }).catch(() => {});
+          dispatchPostLoadReadyOrAutoCopy(gid, { source: "TAB_REFRESH" }).catch(() => {});
         }
         browser.tabGroups?.get?.(gid).then(gm => {
           const zt = gm?.title && !isPhantomGroupTitle(gm.title) ? String(gm.title).trim() : "";
@@ -10559,6 +11028,63 @@ browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
     return true;
   }
 
+  if (request.action === "handleRestReminderAction") {
+    const sub = String(request.subAction || "").trim();
+    if (sub === "consume_pending_game" && isFromContentScript) {
+      sendResponse({ ok: false, error: "Forbidden action." });
+      return false;
+    }
+    (async () => {
+      await hydrateRestReminderStateOnce();
+      const now = Date.now();
+      if (sub === "play_now") {
+        restReminderState.pendingGameLaunch = true;
+        restReminderState.phase = 2;
+        restReminderState.snoozedUntilMs = now + 15 * 60 * 1000;
+        await persistRestReminderState();
+        await safeStorageSet({ extensionEnabled: false });
+        await setStatusBadge("OK");
+        recordPerfLog("INFO", "WELLNESS", "Modo descanso activado para minijuego de 30s (Fase 1).");
+        return { ok: true, mode: "play_now" };
+      }
+      if (sub === "snooze_15") {
+        restReminderState.phase = 0;
+        restReminderState.snoozedUntilMs = now + 15 * 60 * 1000;
+        await persistRestReminderState();
+        recordPerfLog("INFO", "WELLNESS", "Recordatorio de descanso pospuesto 15 min.");
+        return { ok: true, mode: "snooze_15" };
+      }
+      if (sub === "start_break_15") {
+        restReminderState.workStreakSec = 0;
+        restReminderState.phase = 0;
+        restReminderState.snoozedUntilMs = now + 15 * 60 * 1000;
+        restReminderState.pendingGameLaunch = false;
+        restReminderState.breakUntilMs = now + 15 * 60 * 1000;
+        await persistRestReminderState();
+        await safeStorageSet({ extensionEnabled: false });
+        recordPerfLog("INFO", "WELLNESS", "Pausa recomendada de 15 min iniciada (Fase 2).");
+        return { ok: true, mode: "start_break_15" };
+      }
+      if (sub === "consume_pending_game") {
+        const shouldLaunch = Boolean(restReminderState.pendingGameLaunch);
+        const curPhase = restReminderState.phase;
+        if (shouldLaunch) {
+          restReminderState.pendingGameLaunch = false;
+          await persistRestReminderState();
+        }
+        return { ok: true, pendingGameLaunch: shouldLaunch, phase: curPhase };
+      }
+      // dismiss / reset
+      restReminderState.workStreakSec = 0;
+      restReminderState.phase = 0;
+      restReminderState.snoozedUntilMs = 0;
+      restReminderState.pendingGameLaunch = false;
+      await persistRestReminderState();
+      return { ok: true, mode: "dismiss" };
+    })().then(r => sendResponse(r)).catch(() => sendResponse({ ok: false }));
+    return true;
+  }
+
   if (request.action === "recordRestActivity") {
     const senderUrl = String(sender?.url || "");
     if (!senderUrl.startsWith(browser.runtime.getURL(""))) {
@@ -10677,6 +11203,7 @@ initI18nLanguage().finally(async () => {
   await hydratePendingAutoCopyStateOnce();
   await hydrateTabLoadingSinceOnce();
   await hydrateFilterAndOwnMemoryOnce();
+  await hydrateRestReminderStateOnce();
   await isExtensionEnabledNow();
   await runExtensionBootTasks(null);
   await updateBadgeCounter();

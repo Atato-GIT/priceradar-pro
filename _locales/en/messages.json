@@ -3,7 +3,7 @@
     "message": "PriceRadar Pro"
   },
   "appDescription": {
-    "message": "Independent cascade date navigator (1N & 2N), portable tab-group vault, highlighter, and own-property catalog for Booking.com."
+    "message": "Sync Booking.com dates across tabs, compare competitor prices, highlight your listings, and keep your groups 100% local."
   },
   "cmdNextDay": {
     "message": "Advance +1 Night (1N) on active group"
@@ -72,7 +72,7 @@
     "message": "⚡ Wake ({count})"
   },
   "btnWakeTitle": {
-    "message": "Stagger-wake suspended tabs and focus the 1st tab"
+    "message": "Gradually wake paused tabs and focus the 1st tab"
   },
   "syncHealthWarn": {
     "message": "⚠️ {count} tab(s) with different dates"
@@ -90,10 +90,10 @@
     "message": "Unify mismatched tab destination to majority zone"
   },
   "tagModeOn": {
-    "message": "🏷️ 1-Click Tagging: ON"
+    "message": "🏷️ Mark my listings: ON"
   },
   "tagModeOff": {
-    "message": "🏷️ 1-Click Tagging: OFF"
+    "message": "🏷️ Mark my listings: OFF"
   },
   "tagModeTitle": {
     "message": "Show 1-click buttons on each Booking.com card to mark own properties"
@@ -195,7 +195,7 @@
     "message": "{zoneCount} in zone · {totalCount} total"
   },
   "lblTaggingMode": {
-    "message": "🏷️ 1-Click Tagging on Booking.com"
+    "message": "🏷️ Mark my listings on Booking.com"
   },
   "lblToggleOwn": {
     "message": "🖍️ Own"
@@ -216,7 +216,7 @@
     "message": "+ Add"
   },
   "emptyPropsInZone": {
-    "message": "No own properties in \"{zone}\". Enable 1-Click Tagging or add one above."
+    "message": "No own properties in \"{zone}\". Turn on «Mark my listings» or add one above."
   },
   "emptyPropsGlobal": {
     "message": "No own properties registered yet."
@@ -240,13 +240,13 @@
     "message": "Remove property"
   },
   "lblPortabilityCenter": {
-    "message": "Portability & Restore Hub (No Auto-Close)"
+    "message": "Backups & restore"
   },
   "backupCenterNote": {
-    "message": "To upload .json or recovery.jsonlz4 files without Firefox closing the popup when opening your file picker, use the pinned Manager tab:"
+    "message": "To upload backup files without Firefox closing this window, open the Manager in a pinned tab:"
   },
   "btnOpenFullManager": {
-    "message": "🗂️ Open Manager & Catalog (Pinned Tab)"
+    "message": "🗂️ Open full Manager"
   },
   "btnCaptureOpen": {
     "message": "🔄 Capture Open"
@@ -275,12 +275,6 @@
   "btnOpenShort": {
     "message": "📂 Open"
   },
-  "titleRestoredOk": {
-    "message": "Group already restored in Firefox"
-  },
-  "titleRestore0Ram": {
-    "message": "Restore collapsed (0 RAM)"
-  },
   "titleOpenGroup": {
     "message": "Open and expand this group in Firefox"
   },
@@ -288,28 +282,28 @@
     "message": "Delete from vault"
   },
   "bannerSyncingVault": {
-    "message": "⏳ Syncing open groups with local vault..."
+    "message": "⏳ Saving your open groups..."
   },
   "bannerNoOpenBooking": {
     "message": "⚠️ No open groups with Booking.com tabs found."
   },
   "bannerVaultUpdated": {
-    "message": "✅ Vault updated [{time}]: {count} groups ({tabs} tabs) stored."
+    "message": "✅ Backup updated [{time}]: {count} groups ({tabs} tabs) saved."
   },
   "bannerRestoringGroup": {
-    "message": "⏳ Restoring collapsed group in Firefox (0 RAM)..."
+    "message": "⏳ Restoring collapsed group in Firefox (paused)..."
   },
   "bannerOpeningGroup": {
     "message": "⏳ Opening and expanding group in Firefox..."
   },
   "bannerExportingJson": {
-    "message": "⏳ Generating .JSON backup with SHA-256 integrity checksum..."
+    "message": "⏳ Preparing backup file (.json)..."
   },
   "bannerExportEmpty": {
     "message": "❌ No groups or catalog properties to export."
   },
   "bannerExportDone": {
-    "message": "✅ .JSON backup exported ({count} groups, SHA-256 checksum) [{time}]."
+    "message": "✅ Backup saved ({count} groups) [{time}]."
   },
   "confirmDeleteTitle": {
     "message": "🗑️ Confirm deletion"
@@ -420,7 +414,7 @@
     "message": "Built for analysts performing manual comparative analysis and Revenue Management across vacation rentals on Booking.com."
   },
   "devSpec1": {
-    "message": "Multi-Device Portability (USB / JSON): A → Z backups, SHA-256 integrity checksum, and Z → A compensated 0-RAM restore."
+    "message": "Move between computers (.json): saves your groups A → Z, checks file integrity, and restores them sleeping to save RAM."
   },
   "devSpec2": {
     "message": "2-Night Shield: Strips volatile parameters (force_referer, chal_t, sid), post-load date guard, and random jitter."
@@ -459,7 +453,7 @@
     "message": "🖱️ UI, Opens & Clicks"
   },
   "logFilterVault": {
-    "message": "💾 Vault, SHA-256 & Files"
+    "message": "💾 Vault, Security & Files"
   },
   "btnLogRefresh": {
     "message": "🔄 Refresh"
@@ -480,10 +474,10 @@
     "message": "Post-Launch Evolution (v1.1.0+)"
   },
   "rmV070Desc": {
-    "message": "Multi-zone summary dashboard (CSV UTF-8 BOM), custom vector mini-SVGs for the progress bar, seasonal floor profiles and extended stays (3N/4N/7N)."
+    "message": "Seasonal rate profiles, extended stays (3N/4N/7N), multi-zone comparative dashboard (CSV), and custom vector mini-SVGs in the loader bar (v1.3.0+)."
   },
   "rmV110Arch": {
-    "message": "Internal architectural modularization of background.js and popup.js after v1.0.0 release, keeping zero dependencies and MV3 compatibility."
+    "message": "Internal architectural modularization of background.js, popup.js and manager.js (planned for v1.2.0), keeping zero dependencies and MV3 compatibility."
   },
   "legalTitle": {
     "message": "☕ Independent Development & Legal Notice:"
@@ -507,28 +501,28 @@
     "message": "Step 1 of 3"
   },
   "ob1Title": {
-    "message": "1. Group your tabs by zone"
+    "message": "1. Group your tabs for a zone"
   },
   "ob1Desc": {
-    "message": "Open one Booking.com destination across guest counts (e.g. 6p, 5p, 4p, 3p, 2p) inside a Firefox Tab Group. Pick your base currency below (you can change it anytime in 🎨 Theme)."
+    "message": "Open one Booking.com zone across different guest counts (for example 6, 5, 4, 3 and 2 guests) and put them in a Firefox Tab Group. Pick your currency below (changeable anytime in 🎨 Theme)."
   },
   "ob2Step": {
     "message": "Step 2 of 3"
   },
   "ob2Title": {
-    "message": "2. Shift dates & spot holidays in 1 click"
+    "message": "2. Change every date in 1 click"
   },
   "ob2Desc": {
-    "message": "Use the Navigation & Blocks card (◀ −1 / +1 Night ▶, 1N/2N calendar with auto country holidays, 2N blocks) or Alt+Shift+Arrows. Isolate a single capacity with 🎯 Only Xp."
+    "message": "Use ◀ / ▶, the calendar, or the 2-night buttons (or Alt+Shift+Arrows) to update every tab in the zone at once and spot holidays automatically."
   },
   "ob3Step": {
     "message": "Step 3 of 3"
   },
   "ob3Title": {
-    "message": "3. Mark own listings, preview 👁️ & copy"
+    "message": "3. Mark your listings & copy prices"
   },
   "ob3Desc": {
-    "message": "Grant ✨ Always allow once on Booking.com, turn on 🏷️ 1-Click Tagging for your listings, inspect rates with 👁️ View and paste into Excel/Calc. Open 📖 Help Center ↗ to explore every feature."
+    "message": "Turn on ✨ Always allow once, use 🏷️ Mark my listings on your properties, check the reason in 👁️ View, and copy the column to Excel or Calc. Open 📖 Help anytime for more tips."
   },
   "btnCancel": {
     "message": "Cancel"
@@ -540,13 +534,13 @@
     "message": "💾 Save changes"
   },
   "mgrPageTitle": {
-    "message": "PriceRadar Pro v1.0.0 — Vault & Catalog Manager"
+    "message": "PriceRadar Pro v1.1.0 — Zones & Catalog Manager"
   },
   "mgrTopTitle": {
-    "message": "PriceRadar Pro — Vault & Restore Manager"
+    "message": "PriceRadar Pro — Zones & Backups Manager"
   },
   "mgrTopSubtitle": {
-    "message": "Created by Atato | Persistent pinned tab immune to popup focus loss"
+    "message": "Created by Atato · Your zones, listings, and stats in one place"
   },
   "mgrSec1Title": {
     "message": "1. Backup Groups (Open & Closed)"
@@ -582,7 +576,7 @@
     "message": "2. Restore from Backup (Compare Changes)"
   },
   "mgrSec2Desc": {
-    "message": "Select your .json file. The engine compares your current groups against the backup: it creates only new groups and appends only missing tabs in suspended mode (0 RAM)."
+    "message": "Select your .json file. It compares your current groups against the backup: it creates only new groups and adds only missing tabs paused to save memory."
   },
   "mgrBtnSelectJson": {
     "message": "📂 Select .JSON Backup File & Analyze Differences"
@@ -597,7 +591,7 @@
     "message": "⬜ Deselect"
   },
   "mgrBtnRestoreSelected": {
-    "message": "⚡ Restore Selected into Firefox (Suspended 0 RAM)"
+    "message": "⚡ Restore Selected into Firefox (paused)"
   },
   "mgrBtnSaveVaultOnly": {
     "message": "📥 Save Selected to Local Vault Only (0 Tabs Opened)"
@@ -606,7 +600,7 @@
     "message": "3. Local Vault Group Viewer"
   },
   "mgrSec3Desc": {
-    "message": "Sorted A to Z. Restore, open, edit, or delete individual groups, or clear the entire vault."
+    "message": "Your saved zones sorted A to Z. Restore, open, edit, delete individual groups, or clear the list."
   },
   "mgrBtnDeleteAll": {
     "message": "🗑️ Delete All"
@@ -675,13 +669,13 @@
     "message": "No groups match the current search or active filter."
   },
   "mgrVaultEmptyInitial": {
-    "message": "Local vault is empty. Capture open groups, extract recovery.jsonlz4, or import a .JSON backup."
+    "message": "No saved zones yet. Save your open groups, recover a previous Firefox session, or import a .json backup."
   },
   "mgrVaultEmptyCleared": {
-    "message": "Local vault cleared successfully. Capture open groups or import a .JSON backup anytime."
+    "message": "Saved list cleared. Save your open groups or import a .json backup anytime."
   },
   "mgrSec4CatalogTitle": {
-    "message": "4. Own Properties & Global Keywords Catalog (Highlight)"
+    "message": "4. Own Listings & Global Keywords"
   },
   "mgrSec4CatalogDesc": {
     "message": "Link your properties to each group/zone (Pax 2: {rate50} default) and add global keywords to highlight on Booking.com."
@@ -696,7 +690,7 @@
     "message": "🔎 Highlight global keywords"
   },
   "mgrTaggingToggleLabel": {
-    "message": "🏷️ 1-Click Tagging on Booking.com"
+    "message": "🏷️ Mark my listings on Booking.com"
   },
   "mgrLblZoneGroup": {
     "message": "Zone / Group *"
@@ -708,7 +702,7 @@
     "message": "Highlight color"
   },
   "mgrCatTip": {
-    "message": "Tip: enable 🏷️ 1-Click Tagging to mark properties directly on Booking.com (captures the unique link automatically)."
+    "message": "Tip: turn on 🏷️ Mark my listings to save your properties in 1 click directly on Booking.com (captures the unique link automatically)."
   },
   "mgrCatalogBtnSave": {
     "message": "💾 Save"
@@ -735,7 +729,7 @@
     "message": "Type zone name..."
   },
   "mgrEmptyCatalog": {
-    "message": "No own properties registered yet. Enable 🏷️ 1-Click Tagging on Booking.com or add one above."
+    "message": "No own properties registered yet. Turn on 🏷️ Mark my listings on Booking.com or add one above."
   },
   "mgrEmptyCatalogFilter": {
     "message": "No properties match the selected filter."
@@ -762,7 +756,7 @@
     "message": "5. Performance Audit & Execution Logs"
   },
   "mgrSec5LogsDesc": {
-    "message": "Millisecond monitor for decompression, SHA-256 integrity checks, Smart Diff validation, and Firefox response times."
+    "message": "Activity log, file checks, backup comparisons, and Firefox loading times."
   },
   "mgrBtnDownloadLog": {
     "message": "💾 Download .LOG"
@@ -816,13 +810,13 @@
     "message": "⚠️ Select at least 1 new or updated group"
   },
   "diffBtnRestoreN": {
-    "message": "⚡ Restore {sel} of {avail} Available into Firefox (0 RAM)"
+    "message": "⚡ Restore {sel} of {avail} Available into Firefox (paused)"
   },
   "diffBtnVaultOnlyN": {
     "message": "📥 Save {sel} Selected to Local Vault Only (No Tabs Opened)"
   },
   "shaOkNotice": {
-    "message": "✅ File integrity (SHA-256) verified: no corruption or truncation detected."
+    "message": "✅ File checked: complete and free of errors."
   },
   "ladderMissing": {
     "message": "missing:"
@@ -921,7 +915,7 @@
     "message": "💾 Vault & Backup"
   },
   "mgrTabCatalog": {
-    "message": "⭐ Catalog & Keywords"
+    "message": "⭐ Listings & Keywords"
   },
   "mgrTabLogs": {
     "message": "🐛 Audit & Logs"
@@ -945,7 +939,7 @@
     "message": "🛠️ Adjust ({count})"
   },
   "btnOccConvertTitle": {
-    "message": "Convert duplicate tab(s) into missing adult tier(s) inheriting the group's dates and destination"
+    "message": "Switch the duplicate tab to the missing guest count while keeping the same dates and destination"
   },
   "btnOccCloseDup": {
     "message": "🧹 Close dup."
@@ -1005,7 +999,7 @@
     "message": "e.g. 3p: 52, 6p: 60, 8p: 75"
   },
   "mgrCustomRatesHint": {
-    "message": "If left empty, adds +{step1}/adult up to Pax 6 and inherits the floor on Pax 7+. No step may drop below the previous Pax."
+    "message": "If left empty, adds +{step1} per guest up to 6 guests and reuses that floor from 7+. No capacity can drop below the previous one."
   },
   "mgrLadderPreviewPrefix": {
     "message": "Effective ladder (1N):"
@@ -1020,13 +1014,13 @@
     "message": "✨ Complete ({count})"
   },
   "btnOccCompleteLiveTitle": {
-    "message": "Create and insert missing adult tiers in order and wake them staggered without leaving your current tab"
+    "message": "Create and insert missing adult tiers in order and wake them gradually without leaving your current tab"
   },
   "mgrLiveGapBadge": {
     "message": "👥 Open tabs missing: {missing}"
   },
   "mgrLiveGapTitle": {
-    "message": "Your open Firefox tabs in this group are missing occupancy tiers within its active range"
+    "message": "Some guest counts are missing in this group's open Firefox tabs"
   },
   "mgrConfirmCompleteLiveTitle": {
     "message": "✨ Complete live ladder"
@@ -1038,10 +1032,10 @@
     "message": "✅ This group's open occupancy ladder is already complete."
   },
   "bgOccCompleting": {
-    "message": "Completing live ladder (0 RAM)..."
+    "message": "Adding missing guest tiers (paused)..."
   },
   "bgOccCompletedLive": {
-    "message": "✨ Live ladder completed in \"{title}\": +{count} tab(s) ({list}) in order (0 RAM)."
+    "message": "✨ Guest tiers completed in \"{title}\": +{count} tab(s) ({list}) in order (paused)."
   },
   "mgrEditGroupNamePh": {
     "message": "e.g. North Coast"
@@ -1059,7 +1053,7 @@
     "message": "↺ Orange"
   },
   "chkWakeNewTabs": {
-    "message": "⚡ Wake newly created tabs automatically (staggered 350 ms)"
+    "message": "⚡ Gradually wake newly created tabs (350 ms spacing)"
   },
   "bgOccCompletingAwake": {
     "message": "Completing & waking ladder tabs..."
@@ -1077,10 +1071,10 @@
     "message": "💱 Catalog base currency:"
   },
   "lblToggleAvailAlerts": {
-    "message": "🚫 Sold Out / MinLOS alerts"
+    "message": "🚫 Unavail. / min-stay alerts"
   },
   "mgrAvailToggleLabel": {
-    "message": "🚫 Sold Out / Top 25 & MinLOS (1N vs 2N) alerts"
+    "message": "🚫 Availability & minimum-stay alerts (1N vs 2N)"
   },
   "popupCurrMismatchWarn": {
     "message": "💱 Booking currency ({page}) ≠ Configured ({cfg}) — comparator paused"
@@ -1251,7 +1245,7 @@
     "message": "⏳ Loading tabs ({ready}/{total})..."
   },
   "copyPricesIncomplete": {
-    "message": "⏳ Missing prices on {missingCount} step(s) ({missingList}). Wait for analysis to finish before copying."
+    "message": "⏳ Still waiting for prices on {missingCount} tab(s) ({missingList}). Wait for them to finish loading before copying."
   },
   "copyPricesMissingTooltip": {
     "message": "Pending analysis: {missingList}. Button unlocks once {total}/{total} are ready."
@@ -1449,7 +1443,7 @@
     "message": "📋 Export structure only without rates (team template)"
   },
   "mgrChkExportEncrypt": {
-    "message": "🔒 Protect backup with password (AES-256-GCM)"
+    "message": "🔒 Protect backup with password"
   },
   "popupChkExportNoRates": {
     "message": "📋 Rate-free template"
@@ -1470,16 +1464,16 @@
     "message": "No reversible snapshots yet (saved automatically before deleting, pruning or importing)"
   },
   "mgrPassModalEncTitle": {
-    "message": "🔒 Encrypt .JSON Backup (AES-256-GCM)"
+    "message": "🔒 Protect backup with password"
   },
   "mgrPassModalEncDesc": {
-    "message": "Enter a passphrase to encrypt locally with AES-256-GCM + PBKDF2 (600,000 iterations + AAD authenticated header)."
+    "message": "Choose a password to keep this file protected on your computer. It cannot be opened without it."
   },
   "mgrPassModalDecTitle": {
     "message": "🔓 Decrypt Protected Backup (.JSON)"
   },
   "mgrPassModalDecDesc": {
-    "message": "This file is encrypted with AES-256-GCM. Enter the password used at export to open it in Smart Diff."
+    "message": "This file is password-protected. Enter the password to view and restore your groups."
   },
   "mgrPassLabel": {
     "message": "Passphrase (8 to 64 chars · letters and numbers)"
@@ -1518,10 +1512,10 @@
     "message": "Cancel"
   },
   "lblCustomContrastWarn": {
-    "message": "⚠️ Low WCAG AA contrast ({ratio}:1 < 4.5:1) on text/accent. Adjust background or accent for readability."
+    "message": "⚠️ Low contrast between background and text ({ratio}:1 < 4.5:1). Adjust colors for easier reading."
   },
   "accSelfTest": {
-    "message": "🧪 Local Self-Test (MV3 Health)"
+    "message": "🧪 Check extension health"
   },
   "btnRunSelfTest": {
     "message": "🧪 Run Self-Test (8 checks)"
@@ -1545,7 +1539,7 @@
     "message": "❌ {err} critical failure(s) ({ok}/{total} OK · {ms} ms)"
   },
   "mgrLegalFooter": {
-    "message": "PriceRadar Pro v1.0.0 — Independent tool created by Atato (100% local, zero telemetry). Extension not affiliated with, sponsored or endorsed by Booking.com."
+    "message": "PriceRadar Pro v1.1.0 — Independent tool created by Atato (100% local, zero tracking or data sent). Not affiliated with Booking.com."
   },
   "shaJsonSyntaxErr": {
     "message": "❌ Corrupted or manually edited file (broken JSON structure)."
@@ -1590,7 +1584,7 @@
     "message": "e.g. MyBrand, Sunset Suites (comma-separated)"
   },
   "brandPatternsDesc": {
-    "message": "Optional. If an unregistered listing on Booking.com matches any of these texts, a «💡 Possible own · + Add» pill appears without enabling 1-Click Tagging."
+    "message": "Optional. If an unregistered listing on Booking.com matches any of these texts, a «💡 Possible own · + Add» pill appears without turning on Mark my listings."
   },
   "btnSaveBrandPatterns": {
     "message": "💾 Save"
@@ -1959,10 +1953,10 @@
     "message": "Open the complete PriceRadar Pro Help Center"
   },
   "guidePageTitle": {
-    "message": "Help Center — PriceRadar Pro v1.0.0"
+    "message": "Help Center — PriceRadar Pro v1.1.0"
   },
   "guideSearchPh": {
-    "message": "🔎 Search the Help Center (e.g. encryption, green, shortcuts, patterns, undo)..."
+    "message": "🔎 Search the guide (e.g. 2 nights, floors, copy, password, shortcuts)..."
   },
   "guideSearchClear": {
     "message": "Clear"
@@ -1971,7 +1965,7 @@
     "message": "{count} section(s) found"
   },
   "guideSearchEmpty": {
-    "message": "No sections match «{query}». Try words like dates, copy, encryption, patterns or undo."
+    "message": "No sections match «{query}». Try words like dates, 2 nights, copy, brand, or password."
   },
   "guideTocTitle": {
     "message": "Contents"
@@ -2040,7 +2034,7 @@
     "message": "No Booking.com tab group is open"
   },
   "emptyControlDesc": {
-    "message": "Open a saved group from your Local Vault or follow the 3-step quick guide to set up your first zone."
+    "message": "Open a saved group from «💾 Groups» or follow the 3-step quick guide to set up your first zone."
   },
   "btnEmptyOpenVault": {
     "message": "📂 Open from Local Vault"
@@ -2094,19 +2088,19 @@
     "message": "⚠️ Interleaved or repeating pattern detected (e.g. 1a2b3c4d or 121212). Pick a less predictable key."
   },
   "mgrImportDecrypting": {
-    "message": "🔓 Decrypting backup with AES-256-GCM (PBKDF2 600k)..."
+    "message": "🔓 Opening password-protected backup..."
   },
   "mgrCopyPathFallback": {
     "message": "ℹ️ Copy this path manually: {path}"
   },
   "mgrRestoringCollapsed": {
-    "message": "⏳ Restoring collapsed group in Firefox (0 RAM)..."
+    "message": "⏳ Restoring collapsed group in Firefox (paused)..."
   },
   "mgrOpeningGroup": {
     "message": "⏳ Opening and expanding group in Firefox..."
   },
   "mgrRestoringSelected": {
-    "message": "⏳ Restoring {count} selected groups in 0 RAM mode..."
+    "message": "⏳ Restoring {count} selected groups (paused)..."
   },
   "mgrSyncingVault": {
     "message": "⏳ Syncing open groups with the local vault..."
@@ -2115,10 +2109,10 @@
     "message": "⏳ Decompressing and analyzing {file}..."
   },
   "mgrRestoringDiff": {
-    "message": "⏳ Restoring {count} new/updated groups A → Z (0 RAM)..."
+    "message": "⏳ Restoring {count} new or updated groups A → Z (paused)..."
   },
   "mgrInjectingAll": {
-    "message": "⏳ Injecting pending vault groups A → Z (0 RAM)..."
+    "message": "⏳ Opening pending vault groups A → Z (paused)..."
   },
   "mgrSavingVaultOnly": {
     "message": "⏳ Saving {count} groups to Local Vault..."
@@ -2157,7 +2151,7 @@
     "message": "Quick shortcuts"
   },
   "guideRefHeading": {
-    "message": "Quick reference (click to open)"
+    "message": "Topic-by-topic guide (click to open)"
   },
   "btnGuideLabel": {
     "message": "Help"
@@ -2282,9 +2276,6 @@
   "btnDeleteShort": {
     "message": "🗑️ Delete"
   },
-  "btnRowMoreTitle": {
-    "message": "More actions"
-  },
   "vaultStatusPending": {
     "message": "Pending"
   },
@@ -2337,10 +2328,10 @@
     "message": "ℹ️ Group «{title}» was already restored in Firefox ({count} tabs) [{dur}]."
   },
   "bgVaultUpdatedCollapsed": {
-    "message": "✅ Group «{title}» updated & collapsed (+{added} suspended tabs, 0 RAM) [{dur}]."
+    "message": "✅ Group «{title}» updated & collapsed (+{added} tabs paused to save memory) [{dur}]."
   },
   "bgVaultRestoredCollapsed": {
-    "message": "✅ Group «{title}» restored & collapsed in Firefox ({count} suspended tabs, 0 RAM) [{dur}]."
+    "message": "✅ Group «{title}» restored & collapsed in Firefox ({count} tabs paused to save memory) [{dur}]."
   },
   "bgVaultOpenedExpanded": {
     "message": "📂 Group «{title}» opened & expanded in Firefox [{dur}]."
@@ -2364,13 +2355,13 @@
     "message": "No valid Booking.com base URL found in this group."
   },
   "bgLadderNoNewSteps": {
-    "message": "ℹ️ No new occupancy steps needed in «{title}»."
+    "message": "ℹ️ No missing guest tiers needed in «{title}»."
   },
   "bgLadderGroupDone": {
     "message": "✨ Ladder completed in «{title}»: added {steps} ({liveNote}) [{dur}]."
   },
   "bgLadderLiveInjected": {
-    "message": "{count} injected live in Firefox (0 RAM)"
+    "message": "{count} added live in Firefox (paused)"
   },
   "bgLadderVaultSaved": {
     "message": "saved in vault"
@@ -2718,7 +2709,7 @@
     "message": "Active holiday date"
   },
   "btnAutoCopyTitle": {
-    "message": "Automatically copy the suggested rate column after every date shift"
+    "message": "Automatically copies the price column when ready. When enabled, the \"Prices ready\" alert is omitted."
   },
   "btnAutoCopyOn": {
     "message": "⚡ Auto: ON"
@@ -2727,10 +2718,10 @@
     "message": "⚡ Auto: OFF"
   },
   "msgAutoCopyEnabled": {
-    "message": "⚡ Auto-copy enabled: rates will copy automatically after each date shift."
+    "message": "⚡ Auto-copy enabled: copies automatically when ready (\"Prices ready\" alert is omitted)."
   },
   "msgAutoCopyDisabled": {
-    "message": "⚡ Auto-copy disabled."
+    "message": "⚡ Auto-copy disabled. You can now use the \"Prices ready\" alert."
   },
   "confirmRevokeHostTitle": {
     "message": "🔒 Revoke Booking.com access"
@@ -2799,7 +2790,7 @@
     "message": "🔎 Validate {date} (1N)"
   },
   "hkCopyPrices": {
-    "message": "Copy suggested rates + visual HUD notice."
+    "message": "Copy suggested rates with an on-screen confirmation."
   },
   "hkShowLastNotice": {
     "message": "Replay the last notification on Booking.com."
@@ -2922,10 +2913,10 @@
     "message": "💱 Base currency updated to {curr}. Open Booking.com cards will recalculate automatically."
   },
   "mgrTaggingOnOk": {
-    "message": "🏷️ 1-Click Tagging enabled."
+    "message": "🏷️ Mark my listings enabled."
   },
   "mgrTaggingOffOk": {
-    "message": "🏷️ 1-Click Tagging disabled."
+    "message": "🏷️ Mark my listings disabled."
   },
   "mgrErrPropFieldsReq": {
     "message": "⚠️ Select a Zone/Group and enter the property Name on Booking.com."
@@ -3024,7 +3015,7 @@
     "message": "Close duplicate occupancy tabs"
   },
   "btnOccCompleteAria": {
-    "message": "Complete missing Pax steps"
+    "message": "Add missing guest-count tabs"
   },
   "btnOccConvertAria": {
     "message": "Adjust duplicate tabs"
@@ -3036,7 +3027,7 @@
     "message": "Power PriceRadar Pro on or off"
   },
   "btnQuickTaggingAria": {
-    "message": "Toggle 1-click tagging mode"
+    "message": "Toggle mark my listings on Booking.com"
   },
   "btnRefreshGroupAria": {
     "message": "Refresh group tabs"
@@ -3060,16 +3051,16 @@
     "message": "Wake suspended tabs"
   },
   "clV0711Badge": {
-    "message": "v1.0.0 Stable — Official Release (Pro Stats, Help Center & Zero-Legacy Security)"
+    "message": "v1.1.0 — Daily Plan, Inspector, Availability & Stats"
   },
   "clV0711Item1": {
-    "message": "Strict per-night 2N ≤ 1N cap, hardened #2/#3 Rank Guard (never undercutting #1), Ignore Pax / 🎯 Only Xp, cascade step (-1/-2/-5) and cross-tab filter parity/propagation."
+    "message": "Daily zone plan in Groups (Free / Pending / Today), 1-click jump to the next zone, and daily report with updated and pending lists."
   },
   "clV0711Item2": {
-    "message": "Proactive possible-own alerts from brand patterns, visual «🎯 Pick on Booking» keyword selector, ready/copied HUD & desktop notifications and Pro Statistics (CSV)."
+    "message": "Competitor inspector inside 👁️ View, own-listing availability alerts with 1-click listing verification (🔎 Listing), and Auto-Copy when ready."
   },
   "clV0711Item3": {
-    "message": "ES/EN Help Center, 12 quick presets (WCAG 2.1 AA), zero-legacy AES-256-GCM crypto, GNU GPLv3 license, MV3 session resilience and fail-closed IPC security."
+    "message": "115+ currencies, 2-step break reminder, stats date range & activity calendar with explained report, monthly welcome (96 messages), instant startup, and clearer copy."
   },
   "colorBlue": {
     "message": "Blue"
@@ -3216,7 +3207,7 @@
     "message": "Filter catalog by zone"
   },
   "mgrCompleteLadderBtnTitle": {
-    "message": "Create missing steps in 0 RAM mode ({missing})"
+    "message": "Create missing guest-count tabs paused to save memory ({missing})"
   },
   "mgrCustomMarginsAria": {
     "message": "Margins per Pax or range"
@@ -3261,7 +3252,7 @@
     "message": "Complete occupancy ladder ({values} adults)"
   },
   "mgrLadderMissingTitle": {
-    "message": "Missing guest steps: {missing} adults"
+    "message": "Missing intermediate adult searches: {missing} guests"
   },
   "mgrLogFilterAria": {
     "message": "Filter log events"
@@ -3384,13 +3375,13 @@
     "message": "Unknown"
   },
   "updateBannerV0711Item1": {
-    "message": "Rank #2/#3 Guard, Ignore Pax / 🎯 Only Xp, configurable cascade step (-1, -2, -5), and continuous progress loader."
+    "message": "Daily zone plan (Free / Pending / Today), 1-click jump, and daily report with updated and pending lists."
   },
   "updateBannerV0711Item2": {
-    "message": "3-category Statistics (Searches / Config / Rest) with exact date, zone and avg/min/max load duration, 0-RAM copy and static holiday banner."
+    "message": "Competitor inspector in 👁️ View, availability alerts with 1-click listing check (🔎 Listing), and Auto-Copy."
   },
   "updateBannerV0711Item3": {
-    "message": "Help Center, 12 Dark/Light WCAG AA quick presets, strict zero-legacy crypto, GNU GPLv3 license and hardened IPC security."
+    "message": "115+ currencies, stats date range & activity calendar, monthly welcome, instant startup, and clearer wording."
   },
   "calQuickApply1N": {
     "message": "⚡ 1N ({d1})"
@@ -3429,7 +3420,7 @@
     "message": "Copy direct link to this section"
   },
   "guideCopySyntaxLbl": {
-    "message": "Quick copy syntax:"
+    "message": "Ready-to-copy examples:"
   },
   "guideCopiedShort": {
     "message": "✓ Copied"
@@ -3654,7 +3645,7 @@
     "message": "Smooth -1: OFF"
   },
   "copyPreviewFlatToggleTitle": {
-    "message": "Applies a -1 margin when the same competitor keeps the same rate across multiple Pax steps"
+    "message": "Applies a gradual -1 adjustment when the same competitor keeps the same rate across guest counts"
   },
   "hudFlatCompSmoothedNote": {
     "message": "🛡️ Safety cap: «{name}» keeps the same rate ({price}) across {range}. Smoothed to -1 to prevent excessive drops."
@@ -3690,7 +3681,7 @@
     "message": "⚠️ 2N is +{pct}% above 1N: cap skipped due to possible 1N anomaly. Switch to Strict to force cap."
   },
   "copyPreviewCapOffWarnNote": {
-    "message": "⚠️ 1N Cap is OFF: the 2N rate exceeds the cached 1N baseline."
+    "message": "⚠️ 1N Cap is OFF: the 2N rate exceeds the saved 1-night reference."
   },
   "hudCapAutoTag": {
     "message": "🔒 Adjusted to 1N ({sum1n} vs 2N {raw2n})"
@@ -3705,7 +3696,7 @@
     "message": "⚠️ 1N Cap is OFF: 2N rate exceeds 1N baseline."
   },
   "copyPreviewNoCompGapNote": {
-    "message": "ℹ️ No competition on {range} — rate derived without dragging lower Pax steps down."
+    "message": "ℹ️ No competitors in {range} — rate calculated without pulling smaller guest counts down."
   },
   "hudNoCompGapNote": {
     "message": "ℹ️ No comp. on {range} — derived from active market"
@@ -3924,13 +3915,13 @@
     "message": "Remove this group from the restore list"
   },
   "mgrRestoringSelectedBtn": {
-    "message": "⏳ Injecting selected groups in Firefox (0 RAM)..."
+    "message": "⏳ Opening selected groups in Firefox (paused)..."
   },
   "mgrCatalogMergeTag": {
     "message": "Catalog: {tag}"
   },
   "mgrRestoringPendingBtn": {
-    "message": "⏳ Restoring pending groups (0 RAM)..."
+    "message": "⏳ Restoring pending groups (paused)..."
   },
   "copyPreviewCapNightRebalanceBadge": {
     "message": "✅ 2N {raw2n} ≤ 1N {sum1n} · Night {night}: {capRate}"
@@ -4011,13 +4002,13 @@
     "message": "Switch to the {pax}p Booking.com tab"
   },
   "previewRowAnomalyBadgeTitle": {
-    "message": "Price anomaly detected on this tier"
+    "message": "Unusual price detected for this guest count"
   },
   "previewRowNearbyBadgeTitle": {
     "message": "Nearby out-of-zone benchmark within configured radius"
   },
   "previewRowExtrapolatedBadgeTitle": {
-    "message": "No direct local competitor: estimated from lower local Pax tiers"
+    "message": "No direct local competitor: estimated from smaller local guest counts"
   },
   "previewRowOrigPriceBadgeTitle": {
     "message": "Calculated using original undiscounted price"
@@ -4062,7 +4053,7 @@
     "message": "🎯 Only {pax}p"
   },
   "popupRuleChipOnlyPaxTitle": {
-    "message": "Ignore all other capacities to search and copy only {pax}p"
+    "message": "Skip all other guest counts to search and copy only {pax}p"
   },
   "popupRuleChipRestoreAll": {
     "message": "↺ All"
@@ -4074,7 +4065,7 @@
     "message": "⚡ {count} tab(s) skipped ({range})"
   },
   "copyPreviewIgnoredPaxNote": {
-    "message": "🚫 Ignored capacities (not loaded or copied): {range}"
+    "message": "🚫 Skipped guest counts (not loaded or copied): {range}"
   },
   "bgNoPendingTabs": {
     "message": "✅ No pending tabs."
@@ -4116,10 +4107,10 @@
     "message": "Ignore Pax:"
   },
   "popupCascadeStepAria": {
-    "message": "Cascade step per derived occupancy"
+    "message": "Progressive step per lower capacity"
   },
   "popupCascadeStepTitle": {
-    "message": "Subtraction applied to each derived occupancy step (e.g. 1 → 4p=5p-1, 3p=4p-1, 2p=3p-1)"
+    "message": "Subtraction applied to each lower guest capacity (e.g. 1 → 4p=5p-1, 3p=4p-1, 2p=3p-1)"
   },
   "popupLblCascadeStep": {
     "message": "Cascade (-)"
@@ -4128,10 +4119,10 @@
     "message": "Cascade -{step}"
   },
   "popupRuleChipAutoCascadeStepTitle": {
-    "message": "Auto-derive {pax}p and lower steps in cascade (-{step} per step) without opening their tabs"
+    "message": "Auto-derive {pax}p and lower capacities (-{step} per capacity) without opening their tabs"
   },
   "popupRuleChipCascadeStepOptTitle": {
-    "message": "Subtract {step} at each derived occupancy step"
+    "message": "Subtract {step} at each lower capacity"
   },
   "rulePreviewCascadeTag": {
     "message": "{range}: cascade -{step}"
@@ -4146,7 +4137,7 @@
     "message": "✅ {ready} ready (🚫 {ignored} ign.)"
   },
   "vaultOwnPropsCountTitle": {
-    "message": "{count} own listing(s) registered in \"{zone}\""
+    "message": "{count} own property(ies) registered in \"{zone}\" (used to compare and copy rates)"
   },
   "stateReadySingle": {
     "message": "✅ 1 ready"
@@ -4189,12 +4180,6 @@
   },
   "statsPeriodGroupAria": {
     "message": "Statistics date range"
-  },
-  "statsLblSpecificDate": {
-    "message": "📅 Exact date:"
-  },
-  "statsSpecificDateAria": {
-    "message": "Filter statistics by an exact date"
   },
   "statsBtnYesterday": {
     "message": "Yesterday"
@@ -4390,5 +4375,539 @@
   },
   "popupSuggestedOwnMarkedMsg": {
     "message": "✅ \"{name}\" marked as own."
+  },
+  "lblToggleAutoCopyReady": {
+    "message": "⚡ Auto-copy when ready"
+  },
+  "helpTipCrossZone": {
+    "message": "Highlights your own listings even when they appear in nearby-town searches."
+  },
+  "helpTipFloorCmp": {
+    "message": "Compares the listed price against your configured minimum floor rate for each occupancy (Pax 2+)."
+  },
+  "helpTipRanking": {
+    "message": "Displays rank badges (#1, #2, #3) and calculates suggested prices against competitors."
+  },
+  "helpTipIgnoreNew": {
+    "message": "Excludes \"New to Booking.com\", unrated, or <10-review competitors to avoid unreliable benchmarks."
+  },
+  "helpTipAvailAlerts": {
+    "message": "Alerts you if one of your listings is missing (booked or 2-night minimum stay) or marked sold out for that date."
+  },
+  "helpTipCopyGreen": {
+    "message": "Highlights unchanged prices in green when pasting into Excel/Calc."
+  },
+  "helpTipSmoothFlatComp": {
+    "message": "When one competitor leads multiple capacities at the same price, smoothly steps down by -1."
+  },
+  "helpTipUseOrigPrice": {
+    "message": "Uses the original strikethrough price instead of the final discounted price."
+  },
+  "helpTipAutoCopyReady": {
+    "message": "Automatically copies the column as soon as tabs are ready. While active, omits the \"Prices ready\" alert."
+  },
+  "helpTipNotifyReady": {
+    "message": "Alerts when all tabs have prices ready to copy (only available when Auto-copy is off)."
+  },
+  "helpTipNotifyReadyDisabledByAuto": {
+    "message": "Disabled because Auto-copy already copies automatically and alerts on copy."
+  },
+  "helpTipNotifyCopy": {
+    "message": "Shows a brief visual toast when copying prices manually or via auto-copy."
+  },
+  "helpTipDesktopNotif": {
+    "message": "Enables native Firefox desktop notifications (requires optional permission)."
+  },
+  "helpTipNotifySound": {
+    "message": "Plays a subtle local chime when displaying notifications."
+  },
+  "helpTipFilterPrompt": {
+    "message": "When you change filters or sorting on one tab, asks whether to apply them to the whole group."
+  },
+  "helpTipSugOwnAlerts": {
+    "message": "Alerts when a new Booking.com listing matches your own brand patterns."
+  },
+  "helpTipNearbyRadius": {
+    "message": "Maximum distance to search for a nearby benchmark when no local competitors are available."
+  },
+  "helpTipCurrency": {
+    "message": "Main list: Latin America, North America, and top currencies from Europe, Asia, and Africa. Use 🌐 to explore the rest."
+  },
+  "helpTipDecimalSep": {
+    "message": "Defines whether pasted prices in Excel/Calc use comma or dot decimal separator."
+  },
+  "helpTipRestReminder": {
+    "message": "Enables a break reminder after continuous work: suggests a 30s relax game first, then a 15-min real break."
+  },
+  "btnExploreCurrenciesTitle": {
+    "message": "Explore more world currencies"
+  },
+  "currExplorerAria": {
+    "message": "Currency explorer"
+  },
+  "currSearchPlaceholder": {
+    "message": "Search country, ISO code, or symbol..."
+  },
+  "currSearchEmpty": {
+    "message": "No currencies found."
+  },
+  "lblRestReminderSection": {
+    "message": "⏱️ Break reminder"
+  },
+  "lblRestReminderEnabled": {
+    "message": "🔔 Remind me to take a break"
+  },
+  "lblRestReminderEvery": {
+    "message": "Every:"
+  },
+  "restReminderEveryAria": {
+    "message": "Break reminder interval"
+  },
+  "optRestDefault50": {
+    "message": "50 min (Recommended)"
+  },
+  "optRestCustom": {
+    "message": "⏱️ Custom..."
+  },
+  "phRestCustomMin": {
+    "message": "e.g. 40, 55, 75 (>30)"
+  },
+  "restCustomMinAria": {
+    "message": "Custom break reminder minutes"
+  },
+  "errRestMinTooLow": {
+    "message": "Must be greater than 30 minutes (minimum 31)."
+  },
+  "errRestMinTooHigh": {
+    "message": "Maximum allowed is 240 minutes."
+  },
+  "errRestMinIsPreset": {
+    "message": "Choose a value different from 30, 45, 50, 60, or 90 min."
+  },
+  "errRestMinInvalid": {
+    "message": "Enter a valid whole number (> 30 min)."
+  },
+  "msgRestCustomSaved": {
+    "message": "⏱️ Break reminder set to every {mins} min."
+  },
+  "restPhase2Desc": {
+    "message": "Nice round! Now we recommend a real 15-minute screen break before jumping back in."
+  },
+  "btnStartBreak15": {
+    "message": "☕ Start 15-min break"
+  },
+  "msgBreak15Started": {
+    "message": "✅ 15-min break active"
+  },
+  "hudRestReminderTitle": {
+    "message": "⏱️ Time for a break ({mins} min non-stop)"
+  },
+  "hudRestReminderDetail": {
+    "message": "Play 30s first to unwind; then we will recommend a 15-minute break."
+  },
+  "dailyChecklistStat": {
+    "message": "📋 Today: {done}/{total}"
+  },
+  "dailyChecklistStatTitle": {
+    "message": "Progress of zones worked today ({done} of {total}). Click to view the checklist in Groups."
+  },
+  "dailyChecklistNextBtn": {
+    "message": "⏭️ Next: {zone}"
+  },
+  "dailyChecklistNextTitle": {
+    "message": "Open and focus the next pending zone today (\"{zone}\") and pause the current group to save memory"
+  },
+  "dailyChecklistNextSimpleTitle": {
+    "message": "Open and focus the next pending zone today (\"{zone}\")"
+  },
+  "dailyChecklistAllDone": {
+    "message": "✅ 100% today"
+  },
+  "dailyChecklistAllDoneTitle": {
+    "message": "All zones in the vault already have recorded work today"
+  },
+  "dailyChecklistOnlyActive": {
+    "message": "🎯 Last pending"
+  },
+  "dailyChecklistOnlyActiveTitle": {
+    "message": "This is the only remaining pending zone today"
+  },
+  "btnEmptyJumpNextZone": {
+    "message": "⏭️ Open pending: {zone} ({done}/{total})"
+  },
+  "vaultTodayBadgeDone": {
+    "message": "✅ Today"
+  },
+  "vaultTodayDoneTitle": {
+    "message": "Worked today: {searches} searches · {copies} copies · {dates} date(s)"
+  },
+  "vaultTodayFilterAll": {
+    "message": "All"
+  },
+  "vaultTodayFilterTodo": {
+    "message": "⏳ Pend."
+  },
+  "vaultTodayFilterDone": {
+    "message": "✅ Today"
+  },
+  "vaultTodayFilterEmpty": {
+    "message": "No zones match this daily checklist filter."
+  },
+  "vaultTodayJumpNextShort": {
+    "message": "⏭️ Next"
+  },
+  "mgrFilterTodoToday": {
+    "message": "⏳ Pending today"
+  },
+  "mgrFilterDoneToday": {
+    "message": "✅ Today"
+  },
+  "mgrTodayCardDone": {
+    "message": "✅ Today ({searches}🔍 · {copies}📋)"
+  },
+  "mgrBtnJumpNextZone": {
+    "message": "⏭️ Next pending: {zone}"
+  },
+  "bgVaultJumpHibernated": {
+    "message": "⏭️ Jumped to \"{title}\" (previous \"{prev}\" paused to save memory) [{dur}]."
+  },
+  "bannerJumpingNextZone": {
+    "message": "⏳ Opening next pending zone (\"{zone}\")..."
+  },
+  "dailyReportHeader": {
+    "message": "Price Report {date}"
+  },
+  "dailyReportSection": {
+    "message": "Updated zones:"
+  },
+  "btnCopyDailyReportShort": {
+    "message": "📄 Report"
+  },
+  "btnCopyDailyReportIconTitle": {
+    "message": "Copy daily report of zones worked today ({count})"
+  },
+  "btnMgrCopyDailyReport": {
+    "message": "📄 Today's report ({count})"
+  },
+  "msgDailyReportCopied": {
+    "message": "✅ Daily report copied ({count} zones in alphabetical order)."
+  },
+  "msgDailyReportEmpty": {
+    "message": "ℹ️ No zones worked today yet to generate the report."
+  },
+  "errDailyReportCopy": {
+    "message": "❌ Could not copy the report to the clipboard."
+  },
+  "inspToggleTitle": {
+    "message": "Inspect competitors and price reasoning"
+  },
+  "inspToggleAria": {
+    "message": "Inspect competitors for {pax} adults"
+  },
+  "inspReasonRef": {
+    "message": "🎯 Ref: {name} ({price})"
+  },
+  "inspReasonMargin": {
+    "message": "margin {margin}"
+  },
+  "inspReasonFloor": {
+    "message": "🧱 Min floor ({price})"
+  },
+  "inspReasonRankGuard": {
+    "message": "🔒 Guard #{rank} (avoided #{prevRank} at {price})"
+  },
+  "inspReasonFlat": {
+    "message": "🛡️ Flat rate (-1)"
+  },
+  "inspReasonCap1N": {
+    "message": "🔒 Capped by 1N"
+  },
+  "inspReasonExtrapolated": {
+    "message": "📈 Estimated from lower Pax"
+  },
+  "inspReasonHierarchy": {
+    "message": "⛓️ Adjusted by Pax hierarchy"
+  },
+  "inspReasonNearby": {
+    "message": "📍 Nearby ref ({km} km)"
+  },
+  "inspDerivedNote": {
+    "message": "Price estimated automatically from the higher guest count (tab skipped by your occupancy rule)."
+  },
+  "inspEmptyNote": {
+    "message": "No valid competitors on this tab (or reload the tab if Firefox was just restarted)."
+  },
+  "inspRoleRef": {
+    "message": "Ref"
+  },
+  "inspRoleAvoided": {
+    "message": "Skipped"
+  },
+  "inspBtnIgnoreTitle": {
+    "message": "Ignore \"{name}\" in \"{zone}\" and recalculate instantly"
+  },
+  "inspBtnIgnoreAria": {
+    "message": "Ignore competitor {name}"
+  },
+  "inspDiscardsLine": {
+    "message": "Filtered out: {parts}"
+  },
+  "inspDiscardOutside": {
+    "message": "{count} outside zone"
+  },
+  "inspDiscardManual": {
+    "message": "{count} ignored"
+  },
+  "inspDiscardQuality": {
+    "message": "{count} low quality"
+  },
+  "ownAvailSummaryAllOk": {
+    "message": "🟢 Own: {avail}/{total} available"
+  },
+  "ownAvailSummaryAllOut": {
+    "message": "🔴 Own: 0/{total} · All unavailable (possibly booked)"
+  },
+  "ownAvailSummaryMixed": {
+    "message": "⚠️ Own: {avail}/{total} avail. · {other} unavail./check"
+  },
+  "ownAvailStatusAvail": {
+    "message": "🟢 Available"
+  },
+  "ownAvailStatusAvailPax": {
+    "message": "🟢 Avail. ({pax})"
+  },
+  "ownAvailStatusMinLos": {
+    "message": "🟡 Min. stay ({nights}N)"
+  },
+  "ownAvailStatusUnavail": {
+    "message": "🔴 Unavail."
+  },
+  "ownAvailStatusUnconfirmed": {
+    "message": "⚪ Top 25 / filters"
+  },
+  "ownAvailVerifiedSuffix": {
+    "message": " · verified"
+  },
+  "ownAvailBtnVerify": {
+    "message": "🔎 Check"
+  },
+  "ownAvailBtnVerifyTitle": {
+    "message": "Open the direct Booking.com page for \"{name}\" to confirm if it is available or requires a minimum stay"
+  },
+  "ownAvailNoSlugTitle": {
+    "message": "No saved URL: tag this property once on Booking.com to enable direct check"
+  },
+  "ownAvailAllOutPreviewNote": {
+    "message": "🔴 None of your own properties appear available for this date — check whether they are already booked before updating rates."
+  },
+  "ownAvailPanelAria": {
+    "message": "Own properties availability status"
+  },
+  "ownAvailUnavailTitle": {
+    "message": "Not available in any loaded tab (possibly booked or closed)"
+  },
+  "ownAvailUnconfirmedTitle": {
+    "message": "Not shown in the first results (may be lower down or hidden by active filters)"
+  },
+  "ownAvailDirectConfirmedTitle": {
+    "message": "Confirmed directly on the Booking.com property page"
+  },
+  "dailyChecklistNoPlan": {
+    "message": "📋 Today: no plan"
+  },
+  "dailyChecklistChooseToday": {
+    "message": "📋 Pick today"
+  },
+  "dailyChecklistChooseTodayTitle": {
+    "message": "Pick in Groups which zones you will work today"
+  },
+  "btnEmptyChooseTodayZones": {
+    "message": "📋 Pick today's zones (0/{total})"
+  },
+  "vaultTodayBadgePending": {
+    "message": "⏳ Pending"
+  },
+  "vaultTodayBadgeFree": {
+    "message": "➖ Free"
+  },
+  "vaultTodayToggleToFreeTitle": {
+    "message": "Scheduled for today (in your pending queue). Click to switch to \"Free\"."
+  },
+  "vaultTodayToggleToPendingTitle": {
+    "message": "Free today (not in your queue). Click to mark as \"Pending\" and work it today."
+  },
+  "vaultTodayFilterFree": {
+    "message": "➖ Free"
+  },
+  "vaultPlanBtnAllPending": {
+    "message": "☑️ All"
+  },
+  "vaultPlanBtnAllPendingTitle": {
+    "message": "Mark all zones as Pending for today"
+  },
+  "vaultPlanBtnAllFree": {
+    "message": "⬜ Clear"
+  },
+  "vaultPlanBtnAllFreeTitle": {
+    "message": "Set all unworked zones to Free today"
+  },
+  "vaultPlanBtnRepeatPrev": {
+    "message": "🔁 Yesterday"
+  },
+  "vaultPlanBtnRepeatPrevTitle": {
+    "message": "Repeat the zone selection from the previous workday"
+  },
+  "vaultRestorePartialShort": {
+    "message": "Restore +{count}"
+  },
+  "vaultRestoreStatusOkBtn": {
+    "message": "✓ Restored"
+  },
+  "vaultRestorePendingTitle": {
+    "message": "Creates this group ({total} tabs) in the Firefox tab bar paused to save memory, without loading pages yet."
+  },
+  "vaultRestorePartialTitle": {
+    "message": "Missing {missing} of {total} tabs in your Firefox group. Click to add them paused to save memory."
+  },
+  "vaultRestoreDoneTitle": {
+    "message": "Full group already in your Firefox tab bar ({total} tabs). Click for details or use ⋯ → 📂 Open to expand it."
+  },
+  "bannerVaultAlreadyRestoredInfo": {
+    "message": "✅ Backup restored in Firefox: \"{title}\" ({count} tabs ready). Use ⋯ → 📂 Open to expand it."
+  },
+  "mgrFilterFreeToday": {
+    "message": "➖ Free today"
+  },
+  "mgrTodayCardPending": {
+    "message": "⏳ Pending today"
+  },
+  "mgrTodayCardFree": {
+    "message": "➖ Free today"
+  },
+  "vaultTabCountTitle": {
+    "message": "{count} Booking.com tab(s) saved in group \"{zone}\""
+  },
+  "vaultOwnPropsZeroTitle": {
+    "message": "0 own properties registered in \"{zone}\". Add them in ⭐ Own to calculate rates."
+  },
+  "vaultRowMoreDetailedTitle": {
+    "message": "More actions for \"{zone}\": open & expand in Firefox or remove from vault"
+  },
+  "vaultTodaySummaryTitle": {
+    "message": "Today's progress: zones worked vs. zones marked as pending"
+  },
+  "vaultFilterAllTitle": {
+    "message": "Show all zones saved in the vault"
+  },
+  "vaultFilterTodoTitle": {
+    "message": "Show only zones marked as Pending for today"
+  },
+  "vaultFilterDoneTitle": {
+    "message": "Show only zones already worked today (included in daily report)"
+  },
+  "vaultFilterFreeTitle": {
+    "message": "Show only zones marked as Free today (out of your queue)"
+  },
+  "dailyReportPendingSection": {
+    "message": "- Pending:"
+  },
+  "msgDailyReportCopiedWithPending": {
+    "message": "✅ Daily report copied ({done} updated, {pending} pending)."
+  },
+  "ownAvailSummaryOneConfirmedOut": {
+    "message": "🔴 Own: Unavailable (confirmed)"
+  },
+  "ownAvailSummaryAllConfirmedOut": {
+    "message": "🔴 Own: 0/{total} · Confirmed: Unavailable"
+  },
+  "ownAvailSummaryMixedConfirmed": {
+    "message": "⚠️ Own: {avail}/{total} avail. · {unavail} unavail. (confirmed)"
+  },
+  "ownAvailStatusUnavailConfirmed": {
+    "message": "🔴 Unavailable (confirmed)"
+  },
+  "notifOwnAvailUnavailTitle": {
+    "message": "🔴 Unavailable — {name}"
+  },
+  "notifOwnAvailAvailTitle": {
+    "message": "🟢 Available — {name}"
+  },
+  "notifOwnAvailMinLosTitle": {
+    "message": "🟡 Minimum stay ({nights}N) — {name}"
+  },
+  "notifOwnAvailConfirmedDetail": {
+    "message": "Confirmed on Booking.com listing ({dates})"
+  },
+  "progressSlowNetHint": {
+    "message": "🌐 Booking or your VPN is slow — waiting without cutting your tabs…"
+  },
+  "mgrStatsNarrativeTitle": {
+    "message": "📝 Plain-language summary of your data"
+  },
+  "mgrBtnCopyStatsReport": {
+    "message": "📋 Copy report"
+  },
+  "mgrStatsReportCopied": {
+    "message": "📋 Activity report copied to clipboard."
+  },
+  "statsHealthFast": {
+    "message": "Booking smooth"
+  },
+  "statsHealthModerate": {
+    "message": "Booking slightly slow"
+  },
+  "statsHealthSlow": {
+    "message": "Booking or network slow"
+  },
+  "statsKpiCopiesPaceSub": {
+    "message": "⚡ {pace} cols/h"
+  },
+  "statsPerTabShort": {
+    "message": "{sec}/tab"
+  },
+  "statsLblDateFrom": {
+    "message": "📅 From:"
+  },
+  "statsLblDateTo": {
+    "message": "To:"
+  },
+  "statsDateFromAria": {
+    "message": "Range start date"
+  },
+  "statsDateToAria": {
+    "message": "Range end date"
+  },
+  "statsBtnCalendar": {
+    "message": "🗓️ Calendar"
+  },
+  "statsCalTitle": {
+    "message": "Calendar of days with activity"
+  },
+  "statsCalLegendActive": {
+    "message": "🟢 Active days (empty days are disabled). Click 1 day, or 2 to pick a range."
+  },
+  "statsCalRangeHint": {
+    "message": "Start: {date} · click another active day to finish the range."
+  },
+  "statsRangeErrInvalid": {
+    "message": "⚠️ Please check the format of the entered dates."
+  },
+  "statsRangeErrFuture": {
+    "message": "⚠️ You cannot choose future dates."
+  },
+  "statsRangeErrInverted": {
+    "message": "⚠️ Start date cannot be after end date."
+  },
+  "statsRangeWarnNoActivity": {
+    "message": "ℹ️ No active days in that range. Open the calendar to see days highlighted in green."
+  },
+  "monthlyWelcomeBadge": {
+    "message": "New month"
+  },
+  "monthlyWelcomeDismissBtn": {
+    "message": "Let's go!"
+  },
+  "monthlyWelcomeAria": {
+    "message": "Monthly welcome message"
   }
 }

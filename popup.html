@@ -371,6 +371,13 @@
       color: var(--text-muted);
       font-weight: 600;
     }
+    .progress-slow-net-hint {
+      margin-top: 5px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--warning-text);
+      line-height: 1.3;
+    }
     .btn-stop {
       width: 100%;
       cursor: pointer;
@@ -423,6 +430,7 @@
     #status.is-err::before { background: var(--danger-text, #f85149); }
     #status.is-sync { color: var(--blue-accent); }
     #status.is-sync::before { background: var(--blue-accent, #58a6ff); }
+    #status.is-booting { visibility: hidden; }
     /* Menú compacto ⋯ en filas de Grupos (Anexo D P0) */
     .vault-status-txt {
       font-size: 10px;
@@ -469,7 +477,7 @@
       border-color: var(--blue-accent);
       color: var(--blue-accent);
     }
-    .vault-item:nth-child(n+3):nth-last-child(-n+2) .row-more-pop {
+    .vault-item:nth-child(n+3):nth-last-child(-n+3) .row-more-pop {
       top: auto;
       bottom: calc(100% + 3px);
     }
@@ -1249,7 +1257,351 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 118px;
+      max-width: 88px;
+      flex: 1;
+      min-width: 48px;
+    }
+    .daily-checklist-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin: 4px 0 6px 0;
+      padding: 4px 7px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+    }
+    .daily-checklist-stat {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .daily-checklist-stat:hover {
+      color: var(--blue-accent);
+      text-decoration: underline;
+    }
+    .daily-checklist-stat.is-all-done {
+      color: var(--success-text);
+    }
+    .daily-checklist-next-btn {
+      border-color: var(--blue-accent);
+      color: var(--blue-accent);
+      font-weight: 600;
+      max-width: 195px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .daily-checklist-next-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .daily-checklist-done {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--success-text);
+      white-space: nowrap;
+    }
+    .daily-checklist-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+    .daily-report-icon-btn {
+      padding: 2px 5px;
+      font-size: 10.2px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .vault-today-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin: 0 0 6px 0;
+      padding: 5px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+    }
+    .vault-today-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .vault-today-summary {
+      font-size: 10.2px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .vault-today-filters {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .vault-today-fbtn,
+    .vault-plan-btn {
+      padding: 1px 5px;
+      font-size: 9.8px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .vault-today-fbtn.active {
+      background: var(--btn-primary-bg);
+      border-color: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+    .vault-today-pill {
+      font-size: 9.6px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      line-height: 1.25;
+      cursor: pointer;
+    }
+    .vault-today-pill.is-done {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid rgba(46, 160, 67, 0.35);
+      cursor: default;
+    }
+    .vault-today-pill.is-pending {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border: 1px solid rgba(210, 153, 34, 0.45);
+    }
+    .vault-today-pill.is-pending:hover,
+    .vault-today-pill.is-free:hover {
+      border-color: var(--blue-accent);
+    }
+    .vault-today-pill.is-free {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+    }
+    .mini-btn.is-restored-btn {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: rgba(46, 160, 67, 0.4);
+      font-weight: 600;
+    }
+    .mini-btn.is-partial-rest {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border-color: rgba(210, 153, 34, 0.45);
+      font-weight: 600;
+    }
+    .preview-insp-toggle {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      border-radius: 4px;
+      padding: 0 4px;
+      font-size: 9.5px;
+      cursor: pointer;
+      margin-right: 4px;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+    .preview-insp-toggle:hover,
+    .preview-insp-toggle[aria-expanded="true"] {
+      color: var(--blue-accent);
+      border-color: var(--blue-accent);
+    }
+    .preview-insp-row td {
+      background: var(--bg-dark);
+      padding: 6px 7px !important;
+      border-top: none;
+      text-align: left !important;
+    }
+    .preview-insp-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.2px;
+    }
+    .preview-insp-reasons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+    .preview-insp-chip {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 9.8px;
+      color: var(--text-main);
+    }
+    .preview-insp-comp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .preview-insp-comp-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      padding: 3px 5px;
+      border-radius: 4px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+    }
+    .preview-insp-comp-item.is-ref {
+      border-color: var(--blue-accent);
+      background: rgba(88, 166, 255, 0.08);
+    }
+    .preview-insp-comp-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+    }
+    .preview-insp-comp-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 155px;
+      color: var(--text-main);
+    }
+    .preview-insp-comp-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .preview-insp-role {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 0 4px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .preview-insp-role.is-ref {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+    .preview-insp-role.is-avoided {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+    .preview-insp-ign-btn {
+      padding: 1px 4px;
+      font-size: 9.8px;
+      line-height: 1.2;
+    }
+    .preview-insp-discards {
+      font-size: 9.6px;
+      color: var(--text-muted);
+    }
+    .own-avail-panel {
+      margin: 4px 0 6px 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
+      overflow: hidden;
+    }
+    .own-avail-panel.is-ok {
+      border-color: rgba(46, 160, 67, 0.35);
+    }
+    .own-avail-panel.is-warn {
+      border-color: rgba(210, 153, 34, 0.45);
+    }
+    .own-avail-panel.is-danger {
+      border-color: rgba(248, 81, 73, 0.55);
+      background: var(--danger-bg);
+    }
+    .own-avail-summary {
+      cursor: pointer;
+      padding: 4px 7px;
+      font-size: 10.4px;
+      font-weight: 700;
+      color: var(--text-main);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .own-avail-summary::-webkit-details-marker { display: none; }
+    .own-avail-summary::after {
+      content: "▸";
+      color: var(--text-muted);
+      font-size: 10px;
+    }
+    .own-avail-panel[open] .own-avail-summary::after {
+      content: "▾";
+    }
+    .own-avail-panel.is-ok .own-avail-summary { color: var(--success-text); }
+    .own-avail-panel.is-warn .own-avail-summary { color: var(--warning-text); }
+    .own-avail-panel.is-danger .own-avail-summary { color: var(--danger-text); }
+    .own-avail-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 4px 7px 6px 7px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-dark);
+    }
+    .own-avail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      font-size: 10.2px;
+      padding: 2px 0;
+    }
+    .own-avail-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+      flex: 1;
+      min-width: 0;
+    }
+    .own-avail-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .own-avail-pill {
+      font-size: 9.6px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .own-avail-pill.is-ok { background: var(--success-bg); color: var(--success-text); }
+    .own-avail-pill.is-minlos { background: var(--warning-bg); color: var(--warning-text); }
+    .own-avail-pill.is-unavail { background: var(--danger-bg); color: var(--danger-text); }
+    .own-avail-pill.is-unconf { background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-color); }
+    .own-avail-verify-btn {
+      padding: 1px 5px;
+      font-size: 9.6px;
+      border-color: var(--blue-accent);
+      color: var(--blue-accent);
     }
     .vault-item-count {
       font-size: 10.5px;
@@ -2187,7 +2539,9 @@
     html.brp-no-anim .popup-toast,
     html.brp-no-anim .sleep-quota-bubble,
     html.brp-no-anim .update-notice-card,
-    html.brp-no-anim .update-notice-card::before {
+    html.brp-no-anim .update-notice-card::before,
+    html.brp-no-anim .monthly-welcome-card,
+    html.brp-no-anim .monthly-welcome-card::before {
       animation: none !important;
       transform: none !important;
     }
@@ -3202,6 +3556,69 @@
       justify-content: flex-end;
       gap: 6px;
     }
+    .monthly-welcome-card {
+      position: relative;
+      overflow: hidden;
+      margin: 0 0 8px 0;
+      padding: 9px 10px 8px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(227, 179, 65, 0.55);
+      background: linear-gradient(135deg, rgba(210, 153, 34, 0.14), rgba(88, 166, 255, 0.08));
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+      animation: brpUpdateBannerIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .monthly-welcome-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      background: linear-gradient(90deg, #f59e0b, var(--blue-accent), #3fb950, #f59e0b);
+      background-size: 200% 100%;
+      animation: brpUpdateGlowSweep 3.2s linear 2;
+    }
+    .monthly-welcome-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .monthly-welcome-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .monthly-welcome-badge {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(210, 153, 34, 0.2);
+      border: 1px solid rgba(227, 179, 65, 0.45);
+      color: var(--warning-text, #e3b341);
+    }
+    .monthly-welcome-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .monthly-welcome-body {
+      margin: 0 0 7px 0;
+      font-size: 10.7px;
+      line-height: 1.45;
+      color: var(--text-main);
+    }
+    .monthly-welcome-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
     .popup-zone-rule-editor input,
     .popup-zone-rule-editor select {
       margin-bottom: 0;
@@ -3674,6 +4091,79 @@
         transition: none !important;
       }
     }
+  .is-muted-disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+  .curr-explorer-box {
+    margin: 4px 0 8px 0;
+    padding: 7px;
+    border: 1px solid var(--border-color);
+    border-radius: 7px;
+    background: var(--bg-panel);
+  }
+  .curr-explorer-list {
+    max-height: 155px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 5px;
+  }
+  .curr-explorer-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    text-align: left;
+    padding: 4px 7px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-size: 10.5px;
+    cursor: pointer;
+  }
+  .curr-explorer-item:hover,
+  .curr-explorer-item.is-selected {
+    border-color: var(--blue-accent);
+    color: var(--blue-accent);
+  }
+  .sleep-rest-phase2 {
+    margin-top: 8px;
+    padding: 7px 9px;
+    border: 1px solid var(--blue-accent);
+    border-radius: 8px;
+    background: var(--bg-panel);
+    text-align: center;
+  }
+  .sleep-rest-phase2 p {
+    margin: 0 0 6px 0;
+    font-size: 10.5px;
+    line-height: 1.38;
+    color: var(--text-main);
+  }
+  .rest-custom-err {
+    margin-top: 4px;
+    font-size: 10px;
+    color: var(--danger-text);
+  }
+  .help-q-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 13px;
+    height: 13px;
+    margin-left: 3px;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: help;
+    vertical-align: middle;
+  }
 </style>
 </head>
 <body>
@@ -3690,16 +4180,14 @@
         <label for="obCurrencySelect" style="margin: 0; font-size: 10.5px; color: var(--text-main);" data-i18n="lblObCurrency">💱 Selecciona tu divisa base:</label>
         <select id="obCurrencySelect" data-i18n-aria-label="obCurrencyAria" aria-label="Divisa base">
           <option value="EUR">EUR (€)</option>
-          <option value="USD">USD ($)</option>
-          <option value="GBP">GBP (£)</option>
-          <option value="PLN">PLN (zł)</option>
-          <option value="CHF">CHF</option>
-          <option value="SEK">SEK (kr)</option>
-          <option value="DKK">DKK (kr)</option>
-          <option value="CZK">CZK (Kč)</option>
-          <option value="HUF">HUF (Ft)</option>
-          <option value="RON">RON (lei)</option>
         </select>
+        <div id="obCurrencyExplorer" class="curr-explorer-box hidden" role="region" data-i18n-aria-label="currExplorerAria" aria-label="Explorador de monedas">
+          <div style="display: flex; gap: 4px; align-items: center;">
+            <input type="search" id="obCurrencySearch" style="flex: 1; margin-bottom: 0; padding: 4px 6px; font-size: 10.5px;" data-i18n-placeholder="currSearchPlaceholder" placeholder="Buscar país, código ISO o símbolo...">
+            <button type="button" id="btnCloseObCurrExplorer" class="mini-btn" style="padding: 3px 6px; font-size: 10px;" data-i18n-aria-label="btnCalClose" aria-label="Cerrar">✕</button>
+          </div>
+          <div id="obCurrencyResults" class="curr-explorer-list"></div>
+        </div>
       </div>
       <div id="obPermsBox" class="ob-perms-box hidden" role="group" data-i18n-aria-label="obPermsBoxAria" aria-label="Permisos recomendados">
         <div class="ob-perm-row">
@@ -3825,17 +4313,32 @@
   <!-- AVISO ANIMADO DE ACTUALIZACIÓN ("NOVEDADES") -->
   <div id="updateNoticeBanner" class="update-notice-card hidden" role="status" aria-live="polite">
     <div class="update-notice-hdr">
-      <span id="updateNoticeTitle" class="update-notice-title">✨ Actualizado a v1.0.0</span>
+      <span id="updateNoticeTitle" class="update-notice-title">✨ Actualizado a v1.1.0</span>
       <button type="button" id="btnUpdateNoticeClose" class="btn-banner-close" data-i18n-aria-label="btnCloseAria" aria-label="Cerrar">×</button>
     </div>
     <ul class="update-notice-list">
-      <li data-i18n="updateBannerV0711Item1">Guardia #2/#3 (sin adelantar al #1), Ignorar Pax / 🎯 Solo Xp y paso de cascada configurable (-1, -2, -5) por zona.</li>
-      <li data-i18n="updateBannerV0711Item2">Tarjeta compacta Navegación y Bloques (2 filas), copiado 0-RAM desde caché y banner festivo estático en Booking.com.</li>
-      <li data-i18n="updateBannerV0711Item3">Estadísticas por fecha, zona y tiempo por zona, contraste WCAG 2.1 AA, AES-256-GCM estricto y Centro de Ayuda ES/EN.</li>
+      <li data-i18n="updateBannerV0711Item1">Plan diario de zonas (Libre / Pendiente / Hoy), salto rápido e informe diario con actualizadas y pendientes.</li>
+      <li data-i18n="updateBannerV0711Item2">Inspector de competidores en 👁️ Ver, aviso de disponibilidad con verificación en ficha (🔎 Ficha) y Auto-copiar.</li>
+      <li data-i18n="updateBannerV0711Item3">Más de 115 monedas, rango y calendario en Estadísticas, bienvenida mensual, apertura instantánea y textos más claros.</li>
     </ul>
     <div class="update-notice-actions">
       <button type="button" id="btnUpdateNoticeGuide" class="mini-btn" style="padding: 3px 8px; font-size: 10px;" data-i18n="btnOpenFullGuide">📖 Centro de Ayuda ↗</button>
       <button type="button" id="btnUpdateNoticeDismiss" class="mini-btn primary-rest" style="padding: 3px 10px; font-size: 10px;" data-i18n="btnUpdateGotIt">Entendido</button>
+    </div>
+  </div>
+
+  <!-- BIENVENIDA DE INICIO DE MES (1 VEZ POR MES, 100 % LOCAL) -->
+  <div id="monthlyWelcomeBanner" class="monthly-welcome-card hidden" role="status" aria-live="polite" data-i18n-aria-label="monthlyWelcomeAria" aria-label="Bienvenida de inicio de mes">
+    <div class="monthly-welcome-hdr">
+      <div class="monthly-welcome-title-wrap">
+        <span class="monthly-welcome-badge" data-i18n="monthlyWelcomeBadge">Nuevo mes</span>
+        <span id="monthlyWelcomeTitle" class="monthly-welcome-title"></span>
+      </div>
+      <button type="button" id="btnMonthlyWelcomeClose" class="btn-banner-close" data-i18n-aria-label="btnCloseAria" aria-label="Cerrar">×</button>
+    </div>
+    <p id="monthlyWelcomeBody" class="monthly-welcome-body"></p>
+    <div class="monthly-welcome-actions">
+      <button type="button" id="btnMonthlyWelcomeDismiss" class="mini-btn primary-rest" style="padding: 3px 10px; font-size: 10px;" data-i18n="monthlyWelcomeDismissBtn">¡A por el mes!</button>
     </div>
   </div>
 
@@ -3886,12 +4389,17 @@
           <span id="sleepGameHint" style="font-size: 10px; color: var(--text-muted);"></span>
           <button type="button" id="btnSleepGameReplay" class="mini-btn hidden" style="padding: 2px 7px; font-size: 10px; border-color: var(--blue-accent); color: var(--blue-accent);" data-i18n="gamePlayAgain">↻ Otros 30s</button>
         </div>
+        <div id="sleepRestPhase2Box" class="sleep-rest-phase2 hidden" role="status" aria-live="polite">
+          <p id="sleepRestPhase2Text"></p>
+          <button type="button" id="btnSleepStartBreak15" class="action-btn primary" style="width: 100%; padding: 5px 10px; font-size: 11px;" data-i18n="btnStartBreak15">☕ Iniciar pausa de 15 min</button>
+        </div>
       </div>
     </div>
 
     <div id="emptyControlPanel" class="empty-control-panel hidden">
       <h2 data-i18n="emptyControlTitle" style="margin: 0 0 4px 0; font-size: 12.5px; color: var(--blue-accent);">No hay ningún grupo de Booking.com abierto</h2>
       <p data-i18n="emptyControlDesc" style="margin: 0 0 10px 0; font-size: 10.8px; color: var(--text-muted); line-height: 1.4;">Abre un grupo guardado en tu Bóveda Local o sigue el inicio rápido en 3 pasos para crear el primero.</p>
+      <button type="button" id="btnEmptyJumpNextZone" class="action-btn primary hidden" style="width: 100%; margin-bottom: 6px;"></button>
       <div class="btn-group" style="margin-bottom: 0;">
         <button type="button" id="btnEmptyOpenVault" class="action-btn primary" data-i18n="btnEmptyOpenVault">📂 Abrir grupo de la Bóveda</button>
         <button type="button" id="btnEmptyStartGuide" class="action-btn" data-i18n="btnEmptyStartGuide">📖 Empezar en 3 pasos</button>
@@ -3910,9 +4418,17 @@
         <span id="singleGroupName"></span>
       </div>
       <button type="button" id="btnRefreshGroup" data-i18n-aria-label="btnRefreshGroupAria" aria-label="Refrescar pestañas del grupo" class="btn-refresh-grp hidden" data-i18n-title="btnRefreshGroupTitle" title="Refresca progresivamente (máx. 2 en paralelo) todas las pestañas del grupo para asegurar los últimos precios disponibles sin cambiar de fecha">🔄</button>
-      <button type="button" id="btnWakeGroup" data-i18n-aria-label="btnWakeGroupAria" aria-label="Despertar pestañas suspendidas" class="btn-wake-grp hidden" data-i18n-title="btnWakeTitle" title="Despertar escalonadamente las pestañas suspendidas y ubicar en la 1ra pestaña">⚡ Despertar</button>
+      <button type="button" id="btnWakeGroup" data-i18n-aria-label="btnWakeGroupAria" aria-label="Despertar pestañas suspendidas" class="btn-wake-grp hidden" data-i18n-title="btnWakeTitle" title="Abrir poco a poco las pestañas en pausa y situarte en la primera">⚡ Despertar</button>
     </div>
     <div id="popupHolidayBanner" class="popup-holiday-pill hidden" role="status"></div>
+    <div id="dailyChecklistBar" class="daily-checklist-bar hidden" role="status" aria-live="polite">
+      <button type="button" id="btnChecklistOpenGroups" class="daily-checklist-stat">📋 Hoy: 0/0</button>
+      <div class="daily-checklist-actions">
+        <button type="button" id="btnControlCopyDailyReport" class="mini-btn daily-report-icon-btn hidden">📄</button>
+        <button type="button" id="btnControlJumpNextZone" class="mini-btn daily-checklist-next-btn hidden">⏭️ Sig.</button>
+        <span id="dailyChecklistDonePill" class="daily-checklist-done hidden">✅ 100% hoy</span>
+      </div>
+    </div>
 
     <div id="alertDeckWrap" class="alert-deck-wrap hidden">
       <div id="pastDateAlertBar" class="past-date-bar hidden" role="alert">
@@ -3934,7 +4450,7 @@
         <span id="occupancyHealthText"></span>
         <div class="occ-health-actions">
           <button type="button" id="btnFixOccupancyReorder" data-i18n-aria-label="btnOccReorderAria" aria-label="Reordenar escalera de ocupación" class="btn-occ-convert hidden" data-i18n-title="btnOccReorderTitle" title="Reordena automáticamente las pestañas del grupo de mayor a menor ocupación (ej. 10p → 2p)">🔃 Ordenar</button>
-          <button type="button" id="btnFixOccupancyComplete" data-i18n-aria-label="btnOccCompleteAria" aria-label="Completar escalones faltantes" class="btn-occ-convert hidden" data-i18n-title="btnOccCompleteLiveTitle" title="Crea e inserta en orden las pestañas de adultos faltantes y las despierta escalonadamente sin cambiar tu pestaña actual">✨ Completar</button>
+          <button type="button" id="btnFixOccupancyComplete" data-i18n-aria-label="btnOccCompleteAria" aria-label="Completar escalones faltantes" class="btn-occ-convert hidden" data-i18n-title="btnOccCompleteLiveTitle" title="Crea e inserta en orden las pestañas de adultos faltantes y las abre poco a poco sin salir de tu pestaña actual">✨ Completar</button>
           <button type="button" id="btnFixOccupancyConvert" data-i18n-aria-label="btnOccConvertAria" aria-label="Ajustar pestañas duplicadas" class="btn-occ-convert hidden" data-i18n-title="btnOccConvertTitle" title="Convierte la(s) pestaña(s) duplicada(s) al escalón de adultos faltante">🛠️ Ajustar</button>
           <button type="button" id="btnFixOccupancyClose" data-i18n-aria-label="btnOccCloseDupAria" aria-label="Cerrar pestañas duplicadas" class="btn-occ-close hidden" data-i18n-title="btnOccCloseDupShortTitle" title="Cerrar las pestañas con ocupación duplicada">🧹 Cerrar dup.</button>
         </div>
@@ -3976,11 +4492,16 @@
     </div>
 
     <div id="quickHlBar" class="quick-hl-bar">
-      <button type="button" id="btnQuickTaggingToggle" data-i18n-aria-label="btnQuickTaggingAria" aria-label="Alternar modo marcado 1-clic" class="btn-tag-toggle" data-i18n-title="tagModeTitle" title="Activa botones de 1 clic sobre cada tarjeta en Booking.com para marcar alojamientos propios">🏷️ Marcado 1-Clic: OFF</button>
+      <button type="button" id="btnQuickTaggingToggle" data-i18n-aria-label="btnQuickTaggingAria" aria-label="Alternar marcar propios en Booking.com" class="btn-tag-toggle" data-i18n-title="tagModeTitle" title="Activa botones de 1 clic sobre cada tarjeta en Booking.com para marcar alojamientos propios">🏷️ Marcar propios: OFF</button>
       <button type="button" id="btnQuickAutoCopyToggle" data-i18n-aria-label="btnAutoCopyAria" aria-label="Auto-copiar precios al cambiar fecha" aria-pressed="false" class="btn-props-pill" data-i18n-title="btnAutoCopyTitle" title="Copia automáticamente la columna de precios al terminar cada cambio de fecha">⚡ Auto: OFF</button>
       <button type="button" id="btnGoToPropsView" data-i18n-aria-label="btnGoToPropsAria" aria-label="Gestionar alojamientos propios" class="btn-props-pill" data-i18n-title="propsPillTitle" title="Gestionar alojamientos propios y palabras clave">⭐ 0 propios</button>
       <span id="cleanModePill" class="clean-mode-pill hidden" data-i18n="badgeCleanMode" data-i18n-title="badgeCleanModeTitle" title="Resaltado visual oculto en Booking.com; 📋 Copiar sigue activo en segundo plano">👁️‍🗨️ Modo limpio</span>
     </div>
+
+    <details id="ownAvailPanel" class="own-avail-panel hidden" data-i18n-aria-label="ownAvailPanelAria" aria-label="Estado de disponibilidad de alojamientos propios">
+      <summary id="ownAvailSummary" class="own-avail-summary">🟢 Propios: 0/0</summary>
+      <div id="ownAvailList" class="own-avail-list"></div>
+    </details>
 
     <div id="copyPricesBar" class="copy-prices-bar hidden">
       <select id="copyPricesPropSelect" class="hidden" data-i18n-title="copyPricesPropTitle" title="Seleccionar alojamiento propio a copiar en columna" data-i18n-aria-label="copyPricesPropAria" aria-label="Alojamiento a copiar"></select>
@@ -4004,6 +4525,7 @@
       <div class="progress-bar-bg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="progressText">
         <div id="progressBarFill" class="progress-bar-fill"></div>
       </div>
+      <div id="progressSlowNetHint" class="progress-slow-net-hint hidden" role="status" aria-live="polite" data-i18n="progressSlowNetHint">🌐 Booking o tu VPN va lento — esperando sin cortar tus pestañas…</div>
       <button type="button" id="btnStop" class="btn-stop" data-i18n="btnStopSync">⏹ Detener actualización</button>
     </div>
 
@@ -4075,7 +4597,7 @@
             </div>
             <div>
               <label for="popupZoneCascadeStepInput" style="margin-bottom: 2px;" data-i18n="popupLblCascadeStep">Cascada (-)</label>
-              <input type="number" id="popupZoneCascadeStepInput" min="0.5" max="500" step="0.5" value="1" data-i18n-title="popupCascadeStepTitle" data-i18n-aria-label="popupCascadeStepAria" title="Resta aplicada en cada escalón derivado (ej. 1 → 4p=5p-1, 3p=4p-1, 2p=3p-1)" aria-label="Paso de cascada por escalón derivado">
+              <input type="number" id="popupZoneCascadeStepInput" min="0.5" max="500" step="0.5" value="1" data-i18n-title="popupCascadeStepTitle" data-i18n-aria-label="popupCascadeStepAria" title="Resta aplicada en cada capacidad inferior (ej. 1 → 4p=5p-1, 3p=4p-1, 2p=3p-1)" aria-label="Ajuste progresivo por capacidad inferior">
             </div>
           </div>
           <div id="popupZoneRuleExamplesRow" class="rule-presets-row" data-i18n-aria-label="rulePresetsAria" aria-label="Rule syntax examples"></div>
@@ -4144,7 +4666,7 @@
     </div>
 
     <div class="status-row-wrap">
-      <div id="status" style="flex: 1;" role="status" aria-live="polite" data-i18n="statusReady">Listo para sincronizar</div>
+      <div id="status" class="is-booting" style="flex: 1;" role="status" aria-live="polite" data-i18n="statusReady">Listo para sincronizar</div>
       <button type="button" id="btnQuickUndoRule" class="mini-btn hidden" style="padding: 2px 6px; font-size: 10px; white-space: nowrap;" data-i18n="btnQuickUndoCtrlZ" title="Ctrl+Z">↩️ Deshacer</button>
     </div>
     </div>
@@ -4161,7 +4683,7 @@
         </div>
         <label class="popup-chk-row">
           <input type="checkbox" id="chkPopupTaggingMode">
-          <span data-i18n="lblTaggingMode">🏷️ Modo Marcado 1-Clic en Booking</span>
+          <span data-i18n="lblTaggingMode">🏷️ Marcar mis alojamientos en Booking</span>
         </label>
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
           <label class="popup-chk-row" style="margin-bottom: 0;">
@@ -4176,66 +4698,70 @@
         <details id="popupAnalyticsDetails" class="popup-analytics-details">
           <summary>
             <span data-i18n="lblAnalyticsOptionsSummary">⚙️ Opciones de análisis competitivo</span>
-            <span id="popupAnalyticsCount" style="font-size: 9.5px; color: var(--text-muted);">(11/14)</span>
+            <span id="popupAnalyticsCount" style="font-size: 9.5px; color: var(--text-muted);">(11/15)</span>
           </summary>
           <div class="popup-analytics-grid">
-            <label class="popup-chk-row" style="margin-bottom: 0;">
+            <label class="popup-chk-row" style="margin-bottom: 0;" data-i18n-title="helpTipCrossZone" title="Resalta tus alojamientos propios aunque aparezcan en búsquedas de pueblos vecinos.">
               <input type="checkbox" id="chkPopupCrossZone" checked>
               <span data-i18n="lblToggleCrossZone">🌍 Zonas cercanas</span>
             </label>
-            <label class="popup-chk-row" style="margin-bottom: 0;">
+            <label class="popup-chk-row" style="margin-bottom: 0;" data-i18n-title="helpTipFloorCmp" title="Compara el precio publicado frente a tu tarifa suelo mínima configurada para cada capacidad (Pax 2+).">
               <input type="checkbox" id="chkPopupFloorCmp" checked>
               <span data-i18n="lblToggleFloorCmp">💰 Comparar mín. (Pax 2+)</span>
             </label>
-            <label class="popup-chk-row" style="margin-bottom: 0;">
+            <label class="popup-chk-row" style="margin-bottom: 0;" data-i18n-title="helpTipRanking" title="Muestra insignias de posición (#1, #2, #3) y calcula precios sugeridos frente a la competencia.">
               <input type="checkbox" id="chkPopupRanking" checked>
               <span data-i18n="lblToggleRanking">🏆 Ranking y sugerencias</span>
             </label>
-            <label class="popup-chk-row" style="margin-bottom: 0;">
+            <label class="popup-chk-row" style="margin-bottom: 0;" data-i18n-title="helpTipIgnoreNew" title="Excluye competidores «Nuevo en Booking.com», sin nota o con menos de 10 comentarios para evitar referencias poco fiables.">
               <input type="checkbox" id="chkPopupIgnoreNew" checked>
               <span data-i18n="lblToggleIgnoreNew">🛡️ Ignorar Nuevos / &lt;10 com.</span>
             </label>
-            <label class="popup-chk-row" style="margin-bottom: 0;">
+            <label class="popup-chk-row" style="margin-bottom: 0;" data-i18n-title="helpTipAvailAlerts" title="Avisa si alguno de tus alojamientos no aparece (reservado o estancia mínima de 2 noches) o figura agotado en esa fecha.">
               <input type="checkbox" id="chkPopupAvailAlerts" checked>
-              <span data-i18n="lblToggleAvailAlerts">🚫 Alertas Sold Out / MinLOS</span>
+              <span data-i18n="lblToggleAvailAlerts">🚫 Avisos sin disp. / estancia mín.</span>
             </label>
-            <label class="popup-chk-row" style="margin-bottom: 0;">
+            <label class="popup-chk-row" style="margin-bottom: 0;" data-i18n-title="helpTipCopyGreen" title="Al pegar en Excel/Calc pinta en verde los precios que no necesitan cambio frente al publicado.">
               <input type="checkbox" id="chkPopupCopyGreen" checked>
               <span data-i18n="lblToggleCopyGreen">🎨 Pegar en verde precios sin cambio</span>
             </label>
-            <label class="popup-chk-row" style="margin-bottom: 0;">
+            <label class="popup-chk-row" style="margin-bottom: 0;" data-i18n-title="helpTipSmoothFlatComp" title="Si el mismo competidor lidera varias capacidades al mismo precio, aplica un ajuste progresivo de -1 automáticamente.">
               <input type="checkbox" id="chkPopupSmoothFlatComp" checked>
               <span data-i18n="lblToggleSmoothFlatComp">🛡️ Suavizar tarifa plana multi-Pax (-1)</span>
             </label>
-            <label class="popup-chk-row" style="margin-bottom: 0;">
+            <label class="popup-chk-row" style="margin-bottom: 0;" data-i18n-title="helpTipUseOrigPrice" title="Calcula usando el precio tachado original en vez del precio final con descuento visible.">
               <input type="checkbox" id="chkPopupUseOrigPrice">
               <span data-i18n="lblToggleUseOrigPrice">🏷️ Usar precio original sin dto. (tachado)</span>
             </label>
-            <label class="popup-chk-row" style="margin-bottom: 0;">
+            <label class="popup-chk-row" style="margin-bottom: 0;" data-i18n-title="helpTipAutoCopyReady" title="Copia automáticamente la columna al portapapeles en cuanto las pestañas estén listas. Mientras esté activo, omite el aviso de 'Precios listos'.">
+              <input type="checkbox" id="chkPopupAutoCopyReady">
+              <span data-i18n="lblToggleAutoCopyReady">⚡ Auto-copiar al estar listos</span>
+            </label>
+            <label id="lblPopupNotifyReadyWrap" class="popup-chk-row" style="margin-bottom: 0;" data-i18n-title="helpTipNotifyReady" title="Avisa cuando todas las pestañas tienen precios listos para copiar (solo disponible si Auto-copiar está desactivado).">
               <input type="checkbox" id="chkPopupNotifyReady" checked>
               <span data-i18n="lblToggleNotifyReady">🔔 Avisar cuando precios estén listos</span>
             </label>
-            <label class="popup-chk-row" style="margin-bottom: 0;">
+            <label class="popup-chk-row" style="margin-bottom: 0;" data-i18n-title="helpTipNotifyCopy" title="Muestra un aviso visual breve al copiar precios manualmente o por auto-copiado.">
               <input type="checkbox" id="chkPopupNotifyCopy" checked>
               <span data-i18n="lblToggleNotifyCopy">📋 Avisar al copiar precios</span>
             </label>
-            <label class="popup-chk-row" style="margin-bottom: 0;">
+            <label class="popup-chk-row" style="margin-bottom: 0;" data-i18n-title="helpTipDesktopNotif" title="Activa notificaciones nativas de escritorio de Firefox (requiere permiso opcional).">
               <input type="checkbox" id="chkPopupDesktopNotif">
               <span data-i18n="lblToggleDesktopNotif">🖥️ Notificación de escritorio (OS)</span>
             </label>
-            <label class="popup-chk-row" style="margin-bottom: 0;">
+            <label class="popup-chk-row" style="margin-bottom: 0;" data-i18n-title="helpTipNotifySound" title="Reproduce un tono discreto local al mostrar avisos.">
               <input type="checkbox" id="chkPopupNotifySound">
               <span data-i18n="lblToggleNotifySound">🔊 Sonido suave al notificar</span>
             </label>
-            <label class="popup-chk-row" style="margin-bottom: 0;">
+            <label class="popup-chk-row" style="margin-bottom: 0;" data-i18n-title="helpTipFilterPrompt" title="Si cambias filtros u orden en una pestaña, pregunta si deseas aplicarlos a todo el grupo.">
               <input type="checkbox" id="chkPopupFilterPrompt" checked>
               <span data-i18n="lblToggleFilterPrompt">🧩 Preguntar al cambiar filtro en Booking</span>
             </label>
-            <label class="popup-chk-row" style="margin-bottom: 0;">
+            <label class="popup-chk-row" style="margin-bottom: 0;" data-i18n-title="helpTipSugOwnAlerts" title="Avisa si aparece un anuncio nuevo en Booking.com que coincide con tus patrones de marca propia.">
               <input type="checkbox" id="chkPopupSugOwnAlerts" checked>
               <span data-i18n="lblToggleSugOwnAlerts">🏠 Notificar posibles propios</span>
             </label>
-            <div style="grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 3px; border-top: 1px dashed var(--border-color);">
+            <div style="grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 3px; border-top: 1px dashed var(--border-color);" data-i18n-title="helpTipNearbyRadius" title="Distancia máxima para buscar una referencia cercana cuando no hay competidores dentro de la zona.">
               <label for="selPopupNearbyRadius" style="margin: 0; font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: none; letter-spacing: 0;" data-i18n="lblNearbyFallbackRadius">📍 Radio sin competencia local:</label>
               <select id="selPopupNearbyRadius" style="width: auto; min-width: 105px; margin: 0; padding: 2px 6px; font-size: 10.5px;">
                 <option value="0" data-i18n="optNearbyOff">Desactivado</option>
@@ -4361,6 +4887,24 @@
         <span><span data-i18n="lblVaultBacked">Grupos Respaldados en Bóveda</span> (<span id="vaultGroupCount">0</span>)</span>
         <span><span data-i18n="lblTotalPrefix">Total:</span> <span id="vaultTabCount" class="hl">0</span> <span data-i18n="lblTabsUnit">pestañas</span></span>
       </label>
+      <div id="vaultTodayBar" class="vault-today-strip hidden">
+        <div class="vault-today-row-top">
+          <span id="vaultTodaySummaryTxt" class="vault-today-summary" data-i18n-title="vaultTodaySummaryTitle" title="Progreso de tu jornada de hoy: zonas trabajadas frente a las marcadas como pendientes">📋 Hoy: 0/0</span>
+          <div class="daily-checklist-actions">
+            <button type="button" id="btnVaultPlanAll" class="mini-btn vault-plan-btn" data-i18n="vaultPlanBtnAllPending" data-i18n-title="vaultPlanBtnAllPendingTitle">☑️ Todas</button>
+            <button type="button" id="btnVaultPlanClear" class="mini-btn vault-plan-btn hidden" data-i18n="vaultPlanBtnAllFree" data-i18n-title="vaultPlanBtnAllFreeTitle">⬜ Libres</button>
+            <button type="button" id="btnVaultPlanPrev" class="mini-btn vault-plan-btn hidden" data-i18n="vaultPlanBtnRepeatPrev" data-i18n-title="vaultPlanBtnRepeatPrevTitle">🔁 Ayer</button>
+            <button type="button" id="btnVaultCopyDailyReport" class="mini-btn daily-report-icon-btn hidden" data-i18n="btnCopyDailyReportShort">📄 Informe</button>
+            <button type="button" id="btnVaultJumpNextZone" class="mini-btn daily-checklist-next-btn hidden" data-i18n="vaultTodayJumpNextShort">⏭️ Sig.</button>
+          </div>
+        </div>
+        <div class="vault-today-filters" role="group" data-i18n-aria-label="mgrVaultFiltersAria" aria-label="Filtros de bóveda">
+          <button type="button" class="mini-btn vault-today-fbtn active" data-pvf="all" data-i18n="vaultTodayFilterAll" data-i18n-title="vaultFilterAllTitle">Todas</button>
+          <button type="button" class="mini-btn vault-today-fbtn" data-pvf="todo" data-i18n="vaultTodayFilterTodo" data-i18n-title="vaultFilterTodoTitle">⏳ Pend.</button>
+          <button type="button" class="mini-btn vault-today-fbtn" data-pvf="done" data-i18n="vaultTodayFilterDone" data-i18n-title="vaultFilterDoneTitle">✅ Hoy</button>
+          <button type="button" class="mini-btn vault-today-fbtn" data-pvf="free" data-i18n="vaultTodayFilterFree" data-i18n-title="vaultFilterFreeTitle">➖ Libres</button>
+        </div>
+      </div>
       <div id="vaultListContainer" class="vault-list">
         <div class="muted-note" style="text-align: center; padding: 12px;" data-i18n="loadingVault">Cargando bóveda...</div>
       </div>
@@ -4384,25 +4928,52 @@
       </div>
 
       <label for="popupCurrencySelect" data-i18n="lblBaseCurrency">💱 Divisa Base de Análisis</label>
-      <select id="popupCurrencySelect" style="margin-bottom: 10px;" data-i18n-aria-label="baseCurrencyAria" aria-label="Divisa base">
-        <option value="EUR">EUR (€)</option>
-        <option value="USD">USD ($)</option>
-        <option value="GBP">GBP (£)</option>
-        <option value="PLN">PLN (zł)</option>
-        <option value="CHF">CHF</option>
-        <option value="SEK">SEK (kr)</option>
-        <option value="DKK">DKK (kr)</option>
-        <option value="CZK">CZK (Kč)</option>
-        <option value="HUF">HUF (Ft)</option>
-        <option value="RON">RON (lei)</option>
-      </select>
+      <div style="display: flex; gap: 5px; align-items: center; margin-bottom: 6px;">
+        <select id="popupCurrencySelect" style="flex: 1; margin-bottom: 0;" data-i18n-aria-label="baseCurrencyAria" aria-label="Divisa base" data-i18n-title="helpTipCurrency" title="Lista principal: Latinoamérica, América del Norte y top monedas de Europa, Asia y África. Usa 🌐 para explorar el resto.">
+          <option value="EUR">EUR (€)</option>
+        </select>
+        <button type="button" id="btnTogglePopupCurrExplorer" class="mini-btn" style="padding: 5px 8px; font-size: 11px; white-space: nowrap;" data-i18n-title="btnExploreCurrenciesTitle" title="Explorar más monedas del mundo" data-i18n-aria-label="btnExploreCurrenciesTitle" aria-label="Explorar más monedas del mundo">🌐</button>
+      </div>
+      <div id="popupCurrencyExplorer" class="curr-explorer-box hidden" role="region" data-i18n-aria-label="currExplorerAria" aria-label="Explorador de monedas">
+        <div style="display: flex; gap: 4px; align-items: center;">
+          <input type="search" id="popupCurrencySearch" style="flex: 1; margin-bottom: 0; padding: 4px 7px; font-size: 10.5px;" data-i18n-placeholder="currSearchPlaceholder" placeholder="Buscar país, código ISO o símbolo...">
+          <button type="button" id="btnClosePopupCurrExplorer" class="mini-btn" style="padding: 3px 6px; font-size: 10px;" data-i18n-aria-label="btnCalClose" aria-label="Cerrar">✕</button>
+        </div>
+        <div id="popupCurrencyResults" class="curr-explorer-list"></div>
+      </div>
 
       <label for="popupDecimalSepSelect" data-i18n="lblDecimalSep">🔢 Separador decimal (precios y Excel)</label>
-      <select id="popupDecimalSepSelect" style="margin-bottom: 10px;" data-i18n-aria-label="decSepAria" aria-label="Separador decimal">
+      <select id="popupDecimalSepSelect" style="margin-bottom: 10px;" data-i18n-aria-label="decSepAria" aria-label="Separador decimal" data-i18n-title="helpTipDecimalSep" title="Define si al copiar precios a Excel/Calc se usa coma o punto decimal.">
         <option value="auto" data-i18n="decSepAuto">🌐 Auto (según idioma: ES coma / EN punto)</option>
         <option value="," data-i18n="decSepComma">Coma (,) — 123,50</option>
         <option value="." data-i18n="decSepDot">Punto (.) — 123.50</option>
       </select>
+
+      <label data-i18n="lblRestReminderSection">⏱️ Recordatorio de descanso</label>
+      <div class="info-card" style="margin-bottom: 10px; padding: 7px 9px;">
+        <label class="popup-chk-row" style="margin-bottom: 6px;" data-i18n-title="helpTipRestReminder" title="Activa un aviso tras trabajo continuo: primero sugiere jugar 30s para relajarte y luego una pausa de 15 min.">
+          <input type="checkbox" id="chkPopupRestReminderEnabled" checked>
+          <span data-i18n="lblRestReminderEnabled">🔔 Avisar cuando toque descansar</span>
+        </label>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <label for="selPopupRestMinutes" style="margin: 0; font-size: 10px; color: var(--text-muted); text-transform: none; letter-spacing: 0; white-space: nowrap;" data-i18n="lblRestReminderEvery">Cada:</label>
+          <select id="selPopupRestMinutes" style="flex: 1; margin-bottom: 0; padding: 4px 6px; font-size: 10.5px;" data-i18n-aria-label="restReminderEveryAria" aria-label="Intervalo de recordatorio de descanso">
+            <option value="30">30 min</option>
+            <option value="45">45 min</option>
+            <option value="50" selected data-i18n="optRestDefault50">50 min (Recomendado)</option>
+            <option value="60">60 min</option>
+            <option value="90">90 min</option>
+            <option value="custom" data-i18n="optRestCustom">⏱️ Personalizado...</option>
+          </select>
+        </div>
+        <div id="popupRestCustomRow" class="hidden" style="margin-top: 6px;">
+          <div style="display: flex; gap: 5px; align-items: center;">
+            <input type="number" id="inpPopupRestCustomMin" min="31" max="240" step="1" style="flex: 1; margin-bottom: 0; padding: 4px 6px; font-size: 10.5px;" data-i18n-placeholder="phRestCustomMin" placeholder="Ej. 40, 55, 75 (>30)" data-i18n-aria-label="restCustomMinAria" aria-label="Minutos personalizados de descanso">
+            <button type="button" id="btnApplyPopupRestCustom" class="mini-btn primary-rest" style="padding: 4px 8px; font-size: 10.5px;" data-i18n="btnApply">Aplicar</button>
+          </div>
+          <div id="popupRestCustomErr" class="rest-custom-err hidden" role="alert"></div>
+        </div>
+      </div>
 
       <label for="popupHolidayRegionSelect" data-i18n="lblHolidayRegion">📅 Festivos en Calendario (alta demanda)</label>
       <select id="popupHolidayRegionSelect" style="margin-bottom: 10px;" data-i18n-aria-label="holidayRegionAria" aria-label="País para festivos del calendario">
@@ -4563,7 +5134,7 @@
       </details>
 
       <details id="accSelfTestDetails" class="acc-card">
-        <summary data-i18n="accSelfTest">🧪 Autotest Local (Salud MV3)</summary>
+        <summary data-i18n="accSelfTest">🧪 Comprobar estado de la extensión</summary>
         <div class="acc-body">
           <div style="display: flex; gap: 5px;">
             <button type="button" id="btnRunLocalSelfTest" class="action-btn primary" style="flex: 1;" data-i18n="btnRunSelfTest">🧪 Ejecutar Autotest (8 pruebas)</button>
@@ -4584,7 +5155,7 @@
               <option value="WARN_ERR" data-i18n="logFilterWarnErr">⚠️ Solo Alertas y Errores</option>
               <option value="CASCADE" data-i18n="logFilterCascade">⚡ Cascada, Fechas y Despertar</option>
               <option value="UI" data-i18n="logFilterUI">🖱️ Interfaz, Aperturas y Clics</option>
-              <option value="VAULT" data-i18n="logFilterVault">💾 Bóveda, SHA-256 y Archivos</option>
+              <option value="VAULT" data-i18n="logFilterVault">💾 Bóveda, Seguridad y Archivos</option>
             </select>
             <div style="display: flex; gap: 4px; justify-content: flex-end; flex-wrap: wrap;">
               <button type="button" id="btnRefreshPopupLogs" class="mini-btn" data-i18n="btnLogRefresh">🔄 Act.</button>
@@ -4601,11 +5172,11 @@
         <summary data-i18n="accRoadmap">🗺️ Roadmap y Changelog</summary>
         <div class="acc-body">
           <div class="ver-block">
-            <div class="ver-title"><span id="popupRoadmapCurVer">v1.0.0</span><span data-i18n="clV0711Badge">v1.0.0 Estable — Lanzamiento Oficial (Mozilla AMO)</span></div>
+            <div class="ver-title"><span id="popupRoadmapCurVer">v1.1.0</span><span data-i18n="clV0711Badge">v1.1.0 — Plan diario, Inspector, Disponibilidad y Estadísticas</span></div>
             <ul class="ver-list">
-              <li data-i18n="clV0711Item1">Tope estricto 2N ≤ 1N por noche, Guardia #2/#3 blindada (sin adelantar al #1), Ignorar Pax / 🎯 Solo Xp, paso de cascada (-1/-2/-5) y paridad/propagación de filtros.</li>
-              <li data-i18n="clV0711Item2">Alertas proactivas de posibles propios por marca, selector visual «🎯 Elegir en Booking», avisos de precios listos/copiados en HUD o escritorio y Estadísticas Pro (CSV).</li>
-              <li data-i18n="clV0711Item3">Centro de Ayuda ES/EN, 12 perfiles rápidos (WCAG 2.1 AA), cifrado AES-256-GCM sin legado, licencia GPLv3, resiliencia de sesión MV3 y seguridad IPC fail-closed.</li>
+              <li data-i18n="clV0711Item1">Plan diario en Grupos (Libre / Pendiente / Hoy), salto rápido a la siguiente zona e informe diario con zonas actualizadas y pendientes.</li>
+              <li data-i18n="clV0711Item2">Inspector de competidores dentro de 👁️ Ver, aviso de disponibilidad de tus alojamientos con verificación en ficha (🔎 Ficha) y Auto-copiar al terminar.</li>
+              <li data-i18n="clV0711Item3">Más de 115 monedas, recordatorio de descanso en 2 pasos, rango y calendario en Estadísticas con informe explicado, bienvenida mensual (96 mensajes), arranque instantáneo y textos simplificados.</li>
             </ul>
           </div>
           <div class="ver-block">

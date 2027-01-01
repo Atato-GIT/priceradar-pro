@@ -1,4 +1,4 @@
-// PriceRadar Pro / Precios Radar Pro v1.0.0 - Dedicated Backup, SHA-256 Integrity, Occupancy Ladder Verifier & Checkable Vault Manager by Atato
+// PriceRadar Pro / Precios Radar Pro v1.1.0 - Dedicated Backup, SHA-256 Integrity, Occupancy Ladder Verifier & Checkable Vault Manager by Atato
 
 const managerAlert = document.getElementById("managerAlert");
 const managerAlertText = document.getElementById("managerAlertText");
@@ -54,7 +54,21 @@ const chkMgrAvailAlerts = document.getElementById("chkMgrAvailAlerts");
 const chkMgrCopyGreen = document.getElementById("chkMgrCopyGreen");
 const chkMgrSmoothFlatComp = document.getElementById("chkMgrSmoothFlatComp");
 const chkMgrUseOrigPrice = document.getElementById("chkMgrUseOrigPrice");
+const chkMgrAutoCopyReady = document.getElementById("chkMgrAutoCopyReady");
+const lblMgrNotifyReadyWrap = document.getElementById("lblMgrNotifyReadyWrap");
 const chkMgrNotifyReady = document.getElementById("chkMgrNotifyReady");
+const chkMgrRestReminderEnabled = document.getElementById("chkMgrRestReminderEnabled");
+const selMgrRestMinutes = document.getElementById("selMgrRestMinutes");
+const mgrRestCustomRow = document.getElementById("mgrRestCustomRow");
+const inpMgrRestCustomMin = document.getElementById("inpMgrRestCustomMin");
+const btnApplyMgrRestCustom = document.getElementById("btnApplyMgrRestCustom");
+const mgrRestCustomErr = document.getElementById("mgrRestCustomErr");
+const btnToggleMgrCurrExplorer = document.getElementById("btnToggleMgrCurrExplorer");
+const btnCloseMgrCurrExplorer = document.getElementById("btnCloseMgrCurrExplorer");
+const mgrCurrencyExplorer = document.getElementById("mgrCurrencyExplorer");
+const mgrCurrencySearch = document.getElementById("mgrCurrencySearch");
+const mgrCurrencyResults = document.getElementById("mgrCurrencyResults");
+let cachedMgrAutoCopyEnabled = false;
 const chkMgrNotifyCopy = document.getElementById("chkMgrNotifyCopy");
 const chkMgrDesktopNotif = document.getElementById("chkMgrDesktopNotif");
 const chkMgrNotifySound = document.getElementById("chkMgrNotifySound");
@@ -288,8 +302,10 @@ if (browser?.storage?.onChanged) {
     if (changes[UNDO_HISTORY_KEY] || changes[REDO_HISTORY_KEY]) {
       refreshUndoButtonUI();
     }
-    if (changes[WORK_STATS_KEY]) {
-      if (typeof renderManagerWorkStats === "function") renderManagerWorkStats();
+    if (changes[WORK_STATS_KEY] || changes[DAILY_ZONE_PLAN_KEY]) {
+      cachedVaultSnapshot = null;
+      if (changes[WORK_STATS_KEY] && typeof renderManagerWorkStats === "function") renderManagerWorkStats();
+      renderVaultGrid();
     }
     if (changes.syncState) {
       applyManagerSyncRuleLock(Boolean(changes.syncState.newValue?.active));
@@ -1032,24 +1048,70 @@ async function renderVaultGrid(opts = null) {
   let res;
   let currentWin;
   let allWins;
+  let workStatsRaw;
+  let dailyPlanRaw;
 
   if (useCache) {
     res = cachedVaultSnapshot.res;
     currentWin = cachedVaultSnapshot.currentWin;
     allWins = cachedVaultSnapshot.allWins;
+    workStatsRaw = cachedVaultSnapshot.workStatsRaw;
+    dailyPlanRaw = cachedVaultSnapshot.dailyPlanRaw;
   } else {
-    [res, currentWin, allWins] = await Promise.all([
+    let wsStored;
+    [res, currentWin, allWins, wsStored] = await Promise.all([
       safeBgSendMessage({ action: "captureOpenGroupsToVault", notifyBadge: false, pruneMissing: false }),
       browser.windows && browser.windows.getCurrent ? browser.windows.getCurrent().catch(() => null) : Promise.resolve(null),
-      browser.windows && browser.windows.getAll ? browser.windows.getAll({}).catch(() => []) : Promise.resolve([])
+      browser.windows && browser.windows.getAll ? browser.windows.getAll({}).catch(() => []) : Promise.resolve([]),
+      browser.storage.local.get([WORK_STATS_KEY, DAILY_ZONE_PLAN_KEY]).catch(() => ({}))
     ]);
     if (mySeq !== vaultRenderSeq) return;
-    cachedVaultSnapshot = { res, currentWin, allWins };
+    workStatsRaw = wsStored?.[WORK_STATS_KEY] || null;
+    dailyPlanRaw = wsStored?.[DAILY_ZONE_PLAN_KEY] || null;
+    cachedVaultSnapshot = { res, currentWin, allWins, workStatsRaw, dailyPlanRaw };
     await updateStorageQuotaUI();
     await refreshUndoButtonUI();
     if (mySeq !== vaultRenderSeq) return;
   }
   const vault = Object.assign(Object.create(null), res?.vault || {});
+  const todayChecklist = computeTodayZonesChecklist(vault, workStatsRaw, Date.now(), "", dailyPlanRaw);
+  lastMgrDailyChecklist = todayChecklist;
+  const btnMgrPlanAll = document.getElementById("btnMgrPlanAll");
+  const btnMgrPlanClear = document.getElementById("btnMgrPlanClear");
+  const btnMgrPlanPrev = document.getElementById("btnMgrPlanPrev");
+  if (btnMgrPlanAll) btnMgrPlanAll.classList.toggle("hidden", todayChecklist.freeCount === 0);
+  if (btnMgrPlanClear) btnMgrPlanClear.classList.toggle("hidden", todayChecklist.pendingCount === 0);
+  if (btnMgrPlanPrev) btnMgrPlanPrev.classList.toggle("hidden", !(todayChecklist.hasPrevPlan && todayChecklist.plannedTotal === 0));
+  const btnMgrCopyDailyReport = document.getElementById("btnMgrCopyDailyReport");
+  if (btnMgrCopyDailyReport) {
+    if (todayChecklist.workedCount > 0) {
+      btnMgrCopyDailyReport.classList.remove("hidden");
+      btnMgrCopyDailyReport.textContent = t("btnMgrCopyDailyReport", `📄 Informe hoy (${todayChecklist.workedCount})`, { count: todayChecklist.workedCount });
+      btnMgrCopyDailyReport.title = t("btnCopyDailyReportIconTitle", `Copiar informe diario de zonas trabajadas hoy (${todayChecklist.workedCount})`, { count: todayChecklist.workedCount });
+    } else {
+      btnMgrCopyDailyReport.classList.add("hidden");
+    }
+  }
+  const btnMgrJumpNextZone = document.getElementById("btnMgrJumpNextZone");
+  if (btnMgrJumpNextZone) {
+    if (todayChecklist.nextPending) {
+      btnMgrJumpNextZone.classList.remove("hidden");
+      btnMgrJumpNextZone.textContent = t(
+        "mgrBtnJumpNextZone",
+        `⏭️ Siguiente pendiente: ${todayChecklist.nextPending.title}`,
+        { zone: todayChecklist.nextPending.title }
+      );
+      btnMgrJumpNextZone.dataset.key = todayChecklist.nextPending.key;
+      btnMgrJumpNextZone.dataset.title = todayChecklist.nextPending.title;
+      btnMgrJumpNextZone.title = t(
+        "dailyChecklistNextSimpleTitle",
+        `Abrir y enfocar la siguiente zona pendiente hoy («${todayChecklist.nextPending.title}»)`,
+        { zone: todayChecklist.nextPending.title }
+      );
+    } else {
+      btnMgrJumpNextZone.classList.add("hidden");
+    }
+  }
   const liveMap = Object.assign(Object.create(null), res?.liveMap || {});
   cachedLiveMap = liveMap;
   cachedDuplicateGroupsInfo = res?.duplicateGroups || { hasDuplicates: false, clusterCount: 0, totalExtraGroups: 0, totalRedundantTabs: 0, clusters: [] };
@@ -1132,6 +1194,12 @@ async function renderVaultGrid(opts = null) {
     }
     if (vaultActiveFilter === "pending" && isRestored) return;
     if (vaultActiveFilter === "restored" && !isRestored) return;
+    const todayInfo = Object.hasOwn(todayChecklist.byKey, key) ? todayChecklist.byKey[key] : null;
+    const dailyStatus = todayInfo ? todayInfo.dailyStatus : "free";
+    const isWorkedToday = dailyStatus === "done";
+    if (vaultActiveFilter === "todo_today" && dailyStatus !== "pending") return;
+    if (vaultActiveFilter === "done_today" && dailyStatus !== "done") return;
+    if (vaultActiveFilter === "free_today" && dailyStatus !== "free") return;
     const liveOcc = liveInfo?.occupancyHealth || null;
     const liveMissingOrdered = Array.isArray(liveOcc?.missingOrdered) ? liveOcc.missingOrdered : [];
     if (vaultActiveFilter === "gaps" && (!ladder.hasLadder || ladder.missing.length === 0) && !liveOcc?.hasDuplicates && liveMissingOrdered.length === 0 && !liveOcc?.isMisordered) return;
@@ -1179,6 +1247,11 @@ async function renderVaultGrid(opts = null) {
     const pillSpan = document.createElement("span");
     pillSpan.className = "tab-pill";
     pillSpan.textContent = `${count} ${t("mgrTabsUnit")}`;
+    pillSpan.title = t(
+      "vaultTabCountTitle",
+      `${count} pestaña(s) de Booking.com guardada(s) en el grupo «${grp.title}»`,
+      { count, zone: grp.title }
+    );
 
     topDiv.append(titleWrap, pillSpan);
 
@@ -1287,6 +1360,9 @@ async function renderVaultGrid(opts = null) {
       restBtn.style.padding = "6px";
       restBtn.style.fontSize = "11.5px";
       restBtn.textContent = t("mgrBtnRestoreMissing", `Restaurar (${missingCount})`, { count: missingCount });
+      restBtn.title = (liveInfo && missingCount < count)
+        ? t("vaultRestorePartialTitle", `Respaldo parcial en Firefox: faltan ${missingCount} de ${count} pestaña(s). Clic para completar en modo 0 RAM.`, { missing: missingCount, total: count })
+        : t("vaultRestorePendingTitle", `Pendiente de restaurar en Firefox (0/${count} pestañas). Clic para restaurar contraído en modo 0 RAM.`, { total: count });
       restBtn.addEventListener("click", async () => {
         restBtn.disabled = true;
         restBtn.textContent = t("mgrBtnRestoring");
@@ -1310,8 +1386,13 @@ async function renderVaultGrid(opts = null) {
     moreMenu.className = "mgr-more-menu";
     const moreSum = document.createElement("summary");
     moreSum.textContent = "⋯";
-    moreSum.title = t("btnRowMoreTitle", "Más acciones");
-    moreSum.setAttribute("aria-label", `${t("btnRowMoreTitle", "Más acciones")}: ${grp.title}`);
+    const moreTitle = t(
+      "vaultRowMoreDetailedTitle",
+      `Más acciones para «${grp.title}»: abrir y desplegar en Firefox o eliminar de la bóveda`,
+      { zone: grp.title }
+    );
+    moreSum.title = moreTitle;
+    moreSum.setAttribute("aria-label", moreTitle);
     const morePop = document.createElement("div");
     morePop.className = "mgr-more-pop";
 
@@ -1385,6 +1466,40 @@ async function renderVaultGrid(opts = null) {
 
     const metaBadgesRow = document.createElement("div");
     metaBadgesRow.className = "vault-diag-row";
+
+    const todayPill = document.createElement("button");
+    todayPill.type = "button";
+    if (dailyStatus === "done") {
+      todayPill.className = "vault-today-pill is-done";
+      todayPill.disabled = true;
+      todayPill.textContent = t(
+        "mgrTodayCardDone",
+        `✅ Hoy (${todayInfo.searches}🔍 · ${todayInfo.copies}📋)`,
+        { searches: todayInfo.searches, copies: todayInfo.copies }
+      );
+      todayPill.title = t(
+        "vaultTodayDoneTitle",
+        `Trabajada hoy: ${todayInfo.searches} búsquedas · ${todayInfo.copies} copias · ${todayInfo.datesCount} fecha(s)`,
+        { searches: todayInfo.searches, copies: todayInfo.copies, dates: todayInfo.datesCount }
+      );
+    } else {
+      const isPend = dailyStatus === "pending";
+      todayPill.className = `vault-today-pill ${isPend ? "is-pending" : "is-free"}`;
+      todayPill.textContent = isPend
+        ? t("mgrTodayCardPending", "⏳ Pendiente hoy")
+        : t("mgrTodayCardFree", "➖ Libre hoy");
+      todayPill.title = isPend
+        ? t("vaultTodayToggleToFreeTitle", "En tu cola de hoy (Pendiente). Clic para marcar como Libre hoy")
+        : t("vaultTodayToggleToPendingTitle", "Libre hoy (fuera de tu cola). Clic para marcar como Pendiente hoy");
+      todayPill.addEventListener("click", async () => {
+        const stPlan = await browser.storage.local.get(DAILY_ZONE_PLAN_KEY).catch(() => ({}));
+        const nextPlan = toggleZoneInDailyPlan(stPlan?.[DAILY_ZONE_PLAN_KEY], key, getLocalDateKeyFromMs());
+        await safeStorageSet({ [DAILY_ZONE_PLAN_KEY]: nextPlan });
+        cachedVaultSnapshot = null;
+        await renderVaultGrid();
+      });
+    }
+    metaBadgesRow.appendChild(todayPill);
 
     if (grp.searchDestination && normalizeTextAscii(grp.searchDestination) !== normalizeTextAscii(grp.title)) {
       const destPill = document.createElement("span");
@@ -1589,6 +1704,9 @@ async function renderVaultGrid(opts = null) {
     all: entries.length,
     pending: pendingGroupsCount,
     restored: restoredGroupsCount,
+    todo_today: todayChecklist.pendingCount,
+    done_today: todayChecklist.workedCount,
+    free_today: todayChecklist.freeCount,
     gaps: gapsGroupsCount,
     mismatch: mismatchGroupsCount
   };
@@ -1618,6 +1736,88 @@ btnVaultSelectAll.addEventListener("click", () => {
   cachedVaultEntries.forEach(([k]) => selectedVaultKeys.add(k));
   renderVaultGrid();
 });
+
+const btnMgrPlanAllRef = document.getElementById("btnMgrPlanAll");
+const btnMgrPlanClearRef = document.getElementById("btnMgrPlanClear");
+const btnMgrPlanPrevRef = document.getElementById("btnMgrPlanPrev");
+if (btnMgrPlanAllRef) {
+  btnMgrPlanAllRef.addEventListener("click", async () => {
+    const st = await browser.storage.local.get(["savedGroupsVault", DAILY_ZONE_PLAN_KEY]).catch(() => ({}));
+    const nextPlan = setAllZonesInDailyPlan(st?.[DAILY_ZONE_PLAN_KEY], Object.keys(st?.savedGroupsVault || {}), true, getLocalDateKeyFromMs());
+    await safeStorageSet({ [DAILY_ZONE_PLAN_KEY]: nextPlan });
+    cachedVaultSnapshot = null;
+    await renderVaultGrid();
+  });
+}
+if (btnMgrPlanClearRef) {
+  btnMgrPlanClearRef.addEventListener("click", async () => {
+    const st = await browser.storage.local.get(DAILY_ZONE_PLAN_KEY).catch(() => ({}));
+    const nextPlan = setAllZonesInDailyPlan(st?.[DAILY_ZONE_PLAN_KEY], [], false, getLocalDateKeyFromMs());
+    await safeStorageSet({ [DAILY_ZONE_PLAN_KEY]: nextPlan });
+    cachedVaultSnapshot = null;
+    await renderVaultGrid();
+  });
+}
+if (btnMgrPlanPrevRef) {
+  btnMgrPlanPrevRef.addEventListener("click", async () => {
+    const st = await browser.storage.local.get(["savedGroupsVault", DAILY_ZONE_PLAN_KEY]).catch(() => ({}));
+    const nextPlan = repeatPreviousDailyPlan(st?.[DAILY_ZONE_PLAN_KEY], Object.keys(st?.savedGroupsVault || {}), getLocalDateKeyFromMs());
+    await safeStorageSet({ [DAILY_ZONE_PLAN_KEY]: nextPlan });
+    cachedVaultSnapshot = null;
+    await renderVaultGrid();
+  });
+}
+
+let lastMgrDailyChecklist = null;
+const btnMgrCopyDailyReportRef = document.getElementById("btnMgrCopyDailyReport");
+if (btnMgrCopyDailyReportRef) {
+  btnMgrCopyDailyReportRef.addEventListener("click", async () => {
+    const text = buildDailyZonesReportText(lastMgrDailyChecklist, Date.now());
+    if (!text) {
+      showAlert("info", t("msgDailyReportEmpty", "ℹ️ Aún no hay zonas trabajadas hoy para generar el informe."));
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      const cnt = lastMgrDailyChecklist?.workedCount || 0;
+      const pendCnt = Number(lastMgrDailyChecklist?.pendingCount) || 0;
+      showAlert(
+        "success",
+        pendCnt > 0
+          ? t("msgDailyReportCopiedWithPending", `✅ Informe diario copiado (${cnt} actualizadas, ${pendCnt} pendientes).`, { done: cnt, pending: pendCnt })
+          : t("msgDailyReportCopied", `✅ Informe diario copiado (${cnt} zonas en orden alfabético).`, { count: cnt })
+      );
+      recordPerfLog("INFO", "UI_CLICK", pendCnt > 0
+        ? `Informe diario copiado desde Gestor (${cnt} actualizadas, ${pendCnt} pendientes).`
+        : `Informe diario copiado desde Gestor (${cnt} zonas trabajadas hoy).`);
+    } catch {
+      showAlert("error", t("errDailyReportCopy", "❌ No se pudo copiar el informe al portapapeles."));
+    }
+  });
+}
+
+const btnMgrJumpNextZoneRef = document.getElementById("btnMgrJumpNextZone");
+if (btnMgrJumpNextZoneRef) {
+  btnMgrJumpNextZoneRef.addEventListener("click", async () => {
+    const gKey = btnMgrJumpNextZoneRef.dataset.key || "";
+    const gTitle = btnMgrJumpNextZoneRef.dataset.title || gKey;
+    if (!gKey) return;
+    btnMgrJumpNextZoneRef.disabled = true;
+    showAlert("sync", t("bannerJumpingNextZone", `⏳ Abriendo siguiente zona pendiente («${gTitle}»)...`, { zone: gTitle }));
+    try {
+      const r = await safeBgSendMessage({ action: "jumpToVaultGroup", groupKey: gKey });
+      cachedVaultSnapshot = null;
+      await renderVaultGrid();
+      if (r && r.ok) {
+        showAlert("success", r.msg);
+      } else {
+        showAlert("error", t("mgrErrOpenGroup", `❌ Error al abrir grupo: ${r?.error || formatUserFriendlyError(null)}`, { error: r?.error || formatUserFriendlyError(null) }));
+      }
+    } finally {
+      btnMgrJumpNextZoneRef.disabled = false;
+    }
+  });
+}
 
 const btnVaultQuickSelectAll = document.getElementById("btnVaultQuickSelectAll");
 if (btnVaultQuickSelectAll) {
@@ -3862,7 +4062,13 @@ async function renderCatalogSection(refreshObserved = true) {
   if (chkMgrCopyGreen) chkMgrCopyGreen.checked = cachedCatalogState.copyHighlightUnchangedEnabled !== false;
   if (chkMgrSmoothFlatComp) chkMgrSmoothFlatComp.checked = cachedCatalogState.smoothFlatCompetitorEnabled !== false;
   if (chkMgrUseOrigPrice) chkMgrUseOrigPrice.checked = Boolean(cachedCatalogState.useOriginalUndiscountedPrice);
+  try {
+    const stAc = await browser.storage.local.get("autoCopyAfterCascade");
+    cachedMgrAutoCopyEnabled = stAc?.autoCopyAfterCascade === true;
+  } catch {}
+  syncMgrAutoCopyNotifyMutualExclusionUI(cachedMgrAutoCopyEnabled);
   if (chkMgrNotifyReady) chkMgrNotifyReady.checked = cachedCatalogState.notifyOnPricesReady !== false;
+  renderMgrRestReminderUI(cachedCatalogState);
   if (chkMgrNotifyCopy) chkMgrNotifyCopy.checked = cachedCatalogState.notifyOnCopy !== false;
   if (chkMgrDesktopNotif) chkMgrDesktopNotif.checked = Boolean(cachedCatalogState.desktopNotificationsEnabled);
   if (chkMgrNotifySound) chkMgrNotifySound.checked = Boolean(cachedCatalogState.notifySoundEnabled);
@@ -3879,6 +4085,7 @@ async function renderCatalogSection(refreshObserved = true) {
       cachedCatalogState.copyHighlightUnchangedEnabled !== false,
       cachedCatalogState.smoothFlatCompetitorEnabled !== false,
       Boolean(cachedCatalogState.useOriginalUndiscountedPrice),
+      Boolean(cachedMgrAutoCopyEnabled),
       cachedCatalogState.notifyOnPricesReady !== false,
       cachedCatalogState.notifyOnCopy !== false,
       Boolean(cachedCatalogState.desktopNotificationsEnabled),
@@ -3886,7 +4093,7 @@ async function renderCatalogSection(refreshObserved = true) {
       cachedCatalogState.filterPropagationPromptEnabled !== false,
       cachedCatalogState.suggestedOwnAlertsEnabled !== false
     ].filter(Boolean).length;
-    mgrAnalyticsCount.textContent = `(${cnt}/14)`;
+    mgrAnalyticsCount.textContent = `(${cnt}/15)`;
   }
   let observedMaxPaxByPropId = cachedObservedMaxPaxMap || Object.create(null);
   if (refreshObserved || !cachedObservedMaxPaxMap) {
@@ -3899,7 +4106,7 @@ async function renderCatalogSection(refreshObserved = true) {
     } catch {}
   }
   const mgrDecimalSepSelect = document.getElementById("mgrDecimalSepSelect");
-  if (mgrCurrencySelect) mgrCurrencySelect.value = normalizeCurrencyCode(cachedCatalogState.currency, DEFAULT_BASE_CURRENCY);
+  if (mgrCurrencySelect) populateCurrencySelect(mgrCurrencySelect, normalizeCurrencyCode(cachedCatalogState.currency, DEFAULT_BASE_CURRENCY), getResolvedUiLang());
   const cleanDecSep = normalizeDecimalSeparator(cachedCatalogState.decimalSeparator);
   setActiveDecimalSeparator(cleanDecSep);
   if (mgrDecimalSepSelect) mgrDecimalSepSelect.value = cleanDecSep;
@@ -4405,6 +4612,77 @@ if (chkMgrUseOrigPrice) {
     );
   });
 }
+function syncMgrAutoCopyNotifyMutualExclusionUI(autoOn) {
+  cachedMgrAutoCopyEnabled = Boolean(autoOn);
+  if (chkMgrAutoCopyReady) chkMgrAutoCopyReady.checked = cachedMgrAutoCopyEnabled;
+  if (chkMgrNotifyReady) chkMgrNotifyReady.disabled = cachedMgrAutoCopyEnabled;
+  if (lblMgrNotifyReadyWrap) {
+    lblMgrNotifyReadyWrap.classList.toggle("is-muted-disabled", cachedMgrAutoCopyEnabled);
+    lblMgrNotifyReadyWrap.title = cachedMgrAutoCopyEnabled
+      ? t("helpTipNotifyReadyDisabledByAuto", "Desactivado porque Auto-copiar ya copia automáticamente y avisa al copiar.")
+      : t("helpTipNotifyReady", "Avisa cuando todas las pestañas tienen precios listos para copiar (solo disponible si Auto-copiar está desactivado).");
+  }
+}
+
+function renderMgrRestReminderUI(catalog) {
+  const enabled = catalog?.restReminderEnabled !== false;
+  const mins = normalizeRestReminderMinutes(catalog?.restReminderMinutes, DEFAULT_REST_REMINDER_MINUTES);
+  if (chkMgrRestReminderEnabled) chkMgrRestReminderEnabled.checked = enabled;
+  if (selMgrRestMinutes) {
+    selMgrRestMinutes.disabled = !enabled;
+    const isPreset = REST_REMINDER_PRESET_MINUTES.includes(mins);
+    selMgrRestMinutes.value = isPreset ? String(mins) : "custom";
+    if (mgrRestCustomRow) mgrRestCustomRow.classList.toggle("hidden", isPreset || !enabled);
+    if (!isPreset && inpMgrRestCustomMin && document.activeElement !== inpMgrRestCustomMin) {
+      inpMgrRestCustomMin.value = String(mins);
+    }
+  }
+}
+
+function renderMgrCurrencyExplorerList(queryText) {
+  if (!mgrCurrencyResults) return;
+  const curCode = normalizeCurrencyCode(cachedCatalogState?.currency, DEFAULT_BASE_CURRENCY);
+  const hits = searchExtendedCurrencies(queryText, getResolvedUiLang());
+  mgrCurrencyResults.replaceChildren();
+  if (hits.length === 0) {
+    const empty = document.createElement("div");
+    empty.style.fontSize = "11px";
+    empty.style.color = "var(--text-muted)";
+    empty.textContent = t("currSearchEmpty", "No se encontraron monedas.");
+    mgrCurrencyResults.appendChild(empty);
+    return;
+  }
+  hits.forEach(meta => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `curr-explorer-item${meta.code === curCode ? " is-selected" : ""}`;
+    const left = document.createElement("span");
+    left.textContent = getResolvedUiLang() === "en" ? (meta.nameEn || meta.label) : (meta.nameEs || meta.label);
+    const right = document.createElement("strong");
+    right.textContent = `${meta.code}`;
+    btn.append(left, right);
+    btn.addEventListener("click", async () => {
+      if (mgrCurrencyExplorer) mgrCurrencyExplorer.classList.add("hidden");
+      const ok = await saveCatalogState({ ...cachedCatalogState, currency: meta.code }, `Divisa base del catálogo cambiada a ${meta.code}.`);
+      if (ok) showAlert("success", t("mgrCurrencyUpdatedOk", `💱 Divisa base actualizada a ${meta.code}.`, { curr: meta.code }));
+    });
+    mgrCurrencyResults.appendChild(btn);
+  });
+}
+
+if (chkMgrAutoCopyReady) {
+  chkMgrAutoCopyReady.addEventListener("change", async (e) => {
+    const nextOn = Boolean(e.target.checked);
+    if (nextOn && browser?.permissions?.request) {
+      await browser.permissions.request({ permissions: ["clipboardWrite"] }).catch(() => false);
+    }
+    await safeStorageSet({ autoCopyAfterCascade: nextOn });
+    syncMgrAutoCopyNotifyMutualExclusionUI(nextOn);
+    showAlert("success", nextOn
+      ? t("msgAutoCopyEnabled", "⚡ Auto-copiado activado: copiará al estar listo (se omite el aviso de 'Precios listos').")
+      : t("msgAutoCopyDisabled", "⚡ Auto-copiado desactivado. Ya puedes usar el aviso de 'Precios listos'."));
+  });
+}
 if (chkMgrNotifyReady) {
   chkMgrNotifyReady.addEventListener("change", async (e) => {
     const enabled = Boolean(e.target.checked);
@@ -4413,6 +4691,69 @@ if (chkMgrNotifyReady) {
       `Notificación de precios listos ${enabled ? "activada" : "desactivada"}.`
     );
   });
+}
+if (chkMgrRestReminderEnabled) {
+  chkMgrRestReminderEnabled.addEventListener("change", async (e) => {
+    const enabled = Boolean(e.target.checked);
+    await saveCatalogState(
+      { ...cachedCatalogState, restReminderEnabled: enabled },
+      `Recordatorio de descanso ${enabled ? "activado" : "desactivado"}.`
+    );
+    renderMgrRestReminderUI(cachedCatalogState);
+  });
+}
+if (selMgrRestMinutes) {
+  selMgrRestMinutes.addEventListener("change", async (e) => {
+    const val = String(e.target.value);
+    if (mgrRestCustomErr) mgrRestCustomErr.classList.add("hidden");
+    if (val === "custom") {
+      if (mgrRestCustomRow) mgrRestCustomRow.classList.remove("hidden");
+      if (inpMgrRestCustomMin) inpMgrRestCustomMin.focus();
+      return;
+    }
+    if (mgrRestCustomRow) mgrRestCustomRow.classList.add("hidden");
+    const mins = normalizeRestReminderMinutes(val, DEFAULT_REST_REMINDER_MINUTES);
+    await saveCatalogState({ ...cachedCatalogState, restReminderMinutes: mins }, `Intervalo de descanso cambiado a ${mins} min.`);
+  });
+}
+if (btnApplyMgrRestCustom && inpMgrRestCustomMin) {
+  btnApplyMgrRestCustom.addEventListener("click", async () => {
+    const str = String(inpMgrRestCustomMin.value || "").trim();
+    const check = validateCustomRestReminderMinutes(str);
+    if (!check.ok) {
+      if (mgrRestCustomErr) {
+        mgrRestCustomErr.textContent = check.reason === "too_low"
+          ? t("errRestMinTooLow", "Debe ser mayor a 30 minutos (mínimo 31).")
+          : check.reason === "too_high"
+            ? t("errRestMinTooHigh", "El máximo permitido es 240 minutos.")
+            : check.reason === "is_preset"
+              ? t("errRestMinIsPreset", "Elige un valor distinto a 30, 45, 50, 60 o 90 min.")
+              : t("errRestMinInvalid", "Ingresa un número entero válido (> 30 min).");
+        mgrRestCustomErr.classList.remove("hidden");
+      }
+      return;
+    }
+    if (mgrRestCustomErr) mgrRestCustomErr.classList.add("hidden");
+    const ok = await saveCatalogState({ ...cachedCatalogState, restReminderMinutes: check.value }, `Intervalo de descanso personalizado fijado en ${check.value} min.`);
+    if (ok) showAlert("success", t("msgRestCustomSaved", `⏱️ Recordatorio de descanso configurado cada ${check.value} min.`, { mins: check.value }));
+  });
+}
+if (btnToggleMgrCurrExplorer && mgrCurrencyExplorer) {
+  btnToggleMgrCurrExplorer.addEventListener("click", () => {
+    if (mgrCurrencyExplorer.classList.contains("hidden")) {
+      mgrCurrencyExplorer.classList.remove("hidden");
+      renderMgrCurrencyExplorerList(mgrCurrencySearch ? mgrCurrencySearch.value : "");
+      if (mgrCurrencySearch) mgrCurrencySearch.focus();
+    } else {
+      mgrCurrencyExplorer.classList.add("hidden");
+    }
+  });
+}
+if (btnCloseMgrCurrExplorer && mgrCurrencyExplorer) {
+  btnCloseMgrCurrExplorer.addEventListener("click", () => mgrCurrencyExplorer.classList.add("hidden"));
+}
+if (mgrCurrencySearch) {
+  mgrCurrencySearch.addEventListener("input", () => renderMgrCurrencyExplorerList(mgrCurrencySearch.value));
 }
 if (chkMgrNotifyCopy) {
   chkMgrNotifyCopy.addEventListener("change", async (e) => {
@@ -4479,6 +4820,15 @@ if (selMgrNearbyRadius) {
 
 if (mgrCurrencySelect) {
   mgrCurrencySelect.addEventListener("change", async (e) => {
+    if (e.target.value === CURRENCY_EXPLORE_OPTION_VALUE) {
+      populateCurrencySelect(mgrCurrencySelect, normalizeCurrencyCode(cachedCatalogState?.currency, DEFAULT_BASE_CURRENCY), getResolvedUiLang());
+      if (mgrCurrencyExplorer) {
+        mgrCurrencyExplorer.classList.remove("hidden");
+        renderMgrCurrencyExplorerList(mgrCurrencySearch ? mgrCurrencySearch.value : "");
+        if (mgrCurrencySearch) mgrCurrencySearch.focus();
+      }
+      return;
+    }
     const cleanCurr = normalizeCurrencyCode(e.target.value, DEFAULT_BASE_CURRENCY);
     const ok = await saveCatalogState(
       { ...cachedCatalogState, currency: cleanCurr },
@@ -4789,6 +5139,9 @@ function activateManagerTab(paneId, persist = true) {
     try {
       sessionStorage.setItem("brp_mgr_active_tab", validPane);
     } catch {}
+    if (window.scrollY > 0) {
+      try { window.scrollTo({ top: 0, behavior: "instant" }); } catch { window.scrollTo(0, 0); }
+    }
   }
 
   // Al entrar en la pestaña Auditoría y Logs, desplegar y refrescar automáticamente la consola
@@ -4810,14 +5163,29 @@ const statKpiSearches = document.getElementById("statKpiSearches");
 const statKpiZones = document.getElementById("statKpiZones");
 const statKpiDays = document.getElementById("statKpiDays");
 const statKpiCopies = document.getElementById("statKpiCopies");
+const statKpiCopiesSub = document.getElementById("statKpiCopiesSub");
 const statKpiRest = document.getElementById("statKpiRest");
 const statKpiRestSub = document.getElementById("statKpiRestSub");
+const mgrStatsSummaryCard = document.getElementById("mgrStatsSummaryCard");
+const mgrStatsHealthBadge = document.getElementById("mgrStatsHealthBadge");
+const mgrStatsSummaryBody = document.getElementById("mgrStatsSummaryBody");
+const btnMgrCopyStatsReport = document.getElementById("btnMgrCopyStatsReport");
 const mgrStatsZonesBody = document.getElementById("mgrStatsZonesBody");
 const mgrStatsDaysBody = document.getElementById("mgrStatsDaysBody");
 const btnMgrExportStatsCsv = document.getElementById("btnMgrExportStatsCsv");
 const btnMgrResetWorkStats = document.getElementById("btnMgrResetWorkStats");
 const mgrStatsPeriodBtns = document.querySelectorAll(".mgr-stats-period-btn");
-const mgrStatsDateInput = document.getElementById("mgrStatsDateInput");
+const mgrStatsDateFrom = document.getElementById("mgrStatsDateFrom");
+const mgrStatsDateTo = document.getElementById("mgrStatsDateTo");
+const mgrStatsRangeError = document.getElementById("mgrStatsRangeError");
+const btnMgrStatsCalToggle = document.getElementById("btnMgrStatsCalToggle");
+const mgrStatsCalPanel = document.getElementById("mgrStatsCalPanel");
+const btnMgrStatsCalPrev = document.getElementById("btnMgrStatsCalPrev");
+const btnMgrStatsCalNext = document.getElementById("btnMgrStatsCalNext");
+const mgrStatsCalMonthLabel = document.getElementById("mgrStatsCalMonthLabel");
+const mgrStatsCalWeekdays = document.getElementById("mgrStatsCalWeekdays");
+const mgrStatsCalGrid = document.getElementById("mgrStatsCalGrid");
+const mgrStatsCalHint = document.getElementById("mgrStatsCalHint");
 const btnMgrStatsDateToday = document.getElementById("btnMgrStatsDateToday");
 const btnMgrStatsDateYesterday = document.getElementById("btnMgrStatsDateYesterday");
 const btnMgrStatsDateClear = document.getElementById("btnMgrStatsDateClear");
@@ -4826,9 +5194,14 @@ const mgrStatsZoneSearch = document.getElementById("mgrStatsZoneSearch");
 const mgrStatsActiveFiltersBar = document.getElementById("mgrStatsActiveFiltersBar");
 
 let activeMgrStatsPeriod = "today";
-let activeMgrStatsSpecificDate = "";
+let activeMgrStatsDateFrom = "";
+let activeMgrStatsDateTo = "";
 let activeMgrStatsZoneKey = "ALL";
 let activeMgrStatsZoneQuery = "";
+let statsCalViewYear = new Date().getFullYear();
+let statsCalViewMonth = new Date().getMonth();
+let statsCalPendingStart = "";
+let lastStatsActivityByDate = Object.create(null);
 
 function appendEmptyStatsRow(tbody, colSpan, msgText) {
   if (!tbody) return;
@@ -4858,10 +5231,96 @@ function getYesterdayLocalDateIso() {
   return getLocalDateKeyFromMs(d.getTime());
 }
 
+function setStatsRangeFeedback(message = "", isError = false) {
+  if (!mgrStatsRangeError) return;
+  if (!message) {
+    mgrStatsRangeError.textContent = "";
+    mgrStatsRangeError.classList.add("hidden");
+    mgrStatsRangeError.classList.remove("is-error");
+    return;
+  }
+  mgrStatsRangeError.textContent = message;
+  mgrStatsRangeError.classList.remove("hidden");
+  mgrStatsRangeError.classList.toggle("is-error", Boolean(isError));
+}
+
+function renderStatsActivityCalendar(activityByDate, lang = getResolvedUiLang()) {
+  if (!mgrStatsCalPanel || !mgrStatsCalGrid || !mgrStatsCalMonthLabel || !mgrStatsCalWeekdays) return;
+  const isEn = lang === "en";
+  const monthDate = new Date(statsCalViewYear, statsCalViewMonth, 1);
+  try {
+    mgrStatsCalMonthLabel.textContent = new Intl.DateTimeFormat(isEn ? "en-US" : "es-ES", { month: "long", year: "numeric" }).format(monthDate);
+  } catch {
+    mgrStatsCalMonthLabel.textContent = `${statsCalViewYear}-${String(statsCalViewMonth + 1).padStart(2, "0")}`;
+  }
+  const weekdays = isEn ? ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] : ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"];
+  mgrStatsCalWeekdays.replaceChildren();
+  for (const w of weekdays) {
+    const s = document.createElement("span");
+    s.textContent = w;
+    mgrStatsCalWeekdays.appendChild(s);
+  }
+  mgrStatsCalGrid.replaceChildren();
+  const firstDayJs = new Date(statsCalViewYear, statsCalViewMonth, 1).getDay();
+  const leadingBlanks = (firstDayJs + 6) % 7;
+  const daysInMonth = new Date(statsCalViewYear, statsCalViewMonth + 1, 0).getDate();
+  for (let i = 0; i < leadingBlanks; i++) {
+    const blank = document.createElement("span");
+    blank.className = "mgr-stats-cal-day is-empty";
+    mgrStatsCalGrid.appendChild(blank);
+  }
+  const actMap = activityByDate || {};
+  const todayIso = getLocalDateKeyFromMs();
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = `${statsCalViewYear}-${String(statsCalViewMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const info = actMap[iso] || null;
+    const isActiveDay = Boolean(info && iso <= todayIso);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = String(d);
+    const classes = ["mgr-stats-cal-day"];
+    if (isActiveDay) {
+      classes.push("is-has-activity");
+      const durTxt = formatDurationShort(info.activeSec || 0, lang);
+      btn.title = `${formatIsoDateDisplay(iso, lang)} · ${info.searches || 0} ${isEn ? "searches" : "búsquedas"} · ${durTxt}`;
+      if (activeMgrStatsDateFrom && activeMgrStatsDateTo) {
+        if (iso === activeMgrStatsDateFrom || iso === activeMgrStatsDateTo) classes.push("is-range-edge");
+        else if (iso > activeMgrStatsDateFrom && iso < activeMgrStatsDateTo) classes.push("is-in-range");
+      }
+      btn.addEventListener("click", () => {
+        if (!statsCalPendingStart) {
+          statsCalPendingStart = iso;
+          activeMgrStatsDateFrom = iso;
+          activeMgrStatsDateTo = iso;
+        } else {
+          const [startIso, endIso] = statsCalPendingStart <= iso ? [statsCalPendingStart, iso] : [iso, statsCalPendingStart];
+          activeMgrStatsDateFrom = startIso;
+          activeMgrStatsDateTo = endIso;
+          statsCalPendingStart = "";
+        }
+        setStatsRangeFeedback("");
+        renderManagerWorkStats();
+      });
+    } else {
+      classes.push("is-no-activity");
+      btn.disabled = true;
+      btn.title = isEn ? `${formatIsoDateDisplay(iso, lang)} · No activity` : `${formatIsoDateDisplay(iso, lang)} · Sin actividad`;
+    }
+    btn.className = classes.join(" ");
+    mgrStatsCalGrid.appendChild(btn);
+  }
+  if (mgrStatsCalHint) {
+    mgrStatsCalHint.textContent = statsCalPendingStart
+      ? t("statsCalRangeHint", `Inicio: ${formatIsoDateDisplay(statsCalPendingStart, lang)} · elige otro día con actividad para cerrar el rango.`, { date: formatIsoDateDisplay(statsCalPendingStart, lang) })
+      : t("statsCalLegendActive", "🟢 Días con actividad (los vacíos no se pueden elegir). Clic en 1 día o en 2 para crear un rango.");
+  }
+}
+
 function buildCurrentStatsFilterOpts() {
   return {
     period: activeMgrStatsPeriod || "today",
-    specificDate: activeMgrStatsSpecificDate || "",
+    dateFrom: activeMgrStatsDateFrom || "",
+    dateTo: activeMgrStatsDateTo || "",
     zoneKey: activeMgrStatsZoneKey || "ALL"
   };
 }
@@ -4870,11 +5329,17 @@ function renderActiveStatsFilterChips(agg, lang) {
   if (!mgrStatsActiveFiltersBar) return;
   mgrStatsActiveFiltersBar.replaceChildren();
   const chips = [];
-  if (agg.specificDate) {
+  if (agg.dateFrom && agg.dateTo) {
+    const lbl = agg.dateFrom === agg.dateTo
+      ? `📅 ${formatIsoDateDisplay(agg.dateFrom, lang)} ✕`
+      : `📅 ${formatIsoDateDisplay(agg.dateFrom, lang)} → ${formatIsoDateDisplay(agg.dateTo, lang)} ✕`;
     chips.push({
-      label: `📅 ${agg.specificDate} ✕`,
+      label: lbl,
       onRemove: () => {
-        activeMgrStatsSpecificDate = "";
+        activeMgrStatsDateFrom = "";
+        activeMgrStatsDateTo = "";
+        statsCalPendingStart = "";
+        setStatsRangeFeedback("");
         renderManagerWorkStats();
       }
     });
@@ -4915,10 +5380,13 @@ function renderActiveStatsFilterChips(agg, lang) {
     clrBtn.style.padding = "3px 8px";
     clrBtn.textContent = t("statsBtnClearFilters", "Limpiar filtros");
     clrBtn.addEventListener("click", () => {
-      activeMgrStatsSpecificDate = "";
+      activeMgrStatsDateFrom = "";
+      activeMgrStatsDateTo = "";
+      statsCalPendingStart = "";
       activeMgrStatsZoneKey = "ALL";
       activeMgrStatsZoneQuery = "";
       if (mgrStatsZoneSearch) mgrStatsZoneSearch.value = "";
+      setStatsRangeFeedback("");
       renderManagerWorkStats("today");
     });
     mgrStatsActiveFiltersBar.appendChild(clrBtn);
@@ -4929,17 +5397,23 @@ async function renderManagerWorkStats(periodOverride = undefined) {
   if (typeof periodOverride === "string" && periodOverride) {
     activeMgrStatsPeriod = periodOverride;
   }
+  const hasRange = Boolean(activeMgrStatsDateFrom && activeMgrStatsDateTo);
   mgrStatsPeriodBtns.forEach(b => {
-    const isAct = !activeMgrStatsSpecificDate && b.dataset.period === activeMgrStatsPeriod;
+    const isAct = !hasRange && b.dataset.period === activeMgrStatsPeriod;
     b.classList.toggle("active", isAct);
     b.setAttribute("aria-pressed", String(isAct));
   });
-  if (mgrStatsDateInput) {
-    mgrStatsDateInput.value = activeMgrStatsSpecificDate || "";
-    mgrStatsDateInput.max = getLocalDateKeyFromMs();
+  const todayIsoNow = getLocalDateKeyFromMs();
+  if (mgrStatsDateFrom) {
+    mgrStatsDateFrom.value = activeMgrStatsDateFrom || "";
+    mgrStatsDateFrom.max = todayIsoNow;
+  }
+  if (mgrStatsDateTo) {
+    mgrStatsDateTo.value = activeMgrStatsDateTo || "";
+    mgrStatsDateTo.max = todayIsoNow;
   }
   if (btnMgrStatsDateClear) {
-    btnMgrStatsDateClear.classList.toggle("hidden", !activeMgrStatsSpecificDate);
+    btnMgrStatsDateClear.classList.toggle("hidden", !hasRange);
   }
 
   try {
@@ -4953,9 +5427,23 @@ async function renderManagerWorkStats(periodOverride = undefined) {
 
     const filterOpts = buildCurrentStatsFilterOpts();
     const agg = aggregateWorkStatsForPeriod(rawState, filterOpts);
+    lastStatsActivityByDate = agg.activityByDate || Object.create(null);
 
-    if (mgrStatsDateInput && Array.isArray(agg.availableDates) && agg.availableDates.length > 0) {
-      mgrStatsDateInput.min = agg.availableDates[agg.availableDates.length - 1];
+    if (Array.isArray(agg.availableDates) && agg.availableDates.length > 0) {
+      const oldestIso = agg.availableDates[agg.availableDates.length - 1];
+      if (mgrStatsDateFrom) mgrStatsDateFrom.min = oldestIso;
+      if (mgrStatsDateTo) mgrStatsDateTo.min = oldestIso;
+    }
+    if (hasRange && agg.activeDaysCount === 0) {
+      setStatsRangeFeedback(
+        t("statsRangeWarnNoActivity", "ℹ️ No hay días con actividad en ese rango. Abre el calendario para ver los días marcados en verde."),
+        false
+      );
+    } else if (mgrStatsRangeError && !mgrStatsRangeError.classList.contains("is-error")) {
+      setStatsRangeFeedback("");
+    }
+    if (mgrStatsCalPanel && !mgrStatsCalPanel.classList.contains("hidden")) {
+      renderStatsActivityCalendar(lastStatsActivityByDate, lang);
     }
 
     if (mgrStatsZoneSelect) {
@@ -4989,22 +5477,59 @@ async function renderManagerWorkStats(periodOverride = undefined) {
         statKpiHoursSub.textContent = "";
       }
     }
+    const getHealthBadgeInfo = (level) => {
+      if (level === "fast") return { cls: "is-fast", dot: "🟢", label: t("statsHealthFast", "Booking fluido") };
+      if (level === "moderate") return { cls: "is-moderate", dot: "🟡", label: t("statsHealthModerate", "Booking algo pesado") };
+      if (level === "slow") return { cls: "is-slow", dot: "🔴", label: t("statsHealthSlow", "Booking o red lenta") };
+      return { cls: "", dot: "", label: "" };
+    };
     if (statKpiAvgDur) statKpiAvgDur.textContent = formatDurationMsCompact(agg.avgSearchDurationMs);
     if (statKpiAvgDurSub) {
-      statKpiAvgDurSub.textContent = agg.timedSearches > 0
-        ? `${formatDurationMsCompact(agg.minSearchDurationMs)} · ${formatDurationMsCompact(agg.maxSearchDurationMs)}`
-        : "";
+      if (agg.avgPerTabMs > 0) {
+        const hi = getHealthBadgeInfo(agg.bookingHealth?.level);
+        const perTabTxt = t("statsPerTabShort", `${formatDurationMsCompact(agg.avgPerTabMs)}/p`, { sec: formatDurationMsCompact(agg.avgPerTabMs) });
+        statKpiAvgDurSub.textContent = `${hi.dot ? `${hi.dot} ` : ""}${perTabTxt} · ${formatDurationMsCompact(agg.minSearchDurationMs)}–${formatDurationMsCompact(agg.maxSearchDurationMs)}`;
+      } else {
+        statKpiAvgDurSub.textContent = agg.timedSearches > 0
+          ? `${formatDurationMsCompact(agg.minSearchDurationMs)} · ${formatDurationMsCompact(agg.maxSearchDurationMs)}`
+          : "";
+      }
     }
     if (statKpiSearches) statKpiSearches.textContent = String(agg.totalSearches || 0);
     if (statKpiZones) statKpiZones.textContent = String(agg.distinctZonesCount || 0);
     if (statKpiDays) statKpiDays.textContent = String(agg.distinctCalendarDaysCount || 0);
     if (statKpiCopies) statKpiCopies.textContent = String(agg.totalCopies || 0);
+    if (statKpiCopiesSub) {
+      const paceVal = Number(agg.copiesPerHour) || 0;
+      const paceFmt = lang === "en" ? String(paceVal) : String(paceVal).replace(".", ",");
+      statKpiCopiesSub.textContent = paceVal > 0
+        ? t("statsKpiCopiesPaceSub", `⚡ ${paceFmt} cols/h`, { pace: paceFmt })
+        : "";
+    }
     if (statKpiRest) statKpiRest.textContent = formatDurationShort(agg.totalRestSec || 0, lang);
     if (statKpiRestSub) {
       const gCnt = Number(agg.totalGamesPlayed) || 0;
       statKpiRestSub.textContent = gCnt > 0
         ? t("statsKpiRestGamesSub", `${gCnt} partida(s)`, { count: gCnt })
         : "";
+    }
+
+    if (mgrStatsSummaryCard && mgrStatsSummaryBody) {
+      const report = buildWorkStatsNaturalReport(agg, lang);
+      if (mgrStatsHealthBadge) {
+        const hi = getHealthBadgeInfo(report.healthLevel);
+        mgrStatsHealthBadge.className = `mgr-stats-health-badge${hi.cls ? ` ${hi.cls}` : ""}${hi.label ? "" : " hidden"}`;
+        mgrStatsHealthBadge.textContent = hi.label ? `${hi.dot} ${hi.label}` : "";
+      }
+      mgrStatsSummaryBody.replaceChildren();
+      for (const pText of (report.paragraphs || [])) {
+        const p = document.createElement("p");
+        p.textContent = pText;
+        mgrStatsSummaryBody.appendChild(p);
+      }
+      if (btnMgrCopyStatsReport) {
+        btnMgrCopyStatsReport.disabled = !report.hasData;
+      }
     }
 
     renderActiveStatsFilterChips(agg, lang);
@@ -5056,7 +5581,21 @@ async function renderManagerWorkStats(periodOverride = undefined) {
           tdTime.appendChild(timeWrap);
           tr.appendChild(tdTime);
 
-          appendAlignedCell(tr, formatDurationMsCompact(z.avgSearchDurationMs), true, false);
+          const tdAvgZ = document.createElement("td");
+          tdAvgZ.style.padding = "6px 4px";
+          tdAvgZ.style.textAlign = "right";
+          const avgMain = document.createElement("span");
+          avgMain.textContent = formatDurationMsCompact(z.avgSearchDurationMs);
+          tdAvgZ.appendChild(avgMain);
+          if (z.avgPerTabMs > 0) {
+            const zHi = getHealthBadgeInfo(z.bookingHealth?.level);
+            const zSub = document.createElement("span");
+            zSub.className = "stats-per-tab-sub";
+            const zPtTxt = t("statsPerTabShort", `${formatDurationMsCompact(z.avgPerTabMs)}/p`, { sec: formatDurationMsCompact(z.avgPerTabMs) });
+            zSub.textContent = `${zHi.dot ? `${zHi.dot} ` : ""}${zPtTxt}`;
+            tdAvgZ.appendChild(zSub);
+          }
+          tr.appendChild(tdAvgZ);
           const minMaxTxt = z.timedSearches > 0
             ? `${formatDurationMsCompact(z.minSearchDurationMs)} / ${formatDurationMsCompact(z.maxSearchDurationMs)}`
             : "—";
@@ -5083,13 +5622,22 @@ async function renderManagerWorkStats(periodOverride = undefined) {
           tdDate.style.padding = "6px 4px";
           const dBtn = document.createElement("button");
           dBtn.type = "button";
-          dBtn.className = `stats-row-link${activeMgrStatsSpecificDate === d.dateKey ? " is-active" : ""}`;
-          dBtn.textContent = d.dateKey;
-          dBtn.title = activeMgrStatsSpecificDate === d.dateKey
+          const isSingleDayActive = activeMgrStatsDateFrom === d.dateKey && activeMgrStatsDateTo === d.dateKey;
+          dBtn.className = `stats-row-link${isSingleDayActive ? " is-active" : ""}`;
+          dBtn.textContent = formatIsoDateDisplay(d.dateKey, lang);
+          dBtn.title = isSingleDayActive
             ? t("statsDateClickClear", "Clic para volver al periodo")
             : t("statsDateClickFilter", "Clic para ver solo este día");
           dBtn.addEventListener("click", () => {
-            activeMgrStatsSpecificDate = activeMgrStatsSpecificDate === d.dateKey ? "" : d.dateKey;
+            if (isSingleDayActive) {
+              activeMgrStatsDateFrom = "";
+              activeMgrStatsDateTo = "";
+            } else {
+              activeMgrStatsDateFrom = d.dateKey;
+              activeMgrStatsDateTo = d.dateKey;
+            }
+            statsCalPendingStart = "";
+            setStatsRangeFeedback("");
             renderManagerWorkStats();
           });
           tdDate.appendChild(dBtn);
@@ -5111,36 +5659,106 @@ async function renderManagerWorkStats(periodOverride = undefined) {
 
 mgrStatsPeriodBtns.forEach(btn => {
   btn.addEventListener("click", () => {
-    activeMgrStatsSpecificDate = "";
+    activeMgrStatsDateFrom = "";
+    activeMgrStatsDateTo = "";
+    statsCalPendingStart = "";
+    setStatsRangeFeedback("");
     renderManagerWorkStats(btn.dataset.period || "today");
   });
 });
 
-if (mgrStatsDateInput) {
-  mgrStatsDateInput.addEventListener("change", () => {
-    const val = String(mgrStatsDateInput.value || "").trim();
-    activeMgrStatsSpecificDate = isValidIsoDateStr(val) ? val : "";
-    renderManagerWorkStats();
+function handleStatsRangeInputChange() {
+  const fromVal = String(mgrStatsDateFrom?.value || "").trim();
+  const toVal = String(mgrStatsDateTo?.value || "").trim();
+  const check = validateStatsDateRange(fromVal, toVal, getLocalDateKeyFromMs());
+  if (!check.ok) {
+    if (check.errorCode === "future_date") {
+      setStatsRangeFeedback(t("statsRangeErrFuture", "⚠️ No puedes elegir fechas futuras."), true);
+    } else if (check.errorCode === "inverted_range") {
+      setStatsRangeFeedback(t("statsRangeErrInverted", "⚠️ La fecha inicial no puede ser posterior a la fecha final."), true);
+    } else {
+      setStatsRangeFeedback(t("statsRangeErrInvalid", "⚠️ Revisa el formato de las fechas introducidas."), true);
+    }
+    return;
+  }
+  activeMgrStatsDateFrom = check.dateFrom;
+  activeMgrStatsDateTo = check.dateTo;
+  statsCalPendingStart = "";
+  setStatsRangeFeedback("");
+  if (activeMgrStatsDateFrom) {
+    const [yy, mm] = activeMgrStatsDateFrom.split("-").map(Number);
+    if (yy && mm) {
+      statsCalViewYear = yy;
+      statsCalViewMonth = mm - 1;
+    }
+  }
+  renderManagerWorkStats();
+}
+
+if (mgrStatsDateFrom) mgrStatsDateFrom.addEventListener("change", handleStatsRangeInputChange);
+if (mgrStatsDateTo) mgrStatsDateTo.addEventListener("change", handleStatsRangeInputChange);
+
+if (btnMgrStatsCalToggle && mgrStatsCalPanel) {
+  btnMgrStatsCalToggle.addEventListener("click", () => {
+    const willOpen = mgrStatsCalPanel.classList.contains("hidden");
+    mgrStatsCalPanel.classList.toggle("hidden", !willOpen);
+    btnMgrStatsCalToggle.setAttribute("aria-expanded", String(willOpen));
+    if (willOpen) {
+      const anchorIso = activeMgrStatsDateTo || activeMgrStatsDateFrom || getLocalDateKeyFromMs();
+      const [yy, mm] = anchorIso.split("-").map(Number);
+      if (yy && mm) {
+        statsCalViewYear = yy;
+        statsCalViewMonth = mm - 1;
+      }
+      renderStatsActivityCalendar(lastStatsActivityByDate, getResolvedUiLang());
+    }
+  });
+}
+
+if (btnMgrStatsCalPrev) {
+  btnMgrStatsCalPrev.addEventListener("click", () => {
+    statsCalViewMonth -= 1;
+    if (statsCalViewMonth < 0) { statsCalViewMonth = 11; statsCalViewYear -= 1; }
+    renderStatsActivityCalendar(lastStatsActivityByDate, getResolvedUiLang());
+  });
+}
+
+if (btnMgrStatsCalNext) {
+  btnMgrStatsCalNext.addEventListener("click", () => {
+    statsCalViewMonth += 1;
+    if (statsCalViewMonth > 11) { statsCalViewMonth = 0; statsCalViewYear += 1; }
+    renderStatsActivityCalendar(lastStatsActivityByDate, getResolvedUiLang());
   });
 }
 
 if (btnMgrStatsDateToday) {
   btnMgrStatsDateToday.addEventListener("click", () => {
-    activeMgrStatsSpecificDate = getLocalDateKeyFromMs();
+    const td = getLocalDateKeyFromMs();
+    activeMgrStatsDateFrom = td;
+    activeMgrStatsDateTo = td;
+    statsCalPendingStart = "";
+    setStatsRangeFeedback("");
     renderManagerWorkStats();
   });
 }
 
 if (btnMgrStatsDateYesterday) {
   btnMgrStatsDateYesterday.addEventListener("click", () => {
-    activeMgrStatsSpecificDate = getYesterdayLocalDateIso();
+    const yd = getYesterdayLocalDateIso();
+    activeMgrStatsDateFrom = yd;
+    activeMgrStatsDateTo = yd;
+    statsCalPendingStart = "";
+    setStatsRangeFeedback("");
     renderManagerWorkStats();
   });
 }
 
 if (btnMgrStatsDateClear) {
   btnMgrStatsDateClear.addEventListener("click", () => {
-    activeMgrStatsSpecificDate = "";
+    activeMgrStatsDateFrom = "";
+    activeMgrStatsDateTo = "";
+    statsCalPendingStart = "";
+    setStatsRangeFeedback("");
     renderManagerWorkStats();
   });
 }
@@ -5159,6 +5777,26 @@ if (mgrStatsZoneSearch) {
   });
 }
 
+if (btnMgrCopyStatsReport) {
+  btnMgrCopyStatsReport.addEventListener("click", async () => {
+    btnMgrCopyStatsReport.disabled = true;
+    try {
+      const st = await browser.storage.local.get(WORK_STATS_KEY);
+      const lang = getResolvedUiLang();
+      const agg = aggregateWorkStatsForPeriod(st[WORK_STATS_KEY], buildCurrentStatsFilterOpts());
+      const report = buildWorkStatsNaturalReport(agg, lang);
+      if (report.hasData) {
+        const ok = await copyRichOrPlainToClipboard(report.fullText);
+        if (ok) showAlert("success", t("mgrStatsReportCopied", "📋 Informe estadístico copiado al portapapeles."));
+      }
+    } catch (err) {
+      showAlert("error", formatUserFriendlyError(err));
+    } finally {
+      btnMgrCopyStatsReport.disabled = false;
+    }
+  });
+}
+
 if (btnMgrExportStatsCsv) {
   btnMgrExportStatsCsv.addEventListener("click", async () => {
     btnMgrExportStatsCsv.disabled = true;
@@ -5172,7 +5810,9 @@ if (btnMgrExportStatsCsv) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      const dateSlug = activeMgrStatsSpecificDate || `${getLocalDateKeyFromMs()}-${activeMgrStatsPeriod}`;
+      const dateSlug = (activeMgrStatsDateFrom && activeMgrStatsDateTo)
+        ? (activeMgrStatsDateFrom === activeMgrStatsDateTo ? activeMgrStatsDateFrom : `${activeMgrStatsDateFrom}_a_${activeMgrStatsDateTo}`)
+        : `${getLocalDateKeyFromMs()}-${activeMgrStatsPeriod}`;
       const zSlug = agg.zoneKey ? `-${agg.zoneKey.replace(/[^a-z0-9_-]+/gi, "-")}` : "";
       a.download = `priceradar-pro-stats-${dateSlug}${zSlug}.csv`;
       document.body.appendChild(a);
@@ -5196,7 +5836,10 @@ if (btnMgrResetWorkStats) {
       async () => {
         const res = await safeBgSendMessage({ action: "clearWorkStats" });
         if (res && res.ok) {
-          activeMgrStatsSpecificDate = "";
+          activeMgrStatsDateFrom = "";
+          activeMgrStatsDateTo = "";
+          statsCalPendingStart = "";
+          setStatsRangeFeedback("");
           activeMgrStatsZoneKey = "ALL";
           activeMgrStatsZoneQuery = "";
           if (mgrStatsZoneSearch) mgrStatsZoneSearch.value = "";
@@ -5295,6 +5938,45 @@ if (btnMgrReminderSnooze) {
   });
 }
 
+async function maybeShowManagerMonthlyWelcome() {
+  try {
+    const banner = document.getElementById("mgrMonthlyWelcomeBanner");
+    if (!banner) return;
+    const st = await browser.storage.local.get(["extensionEnabled", MONTHLY_WELCOME_KEY, WORK_STATS_KEY, NOTIF_HISTORY_KEY]);
+    if (st.extensionEnabled === false) return;
+    if (!shouldShowMonthlyWelcome(st[MONTHLY_WELCOME_KEY])) return;
+    const msg = pickMonthlyWelcomeMessage(st[WORK_STATS_KEY], getResolvedUiLang());
+    const nextHist = appendNotificationHistoryEntry(st[NOTIF_HISTORY_KEY], {
+      kind: "info",
+      title: msg.title,
+      detail: msg.body,
+      zone: ""
+    });
+    await safeStorageSet({
+      [MONTHLY_WELCOME_KEY]: {
+        lastShownMonth: msg.monthKey,
+        shownAt: Date.now(),
+        bucket: msg.bucket
+      },
+      [NOTIF_HISTORY_KEY]: nextHist
+    });
+    const titleEl = document.getElementById("mgrMonthlyWelcomeTitle");
+    const bodyEl = document.getElementById("mgrMonthlyWelcomeBody");
+    if (titleEl) titleEl.textContent = msg.title;
+    if (bodyEl) bodyEl.textContent = msg.body;
+    banner.classList.remove("hidden");
+  } catch {}
+}
+
+const btnMgrMonthlyWelcomeClose = document.getElementById("btnMgrMonthlyWelcomeClose");
+const btnMgrMonthlyWelcomeDismiss = document.getElementById("btnMgrMonthlyWelcomeDismiss");
+const hideMgrMonthlyWelcome = () => {
+  const b = document.getElementById("mgrMonthlyWelcomeBanner");
+  if (b) b.classList.add("hidden");
+};
+if (btnMgrMonthlyWelcomeClose) btnMgrMonthlyWelcomeClose.addEventListener("click", hideMgrMonthlyWelcome);
+if (btnMgrMonthlyWelcomeDismiss) btnMgrMonthlyWelcomeDismiss.addEventListener("click", hideMgrMonthlyWelcome);
+
 (async () => {
   await initI18nLanguage();
   applyI18nToDOM(document);
@@ -5315,6 +5997,7 @@ if (btnMgrReminderSnooze) {
   await refreshUndoButtonUI();
   await refreshManagerBackupReminder();
   await syncManagerLogsCounterOnly();
+  await maybeShowManagerMonthlyWelcome();
 })();
 
 if (window.matchMedia) {

@@ -2,8 +2,9 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Precios Radar Pro v1.0.0 — Gestor de Bóveda y Catálogo</title>
+  <title>Precios Radar Pro v1.1.0 — Gestor de Zonas y Catálogo</title>
   <style>
+    html { scroll-padding-top: 72px; }
     :root {
       --bg-dark: #0d1117;
       --bg-panel: #161b22;
@@ -310,6 +311,57 @@
       flex-shrink: 0;
     }
     .alert-banner-close:hover { opacity: 1; }
+    .mgr-monthly-welcome {
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(227, 179, 65, 0.55);
+      background: linear-gradient(135deg, rgba(210, 153, 34, 0.14), rgba(88, 166, 255, 0.08));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    }
+    .mgr-monthly-welcome-copy {
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+    .mgr-monthly-welcome-hdr {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+    .mgr-monthly-welcome-badge {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(210, 153, 34, 0.2);
+      border: 1px solid rgba(227, 179, 65, 0.45);
+      color: var(--warning-text);
+    }
+    .mgr-monthly-welcome-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .mgr-monthly-welcome-body {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-main);
+    }
+    .mgr-monthly-welcome-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
     .vault-card.is-restored {
       border-color: rgba(46, 160, 67, 0.5);
     }
@@ -942,6 +994,43 @@
       background: var(--bg-panel);
       border-color: var(--border-color);
       color: var(--text-muted);
+    }
+    .vault-today-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .vault-today-pill.is-done {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid rgba(46, 160, 67, 0.35);
+    }
+    .vault-today-pill.is-todo {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+    }
+    .vault-today-pill.is-pending {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border: 1px solid rgba(210, 153, 34, 0.45);
+      cursor: pointer;
+    }
+    .vault-today-pill.is-free {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+    }
+    .vault-today-pill.is-pending:hover,
+    .vault-today-pill.is-free:hover {
+      border-color: var(--blue-accent);
     }
     .vault-dest-pill {
       display: inline-block;
@@ -1706,6 +1795,178 @@
       gap: 6px;
       font-size: 11.5px;
     }
+    .mgr-stats-summary-card {
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-color);
+      border-left: 3px solid var(--blue-accent);
+      border-radius: 8px;
+      background: var(--bg-dark);
+    }
+    .mgr-stats-summary-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .mgr-stats-summary-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mgr-stats-health-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      color: var(--text-main);
+    }
+    .mgr-stats-health-badge.is-fast {
+      color: var(--success-text);
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+    .mgr-stats-health-badge.is-moderate {
+      color: var(--warning-text);
+      border-color: var(--warning);
+      background: var(--warning-bg);
+    }
+    .mgr-stats-health-badge.is-slow {
+      color: var(--danger-text);
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+    .mgr-stats-summary-body p {
+      margin: 0 0 6px 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+    .mgr-stats-summary-body p:last-child {
+      margin-bottom: 0;
+    }
+    .stats-per-tab-sub {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 1px;
+    }
+    .mgr-stats-range-err {
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--warning);
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+    .mgr-stats-range-err.is-error {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+    .mgr-stats-cal-panel {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-panel);
+      max-width: 340px;
+    }
+    .mgr-stats-cal-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .mgr-stats-cal-month {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      text-transform: capitalize;
+    }
+    .mgr-stats-cal-weekdays,
+    .mgr-stats-cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      text-align: center;
+    }
+    .mgr-stats-cal-weekdays {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .mgr-stats-cal-day {
+      position: relative;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+    .mgr-stats-cal-day.is-empty {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .mgr-stats-cal-day.is-no-activity {
+      opacity: 0.34;
+      cursor: not-allowed;
+    }
+    .mgr-stats-cal-day.is-has-activity {
+      background: var(--success-bg);
+      border-color: rgba(46, 160, 67, 0.45);
+      color: var(--text-main);
+      font-weight: 700;
+    }
+    .mgr-stats-cal-day.is-has-activity::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 3px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--success-text);
+      transform: translateX(-50%);
+    }
+    .mgr-stats-cal-day.is-has-activity:hover {
+      border-color: var(--blue-accent);
+    }
+    .mgr-stats-cal-day.is-in-range {
+      background: rgba(88, 166, 255, 0.2);
+      border-color: rgba(88, 166, 255, 0.45);
+    }
+    .mgr-stats-cal-day.is-range-edge {
+      background: var(--btn-primary-bg);
+      border-color: var(--blue-accent);
+      color: var(--btn-primary-text);
+    }
+    .mgr-stats-cal-day.is-range-edge::after {
+      background: #ffffff;
+    }
+    .mgr-stats-cal-legend {
+      margin-top: 8px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
     .mgr-filter-chip {
       display: inline-flex;
       align-items: center;
@@ -1765,6 +2026,58 @@
     #mgrStatsDaysCard {
       grid-column: 1 / -1;
     }
+  .is-muted-disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+  .curr-explorer-box {
+    margin-top: 6px;
+    padding: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg-panel);
+    width: 100%;
+  }
+  .curr-explorer-list {
+    max-height: 170px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .curr-explorer-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-size: 11.5px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .curr-explorer-item:hover,
+  .curr-explorer-item.is-selected {
+    border-color: var(--blue-accent);
+    color: var(--blue-accent);
+  }
+  .rest-custom-err {
+    font-size: 11px;
+    color: var(--danger-text);
+    margin-top: 4px;
+  }
+  .mgr-rest-custom-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .mgr-rest-custom-row.hidden {
+    display: none;
+  }
 </style>
 </head>
 <body>
@@ -1821,7 +2134,7 @@
         </svg>
         <div>
           <h1 data-i18n="mgrTopTitle">Precios Radar Pro — Gestor de Bóveda y Restauración</h1>
-          <span style="font-size: 12px; color: var(--text-muted);" data-i18n="mgrTopSubtitle">Desarrollado por Atato | Ventana persistente inmune a cierres de foco</span>
+          <span style="font-size: 12px; color: var(--text-muted);" data-i18n="mgrTopSubtitle">Creado por Atato · Tus zonas, alojamientos y estadísticas en un solo lugar</span>
         </div>
       </div>
       <div class="mgr-top-right">
@@ -1831,7 +2144,7 @@
           <button type="button" class="mgr-lang-btn" data-lang="en">🇬🇧 EN</button>
         </div>
         <button type="button" id="btnMgrOpenGuide" class="btn" style="padding: 4px 10px; font-size: 11.5px;" data-i18n="mgrBtnGuide" data-i18n-title="mgrBtnGuideTitle" title="Abrir el Centro de Ayuda de Precios Radar Pro">📖 Ayuda</button>
-        <span class="badge" id="mgrVersionBadge">v1.0.0</span>
+        <span class="badge" id="mgrVersionBadge">v1.1.0</span>
       </div>
     </header>
 
@@ -1839,8 +2152,8 @@
     <!-- MODAL DE CONTRASEÑA PARA RESPALDO CIFRADO AES-256-GCM (H6) -->
   <div id="mgrPassphraseModal" class="mgr-confirm-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="mgrPassModalTitle">
     <div class="mgr-confirm-card" style="border-color: var(--blue-accent); max-width: 420px;">
-      <h3 id="mgrPassModalTitle" class="mgr-confirm-title" style="color: var(--blue-accent);" data-i18n="mgrPassModalEncTitle">🔒 Cifrar Respaldo .JSON (AES-256-GCM)</h3>
-      <p id="mgrPassModalDesc" style="font-size: 12px; color: var(--text-muted); margin: 0 0 12px 0;" data-i18n="mgrPassModalEncDesc">Introduce una contraseña para cifrar el respaldo localmente con Web Crypto API (PBKDF2 600.000 iteraciones).</p>
+      <h3 id="mgrPassModalTitle" class="mgr-confirm-title" style="color: var(--blue-accent);" data-i18n="mgrPassModalEncTitle">🔒 Proteger copia con contraseña</h3>
+      <p id="mgrPassModalDesc" style="font-size: 12px; color: var(--text-muted); margin: 0 0 12px 0;" data-i18n="mgrPassModalEncDesc">Elige una contraseña para guardar tu archivo protegido en tu propio equipo. Sin ella no podrá abrirse.</p>
       <div style="display: flex; justify-content: space-between; align-items: center;"><label class="mgr-field-label" for="mgrPassInput" data-i18n="mgrPassLabel" style="margin-bottom: 0;">Contraseña (8 a 64 caracteres · letras y números)</label><span id="mgrPassLenCounter" style="font-size: 10.5px; color: var(--text-muted); font-weight: 700;">0/64</span></div>
       <input type="password" id="mgrPassInput" maxlength="64" class="mgr-text-input" autocomplete="new-password" data-i18n-placeholder="mgrPassPh" placeholder="Introduce contraseña segura...">
       <div id="mgrPassMeterBox" class="pass-meter-box hidden" aria-live="polite">
@@ -1873,6 +2186,21 @@
       <button type="button" id="btnCloseManagerAlert" class="alert-banner-close" data-i18n-aria-label="btnCloseAria" aria-label="Cerrar">×</button>
     </div>
 
+    <!-- BIENVENIDA DE INICIO DE MES (1 VEZ POR MES, 100 % LOCAL) -->
+    <div id="mgrMonthlyWelcomeBanner" class="mgr-monthly-welcome hidden" role="status" aria-live="polite" data-i18n-aria-label="monthlyWelcomeAria" aria-label="Bienvenida de inicio de mes">
+      <div class="mgr-monthly-welcome-copy">
+        <div class="mgr-monthly-welcome-hdr">
+          <span class="mgr-monthly-welcome-badge" data-i18n="monthlyWelcomeBadge">Nuevo mes</span>
+          <span id="mgrMonthlyWelcomeTitle" class="mgr-monthly-welcome-title"></span>
+        </div>
+        <p id="mgrMonthlyWelcomeBody" class="mgr-monthly-welcome-body"></p>
+      </div>
+      <div class="mgr-monthly-welcome-actions">
+        <button type="button" id="btnMgrMonthlyWelcomeDismiss" class="btn primary" style="padding: 6px 12px; font-size: 12px;" data-i18n="monthlyWelcomeDismissBtn">¡A por el mes!</button>
+        <button type="button" id="btnMgrMonthlyWelcomeClose" class="alert-banner-close" data-i18n-aria-label="btnCloseAria" aria-label="Cerrar">×</button>
+      </div>
+    </div>
+
     <!-- BANNER DE PERMISO PERMANENTE EN WWW.BOOKING.COM (FIREFOX MV3) -->
     <div id="mgrHostPermBanner" class="alert-banner hidden" role="alert" style="background: var(--warning-bg); border-color: var(--warning); color: var(--warning-text); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
       <span data-i18n="permBannerText">🔓 Falta permiso permanente en www.booking.com para resaltar automáticamente al cargar</span>
@@ -1887,7 +2215,7 @@
         <span id="mgrTabCountVault" class="mgr-tab-count">0</span>
       </button>
       <button type="button" id="mgrTabBtnCatalog" class="mgr-tab-btn" data-mgr-tab="mgrTabPaneCatalog" role="tab" aria-selected="false" aria-controls="mgrTabPaneCatalog" tabindex="-1">
-        <span data-i18n="mgrTabCatalog">⭐ Catálogo y Keywords</span>
+        <span data-i18n="mgrTabCatalog">⭐ Propios y Palabras clave</span>
         <span id="mgrTabCountCatalog" class="mgr-tab-count">0</span>
       </button>
       <button type="button" id="mgrTabBtnLogs" class="mgr-tab-btn" data-mgr-tab="mgrTabPaneLogs" role="tab" aria-selected="false" aria-controls="mgrTabPaneLogs" tabindex="-1">
@@ -1922,7 +2250,7 @@
         <div class="export-opts-box">
           <label class="export-opt-chk">
             <input type="checkbox" id="chkMgrExportEncrypt">
-            <span data-i18n="mgrChkExportEncrypt">🔒 Proteger respaldo con contraseña (AES-256-GCM)</span>
+            <span data-i18n="mgrChkExportEncrypt">🔒 Proteger copia con contraseña</span>
           </label>
           <label class="export-opt-chk">
             <input type="checkbox" id="chkMgrExportNoRates">
@@ -1965,7 +2293,7 @@
           <h2 style="margin: 0;" data-i18n="mgrSec2Title">2. Restaurar desde un respaldo (Comparar cambios)</h2>
           <button type="button" class="mgr-help-q-btn" data-guide-hash="#sec-manager-map" data-i18n-title="btnContextHelpTitle" data-i18n-aria-label="btnContextHelpTitle" title="Abrir ayuda contextual en el Centro de Ayuda">?</button>
         </div>
-        <p data-i18n="mgrSec2Desc">Selecciona tu archivo .json. El motor comparará tus grupos actuales contra el respaldo: creará solo los grupos nuevos y añadirá únicamente las pestañas nuevas en modo suspendido (0 RAM).</p>
+        <p data-i18n="mgrSec2Desc">Selecciona tu archivo .json. Comparará tus grupos actuales con el respaldo: creará solo los grupos nuevos y añadirá únicamente las pestañas faltantes en pausa para ahorrar memoria.</p>
 
         <label class="file-drop-btn dashed" for="fileRestoreJsonInput" data-i18n="mgrBtnSelectJson">
           📂 Seleccionar Archivo de Respaldo .JSON y Analizar Diferencias
@@ -1995,7 +2323,7 @@
           </label>
           <div style="display: flex; flex-direction: column; gap: 8px;">
             <button type="button" id="btnExecuteRestore" class="btn primary" style="width: 100%;" data-i18n="mgrBtnRestoreSelected">
-              ⚡ Restaurar Seleccionados en Firefox (Modo Suspendido 0 RAM)
+              ⚡ Restaurar Seleccionados en Firefox (en pausa)
             </button>
             <button type="button" id="btnExecuteVaultOnly" class="btn" style="width: 100%;" data-i18n="mgrBtnSaveVaultOnly">
               📥 Guardar Seleccionados Solo en Bóveda Local (0 Pestañas en Barra)
@@ -2014,6 +2342,11 @@
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
           <button type="button" id="btnRestoreAllVault" class="btn primary" data-i18n="mgrBtnRestoreAll" data-i18n-aria-label="mgrBtnRestoreAll">📥 Restaurar Todos los Pendientes</button>
+          <button type="button" id="btnMgrPlanAll" class="btn hidden" data-i18n="vaultPlanBtnAllPending" data-i18n-title="vaultPlanBtnAllPendingTitle">☑️ Todas</button>
+          <button type="button" id="btnMgrPlanClear" class="btn hidden" data-i18n="vaultPlanBtnAllFree" data-i18n-title="vaultPlanBtnAllFreeTitle">⬜ Libres</button>
+          <button type="button" id="btnMgrPlanPrev" class="btn hidden" data-i18n="vaultPlanBtnRepeatPrev" data-i18n-title="vaultPlanBtnRepeatPrevTitle">🔁 Ayer</button>
+          <button type="button" id="btnMgrJumpNextZone" class="btn hidden"></button>
+          <button type="button" id="btnMgrCopyDailyReport" class="btn hidden"></button>
           <button type="button" id="btnUndoVaultAction" class="btn" disabled data-i18n="mgrBtnUndoEmpty" data-i18n-title="mgrBtnUndoEmptyTitle" title="Sin snapshots reversibles aún">↩️ Deshacer</button>
           <button type="button" id="btnRedoVaultAction" class="btn" disabled data-i18n="mgrBtnRedoEmpty" data-i18n-title="mgrBtnRedoEmptyTitle" title="Sin cambios para rehacer">↪️ Rehacer</button>
         </div>
@@ -2025,6 +2358,9 @@
           <button type="button" class="vault-filter-btn active" data-vfilter="all" data-i18n="mgrFilterAll">Todos</button>
           <button type="button" class="vault-filter-btn" data-vfilter="pending" data-i18n="mgrFilterPending">⚠️ Pendientes</button>
           <button type="button" class="vault-filter-btn" data-vfilter="restored" data-i18n="mgrFilterRestored">✅ Restaurados</button>
+          <button type="button" class="vault-filter-btn" data-vfilter="todo_today" data-i18n="mgrFilterTodoToday">⏳ Pend. hoy</button>
+          <button type="button" class="vault-filter-btn" data-vfilter="done_today" data-i18n="mgrFilterDoneToday">✅ Hoy</button>
+          <button type="button" class="vault-filter-btn" data-vfilter="free_today" data-i18n="mgrFilterFreeToday">➖ Libres hoy</button>
           <button type="button" class="vault-filter-btn" data-vfilter="gaps" data-i18n="mgrFilterGaps">👥 Huecos</button>
           <button type="button" class="vault-filter-btn" data-vfilter="mismatch" data-i18n="mgrFilterMismatch">📍 Destino</button>
           <button type="button" id="btnVaultQuickSelectAll" class="vault-filter-btn" data-i18n="mgrBtnSelectVisible">☑️ Seleccionar</button>
@@ -2071,7 +2407,7 @@
     <div id="catalogSectionPanel" class="panel" style="margin-top: 0;">
       <div class="vault-header" style="flex-wrap: wrap; gap: 10px;">
         <div>
-          <h2 style="margin-bottom: 2px;"><span data-i18n="mgrSec4CatalogTitle">4. Catálogo de Alojamientos Propios y Palabras Clave (Highlight)</span> (<span id="catalogCountLabel">0</span>)</h2>
+          <h2 style="margin-bottom: 2px;"><span data-i18n="mgrSec4CatalogTitle">4. Alojamientos Propios y Palabras Clave</span> (<span id="catalogCountLabel">0</span>)</h2>
           <span id="mgrSec4CatalogDescEl" style="font-size: 12px; color: var(--text-muted);">Vincula tus alojamientos a cada grupo/zona (Pax 2: 50 € por defecto) y añade palabras clave globales para resaltar en Booking.com.</span>
         </div>
         <div class="catalog-toggles-row">
@@ -2091,66 +2427,70 @@
         <details id="mgrAnalyticsDetails" class="custom-rates-details" style="width: 100%; margin-top: 4px;">
           <summary>
             <span data-i18n="lblAnalyticsOptionsSummary">⚙️ Opciones de análisis competitivo</span>
-            <span id="mgrAnalyticsCount" style="font-size: 11px; color: var(--text-muted); margin-left: 6px;">(11/14)</span>
+            <span id="mgrAnalyticsCount" style="font-size: 11px; color: var(--text-muted); margin-left: 6px;">(11/15)</span>
           </summary>
           <div class="catalog-toggles-row" style="margin-top: 8px;">
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipCrossZone" title="Resalta tus alojamientos propios aunque aparezcan en búsquedas de pueblos vecinos.">
               <input type="checkbox" id="chkMgrCrossZone" checked>
               <span data-i18n="mgrCrossZoneToggleLabel">🌍 Mostrar en zonas cercanas (PROPIO (Zona))</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipFloorCmp" title="Compara el precio publicado frente a tu tarifa suelo mínima configurada para cada capacidad (Pax 2+).">
               <input type="checkbox" id="chkMgrFloorCmp" checked>
               <span data-i18n="mgrFloorCmpToggleLabel">💰 Alerta tarifa suelo Pax 2+ (✅ Sobre / 🔻 Bajo mín.)</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipRanking" title="Muestra insignias de posición (#X / 🏆 #1) y calcula precios sugeridos frente a la competencia.">
               <input type="checkbox" id="chkMgrRanking" checked>
               <span data-i18n="mgrRankingToggleLabel">🏆 Posición (#X / 🏆 #1) y tarifa sugerida en Booking.com</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipIgnoreNew" title="Excluye competidores «Nuevo en Booking.com», sin nota o con menos de 10 comentarios para evitar referencias poco fiables.">
               <input type="checkbox" id="chkMgrIgnoreNew" checked>
               <span data-i18n="mgrIgnoreNewToggleLabel">🛡️ Ignorar competidores «Nuevo en Booking.com» o &lt;10 comentarios</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipAvailAlerts" title="Avisa si alguno de tus alojamientos no aparece (reservado o estancia mínima de 2 noches) o figura agotado en esa fecha.">
               <input type="checkbox" id="chkMgrAvailAlerts" checked>
-              <span data-i18n="mgrAvailToggleLabel">🚫 Alertas Sold Out / Top 25 y MinLOS (1N vs 2N)</span>
+              <span data-i18n="mgrAvailToggleLabel">🚫 Avisos de disponibilidad y estancia mínima (1N vs 2N)</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipCopyGreen" title="Al pegar en Excel/Calc pinta en verde los precios que no necesitan cambio frente al publicado.">
               <input type="checkbox" id="chkMgrCopyGreen" checked>
               <span data-i18n="mgrToggleCopyGreen">🎨 Pegar en verde (Excel/Calc) cuando el precio recomendado coincide con el publicado</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipSmoothFlatComp" title="Si el mismo competidor lidera varias capacidades al mismo precio, aplica un ajuste progresivo de -1 automáticamente.">
               <input type="checkbox" id="chkMgrSmoothFlatComp" checked>
               <span data-i18n="lblToggleSmoothFlatComp">🛡️ Suavizar tarifa plana multi-Pax (-1)</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipUseOrigPrice" title="Calcula usando el precio tachado original en vez del precio final con descuento visible.">
               <input type="checkbox" id="chkMgrUseOrigPrice">
               <span data-i18n="lblToggleUseOrigPrice">🏷️ Usar precio original sin dto. (tachado)</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipAutoCopyReady" title="Copia automáticamente la columna al portapapeles en cuanto las pestañas estén listas. Mientras esté activo, omite el aviso de 'Precios listos'.">
+              <input type="checkbox" id="chkMgrAutoCopyReady">
+              <span data-i18n="lblToggleAutoCopyReady">⚡ Auto-copiar al estar listos</span>
+            </label>
+            <label id="lblMgrNotifyReadyWrap" class="catalog-toggle-label" data-i18n-title="helpTipNotifyReady" title="Avisa cuando todas las pestañas tienen precios listos para copiar (solo disponible si Auto-copiar está desactivado).">
               <input type="checkbox" id="chkMgrNotifyReady" checked>
               <span data-i18n="lblToggleNotifyReady">🔔 Avisar cuando precios estén listos</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipNotifyCopy" title="Muestra un aviso visual breve al copiar precios manualmente o por auto-copiado.">
               <input type="checkbox" id="chkMgrNotifyCopy" checked>
               <span data-i18n="lblToggleNotifyCopy">📋 Avisar al copiar precios</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipDesktopNotif" title="Activa notificaciones nativas de escritorio de Firefox (requiere permiso opcional).">
               <input type="checkbox" id="chkMgrDesktopNotif">
               <span data-i18n="lblToggleDesktopNotif">🖥️ Notificación de escritorio (OS)</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipNotifySound" title="Reproduce un tono discreto local al mostrar avisos.">
               <input type="checkbox" id="chkMgrNotifySound">
               <span data-i18n="lblToggleNotifySound">🔊 Sonido suave al notificar</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipFilterPrompt" title="Si cambias filtros u orden en una pestaña, pregunta si deseas aplicarlos a todo el grupo.">
               <input type="checkbox" id="chkMgrFilterPrompt" checked>
               <span data-i18n="lblToggleFilterPrompt">🧩 Preguntar al cambiar filtro en Booking</span>
             </label>
-            <label class="catalog-toggle-label">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipSugOwnAlerts" title="Avisa si aparece un anuncio nuevo en Booking.com que coincide con tus patrones de marca propia.">
               <input type="checkbox" id="chkMgrSugOwnAlerts" checked>
               <span data-i18n="lblToggleSugOwnAlerts">🏠 Notificar posibles propios</span>
             </label>
-            <div class="catalog-toggle-label" style="display: inline-flex; align-items: center; gap: 8px;">
+            <div class="catalog-toggle-label" style="display: inline-flex; align-items: center; gap: 8px;" data-i18n-title="helpTipNearbyRadius" title="Distancia máxima para buscar una referencia cercana cuando no hay competidores dentro de la zona.">
               <label for="selMgrNearbyRadius" style="margin: 0; font-size: 12px; font-weight: 600;" data-i18n="lblNearbyFallbackRadius">📍 Radio sin competencia local:</label>
               <select id="selMgrNearbyRadius" class="mgr-text-input" style="width: auto; margin-bottom: 0; padding: 3px 7px; font-size: 11.5px;">
                 <option value="0" data-i18n="optNearbyOff">Desactivado</option>
@@ -2173,26 +2513,47 @@
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: var(--bg-dark); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px;">
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
               <label for="mgrCurrencySelect" style="font-size: 12px; font-weight: 700; color: var(--text-main); margin: 0;" data-i18n="mgrBaseCurrencyLabel">💱 Divisa base del catálogo:</label>
-              <select id="mgrCurrencySelect" class="mgr-text-input" style="width: 155px; margin-bottom: 0; padding: 5px 8px; font-size: 12px;" data-i18n-aria-label="mgrBaseCurrencyAria" aria-label="Divisa base">
+              <select id="mgrCurrencySelect" class="mgr-text-input" style="width: 240px; margin-bottom: 0; padding: 5px 8px; font-size: 12px;" data-i18n-aria-label="mgrBaseCurrencyAria" aria-label="Divisa base" data-i18n-title="helpTipCurrency" title="Lista principal: Latinoamérica, América del Norte y top monedas de Europa, Asia y África. Usa 🌐 para explorar el resto.">
                 <option value="EUR">EUR (€)</option>
-                <option value="USD">USD ($)</option>
-                <option value="GBP">GBP (£)</option>
-                <option value="PLN">PLN (zł)</option>
-                <option value="CHF">CHF</option>
-                <option value="SEK">SEK (kr)</option>
-                <option value="DKK">DKK (kr)</option>
-                <option value="CZK">CZK (Kč)</option>
-                <option value="HUF">HUF (Ft)</option>
-                <option value="RON">RON (lei)</option>
               </select>
+              <button type="button" id="btnToggleMgrCurrExplorer" class="btn" style="padding: 5px 9px; font-size: 11.5px;" data-i18n-title="btnExploreCurrenciesTitle" title="Explorar más monedas del mundo" data-i18n-aria-label="btnExploreCurrenciesTitle" aria-label="Explorar más monedas del mundo">🌐</button>
             </div>
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
               <label for="mgrDecimalSepSelect" style="font-size: 12px; font-weight: 700; color: var(--text-main); margin: 0;" data-i18n="lblDecimalSep">🔢 Decimal al copiar:</label>
-              <select id="mgrDecimalSepSelect" class="mgr-text-input" style="width: 165px; margin-bottom: 0; padding: 5px 8px; font-size: 12px;" data-i18n-aria-label="lblDecimalSep" aria-label="Separador decimal">
+              <select id="mgrDecimalSepSelect" class="mgr-text-input" style="width: 165px; margin-bottom: 0; padding: 5px 8px; font-size: 12px;" data-i18n-aria-label="lblDecimalSep" aria-label="Separador decimal" data-i18n-title="helpTipDecimalSep" title="Define si al copiar precios a Excel/Calc se usa coma o punto decimal.">
                 <option value="auto" data-i18n="optDecimalAuto">Auto (ES , / EN .)</option>
                 <option value="," data-i18n="optDecimalComma">Coma (,)</option>
                 <option value="." data-i18n="optDecimalDot">Punto (.)</option>
               </select>
+            </div>
+            <div id="mgrCurrencyExplorer" class="curr-explorer-box hidden" role="region" data-i18n-aria-label="currExplorerAria" aria-label="Explorador de monedas">
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <input type="search" id="mgrCurrencySearch" class="mgr-text-input" style="flex: 1; margin-bottom: 0; padding: 5px 8px; font-size: 11.5px;" data-i18n-placeholder="currSearchPlaceholder" placeholder="Buscar país, código ISO o símbolo...">
+                <button type="button" id="btnCloseMgrCurrExplorer" class="btn" style="padding: 4px 8px; font-size: 11px;" data-i18n-aria-label="btnCalClose" aria-label="Cerrar">✕</button>
+              </div>
+              <div id="mgrCurrencyResults" class="curr-explorer-list"></div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: var(--bg-dark); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px;">
+            <label style="display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: var(--text-main); margin: 0; cursor: pointer;" data-i18n-title="helpTipRestReminder" title="Activa un aviso tras trabajo continuo: primero sugiere jugar 30s para relajarte y luego una pausa de 15 min.">
+              <input type="checkbox" id="chkMgrRestReminderEnabled" checked>
+              <span data-i18n="lblRestReminderEnabled">🔔 Avisar cuando toque descansar</span>
+            </label>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <label for="selMgrRestMinutes" style="margin: 0; font-size: 12px; font-weight: 600; color: var(--text-muted);" data-i18n="lblRestReminderEvery">Cada:</label>
+              <select id="selMgrRestMinutes" class="mgr-text-input" style="width: 170px; margin-bottom: 0; padding: 4px 8px; font-size: 12px;" data-i18n-aria-label="restReminderEveryAria" aria-label="Intervalo de recordatorio de descanso">
+                <option value="30">30 min</option>
+                <option value="45">45 min</option>
+                <option value="50" selected data-i18n="optRestDefault50">50 min (Recomendado)</option>
+                <option value="60">60 min</option>
+                <option value="90">90 min</option>
+                <option value="custom" data-i18n="optRestCustom">⏱️ Personalizado...</option>
+              </select>
+              <div id="mgrRestCustomRow" class="mgr-rest-custom-row hidden">
+                <input type="number" id="inpMgrRestCustomMin" class="mgr-text-input" min="31" max="240" step="1" style="width: 115px; margin-bottom: 0; padding: 4px 7px; font-size: 11.5px;" data-i18n-placeholder="phRestCustomMin" placeholder="Ej. 40, 55, 75 (>30)" data-i18n-aria-label="restCustomMinAria" aria-label="Minutos personalizados de descanso">
+                <button type="button" id="btnApplyMgrRestCustom" class="btn" style="padding: 4px 9px; font-size: 11px;" data-i18n="btnApply">Aplicar</button>
+                <span id="mgrRestCustomErr" class="rest-custom-err hidden" role="alert"></span>
+              </div>
             </div>
           </div>
 
@@ -2379,7 +2740,7 @@
           </div>
           <div style="flex: 0 1 135px;">
             <label class="mgr-field-label" for="zoneRuleCascadeStepInput" data-i18n="mgrLblCascadeStep">Paso cascada (↓)</label>
-            <input type="number" id="zoneRuleCascadeStepInput" class="mgr-text-input" min="0.5" max="500" step="0.5" value="1" style="margin-bottom: 0;" data-i18n-title="popupCascadeStepTitle" title="Resta aplicada en cada escalón derivado (ej. 1 → 4p=5p-1, 3p=4p-1, 2p=3p-1)">
+            <input type="number" id="zoneRuleCascadeStepInput" class="mgr-text-input" min="0.5" max="500" step="0.5" value="1" style="margin-bottom: 0;" data-i18n-title="popupCascadeStepTitle" title="Resta aplicada en cada capacidad inferior (ej. 1 → 4p=5p-1, 3p=4p-1, 2p=3p-1)">
           </div>
         </div>
         <div class="ladder-preview-bar" style="margin-top: 6px;">
@@ -2403,7 +2764,7 @@
       <!-- 4B. PALABRAS CLAVE GLOBALES EN WWW.BOOKING.COM -->
       <details class="kw-subpanel" style="margin-bottom: 14px;" open>
         <summary><span><span data-i18n="lblBrandPatterns">🏷️ Patrones de marca propia (detección sugerida)</span> (<span id="mgrBrandPatternsCount">0</span>)</span></summary>
-        <p style="margin: 0 0 8px 0; font-size: 12px; color: var(--text-muted);" data-i18n="brandPatternsDesc">Opcional. Si un alojamiento no registrado en Booking.com contiene alguno de estos textos, se sugerirá «💡 Posible propio · + Añadir» sin activar Marcado 1-Clic.</p>
+        <p style="margin: 0 0 8px 0; font-size: 12px; color: var(--text-muted);" data-i18n="brandPatternsDesc">Opcional. Si un alojamiento no registrado en Booking.com contiene alguno de estos textos, se sugerirá «💡 Posible propio · + Añadir» sin activar Marcar propios.</p>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <input type="text" id="mgrBrandPatternsInput" class="mgr-text-input" style="flex: 1; min-width: 240px; margin-bottom: 0;" data-i18n-placeholder="phBrandPatterns" data-i18n-aria-label="lblBrandPatterns" placeholder="Ej. MiMarca, Residencial Sol (separados por coma)" aria-label="Patrones de marca propia">
           <button type="button" id="btnMgrSaveBrandPatterns" class="btn primary" data-i18n="btnSaveBrandPatterns">💾 Guardar</button>
@@ -2477,7 +2838,7 @@
       <div class="vault-header" style="margin-bottom: 0; flex-wrap: wrap; gap: 10px;">
         <div>
           <h2 style="margin-bottom: 2px;" data-i18n="mgrSec5LogsTitle">5. Auditoría de Rendimiento y Logs de Ejecución</h2>
-          <span style="font-size: 12px; color: var(--text-muted);" data-i18n="mgrSec5LogsDesc">Monitor en milisegundos de descompresión, huella de integridad SHA-256, validación Smart Diff y tiempos de respuesta de Firefox.</span>
+          <span style="font-size: 12px; color: var(--text-muted);" data-i18n="mgrSec5LogsDesc">Historial de actividad, comprobación de archivos, comparativas y tiempos de carga de Firefox.</span>
         </div>
       </div>
 
@@ -2488,7 +2849,7 @@
             <option value="WARN_ERR" data-i18n="logFilterWarnErr">⚠️ Solo Alertas y Errores</option>
             <option value="CASCADE" data-i18n="logFilterCascade">⚡ Cascada, Fechas y Despertar</option>
             <option value="UI" data-i18n="logFilterUI">🖱️ Interfaz, Aperturas y Clics</option>
-            <option value="VAULT" data-i18n="logFilterVault">💾 Bóveda, SHA-256 y Archivos</option>
+            <option value="VAULT" data-i18n="logFilterVault">💾 Bóveda, Seguridad y Archivos</option>
           </select>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button type="button" id="btnMgrRefreshLogs" class="mini-link-btn" data-i18n="mgrBtnRefresh">🔄 Actualizar</button>
@@ -2526,13 +2887,27 @@
               <button type="button" class="btn mgr-stats-period-btn" data-period="month" aria-pressed="false" data-i18n="statsPeriodMonth">Este mes</button>
               <button type="button" class="btn mgr-stats-period-btn" data-period="all" aria-pressed="false" data-i18n="statsPeriodAll">Todo</button>
             </div>
-            <div class="mgr-stats-field" style="margin-left: auto;">
-              <label for="mgrStatsDateInput" data-i18n="statsLblSpecificDate">📅 Fecha:</label>
-              <input type="date" id="mgrStatsDateInput" class="mgr-stats-input" data-i18n-aria-label="statsSpecificDateAria" aria-label="Buscar por fecha específica">
+            <div class="mgr-stats-field" style="margin-left: auto; flex-wrap: wrap;">
+              <label for="mgrStatsDateFrom" data-i18n="statsLblDateFrom">📅 Desde:</label>
+              <input type="date" id="mgrStatsDateFrom" class="mgr-stats-input" data-i18n-aria-label="statsDateFromAria" aria-label="Fecha inicial del rango">
+              <label for="mgrStatsDateTo" data-i18n="statsLblDateTo">Hasta:</label>
+              <input type="date" id="mgrStatsDateTo" class="mgr-stats-input" data-i18n-aria-label="statsDateToAria" aria-label="Fecha final del rango">
+              <button type="button" id="btnMgrStatsCalToggle" class="mini-link-btn" style="padding: 4px 8px;" aria-expanded="false" data-i18n="statsBtnCalendar">🗓️ Calendario</button>
               <button type="button" id="btnMgrStatsDateToday" class="mini-link-btn" style="padding: 4px 7px;" data-i18n="statsPeriodToday">Hoy</button>
               <button type="button" id="btnMgrStatsDateYesterday" class="mini-link-btn" style="padding: 4px 7px;" data-i18n="statsBtnYesterday">Ayer</button>
               <button type="button" id="btnMgrStatsDateClear" class="mini-link-btn hidden" style="padding: 4px 7px;" data-i18n-aria-label="statsClearDateAria" aria-label="Quitar filtro de fecha">✕</button>
             </div>
+          </div>
+          <div id="mgrStatsRangeError" class="mgr-stats-range-err hidden" role="alert"></div>
+          <div id="mgrStatsCalPanel" class="mgr-stats-cal-panel hidden" role="dialog" data-i18n-aria-label="statsCalTitle" aria-label="Calendario de días con actividad">
+            <div class="mgr-stats-cal-hdr">
+              <button type="button" id="btnMgrStatsCalPrev" class="mini-link-btn" style="padding: 2px 8px;" aria-label="◀">◀</button>
+              <span id="mgrStatsCalMonthLabel" class="mgr-stats-cal-month"></span>
+              <button type="button" id="btnMgrStatsCalNext" class="mini-link-btn" style="padding: 2px 8px;" aria-label="▶">▶</button>
+            </div>
+            <div id="mgrStatsCalWeekdays" class="mgr-stats-cal-weekdays"></div>
+            <div id="mgrStatsCalGrid" class="mgr-stats-cal-grid"></div>
+            <div id="mgrStatsCalHint" class="mgr-stats-cal-legend" data-i18n="statsCalLegendActive">🟢 Días con actividad (los vacíos no se pueden elegir). Clic en 1 día o en 2 para crear un rango.</div>
           </div>
           <div class="mgr-stats-filter-row">
             <div class="mgr-stats-field">
@@ -2572,12 +2947,24 @@
           <div style="padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-dark);">
             <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;" data-i18n="statsKpiCopiesLbl">📋 Columnas copiadas</div>
             <div id="statKpiCopies" style="font-size: 20px; font-weight: 800; color: var(--success-text); margin-top: 2px;">0</div>
+            <div id="statKpiCopiesSub" style="font-size: 10.5px; color: var(--text-muted); margin-top: 2px;"></div>
           </div>
           <div style="padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-dark);">
             <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;" data-i18n="statsKpiRestLbl">🎮 Descanso / Juegos</div>
             <div id="statKpiRest" style="font-size: 20px; font-weight: 800; color: var(--text-main); margin-top: 2px;">0m</div>
             <div id="statKpiRestSub" style="font-size: 10.5px; color: var(--text-muted); margin-top: 2px;"></div>
           </div>
+        </div>
+
+        <div id="mgrStatsSummaryCard" class="mgr-stats-summary-card" role="region" aria-labelledby="statsNarrativeHeading">
+          <div class="mgr-stats-summary-head">
+            <div class="mgr-stats-summary-title-wrap">
+              <h3 id="statsNarrativeHeading" style="margin: 0; font-size: 13.5px; color: var(--text-main);" data-i18n="mgrStatsNarrativeTitle">📝 Resumen explicado de tus datos</h3>
+              <span id="mgrStatsHealthBadge" class="mgr-stats-health-badge hidden"></span>
+            </div>
+            <button type="button" id="btnMgrCopyStatsReport" class="mini-link-btn" style="padding: 4px 10px; font-size: 11.5px;" data-i18n="mgrBtnCopyStatsReport">📋 Copiar informe</button>
+          </div>
+          <div id="mgrStatsSummaryBody" class="mgr-stats-summary-body" aria-live="polite"></div>
         </div>
 
         <div class="grid-2">
@@ -2629,7 +3016,7 @@
   </div>
 
   <footer class="mgr-legal-footer" data-i18n="mgrLegalFooter">
-    Precios Radar Pro v1.0.0 — Herramienta independiente creada por Atato (100 % local, sin telemetría). Extensión no afiliada, patrocinada ni respaldada oficialmente por Booking.com.
+    Precios Radar Pro v1.1.0 — Herramienta independiente creada por Atato (100 % local, sin seguimiento ni envío de datos). No afiliada a Booking.com.
   </footer>
 
   <script src="shared.js"></script>

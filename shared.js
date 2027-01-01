@@ -1,11 +1,12 @@
-// PriceRadar Pro / Precios Radar Pro v1.0.0 - Shared Security, URL Sanitizer, Seasonal Icons, SHA-256, WCAG 2.1 AA & Centralized IPC Logger by Atato
+// PriceRadar Pro / Precios Radar Pro v1.1.0 - Shared Security, URL Sanitizer, Seasonal Icons, SHA-256, WCAG 2.1 AA & Centralized IPC Logger by Atato
 
 const APP_DISPLAY_VERSION = (() => {
   try {
-    const v = typeof browser !== "undefined" && browser?.runtime?.getManifest ? browser.runtime.getManifest()?.version : "";
-    return v ? `v${v}` : "v1.0.0";
+    const m = typeof browser !== "undefined" && browser?.runtime?.getManifest ? browser.runtime.getManifest() : null;
+    const raw = m && (m.version_name || m.version) ? String(m.version_name || m.version).trim() : "";
+    return raw ? (/^v/i.test(raw) ? raw : `v${raw}`) : "v1.1.0";
   } catch {
-    return "v1.0.0";
+    return "v1.1.0";
   }
 })();
 const MAX_JSON_FILE_BYTES = 4 * 1024 * 1024;   // Límite seguro de 4 MB para respaldos .json
@@ -1278,18 +1279,383 @@ const DEFAULT_REF_COMP_HEX = "#f97316";
 const DEFAULT_PATTERN_HEX = "#facc15";
 
 const DEFAULT_BASE_CURRENCY = "EUR";
+const CURRENCY_EXPLORE_OPTION_VALUE = "__EXPLORE_MORE__";
+const CURRENCY_MAIN_GROUPS = [
+  { key: "latam", labelEs: "🌎 Latinoamérica", labelEn: "🌎 Latin America" },
+  { key: "north_america", labelEs: "🌎 América del Norte", labelEn: "🌎 North America" },
+  { key: "europe", labelEs: "🌍 Europa (principales)", labelEn: "🌍 Europe (top)" },
+  { key: "asia", labelEs: "🌏 Asia (principales)", labelEn: "🌏 Asia (top)" },
+  { key: "africa", labelEs: "🌍 África (principales)", labelEn: "🌍 Africa (top)" }
+];
 const SUPPORTED_CURRENCIES = {
-  EUR: { code: "EUR", symbol: "€", position: "suffix", label: "EUR (€)" },
-  USD: { code: "USD", symbol: "$", position: "prefix", label: "USD ($)" },
-  GBP: { code: "GBP", symbol: "£", position: "prefix", label: "GBP (£)" },
-  PLN: { code: "PLN", symbol: "PLN", position: "suffix_space", label: "PLN (zł)" },
-  CHF: { code: "CHF", symbol: "CHF", position: "suffix_space", label: "CHF" },
-  SEK: { code: "SEK", symbol: "SEK", position: "suffix_space", label: "SEK (kr)" },
-  DKK: { code: "DKK", symbol: "DKK", position: "suffix_space", label: "DKK (kr)" },
-  CZK: { code: "CZK", symbol: "CZK", position: "suffix_space", label: "CZK (Kč)" },
-  HUF: { code: "HUF", symbol: "HUF", position: "suffix_space", label: "HUF (Ft)" },
-  RON: { code: "RON", symbol: "RON", position: "suffix_space", label: "RON (lei)" }
+  // --- Latinoamérica (todas — 18) ---
+  COP: { code: "COP", symbol: "COL$", position: "prefix", label: "COP (COL$ · Colombia)", mainGroup: "latam", region: "latam", nameEs: "Peso colombiano (Colombia)", nameEn: "Colombian Peso (Colombia)" },
+  BRL: { code: "BRL", symbol: "R$", position: "prefix", label: "BRL (R$ · Brasil)", mainGroup: "latam", region: "latam", nameEs: "Real brasileño (Brasil)", nameEn: "Brazilian Real (Brazil)" },
+  VES: { code: "VES", symbol: "Bs.", position: "prefix", label: "VES (Bs. · Venezuela)", mainGroup: "latam", region: "latam", nameEs: "Bolívar venezolano (Venezuela)", nameEn: "Venezuelan Bolívar (Venezuela)" },
+  PEN: { code: "PEN", symbol: "S/", position: "prefix", label: "PEN (S/ · Perú)", mainGroup: "latam", region: "latam", nameEs: "Sol peruano (Perú)", nameEn: "Peruvian Sol (Peru)" },
+  CLP: { code: "CLP", symbol: "CL$", position: "prefix", label: "CLP (CL$ · Chile)", mainGroup: "latam", region: "latam", nameEs: "Peso chileno (Chile)", nameEn: "Chilean Peso (Chile)" },
+  MXN: { code: "MXN", symbol: "MX$", position: "prefix", label: "MXN (MX$ · México)", mainGroup: "latam", region: "latam", nameEs: "Peso mexicano (México)", nameEn: "Mexican Peso (Mexico)" },
+  ARS: { code: "ARS", symbol: "AR$", position: "prefix", label: "ARS (AR$ · Argentina)", mainGroup: "latam", region: "latam", nameEs: "Peso argentino (Argentina)", nameEn: "Argentine Peso (Argentina)" },
+  UYU: { code: "UYU", symbol: "$U", position: "prefix", label: "UYU ($U · Uruguay)", mainGroup: "latam", region: "latam", nameEs: "Peso uruguayo (Uruguay)", nameEn: "Uruguayan Peso (Uruguay)" },
+  DOP: { code: "DOP", symbol: "RD$", position: "prefix", label: "DOP (RD$ · Rep. Dominicana)", mainGroup: "latam", region: "latam", nameEs: "Peso dominicano (Rep. Dominicana)", nameEn: "Dominican Peso (Dominican Republic)" },
+  CRC: { code: "CRC", symbol: "₡", position: "prefix", label: "CRC (₡ · Costa Rica)", mainGroup: "latam", region: "latam", nameEs: "Colón costarricense (Costa Rica)", nameEn: "Costa Rican Colón (Costa Rica)" },
+  PYG: { code: "PYG", symbol: "₲", position: "prefix", label: "PYG (₲ · Paraguay)", mainGroup: "latam", region: "latam", nameEs: "Guaraní paraguayo (Paraguay)", nameEn: "Paraguayan Guaraní (Paraguay)" },
+  BOB: { code: "BOB", symbol: "Bs", position: "prefix", label: "BOB (Bs · Bolivia)", mainGroup: "latam", region: "latam", nameEs: "Boliviano (Bolivia)", nameEn: "Bolivian Boliviano (Bolivia)" },
+  GTQ: { code: "GTQ", symbol: "Q", position: "prefix", label: "GTQ (Q · Guatemala)", mainGroup: "latam", region: "latam", nameEs: "Quetzal guatemalteco (Guatemala)", nameEn: "Guatemalan Quetzal (Guatemala)" },
+  HNL: { code: "HNL", symbol: "L", position: "prefix", label: "HNL (L · Honduras)", mainGroup: "latam", region: "latam", nameEs: "Lempira hondureño (Honduras)", nameEn: "Honduran Lempira (Honduras)" },
+  NIO: { code: "NIO", symbol: "C$", position: "prefix", label: "NIO (C$ · Nicaragua)", mainGroup: "latam", region: "latam", nameEs: "Córdoba nicaragüense (Nicaragua)", nameEn: "Nicaraguan Córdoba (Nicaragua)" },
+  PAB: { code: "PAB", symbol: "B/.", position: "prefix", label: "PAB (B/. · Panamá)", mainGroup: "latam", region: "latam", nameEs: "Balboa panameño (Panamá)", nameEn: "Panamanian Balboa (Panama)" },
+  CUP: { code: "CUP", symbol: "CUP", position: "suffix_space", label: "CUP (Cuba)", mainGroup: "latam", region: "latam", nameEs: "Peso cubano (Cuba)", nameEn: "Cuban Peso (Cuba)" },
+  HTG: { code: "HTG", symbol: "HTG", position: "suffix_space", label: "HTG (Haití)", mainGroup: "latam", region: "latam", nameEs: "Gourde haitiano (Haití)", nameEn: "Haitian Gourde (Haiti)" },
+
+  // --- América del Norte (2) ---
+  USD: { code: "USD", symbol: "$", position: "prefix", label: "USD ($ · EE. UU. / Ecuador / El Salvador)", mainGroup: "north_america", region: "north_america", nameEs: "Dólar estadounidense (EE. UU., Ecuador, El Salvador)", nameEn: "US Dollar (USA, Ecuador, El Salvador)" },
+  CAD: { code: "CAD", symbol: "CA$", position: "prefix", label: "CAD (CA$ · Canadá)", mainGroup: "north_america", region: "north_america", nameEs: "Dólar canadiense (Canadá)", nameEn: "Canadian Dollar (Canada)" },
+
+  // --- Europa (Euro + 2 más populares — 3) ---
+  EUR: { code: "EUR", symbol: "€", position: "suffix", label: "EUR (€ · Euro)", mainGroup: "europe", region: "europe", nameEs: "Euro (Zona Euro / España)", nameEn: "Euro (Eurozone / Spain)" },
+  GBP: { code: "GBP", symbol: "£", position: "prefix", label: "GBP (£ · Reino Unido)", mainGroup: "europe", region: "europe", nameEs: "Libra esterlina (Reino Unido)", nameEn: "British Pound (United Kingdom)" },
+  CHF: { code: "CHF", symbol: "CHF", position: "suffix_space", label: "CHF (Suiza)", mainGroup: "europe", region: "europe", nameEs: "Franco suizo (Suiza)", nameEn: "Swiss Franc (Switzerland)" },
+
+  // --- Asia (3 más populares — 3) ---
+  JPY: { code: "JPY", symbol: "¥", position: "prefix", label: "JPY (¥ · Japón)", mainGroup: "asia", region: "asia", nameEs: "Yen japonés (Japón)", nameEn: "Japanese Yen (Japan)" },
+  CNY: { code: "CNY", symbol: "CN¥", position: "prefix", label: "CNY (CN¥ · China)", mainGroup: "asia", region: "asia", nameEs: "Yuan chino (China)", nameEn: "Chinese Yuan (China)" },
+  INR: { code: "INR", symbol: "₹", position: "prefix", label: "INR (₹ · India)", mainGroup: "asia", region: "asia", nameEs: "Rupia india (India)", nameEn: "Indian Rupee (India)" },
+
+  // --- África (3 más populares — 3) ---
+  ZAR: { code: "ZAR", symbol: "R", position: "prefix", label: "ZAR (R · Sudáfrica)", mainGroup: "africa", region: "africa", nameEs: "Rand sudafricano (Sudáfrica)", nameEn: "South African Rand (South Africa)" },
+  MAD: { code: "MAD", symbol: "MAD", position: "suffix_space", label: "MAD (Marruecos)", mainGroup: "africa", region: "africa", nameEs: "Dírham marroquí (Marruecos)", nameEn: "Moroccan Dirham (Morocco)" },
+  EGP: { code: "EGP", symbol: "E£", position: "prefix", label: "EGP (E£ · Egipto)", mainGroup: "africa", region: "africa", nameEs: "Libra egipcia (Egipto)", nameEn: "Egyptian Pound (Egypt)" },
+
+  // --- Resto del mundo (accesible desde "Explorar más monedas" + retrocompatibilidad v1.0.0) ---
+  // Europa extendida
+  PLN: { code: "PLN", symbol: "PLN", position: "suffix_space", label: "PLN (zł · Polonia)", mainGroup: null, region: "europe", nameEs: "Esloti polaco (Polonia)", nameEn: "Polish Zloty (Poland)" },
+  SEK: { code: "SEK", symbol: "SEK", position: "suffix_space", label: "SEK (kr · Suecia)", mainGroup: null, region: "europe", nameEs: "Corona sueca (Suecia)", nameEn: "Swedish Krona (Sweden)" },
+  DKK: { code: "DKK", symbol: "DKK", position: "suffix_space", label: "DKK (kr · Dinamarca)", mainGroup: null, region: "europe", nameEs: "Corona danesa (Dinamarca)", nameEn: "Danish Krone (Denmark)" },
+  CZK: { code: "CZK", symbol: "CZK", position: "suffix_space", label: "CZK (Kč · Chequia)", mainGroup: null, region: "europe", nameEs: "Corona checa (Rep. Checa)", nameEn: "Czech Koruna (Czechia)" },
+  HUF: { code: "HUF", symbol: "HUF", position: "suffix_space", label: "HUF (Ft · Hungría)", mainGroup: null, region: "europe", nameEs: "Forinto húngaro (Hungría)", nameEn: "Hungarian Forint (Hungary)" },
+  RON: { code: "RON", symbol: "RON", position: "suffix_space", label: "RON (lei · Rumanía)", mainGroup: null, region: "europe", nameEs: "Leu rumano (Rumanía)", nameEn: "Romanian Leu (Romania)" },
+  NOK: { code: "NOK", symbol: "NOK", position: "suffix_space", label: "NOK (kr · Noruega)", mainGroup: null, region: "europe", nameEs: "Corona noruega (Noruega)", nameEn: "Norwegian Krone (Norway)" },
+  ISK: { code: "ISK", symbol: "ISK", position: "suffix_space", label: "ISK (kr · Islandia)", mainGroup: null, region: "europe", nameEs: "Corona islandesa (Islandia)", nameEn: "Icelandic Króna (Iceland)" },
+  TRY: { code: "TRY", symbol: "₺", position: "prefix", label: "TRY (₺ · Turquía)", mainGroup: null, region: "europe", nameEs: "Lira turca (Turquía)", nameEn: "Turkish Lira (Turkey)" },
+  BGN: { code: "BGN", symbol: "BGN", position: "suffix_space", label: "BGN (лв · Bulgaria)", mainGroup: null, region: "europe", nameEs: "Lev búlgaro (Bulgaria)", nameEn: "Bulgarian Lev (Bulgaria)" },
+  UAH: { code: "UAH", symbol: "₴", position: "prefix", label: "UAH (₴ · Ucrania)", mainGroup: null, region: "europe", nameEs: "Grivna ucraniana (Ucrania)", nameEn: "Ukrainian Hryvnia (Ukraine)" },
+  RSD: { code: "RSD", symbol: "RSD", position: "suffix_space", label: "RSD (Serbia)", mainGroup: null, region: "europe", nameEs: "Dinar serbio (Serbia)", nameEn: "Serbian Dinar (Serbia)" },
+  BAM: { code: "BAM", symbol: "BAM", position: "suffix_space", label: "BAM (Bosnia)", mainGroup: null, region: "europe", nameEs: "Marco convertible (Bosnia)", nameEn: "Convertible Mark (Bosnia)" },
+  MKD: { code: "MKD", symbol: "MKD", position: "suffix_space", label: "MKD (Macedonia del Norte)", mainGroup: null, region: "europe", nameEs: "Denar macedonio (Macedonia)", nameEn: "Macedonian Denar (North Macedonia)" },
+  ALL: { code: "ALL", symbol: "ALL", position: "suffix_space", label: "ALL (Albania)", mainGroup: null, region: "europe", nameEs: "Lek albanés (Albania)", nameEn: "Albanian Lek (Albania)" },
+  MDL: { code: "MDL", symbol: "MDL", position: "suffix_space", label: "MDL (Moldavia)", mainGroup: null, region: "europe", nameEs: "Leu moldavo (Moldavia)", nameEn: "Moldovan Leu (Moldova)" },
+  GEL: { code: "GEL", symbol: "GEL", position: "suffix_space", label: "GEL (Georgia)", mainGroup: null, region: "europe", nameEs: "Lari georgiano (Georgia)", nameEn: "Georgian Lari (Georgia)" },
+  AMD: { code: "AMD", symbol: "AMD", position: "suffix_space", label: "AMD (Armenia)", mainGroup: null, region: "europe", nameEs: "Dram armenio (Armenia)", nameEn: "Armenian Dram (Armenia)" },
+  AZN: { code: "AZN", symbol: "AZN", position: "suffix_space", label: "AZN (Azerbaiyán)", mainGroup: null, region: "europe", nameEs: "Manat azerí (Azerbaiyán)", nameEn: "Azerbaijani Manat (Azerbaijan)" },
+  HRK: { code: "HRK", symbol: "HRK", position: "suffix_space", label: "HRK (Croacia hist.)", mainGroup: null, region: "europe", nameEs: "Kuna croata (hist.)", nameEn: "Croatian Kuna (legacy)" },
+
+  // Asia y Oceanía extendida
+  AUD: { code: "AUD", symbol: "AU$", position: "prefix", label: "AUD (AU$ · Australia)", mainGroup: null, region: "oceania", nameEs: "Dólar australiano (Australia)", nameEn: "Australian Dollar (Australia)" },
+  NZD: { code: "NZD", symbol: "NZ$", position: "prefix", label: "NZD (NZ$ · Nueva Zelanda)", mainGroup: null, region: "oceania", nameEs: "Dólar neozelandés (Nueva Zelanda)", nameEn: "New Zealand Dollar (New Zealand)" },
+  FJD: { code: "FJD", symbol: "FJ$", position: "prefix", label: "FJD (FJ$ · Fiyi)", mainGroup: null, region: "oceania", nameEs: "Dólar fiyiano (Fiyi)", nameEn: "Fijian Dollar (Fiji)" },
+  XPF: { code: "XPF", symbol: "XPF", position: "suffix_space", label: "XPF (Polinesia Fr.)", mainGroup: null, region: "oceania", nameEs: "Franco CFP (Polinesia Francesa)", nameEn: "CFP Franc (French Polynesia)" },
+  KRW: { code: "KRW", symbol: "₩", position: "prefix", label: "KRW (₩ · Corea del Sur)", mainGroup: null, region: "asia", nameEs: "Won surcoreano (Corea del Sur)", nameEn: "South Korean Won (South Korea)" },
+  SGD: { code: "SGD", symbol: "S$", position: "prefix", label: "SGD (S$ · Singapur)", mainGroup: null, region: "asia", nameEs: "Dólar de Singapur (Singapur)", nameEn: "Singapore Dollar (Singapore)" },
+  HKD: { code: "HKD", symbol: "HK$", position: "prefix", label: "HKD (HK$ · Hong Kong)", mainGroup: null, region: "asia", nameEs: "Dólar de Hong Kong (Hong Kong)", nameEn: "Hong Kong Dollar (Hong Kong)" },
+  TWD: { code: "TWD", symbol: "NT$", position: "prefix", label: "TWD (NT$ · Taiwán)", mainGroup: null, region: "asia", nameEs: "Nuevo dólar taiwanés (Taiwán)", nameEn: "New Taiwan Dollar (Taiwan)" },
+  THB: { code: "THB", symbol: "฿", position: "prefix", label: "THB (฿ · Tailandia)", mainGroup: null, region: "asia", nameEs: "Baht tailandés (Tailandia)", nameEn: "Thai Baht (Thailand)" },
+  MYR: { code: "MYR", symbol: "RM", position: "prefix", label: "MYR (RM · Malasia)", mainGroup: null, region: "asia", nameEs: "Ringgit malayo (Malasia)", nameEn: "Malaysian Ringgit (Malaysia)" },
+  IDR: { code: "IDR", symbol: "Rp", position: "prefix", label: "IDR (Rp · Indonesia)", mainGroup: null, region: "asia", nameEs: "Rupia indonesia (Indonesia)", nameEn: "Indonesian Rupiah (Indonesia)" },
+  PHP: { code: "PHP", symbol: "₱", position: "prefix", label: "PHP (₱ · Filipinas)", mainGroup: null, region: "asia", nameEs: "Peso filipino (Filipinas)", nameEn: "Philippine Peso (Philippines)" },
+  VND: { code: "VND", symbol: "₫", position: "suffix", label: "VND (₫ · Vietnam)", mainGroup: null, region: "asia", nameEs: "Dong vietnamita (Vietnam)", nameEn: "Vietnamese Dong (Vietnam)" },
+  PKR: { code: "PKR", symbol: "PKR", position: "suffix_space", label: "PKR (Pakistán)", mainGroup: null, region: "asia", nameEs: "Rupia pakistaní (Pakistán)", nameEn: "Pakistani Rupee (Pakistan)" },
+  BDT: { code: "BDT", symbol: "BDT", position: "suffix_space", label: "BDT (Bangladés)", mainGroup: null, region: "asia", nameEs: "Taka bangladesí (Bangladés)", nameEn: "Bangladeshi Taka (Bangladesh)" },
+  LKR: { code: "LKR", symbol: "LKR", position: "suffix_space", label: "LKR (Sri Lanka)", mainGroup: null, region: "asia", nameEs: "Rupia esrilanquesa (Sri Lanka)", nameEn: "Sri Lankan Rupee (Sri Lanka)" },
+  NPR: { code: "NPR", symbol: "NPR", position: "suffix_space", label: "NPR (Nepal)", mainGroup: null, region: "asia", nameEs: "Rupia nepalí (Nepal)", nameEn: "Nepalese Rupee (Nepal)" },
+  MVR: { code: "MVR", symbol: "MVR", position: "suffix_space", label: "MVR (Maldivas)", mainGroup: null, region: "asia", nameEs: "Rufiyaa maldiva (Maldivas)", nameEn: "Maldivian Rufiyaa (Maldives)" },
+  KHR: { code: "KHR", symbol: "KHR", position: "suffix_space", label: "KHR (Camboya)", mainGroup: null, region: "asia", nameEs: "Riel camboyano (Camboya)", nameEn: "Cambodian Riel (Cambodia)" },
+  LAK: { code: "LAK", symbol: "LAK", position: "suffix_space", label: "LAK (Laos)", mainGroup: null, region: "asia", nameEs: "Kip laosiano (Laos)", nameEn: "Lao Kip (Laos)" },
+  MMK: { code: "MMK", symbol: "MMK", position: "suffix_space", label: "MMK (Myanmar)", mainGroup: null, region: "asia", nameEs: "Kyat birmano (Myanmar)", nameEn: "Myanmar Kyat (Myanmar)" },
+  MNT: { code: "MNT", symbol: "MNT", position: "suffix_space", label: "MNT (Mongolia)", mainGroup: null, region: "asia", nameEs: "Tugrik mongol (Mongolia)", nameEn: "Mongolian Tugrik (Mongolia)" },
+  KZT: { code: "KZT", symbol: "KZT", position: "suffix_space", label: "KZT (Kazajistán)", mainGroup: null, region: "asia", nameEs: "Tenge kazajo (Kazajistán)", nameEn: "Kazakhstani Tenge (Kazakhstan)" },
+  UZS: { code: "UZS", symbol: "UZS", position: "suffix_space", label: "UZS (Uzbekistán)", mainGroup: null, region: "asia", nameEs: "Som uzbeko (Uzbekistán)", nameEn: "Uzbekistani Som (Uzbekistan)" },
+  MOP: { code: "MOP", symbol: "MOP", position: "suffix_space", label: "MOP (Macao)", mainGroup: null, region: "asia", nameEs: "Pataca macaense (Macao)", nameEn: "Macanese Pataca (Macau)" },
+  BND: { code: "BND", symbol: "BND", position: "suffix_space", label: "BND (Brunéi)", mainGroup: null, region: "asia", nameEs: "Dólar de Brunéi (Brunéi)", nameEn: "Brunei Dollar (Brunei)" },
+
+  // Oriente Medio
+  AED: { code: "AED", symbol: "AED", position: "suffix_space", label: "AED (Emiratos Árabes)", mainGroup: null, region: "middle_east", nameEs: "Dírham de Emiratos (EAU)", nameEn: "UAE Dirham (UAE)" },
+  SAR: { code: "SAR", symbol: "SAR", position: "suffix_space", label: "SAR (Arabia Saudita)", mainGroup: null, region: "middle_east", nameEs: "Riyal saudí (Arabia Saudita)", nameEn: "Saudi Riyal (Saudi Arabia)" },
+  QAR: { code: "QAR", symbol: "QAR", position: "suffix_space", label: "QAR (Catar)", mainGroup: null, region: "middle_east", nameEs: "Riyal catarí (Catar)", nameEn: "Qatari Riyal (Qatar)" },
+  KWD: { code: "KWD", symbol: "KWD", position: "suffix_space", label: "KWD (Kuwait)", mainGroup: null, region: "middle_east", nameEs: "Dinar kuwaití (Kuwait)", nameEn: "Kuwaiti Dinar (Kuwait)" },
+  OMR: { code: "OMR", symbol: "OMR", position: "suffix_space", label: "OMR (Omán)", mainGroup: null, region: "middle_east", nameEs: "Rial omaní (Omán)", nameEn: "Omani Rial (Oman)" },
+  BHD: { code: "BHD", symbol: "BHD", position: "suffix_space", label: "BHD (Baréin)", mainGroup: null, region: "middle_east", nameEs: "Dinar bareiní (Baréin)", nameEn: "Bahraini Dinar (Bahrain)" },
+  ILS: { code: "ILS", symbol: "₪", position: "prefix", label: "ILS (₪ · Israel)", mainGroup: null, region: "middle_east", nameEs: "Séquel israelí (Israel)", nameEn: "Israeli New Shekel (Israel)" },
+  JOD: { code: "JOD", symbol: "JOD", position: "suffix_space", label: "JOD (Jordania)", mainGroup: null, region: "middle_east", nameEs: "Dinar jordano (Jordania)", nameEn: "Jordanian Dinar (Jordan)" },
+  LBP: { code: "LBP", symbol: "LBP", position: "suffix_space", label: "LBP (Líbano)", mainGroup: null, region: "middle_east", nameEs: "Libra libanesa (Líbano)", nameEn: "Lebanese Pound (Lebanon)" },
+  IQD: { code: "IQD", symbol: "IQD", position: "suffix_space", label: "IQD (Irak)", mainGroup: null, region: "middle_east", nameEs: "Dinar iraquí (Irak)", nameEn: "Iraqi Dinar (Iraq)" },
+
+  // África extendida
+  NGN: { code: "NGN", symbol: "₦", position: "prefix", label: "NGN (₦ · Nigeria)", mainGroup: null, region: "africa", nameEs: "Naira nigeriana (Nigeria)", nameEn: "Nigerian Naira (Nigeria)" },
+  KES: { code: "KES", symbol: "KES", position: "suffix_space", label: "KES (Kenia)", mainGroup: null, region: "africa", nameEs: "Chelín keniano (Kenia)", nameEn: "Kenyan Shilling (Kenya)" },
+  GHS: { code: "GHS", symbol: "₵", position: "prefix", label: "GHS (₵ · Ghana)", mainGroup: null, region: "africa", nameEs: "Cedi ghanés (Ghana)", nameEn: "Ghanaian Cedi (Ghana)" },
+  TND: { code: "TND", symbol: "TND", position: "suffix_space", label: "TND (Túnez)", mainGroup: null, region: "africa", nameEs: "Dinar tunecino (Túnez)", nameEn: "Tunisian Dinar (Tunisia)" },
+  DZD: { code: "DZD", symbol: "DZD", position: "suffix_space", label: "DZD (Argelia)", mainGroup: null, region: "africa", nameEs: "Dinar argelino (Argelia)", nameEn: "Algerian Dinar (Algeria)" },
+  TZS: { code: "TZS", symbol: "TZS", position: "suffix_space", label: "TZS (Tanzania)", mainGroup: null, region: "africa", nameEs: "Chelín tanzano (Tanzania)", nameEn: "Tanzanian Shilling (Tanzania)" },
+  UGX: { code: "UGX", symbol: "UGX", position: "suffix_space", label: "UGX (Uganda)", mainGroup: null, region: "africa", nameEs: "Chelín ugandés (Uganda)", nameEn: "Ugandan Shilling (Uganda)" },
+  ETB: { code: "ETB", symbol: "ETB", position: "suffix_space", label: "ETB (Etiopía)", mainGroup: null, region: "africa", nameEs: "Birr etíope (Etiopía)", nameEn: "Ethiopian Birr (Ethiopia)" },
+  MUR: { code: "MUR", symbol: "MUR", position: "suffix_space", label: "MUR (Mauricio)", mainGroup: null, region: "africa", nameEs: "Rupia mauriciana (Mauricio)", nameEn: "Mauritian Rupee (Mauritius)" },
+  NAD: { code: "NAD", symbol: "NAD", position: "suffix_space", label: "NAD (Namibia)", mainGroup: null, region: "africa", nameEs: "Dólar namibio (Namibia)", nameEn: "Namibian Dollar (Namibia)" },
+  BWP: { code: "BWP", symbol: "BWP", position: "suffix_space", label: "BWP (Botsuana)", mainGroup: null, region: "africa", nameEs: "Pula botsuanesa (Botsuana)", nameEn: "Botswana Pula (Botswana)" },
+  RWF: { code: "RWF", symbol: "RWF", position: "suffix_space", label: "RWF (Ruanda)", mainGroup: null, region: "africa", nameEs: "Franco ruandés (Ruanda)", nameEn: "Rwandan Franc (Rwanda)" },
+  ZMW: { code: "ZMW", symbol: "ZMW", position: "suffix_space", label: "ZMW (Zambia)", mainGroup: null, region: "africa", nameEs: "Kwacha zambiano (Zambia)", nameEn: "Zambian Kwacha (Zambia)" },
+  AOA: { code: "AOA", symbol: "AOA", position: "suffix_space", label: "AOA (Angola)", mainGroup: null, region: "africa", nameEs: "Kwanza angoleño (Angola)", nameEn: "Angolan Kwanza (Angola)" },
+  MZN: { code: "MZN", symbol: "MZN", position: "suffix_space", label: "MZN (Mozambique)", mainGroup: null, region: "africa", nameEs: "Metical mozambiqueño (Mozambique)", nameEn: "Mozambican Metical (Mozambique)" },
+  XOF: { code: "XOF", symbol: "XOF", position: "suffix_space", label: "XOF (África Occ.)", mainGroup: null, region: "africa", nameEs: "Franco CFA BCEAO (África Occ.)", nameEn: "West African CFA Franc" },
+  XAF: { code: "XAF", symbol: "XAF", position: "suffix_space", label: "XAF (África Cent.)", mainGroup: null, region: "africa", nameEs: "Franco CFA BEAC (África Cent.)", nameEn: "Central African CFA Franc" },
+  SCR: { code: "SCR", symbol: "SCR", position: "suffix_space", label: "SCR (Seychelles)", mainGroup: null, region: "africa", nameEs: "Rupia de Seychelles", nameEn: "Seychellois Rupee (Seychelles)" },
+  CVE: { code: "CVE", symbol: "CVE", position: "suffix_space", label: "CVE (Cabo Verde)", mainGroup: null, region: "africa", nameEs: "Escudo caboverdiano", nameEn: "Cape Verdean Escudo" },
+
+  // Caribe y otros América
+  JMD: { code: "JMD", symbol: "J$", position: "prefix", label: "JMD (J$ · Jamaica)", mainGroup: null, region: "caribbean", nameEs: "Dólar jamaiquino (Jamaica)", nameEn: "Jamaican Dollar (Jamaica)" },
+  TTD: { code: "TTD", symbol: "TT$", position: "prefix", label: "TTD (TT$ · Trinidad y Tobago)", mainGroup: null, region: "caribbean", nameEs: "Dólar de Trinidad y Tobago", nameEn: "Trinidad & Tobago Dollar" },
+  BSD: { code: "BSD", symbol: "B$", position: "prefix", label: "BSD (B$ · Bahamas)", mainGroup: null, region: "caribbean", nameEs: "Dólar bahameño (Bahamas)", nameEn: "Bahamian Dollar (Bahamas)" },
+  BBD: { code: "BBD", symbol: "Bds$", position: "prefix", label: "BBD (Bds$ · Barbados)", mainGroup: null, region: "caribbean", nameEs: "Dólar barbadense (Barbados)", nameEn: "Barbadian Dollar (Barbados)" },
+  BZD: { code: "BZD", symbol: "BZ$", position: "prefix", label: "BZD (BZ$ · Belice)", mainGroup: null, region: "caribbean", nameEs: "Dólar beliceño (Belice)", nameEn: "Belize Dollar (Belize)" },
+  GYD: { code: "GYD", symbol: "GY$", position: "prefix", label: "GYD (GY$ · Guyana)", mainGroup: null, region: "caribbean", nameEs: "Dólar guyanés (Guyana)", nameEn: "Guyanese Dollar (Guyana)" },
+  SRD: { code: "SRD", symbol: "SRD", position: "suffix_space", label: "SRD (Surinam)", mainGroup: null, region: "caribbean", nameEs: "Dólar surinamés (Surinam)", nameEn: "Surinamese Dollar (Suriname)" },
+  AWG: { code: "AWG", symbol: "AWG", position: "suffix_space", label: "AWG (Aruba)", mainGroup: null, region: "caribbean", nameEs: "Florín arubeño (Aruba)", nameEn: "Aruban Florin (Aruba)" },
+  ANG: { code: "ANG", symbol: "ANG", position: "suffix_space", label: "ANG (Curazao/S. Martín)", mainGroup: null, region: "caribbean", nameEs: "Florín antillano (Curazao)", nameEn: "Netherlands Antillean Guilder" },
+  XCD: { code: "XCD", symbol: "EC$", position: "prefix", label: "XCD (EC$ · Caribe Oriental)", mainGroup: null, region: "caribbean", nameEs: "Dólar del Caribe Oriental", nameEn: "East Caribbean Dollar" },
+  KYD: { code: "KYD", symbol: "CI$", position: "prefix", label: "KYD (CI$ · Islas Caimán)", mainGroup: null, region: "caribbean", nameEs: "Dólar de Islas Caimán", nameEn: "Cayman Islands Dollar" },
+  BMD: { code: "BMD", symbol: "BMD", position: "suffix_space", label: "BMD (Bermudas)", mainGroup: null, region: "caribbean", nameEs: "Dólar bermudeño (Bermudas)", nameEn: "Bermudian Dollar (Bermuda)" }
 };
+
+function getExtendedCurrenciesCount() {
+  return Object.values(SUPPORTED_CURRENCIES).filter(c => !c.mainGroup).length;
+}
+
+function getCurrencyRegionLabel(regionKey, lang = resolvedUiLang) {
+  const isEn = lang === "en";
+  if (regionKey === "latam") return isEn ? "Latin America" : "Latinoamérica";
+  if (regionKey === "north_america") return isEn ? "North America" : "América del Norte";
+  if (regionKey === "europe") return isEn ? "Europe" : "Europa";
+  if (regionKey === "asia") return isEn ? "Asia" : "Asia";
+  if (regionKey === "oceania") return isEn ? "Oceania" : "Oceanía";
+  if (regionKey === "middle_east") return isEn ? "Middle East" : "Oriente Medio";
+  if (regionKey === "africa") return isEn ? "Africa" : "África";
+  if (regionKey === "caribbean") return isEn ? "Caribbean" : "Caribe";
+  return isEn ? "World" : "Mundo";
+}
+
+function populateCurrencySelect(selectEl, selectedCode = DEFAULT_BASE_CURRENCY, lang = resolvedUiLang) {
+  if (!selectEl || typeof document === "undefined") return;
+  const cleanSel = normalizeCurrencyCode(selectedCode, DEFAULT_BASE_CURRENCY);
+  const isEn = lang === "en";
+  selectEl.replaceChildren();
+
+  const selMeta = SUPPORTED_CURRENCIES[cleanSel];
+  if (selMeta && !selMeta.mainGroup) {
+    const grpSel = document.createElement("optgroup");
+    grpSel.label = isEn ? "⭐ Selected (extended)" : "⭐ Seleccionada (extendida)";
+    const optSel = document.createElement("option");
+    optSel.value = selMeta.code;
+    optSel.textContent = selMeta.label;
+    grpSel.appendChild(optSel);
+    selectEl.appendChild(grpSel);
+  }
+
+  for (const grp of CURRENCY_MAIN_GROUPS) {
+    const optGroup = document.createElement("optgroup");
+    optGroup.label = isEn ? grp.labelEn : grp.labelEs;
+    for (const meta of Object.values(SUPPORTED_CURRENCIES)) {
+      if (meta.mainGroup !== grp.key) continue;
+      const opt = document.createElement("option");
+      opt.value = meta.code;
+      opt.textContent = meta.label;
+      optGroup.appendChild(opt);
+    }
+    selectEl.appendChild(optGroup);
+  }
+
+  const extCount = getExtendedCurrenciesCount();
+  const exploreOpt = document.createElement("option");
+  exploreOpt.value = CURRENCY_EXPLORE_OPTION_VALUE;
+  exploreOpt.textContent = isEn
+    ? `🌐 Explore more currencies (+${extCount})...`
+    : `🌐 Explorar más monedas (+${extCount})...`;
+  selectEl.appendChild(exploreOpt);
+  selectEl.value = cleanSel;
+}
+
+function searchExtendedCurrencies(rawQuery = "", lang = resolvedUiLang) {
+  const qNorm = String(rawQuery || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+  const all = Object.values(SUPPORTED_CURRENCIES);
+  const pool = qNorm ? all : all.filter(c => !c.mainGroup);
+  const hits = pool.filter(meta => {
+    if (!qNorm) return true;
+    const hay = `${meta.code} ${meta.symbol} ${meta.label} ${meta.nameEs || ""} ${meta.nameEn || ""} ${getCurrencyRegionLabel(meta.region, lang)}`
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+    return hay.includes(qNorm);
+  });
+  return hits.sort((a, b) => a.code.localeCompare(b.code));
+}
+
+// --- Recordatorio configurable de "Hora de descansar" (2 fases + validación estricta) ---
+const REST_REMINDER_PRESET_MINUTES = [30, 45, 50, 60, 90];
+const DEFAULT_REST_REMINDER_MINUTES = 50;
+const MAX_REST_REMINDER_MINUTES = 240;
+
+function validateCustomRestReminderMinutes(rawVal) {
+  const str = String(rawVal ?? "").trim();
+  if (!str || !/^\d+$/.test(str)) {
+    return { ok: false, value: null, reason: "invalid" };
+  }
+  const n = Number(str);
+  if (!Number.isInteger(n)) return { ok: false, value: null, reason: "invalid" };
+  if (n <= 30) return { ok: false, value: null, reason: "too_low" };
+  if (n > MAX_REST_REMINDER_MINUTES) return { ok: false, value: null, reason: "too_high" };
+  if (REST_REMINDER_PRESET_MINUTES.includes(n)) {
+    return { ok: false, value: null, reason: "is_preset" };
+  }
+  return { ok: true, value: n, reason: "" };
+}
+
+function normalizeRestReminderMinutes(rawVal, fallback = DEFAULT_REST_REMINDER_MINUTES) {
+  const n = Math.round(Number(rawVal));
+  if (!Number.isInteger(n)) return fallback;
+  if (REST_REMINDER_PRESET_MINUTES.includes(n)) return n;
+  if (n > 30 && n <= MAX_REST_REMINDER_MINUTES) return n;
+  return fallback;
+}
+
+const REST_REMINDER_NATURAL_BREAK_MS = 15 * 60 * 1000;
+
+function advanceRestReminderStreakState(prevState, nowMs = Date.now(), naturalBreakMs = REST_REMINDER_NATURAL_BREAK_MS) {
+  const safeNow = Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
+  const safeBreakMs = Math.max(60 * 1000, Number(naturalBreakMs) || REST_REMINDER_NATURAL_BREAK_MS);
+  const next = {
+    workStreakSec: Math.max(0, Number(prevState?.workStreakSec) || 0),
+    lastWorkAtMs: Math.max(0, Number(prevState?.lastWorkAtMs) || 0),
+    phase: Number(prevState?.phase) === 1 || Number(prevState?.phase) === 2 ? Number(prevState.phase) : 0,
+    snoozedUntilMs: Math.max(0, Number(prevState?.snoozedUntilMs) || 0),
+    pendingGameLaunch: Boolean(prevState?.pendingGameLaunch),
+    breakUntilMs: Math.max(0, Number(prevState?.breakUntilMs) || 0),
+    lastTipIdx: Number.isInteger(Number(prevState?.lastTipIdx)) ? Number(prevState.lastTipIdx) : -1
+  };
+
+  if (next.lastWorkAtMs > 0 && (safeNow - next.lastWorkAtMs) >= safeBreakMs) {
+    next.workStreakSec = 0;
+    next.phase = 0;
+    next.snoozedUntilMs = 0;
+    next.pendingGameLaunch = false;
+  } else if (next.lastWorkAtMs > 0 && safeNow > next.lastWorkAtMs) {
+    const gapMs = safeNow - next.lastWorkAtMs;
+    if (gapMs < safeBreakMs) {
+      next.workStreakSec += Math.round(gapMs / 1000);
+    }
+  }
+
+  // Si venció el enfriamiento tras Fase 1/2 sin completar pausa de 15 min, re-habilita phase = 0
+  if (next.phase !== 0 && next.snoozedUntilMs > 0 && safeNow >= next.snoozedUntilMs) {
+    next.phase = 0;
+    next.pendingGameLaunch = false;
+  }
+
+  next.lastWorkAtMs = safeNow;
+  return next;
+}
+
+const WELLNESS_CURIOUS_FACTS = {
+  es: [
+    "Dato curioso: Al mirar una pantalla parpadeas hasta un 60 % menos. Cierra los ojos 10 segundos y respira hondo.",
+    "Dato curioso: El cerebro recuerda mejor los patrones tras una pausa corta que durante una hora seguida sin descanso.",
+    "Dato curioso: Los hoteles empezaron a usar tarifas dinámicas en los años 90 inspirados en las aerolíneas.",
+    "Dato curioso: La regla 20-20-20 (mirar a 6 m durante 20 s) reduce drásticamente la fatiga visual en jornadas largas.",
+    "Dato curioso: Caminar solo 3 minutos mejora la oxigenación cerebral y la precisión al tomar decisiones.",
+    "Dato curioso: Japón alberga el hotel más antiguo del mundo en activo, fundado en el año 705 (Nishiyama Onsen Keiunkan).",
+    "Dato curioso: Tomar agua antes de sentir sed ayuda a mantener el enfoque sin depender tanto de la cafeína.",
+    "Dato curioso: Un micro-descanso cada ~50 minutos puede aumentar la productividad sostenida más que trabajar 2 horas seguidas.",
+    "Dato curioso: La luz cálida al final de la jornada facilita que tu cerebro desconecte mejor al terminar.",
+    "Dato curioso: Estirar hombros y cuello 30 segundos alivia hasta el 40 % de la tensión acumulada frente al monitor.",
+    "Dato curioso: En Venecia hay más de 400 puentes que conectan unas 118 pequeñas islas.",
+    "Dato curioso: La sonrisa —incluso breve— libera endorfinas y reduce el cortisol acumulado durante tareas repetitivas.",
+    "Dato curioso: Islandia casi no tiene mosquitos gracias a sus ciclos rápidos de congelación y deshielo.",
+    "Dato curioso: El color azul en las interfaces calma, pero la luz natural de una ventana recarga tu reloj biológico.",
+    "Dato curioso: En Finlandia existen más saunas que automóviles: descansar allí es parte esencial de su cultura.",
+    "Dato curioso: Alternar postura o ponerte de pie 2 minutos activa la circulación y despeja la mente al instante.",
+    "Dato curioso: El primer sitio de reservas hoteleras online nació a mediados de los años 90; antes todo se hacía por teléfono o fax.",
+    "Dato curioso: Tu mente toma mejores decisiones de precio cuando no está fatigada ni con prisa."
+  ],
+  en: [
+    "Fun fact: You blink up to 60% less while staring at a screen. Close your eyes for 10 seconds and take a slow breath.",
+    "Fun fact: Your brain spots patterns more accurately after a short pause than during a non-stop hour.",
+    "Fun fact: Hotels adopted dynamic pricing in the 1990s, inspired by airline yield management.",
+    "Fun fact: The 20-20-20 rule (look 20 ft away for 20 s) dramatically cuts eye strain on long sessions.",
+    "Fun fact: Just a 3-minute walk boosts brain oxygenation and sharpens decision-making.",
+    "Fun fact: Japan is home to the world's oldest operating hotel, founded in 705 AD (Nishiyama Onsen Keiunkan).",
+    "Fun fact: Drinking water before feeling thirsty sustains focus without relying purely on caffeine.",
+    "Fun fact: A micro-break every ~50 minutes beats pushing non-stop for two straight hours.",
+    "Fun fact: Warm ambient light late in the session helps your brain unwind more smoothly afterward.",
+    "Fun fact: Rolling your shoulders and stretching your neck for 30 s relieves desk tension fast.",
+    "Fun fact: Venice has over 400 bridges linking around 118 small islands.",
+    "Fun fact: Even a brief smile lowers stress hormones built up during repetitive analytical work.",
+    "Fun fact: Iceland has virtually no mosquitoes thanks to its rapid freeze-thaw weather cycles.",
+    "Fun fact: Natural daylight from a window resets your circadian rhythm far better than screen light.",
+    "Fun fact: Finland has more saunas than cars—intentional rest is deeply woven into daily life.",
+    "Fun fact: Standing up for 2 minutes boosts circulation and clears mental fog right away.",
+    "Fun fact: The first online hotel booking sites appeared in the mid-90s; before that, everything used phone or fax.",
+    "Fun fact: Pricing judgment is sharpest when you are calm and well-rested, never rushed."
+  ]
+};
+
+const WELLNESS_MOTIVATIONAL_QUOTES = {
+  es: [
+    "Vas a un gran ritmo: un respiro corto ahora hará que el resto de la jornada vuele.",
+    "Trabajar bien también significa parar a tiempo. ¡Cuida tu vista y tu energía!",
+    "Tu foco vale oro: regálate una pausa y vuelve con la mente fresca.",
+    "Gran progreso hoy. Estira los brazos, relaja los hombros y recarga baterías.",
+    "Los mejores resultados llegan cuando combinas constancia con descanso inteligente.",
+    "¡Pausa merecida! Relájate un momento para seguir tomando decisiones acertadas.",
+    "Un descanso de 15 minutos no te atrasa: te devuelve claridad para rendir el doble.",
+    "Has estado muy concentrado: es momento ideal para despejar la mente unos minutos.",
+    "La calma y la precisión son tu mejor ventaja competitiva.",
+    "Hiciste un trabajo excelente hasta aquí. Tómate un respiro sin culpa."
+  ],
+  en: [
+    "Great pace so far—a quick breather now makes the rest of your session fly by.",
+    "Working smart means knowing when to pause. Protect your eyes and energy!",
+    "Your focus is valuable: step back briefly and come back refreshed.",
+    "Strong progress today. Stretch your arms, drop your shoulders, and recharge.",
+    "The best results come from blending steady consistency with smart rest.",
+    "Well-earned break! Unwind for a moment to keep making sharp decisions.",
+    "A 15-minute break doesn't slow you down—it gives you clarity to work twice as cleanly.",
+    "You've been deeply focused: now is the perfect moment to clear your head.",
+    "Calm precision is your strongest competitive edge.",
+    "Awesome work so far. Take a guilt-free breather."
+  ]
+};
+
+function pickWellnessMessage(lang = resolvedUiLang, lastIdx = -1, preferKind = "any") {
+  const isEn = lang === "en";
+  const facts = isEn ? WELLNESS_CURIOUS_FACTS.en : WELLNESS_CURIOUS_FACTS.es;
+  const quotes = isEn ? WELLNESS_MOTIVATIONAL_QUOTES.en : WELLNESS_MOTIVATIONAL_QUOTES.es;
+  const pool = preferKind === "fact"
+    ? facts.map(text => ({ kind: "fact", text }))
+    : preferKind === "quote"
+      ? quotes.map(text => ({ kind: "quote", text }))
+      : [
+          ...facts.map(text => ({ kind: "fact", text })),
+          ...quotes.map(text => ({ kind: "quote", text }))
+        ];
+  if (pool.length === 0) return { idx: 0, kind: "quote", text: "" };
+  let idx = Math.floor(Math.random() * pool.length);
+  if (pool.length > 1 && idx === lastIdx) {
+    idx = (idx + 1) % pool.length;
+  }
+  return { idx, kind: pool[idx].kind, text: pool[idx].text };
+}
 
 function normalizeCurrencyCode(rawCode, fallback = DEFAULT_BASE_CURRENCY) {
   const clean = String(rawCode || "").trim().toUpperCase();
@@ -2350,6 +2716,8 @@ function normalizePropertiesCatalog(rawCatalog) {
   const filterParityAlertsEnabled = rawCatalog?.filterParityAlertsEnabled !== false;
   const filterPropagationPromptEnabled = rawCatalog?.filterPropagationPromptEnabled !== false;
   const suggestedOwnAlertsEnabled = rawCatalog?.suggestedOwnAlertsEnabled !== false;
+  const restReminderEnabled = rawCatalog?.restReminderEnabled !== false;
+  const restReminderMinutes = normalizeRestReminderMinutes(rawCatalog?.restReminderMinutes, DEFAULT_REST_REMINDER_MINUTES);
   const currency = normalizeCurrencyCode(rawCatalog?.currency, DEFAULT_BASE_CURRENCY);
   const decimalSeparator = normalizeDecimalSeparator(rawCatalog?.decimalSeparator);
   const taggingModeEnabled = Boolean(rawCatalog?.taggingModeEnabled);
@@ -2462,6 +2830,8 @@ function normalizePropertiesCatalog(rawCatalog) {
     filterParityAlertsEnabled,
     filterPropagationPromptEnabled,
     suggestedOwnAlertsEnabled,
+    restReminderEnabled,
+    restReminderMinutes,
     currency,
     decimalSeparator,
     defaultColor,
@@ -2724,6 +3094,8 @@ function mergePropertiesCatalogs(currentCatalog, incomingCatalog, isTemplateMode
     filterParityAlertsEnabled: base.filterParityAlertsEnabled,
     filterPropagationPromptEnabled: base.filterPropagationPromptEnabled,
     suggestedOwnAlertsEnabled: base.suggestedOwnAlertsEnabled,
+    restReminderEnabled: base.restReminderEnabled !== false,
+    restReminderMinutes: normalizeRestReminderMinutes(base.restReminderMinutes, DEFAULT_REST_REMINDER_MINUTES),
     currency: base.currency || inc.currency || DEFAULT_BASE_CURRENCY,
     decimalSeparator: base.decimalSeparator || inc.decimalSeparator || "auto",
     defaultColor: base.defaultColor,
@@ -4838,14 +5210,7 @@ function createModalFocusTrap(modalOverlayEl) {
   };
 }
 
-const VALID_ISO_CURRENCIES = new Set([
-  "EUR", "USD", "GBP", "PLN", "CHF", "SEK", "DKK", "CZK", "HUF", "RON",
-  "NOK", "ISK", "HRK", "BGN", "TRY", "RSD", "BAM", "MKD", "ALL", "MDL",
-  "UAH", "GEL", "CAD", "AUD", "NZD", "JPY", "CNY", "HKD", "SGD", "KRW",
-  "INR", "THB", "MYR", "IDR", "PHP", "VND", "TWD", "MXN", "BRL", "ARS",
-  "CLP", "COP", "PEN", "UYU", "AED", "SAR", "QAR", "KWD", "OMR", "BHD",
-  "ILS", "JOD", "EGP", "MAD", "TND", "ZAR"
-]);
+const VALID_ISO_CURRENCIES = new Set(Object.keys(SUPPORTED_CURRENCIES));
 
 async function copyRichOrPlainToClipboard(plainText, htmlText = "") {
   const cleanText = String(plainText ?? "");
@@ -5057,6 +5422,429 @@ function normalizeWorkZoneEventMeta(rawZone) {
   return { zKey, label };
 }
 
+const DAILY_ZONE_PLAN_KEY = "brpDailyZonePlan";
+
+function normalizeDailyZonePlan(rawPlan, todayKey = getLocalDateKeyFromMs()) {
+  const cleanKeyList = (arr) => {
+    if (!Array.isArray(arr)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const v of arr) {
+      const s = String(v || "").trim();
+      if (!s || seen.has(s)) continue;
+      seen.add(s);
+      out.push(s);
+      if (out.length >= 200) break;
+    }
+    return out;
+  };
+  if (!rawPlan || typeof rawPlan !== "object") {
+    return { date: todayKey, selectedKeys: [], prevDate: "", prevSelectedKeys: [] };
+  }
+  const rawDate = isValidIsoDateStr(rawPlan.date) ? String(rawPlan.date) : "";
+  const rawSel = cleanKeyList(rawPlan.selectedKeys);
+  const rawPrevDate = isValidIsoDateStr(rawPlan.prevDate) ? String(rawPlan.prevDate) : "";
+  const rawPrevSel = cleanKeyList(rawPlan.prevSelectedKeys);
+
+  if (rawDate === todayKey) {
+    return {
+      date: todayKey,
+      selectedKeys: rawSel,
+      prevDate: rawPrevDate,
+      prevSelectedKeys: rawPrevSel
+    };
+  }
+  // Opción A: al cambiar de día (00:00), todas las zonas arrancan en "Libre" y se recuerda el plan anterior
+  if (rawDate && rawDate !== todayKey) {
+    return {
+      date: todayKey,
+      selectedKeys: [],
+      prevDate: rawSel.length > 0 ? rawDate : rawPrevDate,
+      prevSelectedKeys: rawSel.length > 0 ? rawSel : rawPrevSel
+    };
+  }
+  return {
+    date: todayKey,
+    selectedKeys: [],
+    prevDate: rawPrevDate,
+    prevSelectedKeys: rawPrevSel
+  };
+}
+
+function toggleZoneInDailyPlan(rawPlan, groupKey, todayKey = getLocalDateKeyFromMs()) {
+  const plan = normalizeDailyZonePlan(rawPlan, todayKey);
+  const gk = String(groupKey || "").trim();
+  if (!gk) return plan;
+  const set = new Set(plan.selectedKeys);
+  if (set.has(gk)) set.delete(gk);
+  else set.add(gk);
+  return {
+    ...plan,
+    date: todayKey,
+    selectedKeys: Array.from(set).slice(0, 200)
+  };
+}
+
+function setAllZonesInDailyPlan(rawPlan, allKeys, makePending, todayKey = getLocalDateKeyFromMs()) {
+  const plan = normalizeDailyZonePlan(rawPlan, todayKey);
+  if (!makePending) {
+    return { ...plan, date: todayKey, selectedKeys: [] };
+  }
+  const seen = new Set();
+  const out = [];
+  for (const k of (Array.isArray(allKeys) ? allKeys : [])) {
+    const s = String(k || "").trim();
+    if (!s || seen.has(s)) continue;
+    seen.add(s);
+    out.push(s);
+    if (out.length >= 200) break;
+  }
+  return { ...plan, date: todayKey, selectedKeys: out };
+}
+
+function repeatPreviousDailyPlan(rawPlan, validKeys, todayKey = getLocalDateKeyFromMs()) {
+  const plan = normalizeDailyZonePlan(rawPlan, todayKey);
+  const validSet = new Set((Array.isArray(validKeys) ? validKeys : []).map(k => String(k || "").trim()).filter(Boolean));
+  const filtered = plan.prevSelectedKeys.filter(k => validSet.has(k));
+  return { ...plan, date: todayKey, selectedKeys: filtered };
+}
+
+function computeTodayZonesChecklist(vaultObj, workStatsRaw, nowMs = Date.now(), activeZoneName = "", dailyPlanRaw = null) {
+  const todayKey = getLocalDateKeyFromMs(nowMs);
+  const plan = normalizeDailyZonePlan(dailyPlanRaw, todayKey);
+  const selectedSet = new Set(plan.selectedKeys);
+  const stats = normalizeWorkStatsState(workStatsRaw);
+  const todayZones = (stats.days && stats.days[todayKey] && stats.days[todayKey].zones)
+    ? stats.days[todayKey].zones
+    : Object.create(null);
+
+  const safeVault = (vaultObj && typeof vaultObj === "object") ? vaultObj : {};
+  const entries = Object.entries(safeVault).sort((a, b) =>
+    String(a[1]?.title || a[0] || "").localeCompare(String(b[1]?.title || b[0] || ""), "es", { sensitivity: "base" })
+  );
+
+  const todayByAscii = Object.create(null);
+  for (const zObj of Object.values(todayZones)) {
+    const ak = normalizeTextAscii(zObj?.label || "");
+    if (ak && !Object.hasOwn(todayByAscii, ak)) todayByAscii[ak] = zObj;
+  }
+
+  const items = [];
+  const byKey = Object.create(null);
+  let workedCount = 0;
+  let pendingCount = 0;
+  let freeCount = 0;
+
+  for (const [key, grp] of entries) {
+    const title = String(grp?.title || key).trim();
+    if (!title) continue;
+    const zKey = normalizeZoneRuleKey(title);
+    const zRec = (zKey && zKey !== "general" && Object.hasOwn(todayZones, zKey))
+      ? todayZones[zKey]
+      : (todayByAscii[normalizeTextAscii(title)] || null);
+    const searches = Math.max(0, Math.round(Number(zRec?.searches) || 0));
+    const copies = Math.max(0, Math.round(Number(zRec?.copies) || 0));
+    const dSet = new Set();
+    if (Array.isArray(zRec?.dates1N)) zRec.dates1N.forEach(d => dSet.add(d));
+    if (Array.isArray(zRec?.dates2N)) zRec.dates2N.forEach(d => dSet.add(d));
+    const datesCount = dSet.size;
+    const activeSec = Math.max(0, Math.round(Number(zRec?.activeSec) || 0));
+    const workedToday = searches > 0 || copies > 0 || datesCount > 0;
+    const plannedToday = selectedSet.has(key);
+    const dailyStatus = workedToday ? "done" : (plannedToday ? "pending" : "free");
+    if (dailyStatus === "done") workedCount++;
+    else if (dailyStatus === "pending") pendingCount++;
+    else freeCount++;
+
+    const item = { key, title, zKey, workedToday, plannedToday, dailyStatus, searches, copies, datesCount, activeSec };
+    items.push(item);
+    byKey[key] = item;
+  }
+
+  const totalZones = items.length;
+  const plannedTotal = workedCount + pendingCount;
+  const noPlanYet = totalZones > 0 && plannedTotal === 0;
+  const allPlannedDone = plannedTotal > 0 && pendingCount === 0;
+  const hasPrevPlan = plan.prevSelectedKeys.some(k => Object.hasOwn(byKey, k));
+  const pendingItems = items.filter(it => it.dailyStatus === "pending");
+  const activeKey = normalizeZoneRuleKey(activeZoneName || "");
+  const activeAscii = normalizeTextAscii(activeZoneName || "");
+  const activeIdx = (activeKey && activeKey !== "general")
+    ? items.findIndex(it => it.zKey === activeKey || normalizeTextAscii(it.title) === activeAscii)
+    : -1;
+
+  let nextPending = null;
+  let onlyActivePending = false;
+  if (pendingCount > 0) {
+    if (activeIdx >= 0) {
+      for (let step = 1; step < items.length; step++) {
+        const cand = items[(activeIdx + step) % items.length];
+        if (cand.dailyStatus === "pending") {
+          nextPending = cand;
+          break;
+        }
+      }
+      if (!nextPending && items[activeIdx].dailyStatus === "pending") {
+        onlyActivePending = true;
+      }
+    } else {
+      nextPending = pendingItems[0];
+    }
+  }
+
+  return {
+    todayKey,
+    totalZones,
+    workedCount,
+    pendingCount,
+    freeCount,
+    plannedTotal,
+    noPlanYet,
+    allPlannedDone,
+    hasPrevPlan,
+    items,
+    byKey,
+    pendingItems,
+    nextPending,
+    onlyActivePending
+  };
+}
+
+function buildDailyZonesReportText(checklist, nowMs = Date.now()) {
+  const allItems = Array.isArray(checklist?.items) ? checklist.items : [];
+  const worked = allItems
+    .filter(it => it && it.workedToday && String(it.title || "").trim())
+    .sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "es", { sensitivity: "base" }));
+  if (worked.length === 0) return "";
+  const pending = allItems
+    .filter(it => it && it.dailyStatus === "pending" && !it.workedToday && String(it.title || "").trim())
+    .sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "es", { sensitivity: "base" }));
+  const d = new Date(Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now());
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const yyyy = d.getFullYear();
+  const dateStr = `${dd}/${mm}/${yyyy}`;
+  const header = t("dailyReportHeader", `Informe Precios ${dateStr}`, { date: dateStr });
+  const section = t("dailyReportSection", "Zonas actualizadas:");
+  const bullets = worked.map(it => `* ${String(it.title).trim()}`).join("\n");
+  let out = `${header}\n\n${section}\n${bullets}`;
+  if (pending.length > 0) {
+    const pendSection = t("dailyReportPendingSection", "- Pendiente:");
+    const pendLines = pending.map(it => String(it.title).trim()).join("\n");
+    out += `\n\n${pendSection}\n${pendLines}`;
+  }
+  return out;
+}
+
+function sanitizeTopCompetitorsList(rawList, maxItems = 5) {
+  if (!Array.isArray(rawList)) return [];
+  const cap = Math.max(1, Math.min(10, Number(maxItems) || 5));
+  const out = [];
+  for (const c of rawList) {
+    if (out.length >= cap) break;
+    if (!c || typeof c !== "object") continue;
+    const name = sanitizeTruncatedText(c.name || "", 90);
+    const slug = sanitizeTruncatedText(c.slug || "", 120);
+    const price = Number(c.pricePerNight);
+    if ((!name && !slug) || !Number.isFinite(price) || price <= 0) continue;
+    const rankNum = Number(c.rank);
+    const distNum = Number(c.distanceKm);
+    out.push({
+      name: name || slug,
+      slug,
+      pricePerNight: Math.round(price),
+      rank: Number.isInteger(rankNum) && rankNum >= 1 ? rankNum : (out.length + 1),
+      isRef: Boolean(c.isRef),
+      isNearby: Boolean(c.isNearby),
+      distanceKm: Number.isFinite(distNum) && distNum >= 0 ? Math.round(distNum * 10) / 10 : null,
+      usedOrig: Boolean(c.usedOrig)
+    });
+  }
+  return out;
+}
+
+function sanitizeDiscardSummary(rawObj) {
+  if (!rawObj || typeof rawObj !== "object") return null;
+  const toNonNegInt = (v) => {
+    const n = Math.floor(Number(v));
+    return Number.isFinite(n) && n > 0 ? Math.min(n, 9999) : 0;
+  };
+  return {
+    outsideZone: toNonNegInt(rawObj.outsideZone),
+    manualIgnored: toNonNegInt(rawObj.manualIgnored),
+    lowQuality: toNonNegInt(rawObj.lowQuality),
+    validPool: toNonNegInt(rawObj.validPool)
+  };
+}
+
+function buildHotelDirectCheckUrl(slug, countryCode, checkin, checkout, adults = 2) {
+  const cleanSlug = String(slug || "").trim().toLowerCase().replace(/^\/+|\/+$/g, "");
+  if (!/^[a-z0-9][a-z0-9._-]{1,120}$/.test(cleanSlug)) return "";
+  const cc = /^[a-z]{2}$/i.test(String(countryCode || "").trim())
+    ? String(countryCode).trim().toLowerCase()
+    : "es";
+  if (!isValidIsoDateStr(checkin) || !isValidIsoDateStr(checkout) || checkout <= checkin) return "";
+  const aNum = Number(adults);
+  const safeAdults = (Number.isInteger(aNum) && aNum >= 1 && aNum <= 30) ? aNum : 2;
+  return `https://www.booking.com/hotel/${cc}/${cleanSlug}.html?checkin=${checkin}&checkout=${checkout}&group_adults=${safeAdults}&no_rooms=1&group_children=0`;
+}
+
+function parseHotelPageAvailabilityText(rawText, hasBookablePrice = false) {
+  if (hasBookablePrice) {
+    return { status: "available", minNights: null };
+  }
+  const txt = String(rawText || "").replace(/\s+/g, " ").trim();
+  if (!txt) return { status: "unknown", minNights: null };
+
+  const minLosRx = /(?:estancia\s+m[ií]nima(?:\s+de|:\s*)|m[ií]nimo\s+de?|minimum\s+stay\s+of|minimum\s+of|at\s+least|s[eé]jour\s+minimum\s+de|soggiorno\s+minimo\s+di|estadia\s+m[ií]nima\s+de|mindestaufenthalt\s+von)\s*(\d{1,2})\s*(?:noches?|nights?|nuits?|notti|noites?|n[aä]chte?n?)/i;
+  const minM = txt.match(minLosRx);
+  if (minM) {
+    const n = Number(minM[1]);
+    if (Number.isInteger(n) && n >= 2 && n <= 30) {
+      return { status: "minlos", minNights: n };
+    }
+  }
+
+  const unavailRx = /no tenemos disponibilidad(?:[^.\n]{0,55})?(?:en nuestra web|para estas fechas|para esas fechas|para las fechas|en estas fechas|en esas fechas|para este alojamiento|en este alojamiento)?|no tenemos habitaciones disponibles|no hay disponibilidad|sin disponibilidad|alojamiento no disponible|no disponible (?:en nuestra web|para estas fechas|para esas fechas|en estas fechas|en esas fechas|para las fechas)|lo sentimos[^.\n]{0,40}no (?:hay|tenemos) disponibilidad|este alojamiento no (?:tiene disponibilidad|se puede reservar|est[aá] disponible)|se han agotado las habitaciones|no quedan habitaciones|no se puede reservar en estas fechas|todas las habitaciones est[aá]n ocupadas|we (?:have no|don['’]t have(?: any)?) (?:rooms? )?availability(?:[^.\n]{0,55})?(?:on our site|for (?:your |these )?dates)?|no availability (?:on our site|for (?:your |these |selected )?dates)|this property has no availability|sold out(?: on our site| for (?:your |these )?dates)?|no rooms available|not available for (?:your selected |these )?dates|aucune disponibilit[eé] sur notre site|non abbiamo disponibilit[aà]|sem disponibilidade no nosso site|keine verf[uü]gbarkeit auf unserer seite|geen beschikbaarheid op onze site/i;
+  if (unavailRx.test(txt)) {
+    return { status: "unavailable", minNights: null };
+  }
+
+  return { status: "unknown", minNights: null };
+}
+
+function evaluateOwnPropertiesAvailability(zoneOwnItems, tabRecords, opts = {}) {
+  const ownList = Array.isArray(zoneOwnItems) ? zoneOwnItems.filter(it => it && it.id) : [];
+  const recs = Array.isArray(tabRecords) ? tabRecords.filter(Boolean) : [];
+  const directMap = (opts?.directChecksBySlug && typeof opts.directChecksBySlug === "object")
+    ? opts.directChecksBySlug
+    : Object.create(null);
+  const countryCode = String(opts?.countryCode || "").trim().toLowerCase();
+  const checkin = String(opts?.checkin || "").trim();
+  const checkout = String(opts?.checkout || "").trim();
+  const defaultAdults = Number.isInteger(Number(opts?.defaultAdults)) ? Math.max(2, Number(opts.defaultAdults)) : 2;
+
+  const items = [];
+  let availableCount = 0;
+  let minLosCount = 0;
+  let unavailableCount = 0;
+  let confirmedUnavailableCount = 0;
+  let unconfirmedCount = 0;
+  let unknownCount = 0;
+
+  for (const it of ownList) {
+    const eligibleTabs = recs.filter(r =>
+      !r.domBreakage &&
+      (!Number.isInteger(it.maxPax) || !Number.isInteger(r.adults) || r.adults <= it.maxPax)
+    );
+    const availablePax = [];
+    const minLosPax = [];
+    const soldOutPax = [];
+    const notInTopPax = [];
+    let anyHasFilters = false;
+
+    for (const r of eligibleTabs) {
+      if (r.hasActiveFilters) anyHasFilters = true;
+      const a = Number(r.adults);
+      const hasA = Number.isInteger(a) && a >= 1;
+      if (Array.isArray(r.availablePropIds) && r.availablePropIds.includes(it.id)) {
+        if (hasA && !availablePax.includes(a)) availablePax.push(a);
+      }
+      if (Array.isArray(r.minLosPropIds) && r.minLosPropIds.includes(it.id)) {
+        if (hasA && !minLosPax.includes(a)) minLosPax.push(a);
+      }
+      if (Array.isArray(r.soldOutPropIds) && r.soldOutPropIds.includes(it.id)) {
+        if (hasA && !soldOutPax.includes(a)) soldOutPax.push(a);
+      }
+      if (Array.isArray(r.notInTopPropIds) && r.notInTopPropIds.includes(it.id)) {
+        if (hasA && !notInTopPax.includes(a)) notInTopPax.push(a);
+      }
+    }
+
+    availablePax.sort((a, b) => b - a);
+    minLosPax.sort((a, b) => b - a);
+    soldOutPax.sort((a, b) => b - a);
+    notInTopPax.sort((a, b) => b - a);
+
+    const cleanSlug = String(it.slug || "").trim().toLowerCase();
+    const direct = (cleanSlug && Object.hasOwn(directMap, cleanSlug)) ? directMap[cleanSlug] : null;
+    let status = "unknown";
+    let verifiedDirect = false;
+    let minNights = null;
+
+    if (direct && (direct.status === "available" || direct.status === "minlos" || direct.status === "unavailable")) {
+      status = direct.status;
+      verifiedDirect = true;
+      minNights = direct.status === "minlos"
+        ? (Number.isInteger(Number(direct.minNights)) && Number(direct.minNights) >= 2 ? Number(direct.minNights) : 2)
+        : null;
+    } else if (availablePax.length > 0) {
+      status = "available";
+    } else if (minLosPax.length > 0) {
+      status = "minlos";
+      minNights = 2;
+    } else if (soldOutPax.length > 0 && notInTopPax.length === 0 && !anyHasFilters) {
+      status = "unavailable";
+    } else if (eligibleTabs.length > 0 && (notInTopPax.length > 0 || anyHasFilters || soldOutPax.length > 0)) {
+      status = "unconfirmed";
+    } else {
+      status = "unknown";
+    }
+
+    if (status === "available") availableCount++;
+    else if (status === "minlos") minLosCount++;
+    else if (status === "unavailable") {
+      unavailableCount++;
+      if (verifiedDirect) confirmedUnavailableCount++;
+    } else if (status === "unconfirmed") unconfirmedCount++;
+    else unknownCount++;
+
+    const eligibleAdults = eligibleTabs
+      .map(r => Number(r.adults))
+      .filter(n => Number.isInteger(n) && n >= 1)
+      .sort((a, b) => a - b);
+    const checkAdults = eligibleAdults.length > 0
+      ? Math.max(1, eligibleAdults[0])
+      : Math.max(2, Math.min(Number.isInteger(it.maxPax) ? it.maxPax : defaultAdults, defaultAdults));
+
+    const canVerifyDirect = Boolean(buildHotelDirectCheckUrl(cleanSlug, countryCode, checkin, checkout, checkAdults));
+
+    items.push({
+      id: it.id,
+      name: String(it.name || it.id),
+      slug: cleanSlug,
+      maxPax: Number.isInteger(it.maxPax) ? it.maxPax : null,
+      status,
+      verifiedDirect,
+      minNights,
+      availablePax,
+      minLosPax,
+      soldOutPax,
+      notInTopPax,
+      anyHasFilters,
+      checkAdults,
+      canVerifyDirect
+    });
+  }
+
+  const totalOwn = items.length;
+  return {
+    items,
+    totalOwn,
+    availableCount,
+    minLosCount,
+    unavailableCount,
+    confirmedUnavailableCount,
+    unconfirmedCount,
+    unknownCount,
+    allUnavailable: totalOwn > 0 && unavailableCount === totalOwn,
+    allConfirmedUnavailable: totalOwn > 0 && unavailableCount === totalOwn && confirmedUnavailableCount === totalOwn,
+    checkin,
+    checkout,
+    countryCode
+  };
+}
+
 function normalizeWorkStatsState(raw) {
   const out = { lastActivityAt: 0, lastCategory: "", lastZoneKey: "", lastZoneLabel: "", days: Object.create(null) };
   if (!raw || typeof raw !== "object") return out;
@@ -5091,6 +5879,8 @@ function normalizeWorkStatsState(raw) {
           const zActiveSec = Math.max(0, Math.round(Number(zObj.activeSec) || 0));
           const zDurMs = Math.max(0, Math.round(Number(zObj.searchDurationMs) || 0));
           const zTimed = Math.max(0, Math.round(Number(zObj.timedSearches) || 0));
+          const zTabsCount = Math.max(0, Math.round(Number(zObj.tabsCount) || 0));
+          const zSlowEvents = Math.max(0, Math.round(Number(zObj.slowEvents) || 0));
           const zMinMs = zTimed > 0 ? Math.max(0, Math.round(Number(zObj.minSearchDurationMs) || 0)) : 0;
           const zMaxMs = zTimed > 0 ? Math.max(zMinMs, Math.round(Number(zObj.maxSearchDurationMs) || 0)) : 0;
           zEntries.push([
@@ -5102,6 +5892,8 @@ function normalizeWorkStatsState(raw) {
               copies,
               searchDurationMs: zDurMs,
               timedSearches: zTimed,
+              tabsCount: zTabsCount,
+              slowEvents: zSlowEvents,
               minSearchDurationMs: zMinMs,
               maxSearchDurationMs: zMaxMs,
               dates1N: d1,
@@ -5132,6 +5924,8 @@ function normalizeWorkStatsState(raw) {
         copies: Math.max(0, Math.round(Number(dRec.copies) || 0)),
         searchDurationMs: Math.max(0, Math.round(Number(dRec.searchDurationMs) || 0)),
         timedSearches: dTimed,
+        tabsCount: Math.max(0, Math.round(Number(dRec.tabsCount) || 0)),
+        slowEvents: Math.max(0, Math.round(Number(dRec.slowEvents) || 0)),
         zones: cleanZones
       };
     }
@@ -5154,6 +5948,8 @@ function ensureWorkStatsDayZoneRecord(dayObj, zKey, zLabel) {
       copies: 0,
       searchDurationMs: 0,
       timedSearches: 0,
+      tabsCount: 0,
+      slowEvents: 0,
       minSearchDurationMs: 0,
       maxSearchDurationMs: 0,
       dates1N: [],
@@ -5172,7 +5968,7 @@ function applyWorkActivityEvent(rawState, event = {}, nowMs = Date.now()) {
   const todayKey = getLocalDateKeyFromMs(ts);
   let structGrew = false;
   if (!state.days[todayKey]) {
-    state.days[todayKey] = { activeSec: 0, searchSec: 0, configSec: 0, restSec: 0, gamesPlayed: 0, searches: 0, copies: 0, searchDurationMs: 0, timedSearches: 0, zones: Object.create(null) };
+    state.days[todayKey] = { activeSec: 0, searchSec: 0, configSec: 0, restSec: 0, gamesPlayed: 0, searches: 0, copies: 0, searchDurationMs: 0, timedSearches: 0, tabsCount: 0, slowEvents: 0, zones: Object.create(null) };
     structGrew = true;
   }
   const day = state.days[todayKey];
@@ -5207,7 +6003,7 @@ function applyWorkActivityEvent(rawState, event = {}, nowMs = Date.now()) {
           const prevSec = Math.max(0, Math.round((midnightMs - state.lastActivityAt) / 1000));
           const todaySec = Math.max(0, Math.round((ts - midnightMs) / 1000));
           if (!state.days[prevKey]) {
-            state.days[prevKey] = { activeSec: 0, searchSec: 0, configSec: 0, restSec: 0, gamesPlayed: 0, searches: 0, copies: 0, searchDurationMs: 0, timedSearches: 0, zones: Object.create(null) };
+            state.days[prevKey] = { activeSec: 0, searchSec: 0, configSec: 0, restSec: 0, gamesPlayed: 0, searches: 0, copies: 0, searchDurationMs: 0, timedSearches: 0, tabsCount: 0, slowEvents: 0, zones: Object.create(null) };
             structGrew = true;
           }
           state.days[prevKey].activeSec += prevSec;
@@ -5264,9 +6060,17 @@ function applyWorkActivityEvent(rawState, event = {}, nowMs = Date.now()) {
       const validDur = evType === "search" && Number.isFinite(rawDur) && rawDur > 0
         ? Math.max(100, Math.min(WORK_STATS_MAX_CASCADE_DURATION_MS, Math.round(rawDur)))
         : 0;
+      const validTabs = validDur > 0
+        ? Math.max(0, Math.min(30, Math.round(Number(event?.tabsCount) || 0)))
+        : 0;
+      const validSlow = validDur > 0
+        ? Math.max(0, Math.min(5, Math.round(Number(event?.slowEvents) || 0)))
+        : 0;
       if (validDur > 0) {
         day.searchDurationMs += validDur;
         day.timedSearches += 1;
+        day.tabsCount = (day.tabsCount || 0) + validTabs;
+        day.slowEvents = (day.slowEvents || 0) + validSlow;
       }
       if (evZoneMeta.zKey) {
         const { zRec } = ensureWorkStatsDayZoneRecord(day, evZoneMeta.zKey, evZoneMeta.label);
@@ -5275,6 +6079,8 @@ function applyWorkActivityEvent(rawState, event = {}, nowMs = Date.now()) {
           if (validDur > 0) {
             zRec.searchDurationMs += validDur;
             zRec.timedSearches += 1;
+            zRec.tabsCount = (zRec.tabsCount || 0) + validTabs;
+            zRec.slowEvents = (zRec.slowEvents || 0) + validSlow;
             zRec.minSearchDurationMs = zRec.minSearchDurationMs > 0 ? Math.min(zRec.minSearchDurationMs, validDur) : validDur;
             zRec.maxSearchDurationMs = Math.max(zRec.maxSearchDurationMs || 0, validDur);
           }
@@ -5316,6 +6122,65 @@ function applyWorkActivityEvent(rawState, event = {}, nowMs = Date.now()) {
   return state;
 }
 
+function classifyBookingNetworkHealth(avgPerTabMs, slowEvents, timedSearches, fallbackAvgCascadeMs = 0) {
+  const timed = Math.max(0, Math.round(Number(timedSearches) || 0));
+  if (timed <= 0) {
+    return { level: "none", avgPerTabMs: 0, slowRatioPct: 0, isLegacyEstimate: false };
+  }
+  const slow = Math.max(0, Math.round(Number(slowEvents) || 0));
+  const slowRatioPct = Math.round((slow / Math.max(1, timed)) * 100);
+  const perTab = Math.round(Number(avgPerTabMs) || 0);
+  if (perTab > 0) {
+    const level = (perTab > 5200 || slowRatioPct >= 25)
+      ? "slow"
+      : ((perTab > 3500 || slowRatioPct >= 10) ? "moderate" : "fast");
+    return { level, avgPerTabMs: perTab, slowRatioPct, isLegacyEstimate: false };
+  }
+  const fbCascade = Math.round(Number(fallbackAvgCascadeMs) || 0);
+  const fbLevel = fbCascade > 42000 ? "slow" : (fbCascade > 24000 ? "moderate" : "fast");
+  return { level: fbLevel, avgPerTabMs: 0, slowRatioPct, isLegacyEstimate: true };
+}
+
+function formatIsoDateDisplay(isoDate, lang = "es") {
+  const s = String(isoDate || "").trim();
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return s;
+  return lang === "en" ? s : `${m[3]}/${m[2]}/${m[1]}`;
+}
+
+function isRealCalendarIsoDate(isoDate) {
+  const s = String(isoDate || "").trim();
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return false;
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  return dt.getUTCFullYear() === y && (dt.getUTCMonth() + 1) === mo && dt.getUTCDate() === d;
+}
+
+function validateStatsDateRange(rawFrom, rawTo, todayIso = getLocalDateKeyFromMs()) {
+  const fRaw = String(rawFrom || "").trim();
+  const tRaw = String(rawTo || "").trim();
+  if (!fRaw && !tRaw) {
+    return { ok: true, mode: "none", dateFrom: "", dateTo: "", errorCode: "" };
+  }
+  const f = fRaw || tRaw;
+  const t = tRaw || fRaw;
+  if (!isRealCalendarIsoDate(f) || !isRealCalendarIsoDate(t)) {
+    return { ok: false, mode: "invalid", dateFrom: "", dateTo: "", errorCode: "invalid_date" };
+  }
+  const safeToday = isRealCalendarIsoDate(todayIso) ? todayIso : getLocalDateKeyFromMs();
+  if (f > safeToday || t > safeToday) {
+    return { ok: false, mode: "invalid", dateFrom: "", dateTo: "", errorCode: "future_date" };
+  }
+  if (f > t) {
+    return { ok: false, mode: "invalid", dateFrom: "", dateTo: "", errorCode: "inverted_range" };
+  }
+  return { ok: true, mode: f === t ? "single" : "range", dateFrom: f, dateTo: t, errorCode: "" };
+}
+
 function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = Date.now()) {
   const state = normalizeWorkStatsState(rawState);
   const ts = Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
@@ -5329,9 +6194,15 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
     ? periodOrOpts
     : { period: periodOrOpts };
   const validPeriod = ["today", "7d", "30d", "month", "all"].includes(opts.period) ? opts.period : "today";
-  const specificDate = isValidIsoDateStr(String(opts.specificDate || "").trim())
+  const legacySpecific = isValidIsoDateStr(String(opts.specificDate || "").trim())
     ? String(opts.specificDate).trim()
     : "";
+  const rawFrom = String(opts.dateFrom || "").trim() || legacySpecific;
+  const rawTo = String(opts.dateTo || "").trim() || legacySpecific;
+  const rangeRes = validateStatsDateRange(rawFrom, rawTo, todayKey);
+  const dateFrom = (rangeRes.ok && rangeRes.mode !== "none") ? rangeRes.dateFrom : "";
+  const dateTo = (rangeRes.ok && rangeRes.mode !== "none") ? rangeRes.dateTo : "";
+  const specificDate = (dateFrom && dateFrom === dateTo) ? dateFrom : "";
   const rawFilterZone = String(opts.zoneKey || "").trim();
   const filterZoneKey = (rawFilterZone && rawFilterZone.toUpperCase() !== "ALL")
     ? normalizeZoneRuleKey(rawFilterZone)
@@ -5339,14 +6210,36 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
 
   const availableDates = Object.keys(state.days).filter(isValidIsoDateStr).sort().reverse();
   const allZonesMap = new Map();
+  const activityByDate = Object.create(null);
   for (const dk of availableDates) {
-    const dZones = state.days[dk]?.zones || {};
+    const dRecAll = state.days[dk];
+    const dZones = dRecAll?.zones || {};
+    let dayActSec = 0;
+    let dayActSearches = 0;
+    let dayActCopies = 0;
     for (const [zk, zObj] of Object.entries(dZones)) {
       if (!allZonesMap.has(zk)) {
         allZonesMap.set(zk, zObj.label || zk);
       } else if (zObj.label) {
         allZonesMap.set(zk, zObj.label);
       }
+      if (filterZoneKey && zk === filterZoneKey) {
+        dayActSec += zObj.activeSec || 0;
+        dayActSearches += zObj.searches || 0;
+        dayActCopies += zObj.copies || 0;
+      }
+    }
+    if (!filterZoneKey) {
+      dayActSec = dRecAll?.activeSec || 0;
+      dayActSearches = dRecAll?.searches || 0;
+      dayActCopies = dRecAll?.copies || 0;
+    }
+    if (dayActSec > 0 || dayActSearches > 0 || dayActCopies > 0 || (!filterZoneKey && (dRecAll?.restSec || 0) > 0)) {
+      activityByDate[dk] = {
+        activeSec: dayActSec,
+        searches: dayActSearches,
+        copies: dayActCopies
+      };
     }
   }
   const availableZones = Array.from(allZonesMap.entries())
@@ -5354,7 +6247,7 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
     .sort((a, b) => a.label.localeCompare(b.label, "es", { sensitivity: "base" }));
 
   const matchedKeys = availableDates.filter(dk => {
-    if (specificDate) return dk === specificDate;
+    if (dateFrom && dateTo) return dk >= dateFrom && dk <= dateTo;
     if (validPeriod === "today") return dk === todayKey;
     if (validPeriod === "7d") return dk >= min7Key && dk <= todayKey;
     if (validPeriod === "30d") return dk >= min30Key && dk <= todayKey;
@@ -5372,6 +6265,8 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
   let totalCopies = 0;
   let totalSearchDurationMs = 0;
   let totalTimedSearches = 0;
+  let totalTabsCount = 0;
+  let totalSlowEvents = 0;
   let globalMinDurationMs = 0;
   let globalMaxDurationMs = 0;
   const globalDates1N = new Set();
@@ -5394,6 +6289,8 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
     let dayScopedCopies = 0;
     let dayScopedDurMs = 0;
     let dayScopedTimed = 0;
+    let dayScopedTabs = 0;
+    let dayScopedSlow = 0;
 
     for (const [zk, zObj] of Object.entries(dZones)) {
       if (filterZoneKey && zk !== filterZoneKey) continue;
@@ -5403,6 +6300,8 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
       dayScopedCopies += zObj.copies || 0;
       dayScopedDurMs += zObj.searchDurationMs || 0;
       dayScopedTimed += zObj.timedSearches || 0;
+      dayScopedTabs += zObj.tabsCount || 0;
+      dayScopedSlow += zObj.slowEvents || 0;
 
       if ((zObj.timedSearches || 0) > 0) {
         const zMin = zObj.minSearchDurationMs || 0;
@@ -5420,6 +6319,8 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
           copies: 0,
           searchDurationMs: 0,
           timedSearches: 0,
+          tabsCount: 0,
+          slowEvents: 0,
           minSearchDurationMs: 0,
           maxSearchDurationMs: 0,
           dates1N: new Set(),
@@ -5434,6 +6335,8 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
       aggZ.copies += zObj.copies || 0;
       aggZ.searchDurationMs += zObj.searchDurationMs || 0;
       aggZ.timedSearches += zObj.timedSearches || 0;
+      aggZ.tabsCount += zObj.tabsCount || 0;
+      aggZ.slowEvents += zObj.slowEvents || 0;
       if ((zObj.timedSearches || 0) > 0) {
         if ((zObj.minSearchDurationMs || 0) > 0) {
           aggZ.minSearchDurationMs = aggZ.minSearchDurationMs > 0
@@ -5466,6 +6369,8 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
       totalCopies += dayScopedCopies;
       totalSearchDurationMs += dayScopedDurMs;
       totalTimedSearches += dayScopedTimed;
+      totalTabsCount += dayScopedTabs;
+      totalSlowEvents += dayScopedSlow;
       dailyRows.push({
         dateKey: dk,
         activeSec: dayScopedActiveSec,
@@ -5477,6 +6382,9 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
         copies: dayScopedCopies,
         avgSearchDurationMs: dayScopedTimed > 0 ? Math.round(dayScopedDurMs / dayScopedTimed) : 0,
         timedSearches: dayScopedTimed,
+        tabsCount: dayScopedTabs,
+        slowEvents: dayScopedSlow,
+        avgPerTabMs: dayScopedTabs > 0 ? Math.round(dayScopedDurMs / dayScopedTabs) : 0,
         zonesCount: dayZoneCount,
         days1NCount: day1N.size,
         days2NCount: day2N.size
@@ -5491,6 +6399,8 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
       const dCopies = dRec.copies || 0;
       const dDurMs = dRec.searchDurationMs || dayScopedDurMs;
       const dTimed = dRec.timedSearches || dayScopedTimed;
+      const dTabs = dRec.tabsCount || dayScopedTabs;
+      const dSlow = dRec.slowEvents || dayScopedSlow;
       totalActiveSec += dActive;
       totalSearchSec += dSearch;
       totalConfigSec += dConfig;
@@ -5500,6 +6410,8 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
       totalCopies += dCopies;
       totalSearchDurationMs += dDurMs;
       totalTimedSearches += dTimed;
+      totalTabsCount += dTabs;
+      totalSlowEvents += dSlow;
       dailyRows.push({
         dateKey: dk,
         activeSec: dActive,
@@ -5511,6 +6423,9 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
         copies: dCopies,
         avgSearchDurationMs: dTimed > 0 ? Math.round(dDurMs / dTimed) : 0,
         timedSearches: dTimed,
+        tabsCount: dTabs,
+        slowEvents: dSlow,
+        avgPerTabMs: dTabs > 0 ? Math.round(dDurMs / dTabs) : 0,
         zonesCount: dayZoneCount,
         days1NCount: day1N.size,
         days2NCount: day2N.size
@@ -5519,30 +6434,52 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
   }
 
   const shareDenomSec = filterZoneKey ? periodTotalActiveSec : totalActiveSec;
-  const zonesBreakdown = Array.from(zoneAggMap.values()).map(z => ({
-    key: z.key,
-    label: z.label,
-    activeSec: z.activeSec,
-    activeSharePct: shareDenomSec > 0 ? Math.round((z.activeSec / shareDenomSec) * 100) : 0,
-    searches: z.searches,
-    copies: z.copies,
-    searchDurationMs: z.searchDurationMs,
-    timedSearches: z.timedSearches,
-    avgSearchDurationMs: z.timedSearches > 0 ? Math.round(z.searchDurationMs / z.timedSearches) : 0,
-    minSearchDurationMs: z.minSearchDurationMs,
-    maxSearchDurationMs: z.maxSearchDurationMs,
-    days1NCount: z.dates1N.size,
-    days2NCount: z.dates2N.size,
-    daysUniqueCount: z.datesUnion.size
-  })).sort((a, b) => (b.activeSec - a.activeSec) || (b.searches - a.searches) || (b.copies - a.copies) || a.label.localeCompare(b.label));
+  const zonesBreakdown = Array.from(zoneAggMap.values()).map(z => {
+    const zAvgMs = z.timedSearches > 0 ? Math.round(z.searchDurationMs / z.timedSearches) : 0;
+    const zAvgPerTabMs = z.tabsCount > 0 ? Math.round(z.searchDurationMs / z.tabsCount) : 0;
+    return {
+      key: z.key,
+      label: z.label,
+      activeSec: z.activeSec,
+      activeSharePct: shareDenomSec > 0 ? Math.round((z.activeSec / shareDenomSec) * 100) : 0,
+      searches: z.searches,
+      copies: z.copies,
+      searchDurationMs: z.searchDurationMs,
+      timedSearches: z.timedSearches,
+      tabsCount: z.tabsCount,
+      slowEvents: z.slowEvents,
+      avgSearchDurationMs: zAvgMs,
+      avgPerTabMs: zAvgPerTabMs,
+      bookingHealth: classifyBookingNetworkHealth(zAvgPerTabMs, z.slowEvents, z.timedSearches, zAvgMs),
+      minSearchDurationMs: z.minSearchDurationMs,
+      maxSearchDurationMs: z.maxSearchDurationMs,
+      days1NCount: z.dates1N.size,
+      days2NCount: z.dates2N.size,
+      daysUniqueCount: z.datesUnion.size
+    };
+  }).sort((a, b) => (b.activeSec - a.activeSec) || (b.searches - a.searches) || (b.copies - a.copies) || a.label.localeCompare(b.label));
+
+  const avgSearchDurationMs = totalTimedSearches > 0 ? Math.round(totalSearchDurationMs / totalTimedSearches) : 0;
+  const avgPerTabMs = totalTabsCount > 0 ? Math.round(totalSearchDurationMs / totalTabsCount) : 0;
+  const bookingHealth = classifyBookingNetworkHealth(avgPerTabMs, totalSlowEvents, totalTimedSearches, avgSearchDurationMs);
+  const copiesPerHour = (totalActiveSec >= 300 && totalCopies > 0)
+    ? Math.round(((totalCopies * 3600) / totalActiveSec) * 10) / 10
+    : 0;
+  const estimatedWaitSec = Math.round(totalSearchDurationMs / 1000);
+  const estimatedSlowExtraSec = (totalTabsCount > 0 && avgPerTabMs > 3200)
+    ? Math.round(((avgPerTabMs - 3000) * totalTabsCount) / 1000)
+    : 0;
 
   return {
     period: validPeriod,
+    dateFrom,
+    dateTo,
     specificDate,
     zoneKey: filterZoneKey,
     zoneLabel: filterZoneKey ? (allZonesMap.get(filterZoneKey) || rawFilterZone) : "",
     availableZones,
     availableDates,
+    activityByDate,
     activeDaysCount: dailyRows.length,
     periodTotalActiveSec,
     totalActiveSec,
@@ -5553,9 +6490,16 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
     activeSharePct: filterZoneKey && periodTotalActiveSec > 0 ? Math.round((totalActiveSec / periodTotalActiveSec) * 100) : (totalActiveSec > 0 ? 100 : 0),
     totalSearches,
     totalCopies,
+    copiesPerHour,
     totalSearchDurationMs,
     timedSearches: totalTimedSearches,
-    avgSearchDurationMs: totalTimedSearches > 0 ? Math.round(totalSearchDurationMs / totalTimedSearches) : 0,
+    totalTabsCount,
+    totalSlowEvents,
+    avgSearchDurationMs,
+    avgPerTabMs,
+    bookingHealth,
+    estimatedWaitSec,
+    estimatedSlowExtraSec,
     minSearchDurationMs: globalMinDurationMs,
     maxSearchDurationMs: globalMaxDurationMs,
     distinctZonesCount: zonesBreakdown.length,
@@ -5607,14 +6551,164 @@ function formatPeriodLabelForCsv(period, isEn) {
   return map[period] || (isEn ? "Today" : "Hoy");
 }
 
+function buildWorkStatsNaturalReport(agg, lang = "es") {
+  const isEn = lang === "en";
+  const periodLabel = (agg?.dateFrom && agg?.dateTo)
+    ? (agg.dateFrom === agg.dateTo
+      ? formatIsoDateDisplay(agg.dateFrom, lang)
+      : `${formatIsoDateDisplay(agg.dateFrom, lang)} – ${formatIsoDateDisplay(agg.dateTo, lang)}`)
+    : (agg?.specificDate
+      ? formatIsoDateDisplay(agg.specificDate, lang)
+      : formatPeriodLabelForCsv(agg?.period || "today", isEn));
+  const scopeTitle = agg?.zoneLabel
+    ? `${periodLabel} · ${agg.zoneLabel}`
+    : periodLabel;
+  const header = isEn
+    ? `Activity Report — PriceRadar Pro (${scopeTitle})`
+    : `Informe Estadístico — Precios Radar Pro (${scopeTitle})`;
+
+  const totalSearches = Number(agg?.totalSearches) || 0;
+  const totalCopies = Number(agg?.totalCopies) || 0;
+  const totalActiveSec = Number(agg?.totalActiveSec) || 0;
+  const totalSearchSec = Number(agg?.totalSearchSec) || 0;
+  const totalConfigSec = Number(agg?.totalConfigSec) || 0;
+  const totalRestSec = Number(agg?.totalRestSec) || 0;
+  const totalGames = Number(agg?.totalGamesPlayed) || 0;
+  const zonesCount = Number(agg?.distinctZonesCount) || 0;
+  const daysUnique = Number(agg?.distinctCalendarDaysCount) || 0;
+  const copiesPerHour = Number(agg?.copiesPerHour) || 0;
+  const avgDurMs = Number(agg?.avgSearchDurationMs) || 0;
+  const avgPerTabMs = Number(agg?.avgPerTabMs) || 0;
+  const waitSec = Number(agg?.estimatedWaitSec) || 0;
+  const extraSlowSec = Number(agg?.estimatedSlowExtraSec) || 0;
+  const slowEvents = Number(agg?.totalSlowEvents) || 0;
+  const health = agg?.bookingHealth || { level: "none", avgPerTabMs: 0, slowRatioPct: 0, isLegacyEstimate: false };
+  const healthLevel = health.level || "none";
+
+  const hasData = totalActiveSec > 0 || totalSearches > 0 || totalCopies > 0 || totalRestSec > 0;
+  if (!hasData) {
+    const emptyMsg = isEn
+      ? "No activity recorded for this filter yet. As you update dates or copy rates, a plain-language summary of your pace and Booking.com loading speed will appear here."
+      : "Todavía no hay actividad registrada en este filtro. A medida que cambies fechas o copies precios, aquí verás una explicación clara de tu ritmo y la velocidad de Booking.com.";
+    return { hasData: false, healthLevel: "none", headline: emptyMsg, paragraphs: [emptyMsg], fullText: `${header}\n\n${emptyMsg}` };
+  }
+
+  const paragraphs = [];
+  const activeStr = formatDurationShort(totalActiveSec, lang);
+  const splitParts = [];
+  if (totalSearchSec > 0 && totalConfigSec > 0) {
+    splitParts.push(
+      isEn
+        ? `${formatDurationShort(totalSearchSec, lang)} searching and ${formatDurationShort(totalConfigSec, lang)} configuring`
+        : `${formatDurationShort(totalSearchSec, lang)} en búsquedas y ${formatDurationShort(totalConfigSec, lang)} en configuración`
+    );
+  }
+  const splitSuffix = splitParts.length > 0 ? ` (${splitParts[0]})` : "";
+  const paceSuffix = copiesPerHour > 0
+    ? (isEn ? `, at an average pace of ${copiesPerHour} columns per hour` : `, a un ritmo medio de ${String(copiesPerHour).replace(".", ",")} columnas por hora`)
+    : "";
+  paragraphs.push(
+    isEn
+      ? `Activity & pace: You stayed active for ${activeStr}${splitSuffix}, completing ${totalSearches} searches across ${zonesCount} zone(s) and ${daysUnique} calendar day(s). You copied ${totalCopies} rate column(s)${paceSuffix}.`
+      : `Actividad y ritmo: Trabajaste ${activeStr}${splitSuffix}, realizando ${totalSearches} búsquedas en ${zonesCount} zona(s) y ${daysUnique} día(s) calendario. Copiaste ${totalCopies} columna(s) de precios${paceSuffix}.`
+  );
+
+  if (healthLevel !== "none") {
+    const avgSecStr = formatDurationMsCompact(avgDurMs);
+    const perTabSecStr = avgPerTabMs > 0 ? formatDurationMsCompact(avgPerTabMs) : "";
+    const waitStr = formatDurationShort(waitSec, lang);
+    if (health.isLegacyEstimate) {
+      const legacyLabel = healthLevel === "slow"
+        ? (isEn ? "slow/heavy" : "lento o pesado")
+        : (healthLevel === "moderate" ? (isEn ? "slightly heavy" : "algo pesado") : (isEn ? "smooth" : "fluido"));
+      paragraphs.push(
+        isEn
+          ? `Booking.com & network speed: Average load time was ${avgSecStr} per update (${legacyLabel} estimate based on total wait of ${waitStr}). Larger zones with more tabs take proportionally longer; exact per-tab speed will sharpen automatically on your next searches.`
+          : `Velocidad de Booking.com y red: Cada búsqueda tardó una media de ${avgSecStr} (ritmo estimado ${legacyLabel}, sumando ${waitStr} de espera). Ten en cuenta que las zonas con más pestañas tardan proporcionalmente más; en tus próximas búsquedas verás la velocidad exacta por pestaña.`
+      );
+    } else {
+      const speedLabel = healthLevel === "slow"
+        ? (isEn ? "slow/heavy (likely Booking.com or VPN instability)" : "lento o pesado (posible carga de Booking.com o VPN inestable)")
+        : (healthLevel === "moderate"
+          ? (isEn ? "moderately heavy" : "algo pesado")
+          : (isEn ? "smooth and fast" : "fluido y rápido"));
+      const slowPart = slowEvents > 0
+        ? (isEn ? ` ${slowEvents} delayed load(s) were detected without dropping tabs.` : ` Se detectaron ${slowEvents} carga(s) demorada(s) sin cortar tus pestañas.`)
+        : "";
+      const extraPart = extraSlowSec >= 60
+        ? (isEn ? ` Slowness added roughly ${formatDurationShort(extraSlowSec, lang)} compared to a smooth ~3 s/tab pace.` : ` La lentitud externa añadió unos ${formatDurationShort(extraSlowSec, lang)} respecto a un ritmo fluido de ~3 s por pestaña.`)
+        : "";
+      paragraphs.push(
+        isEn
+          ? `Booking.com & network speed: Loading felt ${speedLabel}, averaging ${perTabSecStr} per tab (${avgSecStr} per group update, ${waitStr} total wait). Remember that zones with more tabs scale proportionally with Booking.com speed.${slowPart}${extraPart}`
+          : `Velocidad de Booking.com y red: La respuesta fue ${speedLabel}, con una media de ${perTabSecStr} por pestaña (${avgSecStr} por búsqueda completa, ${waitStr} de espera acumulada). Las zonas con más pestañas dependen proporcionalmente de la rapidez de Booking.com.${slowPart}${extraPart}`
+      );
+    }
+  }
+
+  const zones = Array.isArray(agg?.zonesBreakdown) ? agg.zonesBreakdown : [];
+  if (zones.length > 0 && !agg?.zoneKey) {
+    const topZone = zones[0];
+    const timedZones = zones.filter(z => (z.timedSearches || 0) > 0);
+    if (timedZones.length >= 2) {
+      const metricOf = (z) => (z.avgPerTabMs > 0 ? z.avgPerTabMs : z.avgSearchDurationMs);
+      const sortedBySpeed = [...timedZones].sort((a, b) => metricOf(a) - metricOf(b));
+      const fastest = sortedBySpeed[0];
+      const slowest = sortedBySpeed[sortedBySpeed.length - 1];
+      const fVal = fastest.avgPerTabMs > 0 ? `${formatDurationMsCompact(fastest.avgPerTabMs)}/p` : formatDurationMsCompact(fastest.avgSearchDurationMs);
+      const sVal = slowest.avgPerTabMs > 0 ? `${formatDurationMsCompact(slowest.avgPerTabMs)}/p` : formatDurationMsCompact(slowest.avgSearchDurationMs);
+      paragraphs.push(
+        isEn
+          ? `Zones breakdown: "${topZone.label}" took the most active time (${formatDurationShort(topZone.activeSec, lang)}, ${topZone.searches} searches). Fastest response was "${fastest.label}" (${fVal}), while "${slowest.label}" was the heaviest (${sVal}).`
+          : `Desglose por zonas: «${topZone.label}» absorbió más tiempo (${formatDurationShort(topZone.activeSec, lang)}, ${topZone.searches} búsquedas). La más ágil fue «${fastest.label}» (${fVal}) y la más pesada fue «${slowest.label}» (${sVal}).`
+      );
+    } else {
+      paragraphs.push(
+        isEn
+          ? `Zones breakdown: Most activity focused on "${topZone.label}" (${formatDurationShort(topZone.activeSec, lang)}, ${topZone.searches} searches, ${topZone.copies} copies).`
+          : `Desglose por zonas: La mayor actividad se concentró en «${topZone.label}» (${formatDurationShort(topZone.activeSec, lang)}, ${topZone.searches} búsquedas, ${topZone.copies} copias).`
+      );
+    }
+  }
+
+  if (totalRestSec > 0) {
+    const gamesNote = totalGames > 0
+      ? (isEn ? ` (${totalGames} mini-game round(s))` : ` (${totalGames} partida(s) de minijuego)`)
+      : "";
+    paragraphs.push(
+      isEn
+        ? `Breaks & wellbeing: You logged ${formatDurationShort(totalRestSec, lang)} of rest${gamesNote}—great job pacing your session.`
+        : `Descansos y bienestar: Registraste ${formatDurationShort(totalRestSec, lang)} de pausa${gamesNote}. Buen ritmo de descanso.`
+    );
+  } else if (totalActiveSec >= 3000) {
+    paragraphs.push(
+      isEn
+        ? `Breaks & wellbeing: You worked ${activeStr} without logged breaks. Taking a short pause every 50 minutes helps keep pricing decisions sharp.`
+        : `Descansos y bienestar: Llevas ${activeStr} sin pausas registradas. Hacer un pequeño descanso cada 50 minutos ayuda a mantener la claridad al revisar tarifas.`
+    );
+  }
+
+  return {
+    hasData: true,
+    healthLevel,
+    headline: paragraphs[0],
+    paragraphs,
+    fullText: `${header}\n\n${paragraphs.join("\n\n")}`
+  };
+}
+
 function buildWorkStatsCsv(aggData, lang = "es") {
   const isEn = lang === "en";
   const lines = [];
   const pushRow = (cols) => lines.push(cols.map(escapeSafeCsvCell).join(";"));
 
-  const periodOrDateLbl = aggData?.specificDate
-    ? aggData.specificDate
-    : formatPeriodLabelForCsv(aggData?.period || "today", isEn);
+  const periodOrDateLbl = (aggData?.dateFrom && aggData?.dateTo)
+    ? (aggData.dateFrom === aggData.dateTo
+      ? formatIsoDateDisplay(aggData.dateFrom, lang)
+      : `${formatIsoDateDisplay(aggData.dateFrom, lang)} – ${formatIsoDateDisplay(aggData.dateTo, lang)}`)
+    : (aggData?.specificDate
+      ? formatIsoDateDisplay(aggData.specificDate, lang)
+      : formatPeriodLabelForCsv(aggData?.period || "today", isEn));
   const zoneFilterLbl = aggData?.zoneLabel || (isEn ? "All zones" : "Todas las zonas");
 
   pushRow([
@@ -5636,6 +6730,10 @@ function buildWorkStatsCsv(aggData, lang = "es") {
     aggData?.totalGamesPlayed || 0,
     isEn ? "Avg Search Duration" : "Duración media búsqueda",
     formatDurationMsCompact(aggData?.avgSearchDurationMs || 0),
+    isEn ? "Avg / Tab" : "Media / pestaña",
+    formatDurationMsCompact(aggData?.avgPerTabMs || 0),
+    isEn ? "Booking / Net" : "Booking / Red",
+    aggData?.bookingHealth?.level || "none",
     isEn ? "Fastest" : "Mínima",
     formatDurationMsCompact(aggData?.minSearchDurationMs || 0),
     isEn ? "Slowest" : "Máxima",
@@ -5656,6 +6754,8 @@ function buildWorkStatsCsv(aggData, lang = "es") {
     isEn ? "Active Time (s)" : "Tiempo activo (s)",
     isEn ? "Active Time" : "Tiempo activo",
     isEn ? "Avg Duration (s)" : "Media (s)",
+    isEn ? "Avg / Tab (s)" : "Media / pestaña (s)",
+    isEn ? "Booking / Net" : "Booking / Red",
     isEn ? "Min Duration (s)" : "Mín (s)",
     isEn ? "Max Duration (s)" : "Máx (s)",
     isEn ? "Searches" : "Búsquedas",
@@ -5669,6 +6769,8 @@ function buildWorkStatsCsv(aggData, lang = "es") {
       z.activeSec || 0,
       formatDurationShort(z.activeSec || 0, lang),
       z.avgSearchDurationMs > 0 ? (z.avgSearchDurationMs / 1000).toFixed(2) : "",
+      z.avgPerTabMs > 0 ? (z.avgPerTabMs / 1000).toFixed(2) : "",
+      z.bookingHealth?.level || "none",
       z.minSearchDurationMs > 0 ? (z.minSearchDurationMs / 1000).toFixed(2) : "",
       z.maxSearchDurationMs > 0 ? (z.maxSearchDurationMs / 1000).toFixed(2) : "",
       z.searches,
@@ -5711,4 +6813,553 @@ function buildWorkStatsCsv(aggData, lang = "es") {
   }
 
   return "\uFEFF" + lines.join("\r\n");
+}
+
+// ============================================================================
+// BIENVENIDA DE INICIO DE MES (1 VEZ POR MES · 96 MENSAJES ES + 96 EN)
+// ============================================================================
+const MONTHLY_WELCOME_KEY = "brpMonthlyWelcomeState";
+const MONTHLY_WELCOME_BUCKETS = ["yesterday_busy", "week_busy", "yesterday_rest", "balanced_cheerful"];
+
+const MONTHLY_WELCOME_MONTH_NAMES = {
+  es: {
+    1: "Enero", 2: "Febrero", 3: "Marzo", 4: "Abril",
+    5: "Mayo", 6: "Junio", 7: "Julio", 8: "Agosto",
+    9: "Septiembre", 10: "Octubre", 11: "Noviembre", 12: "Diciembre"
+  },
+  en: {
+    1: "January", 2: "February", 3: "March", 4: "April",
+    5: "May", 6: "June", 7: "July", 8: "August",
+    9: "September", 10: "October", 11: "November", 12: "December"
+  }
+};
+
+const MONTHLY_WELCOME_TITLE_EMOJI = {
+  1: "🥂", 2: "🎭", 3: "🌱", 4: "🌤️", 5: "🌼", 6: "☀️",
+  7: "🏖️", 8: "🍉", 9: "🍂", 10: "🎃", 11: "🍁", 12: "🎄"
+};
+
+// 12 meses × 4 estados de actividad × 2 variaciones = 96 mensajes únicos por idioma (ES y EN)
+const MONTHLY_WELCOME_MESSAGES = {
+  es: {
+    1: {
+      yesterday_busy: [
+        "🥂 ¡Feliz Año Nuevo! Ayer cerraste a todo ritmo; hoy toca empezar enero con calma, café en mano y un merecido respiro.",
+        "🎉 ¡Bienvenido a enero! Con el maratón que te pegaste ayer, tus tarifas pueden esperar unos minutos mientras celebras el buen trabajo."
+      ],
+      week_busy: [
+        "✨ ¡Feliz Año Nuevo! Vienes de una semana muy intensa y lo estás haciendo genial. Sigue así, pero recuerda brindarte pausas.",
+        "🎆 ¡Arranca enero! Tu última semana fue digna de aplauso: qué constancia. Un paso a la vez este nuevo año."
+      ],
+      yesterday_rest: [
+        "🥳 ¡Feliz Año Nuevo! Qué bueno descansar antes de iniciar enero; hoy las tarifas salen con la mente despejada.",
+        "🌟 ¡Hola, enero! Desconectar ayer fue un acierto total. Empiezas el año con baterías al 100 %."
+      ],
+      balanced_cheerful: [
+        "🥂 ¡Feliz Año Nuevo! Que enero traiga buenas reservas, pocos imprevistos y cero peleas con el Excel.",
+        "🎊 ¡Estrenando enero! Primer objetivo del año: buenos precios, buen humor y café siempre caliente."
+      ]
+    },
+    2: {
+      yesterday_busy: [
+        "🎭 ¡Bienvenido a febrero! Ayer le diste durísimo; hoy ve a tu ritmo y que el descanso sea parte del plan.",
+        "🏖️ ¡Hola, febrero! Tras la jornada intensa de ayer, te mereces una pausa. Ojalá pronto caiga una escapada de playa o carnavales."
+      ],
+      week_busy: [
+        "🎉 ¡Arranca febrero! Vienes de una semana muy movida y lo estás haciendo muy bien. Sigue así y date un gusto en carnavales.",
+        "🌊 ¡Feliz febrero! Qué semana tan productiva te marcaste. Respira hondo, que la constancia ya está dando frutos."
+      ],
+      yesterday_rest: [
+        "😎 ¡Bienvenido a febrero! Qué bien sienta descansar antes de abrir el mes. Mes corto, energía de sobra.",
+        "🏖️ ¡Hola, febrero! Se nota ese respiro previo. ¡Ojalá puedas disfrutar de la playa o de unos buenos carnavales!"
+      ],
+      balanced_cheerful: [
+        "🎭 ¡Llegó febrero! El mes más corto del año, así que a aprovechar sus escapadas, sus carnavales y las buenas tarifas.",
+        "💛 ¡Hola, febrero! Que este mes traiga ocupación alegre, clientes simpáticos y algún ratito libre frente al mar."
+      ]
+    },
+    3: {
+      yesterday_busy: [
+        "🌱 ¡Bienvenido a marzo! Ayer te dejaste la piel en las búsquedas; hoy tómatelo suave y deja que la primavera te dé aire.",
+        "🌸 ¡Arranca marzo! Después del ritmo de ayer, un respiro viene de maravilla antes de revisar la nueva tanda de fechas."
+      ],
+      week_busy: [
+        "🌼 ¡Feliz marzo! Qué semanaza llevas: lo estás haciendo muy bien, sigue así pero cuida también tus descansos.",
+        "☀️ ¡Hola, marzo! Tu constancia de los últimos días es de diez. Ya se siente el buen tiempo y tu ritmo lo acompaña."
+      ],
+      yesterday_rest: [
+        "🌿 ¡Bienvenido a marzo! Qué buena idea descansar ayer antes de empezar el mes. Así da gusto abrir el panel.",
+        "🦋 ¡Arranca marzo! Con la pausa de ayer entras fresquísimo para planificar la primavera con buen ojo."
+      ],
+      balanced_cheerful: [
+        "🌷 ¡Llegó marzo! Florecen las escapadas y ojalá florezcan también las reservas sin necesidad de trasnochar.",
+        "😄 ¡Hola, marzo! Cambia la estación, suben las ganas de viajar y tú ya llevas ventaja teniendo todo ordenado."
+      ]
+    },
+    4: {
+      yesterday_busy: [
+        "🌤️ ¡Bienvenido a abril! Ayer cerraste con una jornada potente; hoy respira hondo y ve sin prisas.",
+        "🐣 ¡Arranca abril! Si ayer fue día de mucha faena, hoy tienes permiso oficial para estirar las piernas y tomar algo rico."
+      ],
+      week_busy: [
+        "🌸 ¡Feliz abril! Llevas una semana muy intensa y lo estás haciendo excelente. Sigue así, y si toca Semana Santa o escapada, disfrútala.",
+        "💪 ¡Hola, abril! Qué ritmo tan sólido trajiste esta última semana. Que el esfuerzo te deje pronto un buen premio y descanso."
+      ],
+      yesterday_rest: [
+        "☁️ ¡Bienvenido a abril! Qué gusto arrancar el mes después de un día tranquilo. Mente clara, decisiones fáciles.",
+        "🍵 ¡Arranca abril! Ayer tocaste pausa y hoy seguro que ves las tarifas con mucha más frescura."
+      ],
+      balanced_cheerful: [
+        "🌦️ ¡Llegó abril! Dicen que «en abril, aguas mil», pero ojalá para tus alojamientos sean mil reservas bien pagadas.",
+        "😄 ¡Hola, abril! Entre días de sol y escapadas, que este mes te salga redondo y muy entretenido."
+      ]
+    },
+    5: {
+      yesterday_busy: [
+        "🌼 ¡Bienvenido a mayo! Ayer fue un día de mucho movimiento; hoy arranca despacito y cuida esa energía.",
+        "☀️ ¡Arranca mayo! Gran trabajo el de ayer, aunque seguro que hoy agradeces un café largo antes de empezar."
+      ],
+      week_busy: [
+        "🌻 ¡Feliz mayo! Vienes de una semana súper activa y lo estás haciendo muy bien. Sigue así, vas con viento a favor.",
+        "🏆 ¡Hola, mayo! Qué semana tan completa te has marcado. Que los puentes y el buen tiempo te devuelvan ese esfuerzo."
+      ],
+      yesterday_rest: [
+        "🐝 ¡Bienvenido a mayo! Qué acierto descansar antes de abrir este mes. Todo listo para aprovechar el buen tiempo.",
+        "🌿 ¡Arranca mayo! Entrar descansado a un mes lleno de escapadas es jugar con ventaja."
+      ],
+      balanced_cheerful: [
+        "🌸 ¡Llegó mayo! Días largos, terrazas abiertas y viajeros buscando sol. ¡A disfrutar del mes!",
+        "😜 ¡Hola, mayo! Que suban las ganas de puente y que las tarifas se ajusten casi solas."
+      ]
+    },
+    6: {
+      yesterday_busy: [
+        "☀️ ¡Bienvenido a junio! Ayer le metiste un buen empujón; hoy empieza tranquilo, que el verano es largo.",
+        "🍦 ¡Arranca junio! Tras el sprint de ayer, merece la pena respirar antes de entrar en modo verano."
+      ],
+      week_busy: [
+        "🔥 ¡Feliz junio! Qué semana tan movida sacaste adelante. Lo estás haciendo genial, sigue así sin olvidarte de descansar.",
+        "🌴 ¡Hola, junio! Tu constancia de la semana pasada brilla más que el sol de mediodía. ¡Buen arranque de temporada!"
+      ],
+      yesterday_rest: [
+        "😎 ¡Bienvenido a junio! Qué bien sentó descansar ayer antes de recibir el verano. Ahora sí, con energía renovada.",
+        "🍹 ¡Arranca junio! Pausa hecha, sol asomando y calendario listo. Un plan difícil de mejorar."
+      ],
+      balanced_cheerful: [
+        "🌞 ¡Llegó junio! Oficialmente empieza la temporada de sandalias, helados y revisar precios de verano con calma.",
+        "😄 ¡Hola, junio! Ojalá este mes te deje tantos buenos ratos al aire libre como reservas confirmadas."
+      ]
+    },
+    7: {
+      yesterday_busy: [
+        "🏖️ ¡Bienvenido a julio! Ayer trabajaste a tope; hoy hidrátate bien, ve con calma y date un descanso real.",
+        "🧊 ¡Arranca julio! Después de la maratón de ayer, toca recordar que un buen café frío también es productividad."
+      ],
+      week_busy: [
+        "🌊 ¡Feliz julio! Vienes de una semana muy fuerte y lo estás haciendo de diez. Sigue así, ¡menudo ritmo de temporada alta!",
+        "🏆 ¡Hola, julio! Una semana entera dándolo todo merece aplauso. Recuerda bajar el ritmo cuando el cuerpo lo pida."
+      ],
+      yesterday_rest: [
+        "🕶️ ¡Bienvenido a julio! Qué lujo empezar un mes de verano después de descansar ayer. Vas imparable y fresco.",
+        "🍉 ¡Arranca julio! Desconectar ayer te vino de perlas. Hoy te esperan buenas vibras y cero agobios."
+      ],
+      balanced_cheerful: [
+        "🏖️ ¡Llegó julio! Temporada alta, sol a tope y viajeros buscando playa: ¡que te salga un mes refrescante y rentable!",
+        "😜 ¡Hola, julio! Si hoy hace calor, al menos que tus precios estén bien fresquitos frente a la competencia."
+      ]
+    },
+    8: {
+      yesterday_busy: [
+        "🍉 ¡Bienvenido a agosto! Ayer estuviste súper ocupado; hoy tómate un respiro extra antes de seguir ajustando fechas.",
+        "🌅 ¡Arranca agosto! Con el esfuerzo de ayer, hoy mereces un ritmo más playero y cero prisas."
+      ],
+      week_busy: [
+        "🏝️ ¡Feliz agosto! Qué semana tan exigente has llevado y qué bien la estás sacando. Sigue así y date un buen premio al terminar.",
+        "☀️ ¡Hola, agosto! En pleno verano y tú con esa constancia de campeón. ¡No olvides disfrutar también tú del mes!"
+      ],
+      yesterday_rest: [
+        "🩴 ¡Bienvenido a agosto! Qué maravilla descansar ayer antes de encarar el mes estrella del verano.",
+        "🍹 ¡Arranca agosto! Llegas con las pilas cargadas y la cabeza despejada. ¡Ojalá también te caiga un ratito de playa!"
+      ],
+      balanced_cheerful: [
+        "🏖️ ¡Llegó agosto! Que suba la ocupación como sube el termómetro, pero sin que se nos derrita el café.",
+        "😄 ¡Hola, agosto! Mitad de verano, buenas vibras y ojalá un montón de tardes libres con brisa fresca."
+      ]
+    },
+    9: {
+      yesterday_busy: [
+        "🍂 ¡Bienvenido a septiembre! Ayer cerraste agosto con mucho trabajo; hoy entra suave a la nueva etapa.",
+        "☕ ¡Arranca septiembre! Tras la tralla de ayer, date un margen antes de retomar la rutina de tarifas."
+      ],
+      week_busy: [
+        "📚 ¡Feliz septiembre! Vienes de una semana intensa y lo estás haciendo muy bien. Sigue así, la constancia siempre paga.",
+        "🚀 ¡Hola, septiembre! Qué manera tan sólida de llegar al nuevo curso. Mantén ese ritmo… y también tus pausas."
+      ],
+      yesterday_rest: [
+        "🌤️ ¡Bienvenido a septiembre! Qué gusto volver con un día de descanso previo. Se nota que las ideas fluyen mejor.",
+        "🎒 ¡Arranca septiembre! Energías renovadas, escritorio limpio y todo listo para un mes muy equilibrado."
+      ],
+      balanced_cheerful: [
+        "🍁 ¡Llegó septiembre! El verdadero «año nuevo» para muchos: nuevos planes, buenas escapadas y cero drama.",
+        "😄 ¡Hola, septiembre! Menos calor, viajeros tranquilos y un buen café que vuelve a apetecer calentito."
+      ]
+    },
+    10: {
+      yesterday_busy: [
+        "🎃 ¡Bienvenido a octubre! Ayer fue una jornada intensa; hoy arranca sin sustos y a paso tranquilo.",
+        "🍵 ¡Arranca octubre! Después del esfuerzo de ayer, hoy toca mimarse un poco y disfrutar el inicio de mes."
+      ],
+      week_busy: [
+        "🍁 ¡Feliz octubre! Qué semanón te marcaste: lo estás haciendo genial. Sigue así y ve a por un octubre redondo.",
+        "🔥 ¡Hola, octubre! Tu ritmo de estos días no da miedo, da admiración. Recuerda reservar huecos para descansar."
+      ],
+      yesterday_rest: [
+        "🌙 ¡Bienvenido a octubre! Qué buena pausa te diste ayer. Arrancas este mes de otoño con total claridad.",
+        "🧣 ¡Arranca octubre! Descansar antes de empezar siempre es buena estrategia. Hoy todo sale más fácil."
+      ],
+      balanced_cheerful: [
+        "🎃 ¡Llegó octubre! Esperemos que los únicos sustos del mes sean por Halloween y nunca por olvidar guardar una copia.",
+        "🍂 ¡Hola, octubre! Tarde fresca, puentes a la vista y buen momento para escapadas rurales."
+      ]
+    },
+    11: {
+      yesterday_busy: [
+        "🍁 ¡Bienvenido a noviembre! Ayer estuviste muy atareado; hoy respira hondo y ve paso a paso.",
+        "☕ ¡Arranca noviembre! Qué buen cierre de mes hiciste ayer. Hoy toca chocolate caliente, calma y buen ritmo."
+      ],
+      week_busy: [
+        "💪 ¡Feliz noviembre! Vienes de una semana muy trabajada y lo estás haciendo fenomenal. Sigue así, la recta final del año ya se ve.",
+        "⭐ ¡Hola, noviembre! Tu constancia de los últimos días habla sola. Buen momento para seguir afinando con cabeza fría."
+      ],
+      yesterday_rest: [
+        "🌧️ ¡Bienvenido a noviembre! Qué acierto descansar ayer antes de empezar el mes. Así da gusto trabajar.",
+        "🛋️ ¡Arranca noviembre! Llegas fresquito a uno de los meses más estratégicos del año. ¡A por ello!"
+      ],
+      balanced_cheerful: [
+        "🍂 ¡Llegó noviembre! Temporada tranquila para pensar en grande, ajustar con calma y disfrutar de una buena manta.",
+        "😄 ¡Hola, noviembre! Que no te despisten las nubes: un buen puente de noviembre vale oro."
+      ]
+    },
+    12: {
+      yesterday_busy: [
+        "🎄 ¡Bienvenido a diciembre! Ayer diste el máximo; hoy empieza el último mes del año con calma y una sonrisa.",
+        "🎁 ¡Arranca diciembre! Tras la intensidad de ayer, te ganaste un buen descanso y algo dulce para celebrar."
+      ],
+      week_busy: [
+        "✨ ¡Feliz diciembre! Vienes de una semana muy exigente y lo estás haciendo increíble. Sigue así para cerrar el año por todo lo alto.",
+        "🥂 ¡Hola, diciembre! Qué cierre de año tan constante llevas. Recuerda guardar tiempo para familia, amigos y celebrar."
+      ],
+      yesterday_rest: [
+        "❄️ ¡Bienvenido a diciembre! Qué buena recarga hiciste ayer antes del último capítulo del año. ¡Energía al máximo!",
+        "🎅 ¡Arranca diciembre! Llegas descansado a la época más alegre del calendario. Que sea un mes inolvidable."
+      ],
+      balanced_cheerful: [
+        "🎄 ¡Llegó diciembre! Luces, sobremesas largas y cierre de año en marcha. ¡Que venga cargado de alegría y buenas reservas!",
+        "😄 ¡Hola, diciembre! Prometemos no cantarte villancicos… pero sí ayudarte a cerrar el año con tus precios en orden."
+      ]
+    }
+  },
+  en: {
+    1: {
+      yesterday_busy: [
+        "🥂 Happy New Year! You closed yesterday at full speed—start January gently with a warm cup and a well-earned breather.",
+        "🎉 Welcome to January! After yesterday's sprint, your rates can wait a moment while you celebrate a strong finish."
+      ],
+      week_busy: [
+        "✨ Happy New Year! You're coming off a very busy week and doing an awesome job. Keep it up—and remember to take breaks.",
+        "🎆 Hello, January! Your consistency over the past week deserves applause. One steady step at a time this year."
+      ],
+      yesterday_rest: [
+        "🥳 Happy New Year! Taking yesterday off before starting January was a great move—sharp mind, fresh year.",
+        "🌟 Welcome to January! You kicked off the year recharged and ready to roll at 100%."
+      ],
+      balanced_cheerful: [
+        "🥂 Happy New Year! Wishing you smooth bookings, calm days, and zero spreadsheet headaches this January.",
+        "🎊 Hello, January! First resolution of the year: smart prices, good vibes, and coffee that stays hot."
+      ]
+    },
+    2: {
+      yesterday_busy: [
+        "🎭 Welcome to February! You put in serious effort yesterday—ease in today and let rest be part of the plan.",
+        "🏖️ Hello, February! After yesterday's busy run, you deserve a breather. Hope a beach trip or carnival break is in sight."
+      ],
+      week_busy: [
+        "🎉 Happy February! What a busy week you've just powered through—you're doing great. Keep going and treat yourself this carnival season.",
+        "🌊 Hello, February! Your consistency lately is impressive. Take a deep breath; your steady work is paying off."
+      ],
+      yesterday_rest: [
+        "😎 Welcome to February! Resting before opening a fresh month feels so good. Shortest month, plenty of energy.",
+        "🏖️ Hello, February! That breather shows. Hope you get to enjoy some beach time or carnival fun!"
+      ],
+      balanced_cheerful: [
+        "🎭 February is here! Short, sweet, and full of getaways—may it bring happy guests and great rates.",
+        "💛 Hello, February! Wishing you upbeat occupancy, kind travelers, and a relaxing moment by the sea."
+      ]
+    },
+    3: {
+      yesterday_busy: [
+        "🌱 Welcome to March! You gave it your all yesterday—take today gently and let spring energy carry you.",
+        "🌸 Hello, March! After yesterday's pace, a quick pause before diving into new dates will feel great."
+      ],
+      week_busy: [
+        "🌼 Happy March! You've had a packed week and you're crushing it. Keep it up, and protect your break time too.",
+        "☀️ Hello, March! Ten out of ten for consistency this past week. Spring is coming and your momentum matches it."
+      ],
+      yesterday_rest: [
+        "🌿 Welcome to March! Resting yesterday before kicking off the month was spot on. Great way to open the panel.",
+        "🦋 Hello, March! Coming in fresh makes spring planning faster and much lighter."
+      ],
+      balanced_cheerful: [
+        "🌷 March has arrived! Trips are blooming—here's to great bookings without late nights.",
+        "😄 Hello, March! The season shifts, travel picks up, and everything is already neat and ready."
+      ]
+    },
+    4: {
+      yesterday_busy: [
+        "🌤️ Welcome to April! Yesterday was a big push—breathe easy and start this month at your own pace.",
+        "🐣 Hello, April! After yesterday's workload, consider yourself officially approved for a proper stretch and a treat."
+      ],
+      week_busy: [
+        "🌸 Happy April! You're coming off an intense week and doing wonderfully. Keep it up—and enjoy any spring break ahead.",
+        "💪 Hello, April! Solid rhythm all week long. May all that effort turn into smooth stays and downtime soon."
+      ],
+      yesterday_rest: [
+        "☁️ Welcome to April! Nothing beats opening a new month after a quiet day off. Clear head, easy calls.",
+        "🍵 Hello, April! Pausing yesterday keeps today's pricing choices crisp and calm."
+      ],
+      balanced_cheerful: [
+        "🌦️ April is here! Forget showers—may this month bring a steady stream of well-priced bookings.",
+        "😄 Hello, April! Sunny afternoons, weekend getaways, and a smooth, cheerful month ahead."
+      ]
+    },
+    5: {
+      yesterday_busy: [
+        "🌼 Welcome to May! Yesterday kept you super busy—ease in softly and save your energy for the bright days ahead.",
+        "☀️ Hello, May! Great effort yesterday; a slow morning coffee sounds well deserved before you begin."
+      ],
+      week_busy: [
+        "🌻 Happy May! You've had a super active week and you're doing great. Keep riding that momentum!",
+        "🏆 Hello, May! Impressive consistency all week. May warm weather and long weekends reward your hard work."
+      ],
+      yesterday_rest: [
+        "🐝 Welcome to May! Resting before starting the month was a smart move. Ready to enjoy the warm stretch ahead.",
+        "🌿 Hello, May! Starting refreshed in a getaway-packed month is always a head start."
+      ],
+      balanced_cheerful: [
+        "🌸 May is here! Longer days, open patios, and travelers chasing sunshine—enjoy the ride!",
+        "😜 Hello, May! Here's to fun weekends and rates that practically tune themselves."
+      ]
+    },
+    6: {
+      yesterday_busy: [
+        "☀️ Welcome to June! You pushed hard yesterday—start smooth, because summer is a marathon, not a sprint.",
+        "🍦 Hello, June! After yesterday's busy stretch, take a moment to catch your breath before summer kicks in."
+      ],
+      week_busy: [
+        "🔥 Happy June! You powered through a busy week and nailed it. Keep going—just don't skip your breaks.",
+        "🌴 Hello, June! Your consistency this past week shines brighter than the midday sun. Great start to the season!"
+      ],
+      yesterday_rest: [
+        "😎 Welcome to June! Resting yesterday before summer kicked off felt great. Fresh energy unlocked.",
+        "🍹 Hello, June! Batteries charged, sunshine peeking through, calendar ready. Hard to beat that setup."
+      ],
+      balanced_cheerful: [
+        "🌞 June is here! Officially sandal season, ice cream season, and calm summer pricing season.",
+        "😄 Hello, June! Wishing you as many happy hours outdoors as confirmed bookings."
+      ]
+    },
+    7: {
+      yesterday_busy: [
+        "🏖️ Welcome to July! You worked hard yesterday—hydrate, take it steady, and carve out a real break today.",
+        "🧊 Hello, July! After yesterday's run, friendly reminder that an iced coffee counts as productivity."
+      ],
+      week_busy: [
+        "🌊 Happy July! What a strong week—you're doing amazing. Peak-season stamina right there!",
+        "🏆 Hello, July! A full week of great focus deserves a cheer. Slow down whenever you need a breather."
+      ],
+      yesterday_rest: [
+        "🕶️ Welcome to July! Starting peak summer after a restful day yesterday is pure gold.",
+        "🍉 Hello, July! Disconnecting yesterday paid off. Good vibes and calm clicks ahead."
+      ],
+      balanced_cheerful: [
+        "🏖️ July is here! High season, bright skies, and beach-bound guests—may it be breezy and profitable!",
+        "😜 Hello, July! If it's hot outside, at least your rates can stay crisp against the competition."
+      ]
+    },
+    8: {
+      yesterday_busy: [
+        "🍉 Welcome to August! Yesterday was packed—give yourself an extra breather before jumping into dates.",
+        "🌅 Hello, August! After yesterday's hard work, you earned a slower, beachier pace today."
+      ],
+      week_busy: [
+        "🏝️ Happy August! You handled a demanding week like a pro. Keep going—and reward yourself when you wrap up.",
+        "☀️ Hello, August! Peak summer and still showing champion-level consistency. Don't forget to enjoy the month too!"
+      ],
+      yesterday_rest: [
+        "🩴 Welcome to August! How nice to take yesterday easy before starting summer's headline month.",
+        "🍹 Hello, August! Fully charged and clear-headed—hope you sneak in some beach time too!"
+      ],
+      balanced_cheerful: [
+        "🏖️ August is here! May occupancy rise like the temperature, without melting anyone's coffee.",
+        "😄 Hello, August! Mid-summer vibes, smooth mornings, and hopefully plenty of breezy afternoons off."
+      ]
+    },
+    9: {
+      yesterday_busy: [
+        "🍂 Welcome to September! You wrapped up August strong yesterday—ease gently into the new chapter.",
+        "☕ Hello, September! After yesterday's push, take a quiet beat before shifting back into routine."
+      ],
+      week_busy: [
+        "📚 Happy September! Coming off a busy week and doing awesome. Keep it up—consistency always wins.",
+        "🚀 Hello, September! What a solid way to roll into the new season. Protect those breaks along the way."
+      ],
+      yesterday_rest: [
+        "🌤️ Welcome to September! Starting after a restful day makes fresh ideas flow effortlessly.",
+        "🎒 Hello, September! Rested mind, tidy workspace, and a balanced month ready to unfold."
+      ],
+      balanced_cheerful: [
+        "🍁 September is here! The real fresh start for many—new plans, smooth getaways, and zero drama.",
+        "😄 Hello, September! Cooler air, relaxed travelers, and hot coffee finally sounds great again."
+      ]
+    },
+    10: {
+      yesterday_busy: [
+        "🎃 Welcome to October! Yesterday was intense—start gently today with zero scares.",
+        "🍵 Hello, October! After yesterday's effort, treat yourself to a cozy start to the month."
+      ],
+      week_busy: [
+        "🍁 Happy October! Big week behind you and you're doing great. Keep going for an awesome October!",
+        "🔥 Hello, October! Your recent pace isn't spooky—it's inspiring. Save a few slots for proper rest."
+      ],
+      yesterday_rest: [
+        "🌙 Welcome to October! Smart pause yesterday. You step into autumn crystal clear.",
+        "🧣 Hello, October! Resting before starting always works. Everything feels smoother today."
+      ],
+      balanced_cheerful: [
+        "🎃 October is here! May the only scares this month be Halloween costumes—never a forgotten backup.",
+        "🍂 Hello, October! Crisp afternoons, autumn escapes, and cozy stays ahead."
+      ]
+    },
+    11: {
+      yesterday_busy: [
+        "🍁 Welcome to November! Yesterday was busy—take a deep breath and roll through today step by step.",
+        "☕ Hello, November! Strong finish yesterday. Hot chocolate, calm focus, and steady pace today."
+      ],
+      week_busy: [
+        "💪 Happy November! Coming off a super productive week—you're doing brilliantly. The home stretch of the year is in sight!",
+        "⭐ Hello, November! Your consistency speaks for itself. Great moment to keep fine-tuning with a cool head."
+      ],
+      yesterday_rest: [
+        "🌧️ Welcome to November! Resting yesterday before kicking off the month was a great call.",
+        "🛋️ Hello, November! Stepping fresh into one of the most strategic months of the year—let's go!"
+      ],
+      balanced_cheerful: [
+        "🍂 November is here! A calm season to think ahead, plan smart, and enjoy a cozy blanket.",
+        "😄 Hello, November! Don't mind the clouds—a good autumn long weekend is pure gold."
+      ]
+    },
+    12: {
+      yesterday_busy: [
+        "🎄 Welcome to December! You gave it your best yesterday—kick off the year's final month gently with a smile.",
+        "🎁 Hello, December! After yesterday's busy day, you've earned some downtime and something sweet."
+      ],
+      week_busy: [
+        "✨ Happy December! Tough week behind you and you're shining. Keep it up and finish the year on a high note!",
+        "🥂 Hello, December! What a consistent year-end run. Save plenty of room for loved ones and celebrating."
+      ],
+      yesterday_rest: [
+        "❄️ Welcome to December! Great recharge yesterday before the final chapter of the year.",
+        "🎅 Hello, December! Stepping rested into the jolliest stretch of the calendar—make it memorable!"
+      ],
+      balanced_cheerful: [
+        "🎄 December is here! Twinkling lights, warm meals, and year-end joy—here's to great stays too!",
+        "😄 Hello, December! We promise zero carols… just neat, well-tuned rates to close out the year."
+      ]
+    }
+  }
+};
+
+function getLocalMonthKey(nowMs = Date.now()) {
+  const d = new Date(Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now());
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function getLocalYesterdayIso(nowMs = Date.now()) {
+  const d = new Date(Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now());
+  const y = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+  return `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, "0")}-${String(y.getDate()).padStart(2, "0")}`;
+}
+
+function shouldShowMonthlyWelcome(welcomeState, nowMs = Date.now()) {
+  const curMonth = getLocalMonthKey(nowMs);
+  if (!welcomeState || typeof welcomeState !== "object") return true;
+  return String(welcomeState.lastShownMonth || "") !== curMonth;
+}
+
+function classifyMonthlyWelcomeBucket(rawStats, nowMs = Date.now()) {
+  const norm = normalizeWorkStatsState(rawStats);
+  const daysMap = norm && norm.days && typeof norm.days === "object" ? norm.days : {};
+  const recordedKeys = Object.keys(daysMap);
+
+  const yIso = getLocalYesterdayIso(nowMs);
+  const yDay = daysMap[yIso] || null;
+  const yActiveSec = Number(yDay?.activeSec) || 0;
+  const ySearches = Number(yDay?.searches) || 0;
+  const yCopies = Number(yDay?.copies) || 0;
+
+  if (yActiveSec >= 5400 || ySearches >= 25 || yCopies >= 40) {
+    return "yesterday_busy";
+  }
+
+  const base = new Date(Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now());
+  let activeDaysCount = 0;
+  let totalActiveSec = 0;
+  let totalSearches = 0;
+  for (let offset = 1; offset <= 7; offset++) {
+    const dt = new Date(base.getFullYear(), base.getMonth(), base.getDate() - offset);
+    const k = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    const rec = daysMap[k];
+    if (!rec) continue;
+    const sec = Number(rec.activeSec) || 0;
+    const srch = Number(rec.searches) || 0;
+    const cps = Number(rec.copies) || 0;
+    if (sec > 0 || srch > 0 || cps > 0) activeDaysCount++;
+    totalActiveSec += sec;
+    totalSearches += srch;
+  }
+
+  if (activeDaysCount >= 5 || totalActiveSec >= 21600 || totalSearches >= 120) {
+    return "week_busy";
+  }
+
+  if (yActiveSec === 0 && ySearches === 0 && yCopies === 0 && recordedKeys.length > 0) {
+    return "yesterday_rest";
+  }
+
+  return "balanced_cheerful";
+}
+
+function pickMonthlyWelcomeMessage(rawStats, lang = "es", nowMs = null, randomFn = null) {
+  const safeLang = String(lang || "es").toLowerCase().startsWith("en") ? "en" : "es";
+  const effectiveNowMs = (nowMs !== null && Number.isFinite(Number(nowMs))) ? Number(nowMs) : Date.now();
+  const d = new Date(effectiveNowMs);
+  const monthNum = d.getMonth() + 1;
+  const monthKey = getLocalMonthKey(effectiveNowMs);
+  const bucket = classifyMonthlyWelcomeBucket(rawStats, effectiveNowMs);
+  const rRaw = typeof randomFn === "function" ? Number(randomFn()) : Math.random();
+  const rSafe = Number.isFinite(rRaw) ? Math.max(0, Math.min(0.999999, rRaw)) : 0;
+  const variantIdx = Math.floor(rSafe * 2);
+
+  const monthNames = MONTHLY_WELCOME_MONTH_NAMES[safeLang];
+  const monthName = monthNames[monthNum] || monthNames[1];
+  const emoji = MONTHLY_WELCOME_TITLE_EMOJI[monthNum] || "✨";
+  const pool = MONTHLY_WELCOME_MESSAGES[safeLang][monthNum]?.[bucket]
+    || MONTHLY_WELCOME_MESSAGES[safeLang][1].balanced_cheerful;
+  const body = pool[variantIdx] || pool[0];
+
+  const title = safeLang === "en"
+    ? (monthNum === 1 ? `${emoji} Happy New Year — ${monthName}!` : `${emoji} Welcome to ${monthName}!`)
+    : (monthNum === 1 ? `${emoji} ¡Feliz Año Nuevo — ${monthName}!` : `${emoji} ¡Bienvenido a ${monthName}!`);
+
+  return { monthKey, monthNum, bucket, variantIdx, title, body };
 }

@@ -1,4 +1,4 @@
-// PriceRadar Pro / Precios Radar Pro v1.0.0 - Per-Night Margin Scaling, 1-Click Price Copy, Zone Rules Inheritance & Distinct Ignored Cards by Atato
+// PriceRadar Pro / Precios Radar Pro v1.1.0 - Per-Night Margin Scaling, 1-Click Price Copy, Zone Rules Inheritance & Distinct Ignored Cards by Atato
 
 (() => {
   "use strict";
@@ -422,18 +422,22 @@
       refJumpOwnTitle: "Clic para ir a tu alojamiento propio (si hay varios, alterna entre ellos)",
       currMismatchPill: "⚠️ Divisa {page} ≠ {cfg} (en pausa)",
       currMismatchBannerBadge: "⚠️ Divisa Booking ({page}) ≠ Configurada ({cfg})",
-      currMismatchBannerDesc: "Comparador de tarifa suelo y sugerencias en pausa para evitar cálculos erróneos.",
-      availMinLosBadge: "🔒 Restricción MinLOS (2N): no reservable por 1 noche · disponible en 2N",
-      availAbsent1NBadge: "🚫 Propio no mostrado (reservado o restricción de 2 noches / MinLOS)",
-      availSoldOutBadge: "🚫 Sin disponibilidad (Sold Out)",
-      availNotInTopBadge: "⚠️ No visible en Top {count}",
+      currMismatchBannerDesc: "Pausamos las sugerencias y el cálculo del precio mínimo hasta que ambas monedas coincidan.",
+      availMinLosBadge: "🔒 Estancia mínima de 2 noches: no aparece para 1 noche, pero sí para 2 noches",
+      availAbsent1NBadge: "🚫 No visible en 1 noche (puede estar reservado o pedir mínimo 2 noches)",
+      availSoldOutBadge: "🚫 Sin disponibilidad",
+      availNotInTopBadge: "⚠️ No aparece entre los primeros {count}",
       availJumpRefBtn: "🎯 Ver ref. (#{pos})",
       availJumpNearbyRefBtn: "📍 Ver ref. cercana ({km} km)",
+      hudHotelVerifyTitle: "🔎 Ficha verificada",
+      hudHotelVerifyAvail: "🟢 Disponible para {dates} (confirmado)",
+      hudHotelVerifyMinLos: "🟡 Estancia mínima de {nights} noches para {dates} (confirmado)",
+      hudHotelVerifyUnavail: "🔴 No disponible para {dates} (confirmado)",
       availCloseTitle: "Ocultar aviso en esta vista",
       btnMarkOwnCard: "☆ Marcar Propio",
       btnUnmarkOwnCard: "✕ Quitar",
       flatCompPillText: "🛡️ Tarifa plana ({range} · -1{rate})",
-      flatCompPillTitle: "Este competidor mantiene el mismo precio en varios Pax. Se aplicó ajuste de seguridad (-1) para evitar una bajada excesiva.",
+      flatCompPillTitle: "Este competidor mantiene el mismo precio en varias capacidades. Aplicamos un pequeño ajuste (-1) para evitar una bajada excesiva.",
       ribbonNoDiscountTag: "sin dto.",
       ribbonNearbyRefLabel: "REF. CERCANA ({km} km)",
       ribbonNearbyAtypicalTitle: "Pocas opciones cercanas; precio sensiblemente superior a la referencia reciente.",
@@ -441,19 +445,25 @@
       ribbonBtnUseNoDiscount: "Usar sin dto. ({price})",
       ribbonBtnOrigPriceTitle: "Alterna en toda esta zona si se usa el precio original tachado o el precio con descuento de Booking.com",
       sugRankGuardSuffix: "🔒 #{rank} > #{prevRank}: {prevPrice}",
-      csDomBreakageWarnTitle: "⚠️ Booking.com cambió su diseño o no muestra tarifas",
-      csDomBreakageWarnDesc: "Vemos {cards} alojamientos pero no se pudo leer ningún precio. Recarga la pestaña o revisa el Autotest en 🔧 Diagnóstico.",
+      csDomBreakageWarnTitle: "⚠️ No pudimos leer los precios en esta página",
+      csDomBreakageWarnDesc: "Vemos {cards} alojamientos pero no aparecen tarifas legibles. Recarga la pestaña o revisa el estado en 🔧 Dev & Info.",
       csDomBreakageReloadBtn: "🔄 Recargar pestaña",
       hudBtnCopyNow: "📋 Copiar ahora",
       hudBtnGrantClipPerm: "🔓 Conceder permiso",
       hudCopyFailNoFocusTitle: "📋 Sin foco en Booking.com para copiar",
-      hudCopyFailNoFocusDetail: "Pulsa «Copiar ahora» o concede el permiso de portapapeles para evitar este aviso.",
+      hudCopyFailNoFocusDetail: "Pulsa «Copiar ahora» o permite el acceso al portapapeles para copiar automáticamente.",
       noDatesSelectedBadge: "ℹ️ Sin fechas seleccionadas",
       noDatesSelectedDesc: "Elige fecha de entrada y salida para ver precios y sugerencias.",
       sugOwnBannerBadge: "💡 Posible propio detectado ({pattern}):",
       sugOwnBannerMarkBtn: "✅ Marcar propio",
       sugOwnBannerIgnoreBtn: "✖ Ignorar",
-      cap1NNotePrefix: "≤1N"
+      cap1NNotePrefix: "≤1N",
+      hudRestBtnPlay: "🎮 Jugar 30s",
+      hudRestBtnSnooze: "⏸️ +15 min",
+      hudRestBtnDismiss: "✅ Ya descansé",
+      hudRestBtnBreak15: "☕ Descanso 15 min",
+      hudRestBtnContinue: "✅ Seguir",
+      hudRestPlayReadyMsg: "🎮 Modo descanso activo. Abre el ícono de la extensión para jugar 30s y luego descansar 15 min."
     },
     en: {
       appName: "PriceRadar Pro",
@@ -493,18 +503,22 @@
       refJumpOwnTitle: "Click to scroll to your own property (cycles if multiple)",
       currMismatchPill: "⚠️ Currency {page} ≠ {cfg} (paused)",
       currMismatchBannerBadge: "⚠️ Booking currency ({page}) ≠ Configured ({cfg})",
-      currMismatchBannerDesc: "Floor rate comparator and price suggestions paused to prevent mismatched math.",
-      availMinLosBadge: "🔒 MinLOS (2N) restriction: not bookable for 1 night · available in 2N",
-      availAbsent1NBadge: "🚫 Own property not shown (booked or 2-night MinLOS restriction)",
-      availSoldOutBadge: "🚫 Sold Out / Unavailable",
-      availNotInTopBadge: "⚠️ Not visible in Top {count}",
+      currMismatchBannerDesc: "Price suggestions and minimum-price checks are paused until both currencies match.",
+      availMinLosBadge: "🔒 2-night minimum stay: hidden on 1 night, available on 2 nights",
+      availAbsent1NBadge: "🚫 Not shown for 1 night (possibly booked or requires a 2-night minimum stay)",
+      availSoldOutBadge: "🚫 Unavailable",
+      availNotInTopBadge: "⚠️ Not visible in first {count}",
       availJumpRefBtn: "🎯 View ref. (#{pos})",
       availJumpNearbyRefBtn: "📍 View nearby ref. ({km} km)",
+      hudHotelVerifyTitle: "🔎 Listing verified",
+      hudHotelVerifyAvail: "🟢 Available for {dates} (confirmed)",
+      hudHotelVerifyMinLos: "🟡 Minimum stay of {nights} nights for {dates} (confirmed)",
+      hudHotelVerifyUnavail: "🔴 Unavailable for {dates} (confirmed)",
       availCloseTitle: "Dismiss banner for this view",
       btnMarkOwnCard: "☆ Mark Own",
       btnUnmarkOwnCard: "✕ Remove",
       flatCompPillText: "🛡️ Flat rate ({range} · -1{rate})",
-      flatCompPillTitle: "This competitor keeps the same rate across multiple Pax. Safety smoothing (-1) applied to prevent excessive price drops.",
+      flatCompPillTitle: "This competitor keeps the same price across multiple guest counts. We applied a small adjustment (-1) to prevent a sharp drop.",
       ribbonNoDiscountTag: "no disc.",
       ribbonNearbyRefLabel: "NEARBY REF. ({km} km)",
       ribbonNearbyAtypicalTitle: "Few nearby options; price is noticeably above recent zone baseline.",
@@ -512,19 +526,25 @@
       ribbonBtnUseNoDiscount: "Use w/o disc. ({price})",
       ribbonBtnOrigPriceTitle: "Toggle across this zone between strikethrough original price and discounted Booking.com price",
       sugRankGuardSuffix: "🔒 #{rank} > #{prevRank}: {prevPrice}",
-      csDomBreakageWarnTitle: "⚠️ Booking.com layout changed or no prices visible",
-      csDomBreakageWarnDesc: "Detected {cards} listings but could not read any prices. Reload the tab or run Self-Test in 🔧 Diagnostics.",
+      csDomBreakageWarnTitle: "⚠️ Couldn't read prices on this page",
+      csDomBreakageWarnDesc: "We see {cards} listings but no readable prices. Reload the tab or run the health check in 🔧 Dev & Info.",
       csDomBreakageReloadBtn: "🔄 Reload tab",
       hudBtnCopyNow: "📋 Copy now",
       hudBtnGrantClipPerm: "🔓 Grant permission",
       hudCopyFailNoFocusTitle: "📋 Booking.com focus needed to copy",
-      hudCopyFailNoFocusDetail: "Click «Copy now» or grant clipboard permission to avoid this prompt.",
+      hudCopyFailNoFocusDetail: "Click «Copy now» or allow clipboard access to copy automatically.",
       noDatesSelectedBadge: "ℹ️ No dates selected",
       noDatesSelectedDesc: "Select check-in and check-out dates to analyze rates and suggestions.",
       sugOwnBannerBadge: "💡 Possible own property ({pattern}):",
       sugOwnBannerMarkBtn: "✅ Mark own",
       sugOwnBannerIgnoreBtn: "✖ Ignore",
-      cap1NNotePrefix: "≤1N"
+      cap1NNotePrefix: "≤1N",
+      hudRestBtnPlay: "🎮 Play 30s",
+      hudRestBtnSnooze: "⏸️ +15 min",
+      hudRestBtnDismiss: "✅ Already rested",
+      hudRestBtnBreak15: "☕ 15 min break",
+      hudRestBtnContinue: "✅ Continue",
+      hudRestPlayReadyMsg: "🎮 Sleep mode active. Click the extension icon to play 30s, then take a 15-minute break."
     }
   };
 
@@ -794,9 +814,40 @@
   function detectCurrencyFromText(rawText) {
     const t = String(rawText || "").replace(/\u00a0/g, " ").trim();
     if (!t) return "";
-    if (/€|\bEUR\b/i.test(t)) return "EUR";
+    // Símbolos compuestos o distintivos antes del fallback genérico "$" -> USD
+    if (/R\$/.test(t)) return "BRL";
+    if (/(?:^|\s)S\/(?:\s|\d|$)/i.test(t)) return "PEN";
+    if (/\bBs\.?\s*S\b|\bBs\.(?:\s|\d|$)/i.test(t)) return "VES";
+    if (/COL\$|COP\$/i.test(t)) return "COP";
+    if (/CL\$|CLP\$/i.test(t)) return "CLP";
+    if (/MX\$|MXN\$/i.test(t)) return "MXN";
+    if (/AR\$|ARS\$/i.test(t)) return "ARS";
+    if (/\$U\b/i.test(t)) return "UYU";
+    if (/RD\$/i.test(t)) return "DOP";
+    if (/B\/\./.test(t)) return "PAB";
+    if (/CA\$|C\$(?=\s*\d)/i.test(t)) return /CA\$/i.test(t) ? "CAD" : "NIO";
+    if (/AU\$|A\$/i.test(t)) return "AUD";
+    if (/NZ\$/i.test(t)) return "NZD";
+    if (/HK\$/i.test(t)) return "HKD";
+    if (/NT\$/i.test(t)) return "TWD";
+    if (/S\$(?=\s*\d)/i.test(t)) return "SGD";
     if (/US\$|\bUSD\b/i.test(t)) return "USD";
+    if (/CN¥|\bRMB\b|\bCNY\b/i.test(t)) return "CNY";
+    if (/€|\bEUR\b/i.test(t)) return "EUR";
     if (/£|\bGBP\b/i.test(t)) return "GBP";
+    if (/E£/.test(t)) return "EGP";
+    if (/₺/.test(t)) return "TRY";
+    if (/₩/.test(t)) return "KRW";
+    if (/₹/.test(t)) return "INR";
+    if (/฿/.test(t)) return "THB";
+    if (/₫/.test(t)) return "VND";
+    if (/₱/.test(t)) return "PHP";
+    if (/₪/.test(t)) return "ILS";
+    if (/₦/.test(t)) return "NGN";
+    if (/₡/.test(t)) return "CRC";
+    if (/₲/.test(t)) return "PYG";
+    if (/₴/.test(t)) return "UAH";
+    if (/₵/.test(t)) return "GHS";
     if (/\bPLN\b|zł/i.test(t)) return "PLN";
     if (/\bCHF\b/i.test(t)) return "CHF";
     if (/\bSEK\b/i.test(t)) return "SEK";
@@ -804,6 +855,7 @@
     if (/\bCZK\b|Kč/i.test(t)) return "CZK";
     if (/\bHUF\b|\bFt\b/i.test(t)) return "HUF";
     if (/\bRON\b|\blei\b/i.test(t)) return "RON";
+    if (/¥/.test(t)) return "JPY";
     const isoMatches = t.match(/\b([A-Z]{3})\b/g);
     if (isoMatches) {
       for (const code of isoMatches) {
@@ -1754,16 +1806,16 @@
 
     const lbl = document.createElement("span");
     lbl.textContent = contentUiLang === "en"
-      ? "🏷️ 1-Click Tagging active"
-      : "🏷️ Marcado 1-Clic activo";
+      ? "🏷️ Mark my listings active"
+      : "🏷️ Marcar propios activo";
 
     const btnDone = document.createElement("button");
     btnDone.type = "button";
     btnDone.className = "brp-tagging-finish-btn";
     btnDone.textContent = contentUiLang === "en" ? "✓ Finish" : "✓ Finalizar";
     btnDone.title = contentUiLang === "en"
-      ? "Turn off 1-Click Tagging mode without opening the popup"
-      : "Desactivar Marcado 1-Clic sin abrir el Popup";
+      ? "Turn off Mark my listings mode without opening the popup"
+      : "Desactivar Marcar propios sin abrir el Popup";
     btnDone.addEventListener("click", async (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -3184,10 +3236,16 @@
     const validCompetitors = [];
     const nearbyCompetitors = [];
     const pageSuggestedOwnCandidates = [];
+    let discardManualIgnoredCount = 0;
+    let discardOutsideZoneCount = 0;
+    let discardLowQualityCount = 0;
     for (const entry of parsedCards) {
       if (entry.matched) continue;
       entry.manualIgnoredItem = findIgnoredCompetitorForCard(normalizeFold(entry.titleRaw), entry.slug, pageParams);
-      if (entry.manualIgnoredItem) continue;
+      if (entry.manualIgnoredItem) {
+        discardManualIgnoredCount++;
+        continue;
+      }
 
       if (!entry.isOutsideSearchZone) {
         const patMatchTop = getActiveBrandPatternForEntry(entry);
@@ -3216,10 +3274,14 @@
       if (entry.explicitlySoldOut) continue;
       if (!entry.priceInfo || entry.priceInfo.priceVal === null) continue;
 
+      if (entry.isOutsideSearchZone) {
+        discardOutsideZoneCount++;
+      }
       if (catalogState.ignoreLowReviewCompetitors) {
-        if (entry.qualityInfo.isNewOnBooking) continue;
-        if (!entry.qualityInfo.hasRating) continue;
-        if (entry.qualityInfo.reviewCount === null || entry.qualityInfo.reviewCount < 10) continue;
+        if (entry.qualityInfo.isNewOnBooking || !entry.qualityInfo.hasRating || entry.qualityInfo.reviewCount === null || entry.qualityInfo.reviewCount < 10) {
+          discardLowQualityCount++;
+          continue;
+        }
       }
 
       const useOrigCand = Boolean(effectiveUseOrigPrice && entry.priceInfo.hasDiscount && Number.isFinite(entry.priceInfo.originalPriceVal));
@@ -3895,6 +3957,57 @@
         }
       }
 
+      const nStayInsp = Math.max(1, pageParams.nights || 1);
+      const primaryRefKeyInsp = pageSuggestedPrices[0]?.refCompKey || pageFallbackSuggested?.refCompKey || "";
+      const sortedValidForInsp = [...validCompetitors].sort(
+        (a, b) => (a.priceVal - b.priceVal) || ((a.visiblePos ?? 999) - (b.visiblePos ?? 999))
+      );
+      const compEntryKey = (c) => String(c.slug || normalizeFold(c.titleRaw || ""));
+      let inspPool = sortedValidForInsp.slice(0, 4).map((c, idx) => ({ c, rank: idx + 1 }));
+      if (primaryRefKeyInsp) {
+        const alreadyInTop = inspPool.some(item => compEntryKey(item.c) === primaryRefKeyInsp || normalizeFold(item.c.titleRaw || "") === normalizeFold(primaryRefKeyInsp));
+        if (!alreadyInTop) {
+          const validRefIdx = sortedValidForInsp.findIndex(c => compEntryKey(c) === primaryRefKeyInsp || normalizeFold(c.titleRaw || "") === normalizeFold(primaryRefKeyInsp));
+          if (validRefIdx >= 0) {
+            inspPool.push({ c: sortedValidForInsp[validRefIdx], rank: validRefIdx + 1 });
+          } else {
+            const nearRef = nearbyCompetitors.find(c => compEntryKey(c) === primaryRefKeyInsp || normalizeFold(c.titleRaw || "") === normalizeFold(primaryRefKeyInsp));
+            if (nearRef) inspPool.push({ c: nearRef, rank: 1 });
+          }
+        }
+      }
+      if (inspPool.length === 0 && nearbyCompetitors.length > 0) {
+        const nearFiltered = effectiveNearbyRadiusKm > 0
+          ? nearbyCompetitors.filter(c => c.distanceKm !== null && c.distanceKm <= effectiveNearbyRadiusKm)
+          : nearbyCompetitors;
+        const nearSrc = nearFiltered.length > 0 ? nearFiltered : nearbyCompetitors;
+        inspPool = [...nearSrc]
+          .sort((a, b) => (a.priceVal - b.priceVal) || ((a.distanceKm ?? 999) - (b.distanceKm ?? 999)))
+          .slice(0, 3)
+          .map((c, idx) => ({ c, rank: idx + 1 }));
+      }
+      const pageTopCompetitors = inspPool.slice(0, 5).map(({ c, rank }) => {
+        const cKey = compEntryKey(c);
+        const isRefFlag = Boolean(primaryRefKeyInsp && (cKey === primaryRefKeyInsp || normalizeFold(c.titleRaw || "") === normalizeFold(primaryRefKeyInsp)));
+        return {
+          name: sanitizePropertyTitle(c.titleRaw).slice(0, 90),
+          slug: String(c.slug || "").slice(0, 120),
+          pricePerNight: nStayInsp >= 2 ? Math.floor(c.priceVal / nStayInsp) : roundCopyInt(c.priceVal),
+          rank,
+          isRef: isRefFlag,
+          isNearby: Boolean(c.isOutsideSearchZone),
+          distanceKm: Number.isFinite(Number(c.distanceKm)) ? Math.round(Number(c.distanceKm) * 10) / 10 : null,
+          usedOrig: Boolean(c.usedOriginalPrice)
+        };
+      });
+      const pageDiscardSummary = {
+        outsideZone: discardOutsideZoneCount,
+        manualIgnored: discardManualIgnoredCount,
+        lowQuality: discardLowQualityCount,
+        validPool: validCompetitors.length
+      };
+
+      const hasActiveFiltersFlag = Boolean(new URLSearchParams(window.location.search).get("nflt"));
       if (pageParams.destKey && pageParams.checkin && pageParams.adults >= 1 && !isSyncingAvail) {
         const availSig = [
           domBreakageSuspected ? "DOM:1" : "DOM:0",
@@ -3903,6 +4016,8 @@
           pageParams.checkin,
           pageParams.adults,
           pageParams.nights,
+          hasActiveFiltersFlag ? "FLT:1" : "FLT:0",
+          allResultsLoaded ? "ALL:1" : "ALL:0",
           currencyMismatch ? pageCurrency : "OK",
           configuredCurrency,
           availableIds.sort().join(","),
@@ -3911,7 +4026,8 @@
           pageSuggestedPrices.map(sp => `${sp.propId}:${sp.targetPerNight}:${sp.isUnchanged ? 1 : 0}:${sp.noCompetitors ? 1 : 0}:${sp.marginMode2N || "per_night"}:${sp.refCompKey || ""}:${sp.refCompPricePerNight ?? ""}:${sp.appliedMargin ?? ""}:${sp.usedOriginalPrice ? 1 : 0}:${sp.isNearbyRef ? 1 : 0}:${sp.nearbyDistanceKm ?? ""}:${sp.rankClamped ? 1 : 0}:${sp.prevRankPrice ?? ""}`).sort().join(","),
           pageSuggestedOwnCandidates.map(c => `${c.cleanKey}:${c.rank ?? ""}:${c.pricePerNight ?? ""}`).sort().join(","),
           pageMaxPaxUpgrades.map(u => `${u.propId}:${u.observedAdults}`).sort().join(","),
-          pageFallbackSuggested ? `FB:${pageFallbackSuggested.targetPerNight}:${pageFallbackSuggested.noCompetitors ? 1 : 0}:${pageFallbackSuggested.marginMode2N || "per_night"}:${pageFallbackSuggested.refCompKey || ""}:${pageFallbackSuggested.refCompPricePerNight ?? ""}:${pageFallbackSuggested.appliedMargin ?? ""}:${pageFallbackSuggested.usedOriginalPrice ? 1 : 0}:${pageFallbackSuggested.isNearbyRef ? 1 : 0}:${pageFallbackSuggested.nearbyDistanceKm ?? ""}:${pageFallbackSuggested.rankClamped ? 1 : 0}:${pageFallbackSuggested.prevRankPrice ?? ""}` : "FB:0"
+          pageFallbackSuggested ? `FB:${pageFallbackSuggested.targetPerNight}:${pageFallbackSuggested.noCompetitors ? 1 : 0}:${pageFallbackSuggested.marginMode2N || "per_night"}:${pageFallbackSuggested.refCompKey || ""}:${pageFallbackSuggested.refCompPricePerNight ?? ""}:${pageFallbackSuggested.appliedMargin ?? ""}:${pageFallbackSuggested.usedOriginalPrice ? 1 : 0}:${pageFallbackSuggested.isNearbyRef ? 1 : 0}:${pageFallbackSuggested.nearbyDistanceKm ?? ""}:${pageFallbackSuggested.rankClamped ? 1 : 0}:${pageFallbackSuggested.prevRankPrice ?? ""}` : "FB:0",
+          `INSP:${pageTopCompetitors.map(c => `${c.slug || c.name}:${c.pricePerNight}:${c.isRef ? 1 : 0}`).join(",")}|${pageDiscardSummary.outsideZone}:${pageDiscardSummary.manualIgnored}:${pageDiscardSummary.lowQuality}:${pageDiscardSummary.validPool}`
         ].join("|");
 
         if (availSig !== lastAvailSyncSig) {
@@ -3929,6 +4045,8 @@
             nights: pageParams.nights,
             totalResultsCount,
             loadedCardsCount: loadedInZoneCount,
+            allResultsLoaded: Boolean(allResultsLoaded),
+            hasActiveFilters: hasActiveFiltersFlag,
             availablePropIds: availableIds,
             soldOutPropIds: soldOutIds,
             notInTopPropIds: notInTopIds,
@@ -3936,6 +4054,8 @@
             suggestedPrices: pageSuggestedPrices,
             suggestedOwnCandidates: pageSuggestedOwnCandidates,
             fallbackSuggested: pageFallbackSuggested,
+            topCompetitors: pageTopCompetitors,
+            discardSummary: pageDiscardSummary,
             maxPaxUpgrades: pageMaxPaxUpgrades,
             domStats: {
               rawCards: rawCards.length,
@@ -4243,6 +4363,82 @@
     lastAppliedKeywordsSig = "";
   }
 
+  let lastHotelAvailSig = "";
+
+  function scanHotelDirectAvailability() {
+    if (!pathLower.startsWith("/hotel/")) return;
+    if (!extensionEnabled) return;
+    const slug = extractSlugFromHref(window.location.pathname);
+    const cc = extractCountryCodeFromHref(window.location.pathname);
+    let sp;
+    try {
+      sp = new URLSearchParams(window.location.search);
+    } catch {
+      return;
+    }
+    const checkin = String(sp.get("checkin") || "").trim();
+    const checkout = String(sp.get("checkout") || "").trim();
+    const adults = Number(sp.get("group_adults") || 2);
+    if (!slug) return;
+    if (checkin && checkout && checkout <= checkin) return;
+
+    const hasBookablePrice = Boolean(
+      document.querySelector('#hprt-table .hprt-price-price, #hprt-table [data-testid="price-and-discounted-price"], .hprt-table .bui-price-display__value, [data-testid="availability-table"] [data-testid="price-and-discounted-price"], select.hprt-nos-select')
+    );
+    const hasNoAvailBanner = Boolean(
+      document.querySelector('#no_availability_msg, .hp-rt__no-availability, .hp-availability-no-rooms, .no_av_banner, [data-testid="no-availability-banner"], [data-testid*="no-availability"]')
+    );
+    const focusedEls = document.querySelectorAll('#hp_availability_style_changes, #availability_target, [data-testid="availability-section"], #maxotelRoomArea, #maxotel_rooms, .hprt-container, #no_availability_msg, .hp-rt__no-availability, .hp-availability-no-rooms, .no_av_banner, [data-testid="no-availability-banner"], [data-testid*="no-avail"], [data-testid*="soldout"], .bui-alert--error, .bui-alert--warning');
+    let availText = "";
+    focusedEls.forEach(el => {
+      availText += " " + String(el.textContent || "");
+    });
+    let verdict = parseHotelPageAvailabilityText(availText, hasBookablePrice);
+    if (!verdict || verdict.status === "unknown") {
+      verdict = parseHotelPageAvailabilityText(String(document.body?.innerText || "").slice(0, 14000), hasBookablePrice);
+    }
+    if ((!verdict || verdict.status === "unknown") && !hasBookablePrice && hasNoAvailBanner) {
+      verdict = { status: "unavailable", minNights: null };
+    }
+    if (!verdict || verdict.status === "unknown") return;
+
+    const sig = `${slug}|${checkin}|${checkout}|${verdict.status}|${verdict.minNights || 0}`;
+    if (sig === lastHotelAvailSig) return;
+    lastHotelAvailSig = sig;
+
+    const safeAdults = Number.isInteger(adults) && adults >= 1 && adults <= 30 ? adults : 2;
+    const datesLabel = (checkin && checkout) ? `${checkin} → ${checkout}` : "";
+    browser.runtime.sendMessage({
+      action: "reportHotelPageAvailability",
+      slug,
+      countryCode: cc,
+      checkin,
+      checkout,
+      adults: safeAdults,
+      status: verdict.status,
+      minNights: verdict.minNights
+    }).then(res => {
+      if (res && res.ok && res.fromVerifyBtn) {
+        const finalDatesLabel = res.datesLabel || datesLabel;
+        let kind = "ok";
+        let detail = getMsg("hudHotelVerifyAvail", `🟢 Disponible para ${finalDatesLabel} (confirmado)`, { dates: finalDatesLabel });
+        if (verdict.status === "minlos") {
+          kind = "warn";
+          detail = getMsg("hudHotelVerifyMinLos", `🟡 Estancia mínima de ${verdict.minNights || 2} noches para ${finalDatesLabel} (confirmado)`, { nights: verdict.minNights || 2, dates: finalDatesLabel });
+        } else if (verdict.status === "unavailable") {
+          kind = "warn";
+          detail = getMsg("hudHotelVerifyUnavail", `🔴 No disponible para ${finalDatesLabel} (confirmado)`, { dates: finalDatesLabel });
+        }
+        showBookingHudToast({
+          kind,
+          title: getMsg("hudHotelVerifyTitle", "🔎 Ficha verificada"),
+          detail,
+          durationMs: 6500
+        });
+      }
+    }).catch(() => {});
+  }
+
   function runFullPass(forceKeywordRewrap = false) {
     if (isMutatingDom) return;
     isMutatingDom = true;
@@ -4258,6 +4454,7 @@
       syncTaggingFloatingBar();
       syncKeywordPickerBar();
       scanOwnProperties();
+      scanHotelDirectAvailability();
       if (contentCurrentHolidayInfo) renderPersistentHolidayBanner(contentCurrentHolidayInfo, true);
       scanGlobalKeywords(forceKeywordRewrap);
     } finally {
@@ -4278,7 +4475,8 @@
   function scheduleHydrationPasses() {
     hydrationTimers.forEach(t => clearTimeout(t));
     hydrationTimers = [];
-    [500, 1600, 3500].forEach(ms => {
+    const delays = pathLower.startsWith("/hotel/") ? [500, 1600, 3500, 6500, 11000] : [500, 1600, 3500, 7000, 12000];
+    delays.forEach(ms => {
       const tid = setTimeout(() => {
         runFullPass(false);
       }, ms);
@@ -4287,9 +4485,11 @@
   }
 
   let observedTargetNode = null;
+  let lastFocusRescanMs = 0;
 
   function syncObserverState() {
     const needsObserver = extensionEnabled && Boolean(
+      pathLower.startsWith("/hotel/") ||
       catalogState.taggingModeEnabled ||
       catalogState.keywordPickerModeEnabled ||
       (catalogState.items || []).length > 0 ||
@@ -4299,11 +4499,31 @@
     const targetNode = document.querySelector('#bodyconstraint, #basiclayout, [data-testid="search-page-main"], main') || document.body;
     if (needsObserver && targetNode) {
       if (!observer) {
-        observer = new MutationObserver(() => scheduleScan(300));
+        observer = new MutationObserver((mutations) => {
+          if (isMutatingDom) return;
+          let shouldFastAttrRescan = false;
+          for (const m of mutations) {
+            if (m.type === "childList") {
+              scheduleScan(300);
+              return;
+            }
+            if (
+              m.type === "attributes" &&
+              catalogState.highlightEnabled &&
+              (catalogState.items || []).length > 0 &&
+              m.target &&
+              m.target.nodeType === 1 &&
+              ((m.target.matches && m.target.matches(CARD_SELECTORS)) || (m.target.closest && m.target.closest(CARD_SELECTORS)))
+            ) {
+              shouldFastAttrRescan = true;
+            }
+          }
+          if (shouldFastAttrRescan) scheduleScan(180);
+        });
       }
-      if (observedTargetNode !== targetNode) {
+      if (!observedTargetNode || !observedTargetNode.isConnected || observedTargetNode !== targetNode) {
         observer.disconnect();
-        observer.observe(targetNode, { childList: true, subtree: true });
+        observer.observe(targetNode, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
         observedTargetNode = targetNode;
       }
     } else if (!needsObserver && observer) {
@@ -4401,6 +4621,13 @@
         lastAvailSyncSig = "";
       refreshFromStorageAndPaint(false);
     }
+  });
+  window.addEventListener("focus", () => {
+    if (document.hidden || !extensionEnabled) return;
+    const nowMs = Date.now();
+    if (nowMs - lastFocusRescanMs < 1500) return;
+    lastFocusRescanMs = nowMs;
+    scheduleScan(120);
   });
   window.addEventListener("pageshow", () => {
     contentBootTimeMs = Date.now();
@@ -5110,6 +5337,55 @@
               }
             }
           });
+        }
+        if (msg.restReminderAction && typeof msg.restReminderAction === "object") {
+          const rPhase = Number(msg.restReminderAction.phase) === 2 ? 2 : 1;
+          if (rPhase === 1) {
+            actions.push({
+              label: getMsg("hudRestBtnPlay", "🎮 Jugar 30s"),
+              primary: true,
+              onClick: (toastEl) => {
+                toastEl.remove();
+                browser.runtime.sendMessage({ action: "handleRestReminderAction", subAction: "play_now" }).catch(() => {});
+                showBookingHudToast({
+                  kind: "ok",
+                  title: getMsg("hudRestBtnPlay", "🎮 Jugar 30s"),
+                  detail: getMsg("hudRestPlayReadyMsg", "🎮 Modo descanso activo. Abre el ícono de la extensión para jugar 30s y luego descansar 15 min."),
+                  durationMs: 6500
+                });
+              }
+            });
+            actions.push({
+              label: getMsg("hudRestBtnSnooze", "⏸️ +15 min"),
+              onClick: (toastEl) => {
+                toastEl.remove();
+                browser.runtime.sendMessage({ action: "handleRestReminderAction", subAction: "snooze_15" }).catch(() => {});
+              }
+            });
+            actions.push({
+              label: getMsg("hudRestBtnDismiss", "✅ Ya descansé"),
+              onClick: (toastEl) => {
+                toastEl.remove();
+                browser.runtime.sendMessage({ action: "handleRestReminderAction", subAction: "dismiss" }).catch(() => {});
+              }
+            });
+          } else {
+            actions.push({
+              label: getMsg("hudRestBtnBreak15", "☕ Descanso 15 min"),
+              primary: true,
+              onClick: (toastEl) => {
+                toastEl.remove();
+                browser.runtime.sendMessage({ action: "handleRestReminderAction", subAction: "start_break_15" }).catch(() => {});
+              }
+            });
+            actions.push({
+              label: getMsg("hudRestBtnContinue", "✅ Seguir"),
+              onClick: (toastEl) => {
+                toastEl.remove();
+                browser.runtime.sendMessage({ action: "handleRestReminderAction", subAction: "dismiss" }).catch(() => {});
+              }
+            });
+          }
         }
         showBookingHudToast({ ...msg, actions });
         sendResponse({ ok: true });
