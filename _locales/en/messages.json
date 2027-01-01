@@ -90,10 +90,10 @@
     "message": "Unify mismatched tab destination to majority zone"
   },
   "tagModeOn": {
-    "message": "🏷️ 1-Click Tagging: ON"
+    "message": "🏷️ Mark my listings: ON"
   },
   "tagModeOff": {
-    "message": "🏷️ 1-Click Tagging: OFF"
+    "message": "🏷️ Mark my listings: OFF"
   },
   "tagModeTitle": {
     "message": "Show 1-click buttons on each Booking.com card to mark own properties"
@@ -195,7 +195,7 @@
     "message": "{zoneCount} in zone · {totalCount} total"
   },
   "lblTaggingMode": {
-    "message": "🏷️ 1-Click Tagging on Booking.com"
+    "message": "🏷️ Mark my listings on Booking.com"
   },
   "lblToggleOwn": {
     "message": "🖍️ Own"
@@ -216,7 +216,7 @@
     "message": "+ Add"
   },
   "emptyPropsInZone": {
-    "message": "No own properties in \"{zone}\". Enable 1-Click Tagging or add one above."
+    "message": "No own properties in \"{zone}\". Turn on «Mark my listings» or add one above."
   },
   "emptyPropsGlobal": {
     "message": "No own properties registered yet."
@@ -522,7 +522,7 @@
     "message": "3. Mark your listings & copy prices"
   },
   "ob3Desc": {
-    "message": "Turn on ✨ Always allow once, use 🏷️ 1-Click Tagging on your listings, check the reason in 👁️ View, and copy the column to Excel or Calc. Open 📖 Help anytime for more tips."
+    "message": "Turn on ✨ Always allow once, use 🏷️ Mark my listings on your properties, check the reason in 👁️ View, and copy the column to Excel or Calc. Open 📖 Help anytime for more tips."
   },
   "btnCancel": {
     "message": "Cancel"
@@ -690,7 +690,7 @@
     "message": "🔎 Highlight global keywords"
   },
   "mgrTaggingToggleLabel": {
-    "message": "🏷️ 1-Click Tagging on Booking.com"
+    "message": "🏷️ Mark my listings on Booking.com"
   },
   "mgrLblZoneGroup": {
     "message": "Zone / Group *"
@@ -702,7 +702,7 @@
     "message": "Highlight color"
   },
   "mgrCatTip": {
-    "message": "Tip: enable 🏷️ 1-Click Tagging to mark properties directly on Booking.com (captures the unique link automatically)."
+    "message": "Tip: turn on 🏷️ Mark my listings to save your properties in 1 click directly on Booking.com (captures the unique link automatically)."
   },
   "mgrCatalogBtnSave": {
     "message": "💾 Save"
@@ -729,7 +729,7 @@
     "message": "Type zone name..."
   },
   "mgrEmptyCatalog": {
-    "message": "No own properties registered yet. Enable 🏷️ 1-Click Tagging on Booking.com or add one above."
+    "message": "No own properties registered yet. Turn on 🏷️ Mark my listings on Booking.com or add one above."
   },
   "mgrEmptyCatalogFilter": {
     "message": "No properties match the selected filter."
@@ -1584,7 +1584,7 @@
     "message": "e.g. MyBrand, Sunset Suites (comma-separated)"
   },
   "brandPatternsDesc": {
-    "message": "Optional. If an unregistered listing on Booking.com matches any of these texts, a «💡 Possible own · + Add» pill appears without enabling 1-Click Tagging."
+    "message": "Optional. If an unregistered listing on Booking.com matches any of these texts, a «💡 Possible own · + Add» pill appears without turning on Mark my listings."
   },
   "btnSaveBrandPatterns": {
     "message": "💾 Save"
@@ -2913,10 +2913,10 @@
     "message": "💱 Base currency updated to {curr}. Open Booking.com cards will recalculate automatically."
   },
   "mgrTaggingOnOk": {
-    "message": "🏷️ 1-Click Tagging enabled."
+    "message": "🏷️ Mark my listings enabled."
   },
   "mgrTaggingOffOk": {
-    "message": "🏷️ 1-Click Tagging disabled."
+    "message": "🏷️ Mark my listings disabled."
   },
   "mgrErrPropFieldsReq": {
     "message": "⚠️ Select a Zone/Group and enter the property Name on Booking.com."
@@ -3027,7 +3027,7 @@
     "message": "Power PriceRadar Pro on or off"
   },
   "btnQuickTaggingAria": {
-    "message": "Toggle 1-click tagging mode"
+    "message": "Toggle mark my listings on Booking.com"
   },
   "btnRefreshGroupAria": {
     "message": "Refresh group tabs"
@@ -4181,12 +4181,6 @@
   "statsPeriodGroupAria": {
     "message": "Statistics date range"
   },
-  "statsLblSpecificDate": {
-    "message": "📅 Exact date:"
-  },
-  "statsSpecificDateAria": {
-    "message": "Filter statistics by an exact date"
-  },
   "statsBtnYesterday": {
     "message": "Yesterday"
   },
@@ -4870,5 +4864,41 @@
   },
   "statsPerTabShort": {
     "message": "{sec}/tab"
+  },
+  "statsLblDateFrom": {
+    "message": "📅 From:"
+  },
+  "statsLblDateTo": {
+    "message": "To:"
+  },
+  "statsDateFromAria": {
+    "message": "Range start date"
+  },
+  "statsDateToAria": {
+    "message": "Range end date"
+  },
+  "statsBtnCalendar": {
+    "message": "🗓️ Calendar"
+  },
+  "statsCalTitle": {
+    "message": "Calendar of days with activity"
+  },
+  "statsCalLegendActive": {
+    "message": "🟢 Active days (empty days are disabled). Click 1 day, or 2 to pick a range."
+  },
+  "statsCalRangeHint": {
+    "message": "Start: {date} · click another active day to finish the range."
+  },
+  "statsRangeErrInvalid": {
+    "message": "⚠️ Please check the format of the entered dates."
+  },
+  "statsRangeErrFuture": {
+    "message": "⚠️ You cannot choose future dates."
+  },
+  "statsRangeErrInverted": {
+    "message": "⚠️ Start date cannot be after end date."
+  },
+  "statsRangeWarnNoActivity": {
+    "message": "ℹ️ No active days in that range. Open the calendar to see days highlighted in green."
   }
 }

@@ -1806,16 +1806,16 @@
 
     const lbl = document.createElement("span");
     lbl.textContent = contentUiLang === "en"
-      ? "🏷️ 1-Click Tagging active"
-      : "🏷️ Marcado 1-Clic activo";
+      ? "🏷️ Mark my listings active"
+      : "🏷️ Marcar propios activo";
 
     const btnDone = document.createElement("button");
     btnDone.type = "button";
     btnDone.className = "brp-tagging-finish-btn";
     btnDone.textContent = contentUiLang === "en" ? "✓ Finish" : "✓ Finalizar";
     btnDone.title = contentUiLang === "en"
-      ? "Turn off 1-Click Tagging mode without opening the popup"
-      : "Desactivar Marcado 1-Clic sin abrir el Popup";
+      ? "Turn off Mark my listings mode without opening the popup"
+      : "Desactivar Marcar propios sin abrir el Popup";
     btnDone.addEventListener("click", async (e) => {
       e.preventDefault();
       e.stopPropagation();

@@ -1808,6 +1808,113 @@
       font-weight: 600;
       margin-top: 1px;
     }
+    .mgr-stats-range-err {
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--warning);
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+    .mgr-stats-range-err.is-error {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+    .mgr-stats-cal-panel {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-panel);
+      max-width: 340px;
+    }
+    .mgr-stats-cal-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .mgr-stats-cal-month {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      text-transform: capitalize;
+    }
+    .mgr-stats-cal-weekdays,
+    .mgr-stats-cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      text-align: center;
+    }
+    .mgr-stats-cal-weekdays {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .mgr-stats-cal-day {
+      position: relative;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+    .mgr-stats-cal-day.is-empty {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .mgr-stats-cal-day.is-no-activity {
+      opacity: 0.34;
+      cursor: not-allowed;
+    }
+    .mgr-stats-cal-day.is-has-activity {
+      background: var(--success-bg);
+      border-color: rgba(46, 160, 67, 0.45);
+      color: var(--text-main);
+      font-weight: 700;
+    }
+    .mgr-stats-cal-day.is-has-activity::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 3px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--success-text);
+      transform: translateX(-50%);
+    }
+    .mgr-stats-cal-day.is-has-activity:hover {
+      border-color: var(--blue-accent);
+    }
+    .mgr-stats-cal-day.is-in-range {
+      background: rgba(88, 166, 255, 0.2);
+      border-color: rgba(88, 166, 255, 0.45);
+    }
+    .mgr-stats-cal-day.is-range-edge {
+      background: var(--btn-primary-bg);
+      border-color: var(--blue-accent);
+      color: var(--btn-primary-text);
+    }
+    .mgr-stats-cal-day.is-range-edge::after {
+      background: #ffffff;
+    }
+    .mgr-stats-cal-legend {
+      margin-top: 8px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
     .mgr-filter-chip {
       display: inline-flex;
       align-items: center;
@@ -2590,7 +2697,7 @@
       <!-- 4B. PALABRAS CLAVE GLOBALES EN WWW.BOOKING.COM -->
       <details class="kw-subpanel" style="margin-bottom: 14px;" open>
         <summary><span><span data-i18n="lblBrandPatterns">🏷️ Patrones de marca propia (detección sugerida)</span> (<span id="mgrBrandPatternsCount">0</span>)</span></summary>
-        <p style="margin: 0 0 8px 0; font-size: 12px; color: var(--text-muted);" data-i18n="brandPatternsDesc">Opcional. Si un alojamiento no registrado en Booking.com contiene alguno de estos textos, se sugerirá «💡 Posible propio · + Añadir» sin activar Marcado 1-Clic.</p>
+        <p style="margin: 0 0 8px 0; font-size: 12px; color: var(--text-muted);" data-i18n="brandPatternsDesc">Opcional. Si un alojamiento no registrado en Booking.com contiene alguno de estos textos, se sugerirá «💡 Posible propio · + Añadir» sin activar Marcar propios.</p>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <input type="text" id="mgrBrandPatternsInput" class="mgr-text-input" style="flex: 1; min-width: 240px; margin-bottom: 0;" data-i18n-placeholder="phBrandPatterns" data-i18n-aria-label="lblBrandPatterns" placeholder="Ej. MiMarca, Residencial Sol (separados por coma)" aria-label="Patrones de marca propia">
           <button type="button" id="btnMgrSaveBrandPatterns" class="btn primary" data-i18n="btnSaveBrandPatterns">💾 Guardar</button>
@@ -2713,13 +2820,27 @@
               <button type="button" class="btn mgr-stats-period-btn" data-period="month" aria-pressed="false" data-i18n="statsPeriodMonth">Este mes</button>
               <button type="button" class="btn mgr-stats-period-btn" data-period="all" aria-pressed="false" data-i18n="statsPeriodAll">Todo</button>
             </div>
-            <div class="mgr-stats-field" style="margin-left: auto;">
-              <label for="mgrStatsDateInput" data-i18n="statsLblSpecificDate">📅 Fecha:</label>
-              <input type="date" id="mgrStatsDateInput" class="mgr-stats-input" data-i18n-aria-label="statsSpecificDateAria" aria-label="Buscar por fecha específica">
+            <div class="mgr-stats-field" style="margin-left: auto; flex-wrap: wrap;">
+              <label for="mgrStatsDateFrom" data-i18n="statsLblDateFrom">📅 Desde:</label>
+              <input type="date" id="mgrStatsDateFrom" class="mgr-stats-input" data-i18n-aria-label="statsDateFromAria" aria-label="Fecha inicial del rango">
+              <label for="mgrStatsDateTo" data-i18n="statsLblDateTo">Hasta:</label>
+              <input type="date" id="mgrStatsDateTo" class="mgr-stats-input" data-i18n-aria-label="statsDateToAria" aria-label="Fecha final del rango">
+              <button type="button" id="btnMgrStatsCalToggle" class="mini-link-btn" style="padding: 4px 8px;" aria-expanded="false" data-i18n="statsBtnCalendar">🗓️ Calendario</button>
               <button type="button" id="btnMgrStatsDateToday" class="mini-link-btn" style="padding: 4px 7px;" data-i18n="statsPeriodToday">Hoy</button>
               <button type="button" id="btnMgrStatsDateYesterday" class="mini-link-btn" style="padding: 4px 7px;" data-i18n="statsBtnYesterday">Ayer</button>
               <button type="button" id="btnMgrStatsDateClear" class="mini-link-btn hidden" style="padding: 4px 7px;" data-i18n-aria-label="statsClearDateAria" aria-label="Quitar filtro de fecha">✕</button>
             </div>
+          </div>
+          <div id="mgrStatsRangeError" class="mgr-stats-range-err hidden" role="alert"></div>
+          <div id="mgrStatsCalPanel" class="mgr-stats-cal-panel hidden" role="dialog" data-i18n-aria-label="statsCalTitle" aria-label="Calendario de días con actividad">
+            <div class="mgr-stats-cal-hdr">
+              <button type="button" id="btnMgrStatsCalPrev" class="mini-link-btn" style="padding: 2px 8px;" aria-label="◀">◀</button>
+              <span id="mgrStatsCalMonthLabel" class="mgr-stats-cal-month"></span>
+              <button type="button" id="btnMgrStatsCalNext" class="mini-link-btn" style="padding: 2px 8px;" aria-label="▶">▶</button>
+            </div>
+            <div id="mgrStatsCalWeekdays" class="mgr-stats-cal-weekdays"></div>
+            <div id="mgrStatsCalGrid" class="mgr-stats-cal-grid"></div>
+            <div id="mgrStatsCalHint" class="mgr-stats-cal-legend" data-i18n="statsCalLegendActive">🟢 Días con actividad (los vacíos no se pueden elegir). Clic en 1 día o en 2 para crear un rango.</div>
           </div>
           <div class="mgr-stats-filter-row">
             <div class="mgr-stats-field">

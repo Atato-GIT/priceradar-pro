@@ -1,4 +1,4 @@
-// PriceRadar Pro / Precios Radar Pro v1.1.0-beta.1 - Seasonal Sleep Illustration & Relax Mini-Games by Atato
+// PriceRadar Pro / Precios Radar Pro v1.1.0-beta.2 - Seasonal Sleep Illustration & Relax Mini-Games by Atato
 
 function getSleepThemeConfigSafe() {
   if (typeof globalThis.__brpGetPopupThemeConfig === "function") {

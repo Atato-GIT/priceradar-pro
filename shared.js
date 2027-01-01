@@ -6141,6 +6141,46 @@ function classifyBookingNetworkHealth(avgPerTabMs, slowEvents, timedSearches, fa
   return { level: fbLevel, avgPerTabMs: 0, slowRatioPct, isLegacyEstimate: true };
 }
 
+function formatIsoDateDisplay(isoDate, lang = "es") {
+  const s = String(isoDate || "").trim();
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return s;
+  return lang === "en" ? s : `${m[3]}/${m[2]}/${m[1]}`;
+}
+
+function isRealCalendarIsoDate(isoDate) {
+  const s = String(isoDate || "").trim();
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return false;
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  return dt.getUTCFullYear() === y && (dt.getUTCMonth() + 1) === mo && dt.getUTCDate() === d;
+}
+
+function validateStatsDateRange(rawFrom, rawTo, todayIso = getLocalDateKeyFromMs()) {
+  const fRaw = String(rawFrom || "").trim();
+  const tRaw = String(rawTo || "").trim();
+  if (!fRaw && !tRaw) {
+    return { ok: true, mode: "none", dateFrom: "", dateTo: "", errorCode: "" };
+  }
+  const f = fRaw || tRaw;
+  const t = tRaw || fRaw;
+  if (!isRealCalendarIsoDate(f) || !isRealCalendarIsoDate(t)) {
+    return { ok: false, mode: "invalid", dateFrom: "", dateTo: "", errorCode: "invalid_date" };
+  }
+  const safeToday = isRealCalendarIsoDate(todayIso) ? todayIso : getLocalDateKeyFromMs();
+  if (f > safeToday || t > safeToday) {
+    return { ok: false, mode: "invalid", dateFrom: "", dateTo: "", errorCode: "future_date" };
+  }
+  if (f > t) {
+    return { ok: false, mode: "invalid", dateFrom: "", dateTo: "", errorCode: "inverted_range" };
+  }
+  return { ok: true, mode: f === t ? "single" : "range", dateFrom: f, dateTo: t, errorCode: "" };
+}
+
 function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = Date.now()) {
   const state = normalizeWorkStatsState(rawState);
   const ts = Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
@@ -6154,9 +6194,15 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
     ? periodOrOpts
     : { period: periodOrOpts };
   const validPeriod = ["today", "7d", "30d", "month", "all"].includes(opts.period) ? opts.period : "today";
-  const specificDate = isValidIsoDateStr(String(opts.specificDate || "").trim())
+  const legacySpecific = isValidIsoDateStr(String(opts.specificDate || "").trim())
     ? String(opts.specificDate).trim()
     : "";
+  const rawFrom = String(opts.dateFrom || "").trim() || legacySpecific;
+  const rawTo = String(opts.dateTo || "").trim() || legacySpecific;
+  const rangeRes = validateStatsDateRange(rawFrom, rawTo, todayKey);
+  const dateFrom = (rangeRes.ok && rangeRes.mode !== "none") ? rangeRes.dateFrom : "";
+  const dateTo = (rangeRes.ok && rangeRes.mode !== "none") ? rangeRes.dateTo : "";
+  const specificDate = (dateFrom && dateFrom === dateTo) ? dateFrom : "";
   const rawFilterZone = String(opts.zoneKey || "").trim();
   const filterZoneKey = (rawFilterZone && rawFilterZone.toUpperCase() !== "ALL")
     ? normalizeZoneRuleKey(rawFilterZone)
@@ -6164,14 +6210,36 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
 
   const availableDates = Object.keys(state.days).filter(isValidIsoDateStr).sort().reverse();
   const allZonesMap = new Map();
+  const activityByDate = Object.create(null);
   for (const dk of availableDates) {
-    const dZones = state.days[dk]?.zones || {};
+    const dRecAll = state.days[dk];
+    const dZones = dRecAll?.zones || {};
+    let dayActSec = 0;
+    let dayActSearches = 0;
+    let dayActCopies = 0;
     for (const [zk, zObj] of Object.entries(dZones)) {
       if (!allZonesMap.has(zk)) {
         allZonesMap.set(zk, zObj.label || zk);
       } else if (zObj.label) {
         allZonesMap.set(zk, zObj.label);
       }
+      if (filterZoneKey && zk === filterZoneKey) {
+        dayActSec += zObj.activeSec || 0;
+        dayActSearches += zObj.searches || 0;
+        dayActCopies += zObj.copies || 0;
+      }
+    }
+    if (!filterZoneKey) {
+      dayActSec = dRecAll?.activeSec || 0;
+      dayActSearches = dRecAll?.searches || 0;
+      dayActCopies = dRecAll?.copies || 0;
+    }
+    if (dayActSec > 0 || dayActSearches > 0 || dayActCopies > 0 || (!filterZoneKey && (dRecAll?.restSec || 0) > 0)) {
+      activityByDate[dk] = {
+        activeSec: dayActSec,
+        searches: dayActSearches,
+        copies: dayActCopies
+      };
     }
   }
   const availableZones = Array.from(allZonesMap.entries())
@@ -6179,7 +6247,7 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
     .sort((a, b) => a.label.localeCompare(b.label, "es", { sensitivity: "base" }));
 
   const matchedKeys = availableDates.filter(dk => {
-    if (specificDate) return dk === specificDate;
+    if (dateFrom && dateTo) return dk >= dateFrom && dk <= dateTo;
     if (validPeriod === "today") return dk === todayKey;
     if (validPeriod === "7d") return dk >= min7Key && dk <= todayKey;
     if (validPeriod === "30d") return dk >= min30Key && dk <= todayKey;
@@ -6404,11 +6472,14 @@ function aggregateWorkStatsForPeriod(rawState, periodOrOpts = "today", nowMs = D
 
   return {
     period: validPeriod,
+    dateFrom,
+    dateTo,
     specificDate,
     zoneKey: filterZoneKey,
     zoneLabel: filterZoneKey ? (allZonesMap.get(filterZoneKey) || rawFilterZone) : "",
     availableZones,
     availableDates,
+    activityByDate,
     activeDaysCount: dailyRows.length,
     periodTotalActiveSec,
     totalActiveSec,
@@ -6482,9 +6553,13 @@ function formatPeriodLabelForCsv(period, isEn) {
 
 function buildWorkStatsNaturalReport(agg, lang = "es") {
   const isEn = lang === "en";
-  const periodLabel = agg?.specificDate
-    ? agg.specificDate
-    : formatPeriodLabelForCsv(agg?.period || "today", isEn);
+  const periodLabel = (agg?.dateFrom && agg?.dateTo)
+    ? (agg.dateFrom === agg.dateTo
+      ? formatIsoDateDisplay(agg.dateFrom, lang)
+      : `${formatIsoDateDisplay(agg.dateFrom, lang)} – ${formatIsoDateDisplay(agg.dateTo, lang)}`)
+    : (agg?.specificDate
+      ? formatIsoDateDisplay(agg.specificDate, lang)
+      : formatPeriodLabelForCsv(agg?.period || "today", isEn));
   const scopeTitle = agg?.zoneLabel
     ? `${periodLabel} · ${agg.zoneLabel}`
     : periodLabel;
@@ -6627,9 +6702,13 @@ function buildWorkStatsCsv(aggData, lang = "es") {
   const lines = [];
   const pushRow = (cols) => lines.push(cols.map(escapeSafeCsvCell).join(";"));
 
-  const periodOrDateLbl = aggData?.specificDate
-    ? aggData.specificDate
-    : formatPeriodLabelForCsv(aggData?.period || "today", isEn);
+  const periodOrDateLbl = (aggData?.dateFrom && aggData?.dateTo)
+    ? (aggData.dateFrom === aggData.dateTo
+      ? formatIsoDateDisplay(aggData.dateFrom, lang)
+      : `${formatIsoDateDisplay(aggData.dateFrom, lang)} – ${formatIsoDateDisplay(aggData.dateTo, lang)}`)
+    : (aggData?.specificDate
+      ? formatIsoDateDisplay(aggData.specificDate, lang)
+      : formatPeriodLabelForCsv(aggData?.period || "today", isEn));
   const zoneFilterLbl = aggData?.zoneLabel || (isEn ? "All zones" : "Todas las zonas");
 
   pushRow([

@@ -90,10 +90,10 @@
     "message": "Unificar el destino de las pestañas desviadas con la zona mayoritaria"
   },
   "tagModeOn": {
-    "message": "🏷️ Marcado 1-Clic: ON"
+    "message": "🏷️ Marcar propios: ON"
   },
   "tagModeOff": {
-    "message": "🏷️ Marcado 1-Clic: OFF"
+    "message": "🏷️ Marcar propios: OFF"
   },
   "tagModeTitle": {
     "message": "Activa botones de 1 clic sobre cada tarjeta en Booking.com para marcar alojamientos propios"
@@ -195,7 +195,7 @@
     "message": "{zoneCount} en zona · {totalCount} total"
   },
   "lblTaggingMode": {
-    "message": "🏷️ Modo Marcado 1-Clic en Booking"
+    "message": "🏷️ Marcar mis alojamientos en Booking"
   },
   "lblToggleOwn": {
     "message": "🖍️ Propios"
@@ -216,7 +216,7 @@
     "message": "+ Añadir"
   },
   "emptyPropsInZone": {
-    "message": "Sin alojamientos propios en \"{zone}\". Activa el Modo Marcado 1-Clic o añádelo arriba."
+    "message": "Sin alojamientos propios en \"{zone}\". Activa «Marcar propios» o añádelo arriba."
   },
   "emptyPropsGlobal": {
     "message": "Sin alojamientos propios registrados todavía."
@@ -522,7 +522,7 @@
     "message": "3. Marca tus alojamientos y copia precios"
   },
   "ob3Desc": {
-    "message": "Activa ✨ Permitir siempre una sola vez, usa 🏷️ Marcado 1-Clic sobre tus anuncios, revisa el porqué en 👁️ Ver y copia la columna a Excel o Calc. Si quieres más detalle, abre 📖 Ayuda."
+    "message": "Activa ✨ Permitir siempre una sola vez, usa 🏷️ Marcar propios sobre tus anuncios, revisa el porqué en 👁️ Ver y copia la columna a Excel o Calc. Si quieres más detalle, abre 📖 Ayuda."
   },
   "btnCancel": {
     "message": "Cancelar"
@@ -690,7 +690,7 @@
     "message": "🔎 Resaltar palabras clave globales"
   },
   "mgrTaggingToggleLabel": {
-    "message": "🏷️ Modo Marcado (1 clic en Booking)"
+    "message": "🏷️ Marcar mis alojamientos en Booking.com"
   },
   "mgrLblZoneGroup": {
     "message": "Zona / Grupo *"
@@ -702,7 +702,7 @@
     "message": "Color de resaltado"
   },
   "mgrCatTip": {
-    "message": "Consejo: activa 🏷️ Modo Marcado para registrar alojamientos en 1 clic directamente en Booking.com (captura el enlace automáticamente)."
+    "message": "Consejo: activa 🏷️ Marcar propios para registrar tus alojamientos en 1 clic directamente en Booking.com (captura el enlace automáticamente)."
   },
   "mgrCatalogBtnSave": {
     "message": "💾 Guardar"
@@ -729,7 +729,7 @@
     "message": "Escribe nombre de zona..."
   },
   "mgrEmptyCatalog": {
-    "message": "Aún no tienes alojamientos propios registrados. Activa 🏷️ Modo Marcado en Booking.com o añádelo arriba."
+    "message": "Aún no tienes alojamientos propios registrados. Activa 🏷️ Marcar propios en Booking.com o añádelo arriba."
   },
   "mgrEmptyCatalogFilter": {
     "message": "No hay alojamientos que coincidan con el filtro seleccionado."
@@ -1584,7 +1584,7 @@
     "message": "Ej. MiMarca, Residencial Sol (separados por coma)"
   },
   "brandPatternsDesc": {
-    "message": "Opcional. Si un alojamiento no registrado en Booking.com contiene alguno de estos textos, se sugerirá «💡 Posible propio · + Añadir» sin activar Marcado 1-Clic."
+    "message": "Opcional. Si un alojamiento no registrado en Booking.com contiene alguno de estos textos, se sugerirá «💡 Posible propio · + Añadir» sin activar Marcar propios."
   },
   "btnSaveBrandPatterns": {
     "message": "💾 Guardar"
@@ -2913,10 +2913,10 @@
     "message": "💱 Divisa base actualizada a {curr}. Las tarjetas abiertas en Booking.com se recalcularán automáticamente."
   },
   "mgrTaggingOnOk": {
-    "message": "🏷️ Modo Marcado 1-Clic activado."
+    "message": "🏷️ Marcar propios activado."
   },
   "mgrTaggingOffOk": {
-    "message": "🏷️ Modo Marcado 1-Clic desactivado."
+    "message": "🏷️ Marcar propios desactivado."
   },
   "mgrErrPropFieldsReq": {
     "message": "⚠️ Selecciona la Zona/Grupo y escribe el Nombre del alojamiento en Booking.com."
@@ -3027,7 +3027,7 @@
     "message": "Encender o apagar Precios Radar Pro"
   },
   "btnQuickTaggingAria": {
-    "message": "Alternar modo marcado 1-clic"
+    "message": "Alternar marcar propios en Booking.com"
   },
   "btnRefreshGroupAria": {
     "message": "Refrescar pestañas del grupo"
@@ -4181,12 +4181,6 @@
   "statsPeriodGroupAria": {
     "message": "Rango de estadísticas"
   },
-  "statsLblSpecificDate": {
-    "message": "📅 Fecha exacta:"
-  },
-  "statsSpecificDateAria": {
-    "message": "Filtrar estadísticas por una fecha exacta"
-  },
   "statsBtnYesterday": {
     "message": "Ayer"
   },
@@ -4870,5 +4864,41 @@
   },
   "statsPerTabShort": {
     "message": "{sec}/p"
+  },
+  "statsLblDateFrom": {
+    "message": "📅 Desde:"
+  },
+  "statsLblDateTo": {
+    "message": "Hasta:"
+  },
+  "statsDateFromAria": {
+    "message": "Fecha inicial del rango"
+  },
+  "statsDateToAria": {
+    "message": "Fecha final del rango"
+  },
+  "statsBtnCalendar": {
+    "message": "🗓️ Calendario"
+  },
+  "statsCalTitle": {
+    "message": "Calendario de días con actividad"
+  },
+  "statsCalLegendActive": {
+    "message": "🟢 Días con actividad (los vacíos no se pueden elegir). Clic en 1 día o en 2 para crear un rango."
+  },
+  "statsCalRangeHint": {
+    "message": "Inicio: {date} · elige otro día con actividad para cerrar el rango."
+  },
+  "statsRangeErrInvalid": {
+    "message": "⚠️ Revisa el formato de las fechas introducidas."
+  },
+  "statsRangeErrFuture": {
+    "message": "⚠️ No puedes elegir fechas futuras."
+  },
+  "statsRangeErrInverted": {
+    "message": "⚠️ La fecha inicial no puede ser posterior a la fecha final."
+  },
+  "statsRangeWarnNoActivity": {
+    "message": "ℹ️ No hay días con actividad en ese rango. Abre el calendario para ver los días marcados en verde."
   }
 }

@@ -86,7 +86,7 @@ const GUIDE_SUBTITLE_QUOTES = [
   { cat: "mot", es: "Avanza con foco: lo importante primero, lo urgente después.", en: "Move with focus: what matters first, noise second." },
   { cat: "apr", es: "Revisar la vista previa antes de pegar evita sorpresas en tu hoja.", en: "Checking the preview before pasting prevents spreadsheet surprises." },
   { cat: "con", es: "El artesano que desea hacer bien su trabajo primero afila sus herramientas.", en: "The craftsman who wishes to do good work must first sharpen their tools." },
-  { cat: "div", es: "Tu navegador agradece en silencio cada pestaña que mantienes en 0 RAM.", en: "Your browser silently thanks you for every 0-RAM tab." },
+  { cat: "div", es: "Tu navegador agradece en silencio cada pestaña que mantienes en pausa.", en: "Your browser silently thanks you for every paused tab." },
   { cat: "mot", es: "No busques un día perfecto, construye un día productivo.", en: "Do not chase a perfect day; build a productive one." },
   { cat: "apr", es: "Una regla de zona bien definida ahorra decenas de ajustes manuales.", en: "One solid zone rule saves dozens of manual tweaks." },
   { cat: "con", es: "Donde hay orden en los hábitos, hay serenidad en los resultados.", en: "Where there is order in habits, there is serenity in outcomes." },
@@ -365,7 +365,7 @@ const GLOSSARY_BY_LANG = {
     destino: ["Mismo destino", "Comprueba que todas las pestañas de un grupo busquen la misma ciudad o zona; si alguna se desvió, la corrige en 1 clic con «Unificar»."],
     escalera: ["Secuencia de capacidades", "Orden de tus pestañas de mayor a menor número de huéspedes (ej. 7p → 6p → … → 2p) para pegar columnas limpias en Excel."],
     cascada: ["Actualización segura (de 2 en 2)", "Cambia las fechas de tus pestañas poco a poco (máximo 2 a la vez) para ir rápido sin saturar Booking.com."],
-    zeroram: ["Pestañas dormidas (0 RAM)", "Pestañas guardadas en pausa dentro de tu grupo: las ves en la barra pero no gastan memoria hasta que las abres o pulsas «Despertar»."],
+    zeroram: ["Pestañas en pausa (ahorro de RAM)", "Pestañas guardadas en pausa dentro de tu grupo: las ves en la barra pero evitan un consumo excesivo de memoria RAM hasta que las abres o pulsas «Despertar»."],
     boveda: ["Bóveda Local", "Espacio privado dentro de tu Firefox donde se guardan tus grupos y zonas para abrirlos, editarlos o llevarlos a otro equipo cuando quieras."],
     rankguard: ["Mantener tu puesto (#2 / #3)", "Protección automática para no pasarte bajando el precio: si #1 = 95, #2 = 97 y pides −5 contra el #2, te deja en 96 para quedar 2.º sin adelantar al #1."],
     cap1n: ["Tope 1N (2N ≤ 1N)", "Evita que el precio por noche de una estancia de 2 noches supere al que cobrarías por 1 noche (Apagado / Inteligente / Estricto)."],
@@ -381,7 +381,7 @@ const GLOSSARY_BY_LANG = {
     destino: ["Same destination", "Checks that every tab in a group searches the same city or area; fixes drifted tabs in 1 click with «Unify»."],
     escalera: ["Guest-count order", "Tabs ordered from highest to lowest guest count (e.g. 7p → 6p → … → 2p) so copied columns paste cleanly into Excel."],
     cascada: ["Safe updates (2 tabs at a time)", "Updates your group's dates smoothly (max 2 tabs at once) so everything stays fast without overloading Booking.com."],
-    zeroram: ["Sleeping tabs (0 RAM)", "Tabs kept paused inside your group: visible in the tab bar while using no memory until you open them or click «Wake»."],
+    zeroram: ["Paused tabs (saves RAM)", "Tabs kept paused inside your group: visible in the tab bar while avoiding excessive RAM usage until you open them or click «Wake»."],
     boveda: ["Local Vault", "Private storage inside Firefox where your tab groups and zones stay saved to reopen, edit, or export anytime."],
     rankguard: ["Keep your spot (#2 / #3)", "Safeguard that keeps you from undercutting #1 by mistake: if #1 = 95, #2 = 97, and you set −5 vs #2, it keeps you at 96 in 2nd place."],
     cap1n: ["1N Cap (2N ≤ 1N)", "Prevents a 2-night per-night price from exceeding your equivalent 1-night price (Off / Smart / Strict)."],
@@ -874,52 +874,52 @@ function renderWizard(lang, focusActiveTab = false) {
     ? [
         {
           short: "1. Group tabs",
-          title: "Group your zone's tabs together",
-          desc: "If a property sleeps up to 7 guests, prices change from 2 to 7 guests (Pax 2 to 7). Open those 6 Booking.com searches and put them in one Firefox Tab Group named after your zone (for example, North Coast).",
-          diagramCaption: "Your group in Firefox (up to 7 guests):",
+          title: "Group your zone's tabs (and keep them backed up)",
+          desc: "Each property has a minimum and maximum capacity, and prices change depending on how many guests book. For example, if a listing sleeps from 2 to 7 guests, open those 6 searches in Booking.com and group them in Firefox with your zone's name (like North Coast). Firefox Tab Groups are super handy, yet easy to delete by accident—PriceRadar Pro captures and backs them up locally to protect you from accidents or moving to another PC.",
+          diagramCaption: "Example group in Firefox (2 to 7 guests):",
           pills: ["7p", "6p", "5p", "4p", "3p", "2p"],
           groupName: "North Coast"
         },
         {
-          short: "2. Move dates",
-          title: "Update every tab in 1 click",
-          desc: "Open PriceRadar Pro, pick your zone and click ◀ / ▶, the calendar, or the 2-night buttons (or press Alt+Shift+←/→ for nights and Alt+Shift+↑/↓ for 2-night stays). All 6 tabs update safely, 2 at a time.",
-          diagramCaption: "What you do → What happens:",
-          pills: ["▶ +1 Night", "→", "All 6 tabs updated", "→", "No manual edits"],
-          groupName: "1 click"
+          short: "2. Register yours",
+          title: "Mark your own listings & choose your position",
+          desc: "Each Booking.com zone lists many properties. Register your own listings first so the extension can compare competitors against you and suggest the best price for your desired spot (1st, 2nd, or 3rd place). Click «Always allow» once, then use «Mark my listings» directly on Booking.com—or add your company/brand words so the extension detects possible own listings automatically by zone and suggests adding them.",
+          diagramCaption: "Easy ways to add your listings:",
+          pills: ["Mark my listings", "or", "Brand words", "→", "Compare #1/#2/#3"],
+          groupName: "Your zone"
         },
         {
-          short: "3. Rules & copy",
-          title: "Mark yours, set rules & copy to Excel",
-          desc: "Click «Always allow» once on Booking.com, turn on «1-Click Tagging» (or save your company name to spot your listings automatically), choose #1/#2/#3 with your discount and minimum price, check «👁️ View», and paste straight into Excel or Calc.",
+          short: "3. Move dates & copy",
+          title: "Change every date in 1 click & copy to Excel",
+          desc: "Open PriceRadar Pro, pick your zone, and use ◀ / ▶, the calendar, or the 2-night buttons (or Alt+Shift+←/→ for 1 night and Alt+Shift+↑/↓ for 2-night blocks). All tabs update automatically, 2 at a time. Review «👁️ View» and paste straight into Excel or Calc.",
           diagramCaption: "What you do → What happens:",
-          pills: ["Mark Own", "→", "Rules #1/#2/#3", "→", "Paste in Excel"],
+          pills: ["1N / 2N in 1 click", "→", "All tabs updated", "→", "Paste in Excel"],
           groupName: "Ready"
         }
       ]
     : [
         {
           short: "1. Agrupar pestañas",
-          title: "Reúne las pestañas de una zona",
-          desc: "Si un alojamiento admite hasta 7 personas, el precio cambia de 2 a 7 huéspedes (Pax 2 a 7). Abre esas 6 búsquedas en Booking.com y júntalas en un Grupo de Pestañas de Firefox con el nombre de tu zona (por ejemplo, Costa Norte).",
-          diagramCaption: "Así se ve tu grupo en Firefox (hasta 7 personas):",
+          title: "Reúne las pestañas de una zona (y respáldalas)",
+          desc: "Cada alojamiento tiene un rango mínimo y máximo de capacidad y su precio varía según cuántas personas reserven. Por ejemplo, si una propiedad admite de 2 a 7 personas, abre esas 6 búsquedas en Booking.com y agrúpalas en Firefox con el nombre de tu zona (como Costa Norte). Los Grupos de Pestañas de Firefox son muy útiles, pero es fácil borrarlos por accidente: Precios Radar Pro los captura y respalda para evitar pérdidas o llevarlos a otro equipo.",
+          diagramCaption: "Ejemplo de grupo en Firefox (de 2 a 7 personas):",
           pills: ["7p", "6p", "5p", "4p", "3p", "2p"],
           groupName: "Costa Norte"
         },
         {
-          short: "2. Mover fechas",
-          title: "Cambia todas las fechas en 1 clic",
-          desc: "Abre Precios Radar Pro, elige tu zona y usa ◀ / ▶, el calendario o los botones de 2 noches (o Alt+Shift+←/→ para noches y Alt+Shift+↑/↓ para bloques de 2 noches). Las 6 pestañas se actualizan solas, de 2 en 2.",
-          diagramCaption: "Qué haces → Qué ocurre:",
-          pills: ["▶ +1 Noche", "→", "Las 6 pestañas al día", "→", "Sin editar a mano"],
-          groupName: "1 clic"
+          short: "2. Registrar propios",
+          title: "Marca tus alojamientos y elige tu posición",
+          desc: "En cada zona aparecen muchos alojamientos. Registra primero tu propiedad para poder comparar frente a la competencia y recibir el precio sugerido según tu estrategia (si buscas quedar en 1.er lugar, 2.º o 3.º). Pulsa «Permitir siempre» una vez y usa «Marcar propios» directamente en Booking.com, o añade las palabras de tu empresa para detectar posibles alojamientos propios automáticamente según la zona y recibir sugerencias para añadirlos.",
+          diagramCaption: "Formas sencillas de registrar tus propiedades:",
+          pills: ["Marcar propios", "o", "Nombre de marca", "→", "Comparar #1/#2/#3"],
+          groupName: "Tu zona"
         },
         {
-          short: "3. Reglas y copiar",
-          title: "Marca tus alojamientos y copia a Excel",
-          desc: "Pulsa «Permitir siempre» una vez en Booking.com, activa «Marcado 1-Clic» (o guarda el nombre de tu empresa para detectarlos solos), elige #1/#2/#3 con tu descuento y mínimo, revisa «👁️ Ver» y pega directo en Excel o Calc.",
+          short: "3. Fechas y copiar",
+          title: "Cambia todas las fechas en 1 clic y copia a Excel",
+          desc: "Abre Precios Radar Pro, elige tu zona y usa ◀ / ▶, el calendario o los botones de 2 noches (o Alt+Shift+←/→ para 1 noche y Alt+Shift+↑/↓ para bloques de 2 noches). Todas las pestañas se actualizan solas, de 2 en 2. Revisa «👁️ Ver» y pega directo en Excel o Calc.",
           diagramCaption: "Qué haces → Qué ocurre:",
-          pills: ["Marcar Propio", "→", "Reglas #1/#2/#3", "→", "Pegar en Excel"],
+          pills: ["1N / 2N en 1 clic", "→", "Todas al día", "→", "Pegar en Excel"],
           groupName: "Listo"
         }
       ];
@@ -1050,13 +1050,15 @@ function renderSidebarPanels(lang) {
   ]));
   const issues = isEn
     ? [
-        ["Tabs are sleeping (0 RAM)", "If we already read prices for that exact date, Copy works right away without waking them. Otherwise click «Wake» in Control to load 2 at a time."],
+        ["Tabs are paused (saves RAM)", "If we already read prices for that exact date, Copy works right away without waking them. Otherwise click «Wake» in Control to load 2 at a time."],
+        ["A highlight disappeared after a slow load", "When Booking.com or your VPN loads slowly, the page may finish rendering late. PriceRadar Pro automatically re-checks and restores highlights when loading completes or when you refocus the tab."],
         ["«Waiting for prices» takes a moment", "Give it 1–2 s to finish reading, or click «Reload» on any tab that is still blank."],
         ["The progress bar looks stuck", "Click «Stop update» (it resets automatically if already done) and run «Check extension health» inside Dev & Info."],
         ["Need a quiet break (Zzz)", "Click the ⏻ button at the bottom-right of the Popup to turn off overlays immediately."]
       ]
     : [
-        ["Pestañas dormidas (ahorro de RAM)", "Si ya leímos los precios para esa misma fecha, Copiar funciona al instante sin despertarlas. Si no, pulsa «Despertar» para cargarlas de 2 en 2."],
+        ["Pestañas en pausa (evita consumo excesivo de RAM)", "Si ya leímos los precios para esa misma fecha, Copiar funciona al instante sin despertarlas. Si no, pulsa «Despertar» para cargarlas de 2 en 2."],
+        ["Un resaltado no apareció tras una carga lenta", "Cuando Booking.com o tu VPN tardan en responder, la página puede terminar de dibujarse tarde. La extensión vuelve a comprobar y restaura los resaltados sola al terminar la carga o al volver a la pestaña."],
         ["«Esperando precios» tarda un poco", "Espera 1–2 s a que terminen de cargarse o pulsa «Recargar» en la pestaña que siga en blanco."],
         ["La barra no termina", "Pulsa «Detener actualización» (se reinicia sola si ya acabó) y usa «Comprobar estado de la extensión» en Dev & Info."],
         ["Pausar todo para descansar (Zzz)", "Pulsa el botón ⏻ abajo a la derecha del Popup para dejar Booking.com limpio al instante."]
@@ -1109,8 +1111,8 @@ function getReferenceSections(lang) {
     [
       L("Control", "Control"),
       L(
-        "Compact Navigation & Blocks card, Copy Day 1 / Day 2 + 👁️ View (with Competitor Inspector), own-listing availability panel with 🔎 Listing verification, quick zone rule editor, alert carousel, 1-Click Tagging, Auto-Copy switch and instant status bar.",
-        "Tarjeta compacta Navegación y Bloques, Copiar Día 1 / Día 2 + 👁️ Ver (con Inspector de competidores), panel de disponibilidad con botón 🔎 Ficha, editor rápido de reglas, avisos, Marcado 1-Clic, Auto-copiar y barra instantánea."
+        "Compact Navigation & Blocks card, Copy Day 1 / Day 2 + 👁️ View (with Competitor Inspector), own-listing availability panel with 🔎 Listing verification, quick zone rule editor, alert carousel, Mark my listings, Auto-Copy switch and instant status bar.",
+        "Tarjeta compacta Navegación y Bloques, Copiar Día 1 / Día 2 + 👁️ Ver (con Inspector de competidores), panel de disponibilidad con botón 🔎 Ficha, editor rápido de reglas, avisos, Marcar propios, Auto-copiar y barra instantánea."
       )
     ],
     [
@@ -1172,11 +1174,11 @@ function getReferenceSections(lang) {
         ["Cascade step (-1 / -2 / -5 configurable)", "Choose the exact per-step subtraction applied to derived lower Pax (e.g. 4p = 5p − step, 3p = 4p − step, 2p = 3p − step) per zone.", "#sec-pricing-rules"],
         ["Continuous progress loader", "Animated loader bar stays moving continuously until every tab finishes waking or loading.", "#sec-dates"],
         ["Holiday static banner", "Displays a non-overlapping banner above search results on detected holidays with own vs. competitor summary.", "#sec-dates"],
-        ["0-RAM Cached Copy", "Copies suggested rates directly from session cache when sleeping tabs match current dates, currency and rules—no waking needed.", "#sec-copy-prices"],
+        ["Cached Copy (without waking tabs)", "Copies suggested rates directly from saved session data when paused tabs match current dates, currency and rules—no waking needed.", "#sec-copy-prices"],
         ["Ignore Pax & 🎯 Only Xp", "Skip specific guest capacities (or isolate a single Pax in 1 click) during cascades, waking and rate copying.", "#sec-pricing-rules"],
         ["Navigation & Blocks (Compact 2-row card)", "Unified Control card combining ◀/calendar/▶, 1N/2N segmented switch and 4 direct 2-night block chips.", "#sec-dates"],
         ["Rank Guard (#2/#3 never undercuts #1)", "Prevents a #2 or #3 rule with a large margin from dropping below competitor #1 (shows 🔒 #2/#3 badge).", "#sec-pricing-rules"],
-        ["1-Click Tagging", "Mark/unmark own properties directly on Booking.com cards.", "#sec-own-props"],
+        ["Mark my listings", "Add or remove your own properties with 1 click directly on Booking.com cards.", "#sec-own-props"],
         ["2-Night Blocks (Sun/Mon → Fri/Sat)", "Check standard 2-night blocks in 1 click or Alt+Shift+↑/↓.", "#sec-dates"],
         ["Always Allow permission", "Grants www.booking.com host permission once for automatic scanning.", "#sec-group-health"],
         ["Browser permissions (🔐)", "Grant or revoke www.booking.com, clipboard and notifications in Dev & Info / Audit.", "#sec-popup-map"],
@@ -1197,7 +1199,7 @@ function getReferenceSections(lang) {
         ["Own-listing Availability & 🔎 Listing check", "See if your listings appear available or missing for the selected dates. Click «🔎 Listing» to confirm directly on Booking.com with instant confirmation on the page, 🔔 bell, and Popup.", "#sec-own-props"],
         ["Global Currencies (+115 ISO)", "Main list shows all Latin America, North America (USD/CAD), Europe (EUR/GBP/CHF), Asia (JPY/CNY/INR), and Africa (ZAR/MAD/EGP), plus a searchable 🌐 explorer for the rest of the world.", "#sec-themes"],
         ["Break Reminder (50 min default + custom)", "Enabled by default: suggests a 30s relax game first, then a real 15-min break with rotating fun facts/quotes. Custom interval must be > 30 min and distinct from presets.", "#sec-group-health"],
-        ["Complete Occupancy Ladder", "Auto-creates missing guest-count tabs (Gaps) in 0 RAM or awake.", "#sec-group-health"],
+        ["Complete Occupancy Ladder", "Auto-creates missing guest-count tabs (paused to avoid excessive RAM usage, or awake).", "#sec-group-health"],
         ["Copy Day 1 / Day 2 & 👁️ View", "Previews Pax/Rate/Keep/Update and copies columns to Excel/Calc.", "#sec-copy-prices"],
         ["Custom HEX & Quick Profiles", "Custom color pickers and curated presets with automatic readability contrast.", "#sec-themes"],
         ["Danger Zone (Delete All)", "Isolated vault clear control backed by automatic Undo snapshot.", "#sec-manager-map"],
@@ -1227,13 +1229,14 @@ function getReferenceSections(lang) {
         ["Power Switch ⏻ & Sleep Mode (Zzz)", "Pauses everything cleanly (0 CPU) with 11-season scene & 30 s games.", "#sec-group-health"],
         ["Recover closed groups (.jsonlz4)", "Extracts closed Firefox groups on Windows, macOS and Linux.", "#sec-manager-map"],
         ["Reference competitor color", "Changes highlight color for the 🎯 REF. PRICE card.", "#sec-pricing-rules"],
-        ["Refresh & Wake", "Reloads open tabs or wakes sleeping (0 RAM) tabs 2 at a time.", "#sec-group-health"],
+        ["Refresh & Wake", "Reloads open tabs or wakes paused tabs 2 at a time.", "#sec-group-health"],
         ["Restore / Open / Delete (⋯ menu)", "Per-group vault controls without clutter or accidental deletes.", "#sec-popup-map"],
         ["Save to Local Vault only", "Imports groups from backup without opening any tabs in Firefox.", "#sec-manager-map"],
         ["Compare Changes (Smart Diff)", "Imports only new groups or missing tabs from .JSON backups.", "#sec-manager-map"],
         ["Sold Out & Minimum Stay (2N) alerts", "Distinguishes true sold-out listings from 2-night minimum stay rules.", "#sec-own-props"],
         ["Sort (Max → 2p)", "Orders group tabs from largest to smallest guest count.", "#sec-group-health"],
-        ["Stats (Hours, Zones, Dates, Duration & CSV)", "Tracks 100% local active time plus cascade load duration (avg/min/max) filtered by exact date or zone, with formula-safe CSV export.", "#sec-manager-map"],
+        ["Date range & activity calendar", "Filter Statistics by custom From–To range (e.g. 17/12/2026 to 24/12/2026) with validation and green active-day calendar.", "#sec-manager-map"],
+        ["Explained stats report & Booking speed", "Plain-language summary card with cols/h pace and smooth/heavy/slow Booking.com & network indicator.", "#sec-manager-map"],
         ["Storage Quota pill", "Displays local vault usage in KB and percentage.", "#sec-manager-map"],
         ["Target Rank (#1 / #2 / #3)", "Selects the competitor rank used for price suggestions.", "#sec-pricing-rules"],
         ["Template Without Rates", "Exports shareable zone structure without your floor rates.", "#sec-vault-backups"],
@@ -1248,7 +1251,7 @@ function getReferenceSections(lang) {
         ["Cascada configurable (-1 / -2 / -5)", "Define cuánto restar por cada capacidad inferior calculada automáticamente (4p = 5p − paso, 3p = 4p − paso, 2p = 3p − paso) en cada zona.", "#sec-pricing-rules"],
         ["Banner festivo estático", "Muestra un banner superior sin solapamientos en fechas festivas con resumen de propios vs. competencia.", "#sec-dates"],
         ["Barra de carga continua", "Mantiene la animación de progreso activa de principio a fin mientras despiertan o cargan las pestañas.", "#sec-dates"],
-        ["Copiado práctico 0 RAM (desde caché)", "Copia precios sugeridos usando la caché de sesión en pestañas dormidas de la misma fecha, divisa y regla sin despertarlas.", "#sec-copy-prices"],
+        ["Copiado desde pestañas en pausa", "Copia precios sugeridos usando los datos guardados de la sesión cuando coinciden fecha, divisa y regla, sin despertar las pestañas.", "#sec-copy-prices"],
         ["Guardia de posición (#2/#3 sin adelantar al #1)", "Impide que una regla #2 o #3 con margen amplio baje por debajo del competidor #1 (insignia 🔒 #2/#3).", "#sec-pricing-rules"],
         ["Ignorar Pax y 🎯 Solo Xp", "Omite ocupaciones concretas (o aísla un único Pax en 1 clic) al navegar, despertar y copiar precios.", "#sec-pricing-rules"],
         ["Navegación y Bloques (tarjeta compacta 2 filas)", "Tarjeta unificada en Control con ◀/calendario/▶, conmutador 1N/2N y los 4 bloques 2N.", "#sec-dates"],
@@ -1279,16 +1282,15 @@ function getReferenceSections(lang) {
         ["Capturar abiertos", "Guarda tus grupos abiertos de Firefox en la Bóveda Local.", "#sec-popup-map"],
         ["Color competidor de referencia", "Cambia el color visual de la tarjeta 🎯 REF. PRECIO en Booking.com.", "#sec-pricing-rules"],
         ["Colores HEX y Perfiles rápidos", "Paletas rápidas (Esmeralda, Púrpura...) y colores HEX con contraste automático para lectura cómoda.", "#sec-themes"],
-        ["Completar capacidades", "Crea las capacidades de huéspedes faltantes (Huecos) en modo 0 RAM o despiertas.", "#sec-group-health"],
+        ["Completar capacidades", "Crea las capacidades de huéspedes faltantes (en pausa para evitar consumo excesivo de RAM, o despiertas).", "#sec-group-health"],
         ["Copiar Día 1 / Día 2 y 👁️ Ver", "Previsualiza Pax/Tarifa/Mantener/Actualizar y copia columnas a Excel/Calc.", "#sec-copy-prices"],
         ["Cuota de almacenamiento", "Muestra el uso real de la bóveda en KB y porcentaje.", "#sec-manager-map"],
         ["Densidad (Estándar / Compacta)", "Compacta la altura del Popup en pantallas de portátil.", "#sec-themes"],
         ["Deshacer (5 acciones · 24h) y Rehacer", "Revierte hasta 5 borrados o ediciones desde el desplegable del Popup o Gestor.", "#sec-vault-backups"],
-        ["Despertar y Refrescar", "Despierta pestañas dormidas (0 RAM) o recarga precios de 2 en 2.", "#sec-group-health"],
+        ["Despertar y Refrescar", "Despierta pestañas en pausa o recarga precios de 2 en 2.", "#sec-group-health"],
         ["Dev & Info (Changelog, Ficha, Legal)", "Última actualización, atajos, Comprobar estado, registros, Roadmap y aviso legal.", "#sec-popup-map"],
         ["Duplicados (Fusionar / Conservar / Cerrar)", "Resuelve grupos abiertos repetidos del mismo destino en Firefox.", "#sec-group-health"],
         ["Editar grupo (nombre, destino, color)", "Actualiza metadatos de un grupo guardado desde el menú ⋯.", "#sec-manager-map"],
-        ["Estadísticas (Horas, Zonas, Fechas, Duración y CSV)", "Registra tiempo activo (5 min corte) y duración de carga por zona (media/mín/máx) con filtros por fecha exacta o zona y exporta CSV seguro.", "#sec-manager-map"],
         ["Fecha pasada (Ir a Hoy)", "Resalta en rojo las fechas vencidas y salta a hoy en 1 clic.", "#sec-dates"],
         ["Festivos automáticos por país", "Detecta el país en Booking.com y marca festivos globales/nacionales en calendario.", "#sec-dates"],
         ["Filtros de bóveda y búsqueda", "Filtra por Pendientes, Restaurados, Huecos o Destino y busca por nombre.", "#sec-manager-map"],
@@ -1297,7 +1299,10 @@ function getReferenceSections(lang) {
         ["Ignorar nuevos o < 10 comentarios", "Excluye competidores nuevos o con pocas reseñas de REF. PRECIO.", "#sec-pricing-rules"],
         ["Igualar fechas", "Sincroniza pestañas desfasadas de un grupo con la fecha principal.", "#sec-group-health"],
         ["Log completo o anonimizado (.LOG)", "Bitácora con fechas ISO, agrupación ×N y enmascarado de nombres.", "#sec-manager-map"],
-        ["Marcado 1-Clic", "Añade o quita alojamientos propios con un clic sobre cada tarjeta.", "#sec-own-props"],
+        ["Exportar log anonimizado (.LOG)", "Enmascara nombres de zonas, alojamientos y archivos antes de compartir la bitácora.", "#sec-vault-backups"],
+        ["Marcar propios", "Añade o quita alojamientos propios con un clic sobre cada tarjeta en Booking.com.", "#sec-own-props"],
+        ["Rango de fechas y calendario de actividad", "Filtra Estadísticas por rango Desde–Hasta validado y calendario donde solo se eligen días con actividad.", "#sec-manager-map"],
+        ["Informe explicado y semáforo Booking/Red", "Tarjeta resumen en lenguaje natural con ritmo (cols/h) y aviso de fluidez de Booking.com/red por pestaña.", "#sec-manager-map"],
         ["Márgenes (base, 2N ×2/×1, por Pax/rango)", "Configura cuánto bajar por noche o sobre el total 2N según ocupación.", "#sec-pricing-rules"],
         ["Mínimos Pax 2 y Pax 3+", "Tarifas suelo mínimas por noche que el radar nunca rebaja.", "#sec-pricing-rules"],
         ["Modo limpio (resaltado apagado)", "Oculta adornos en Booking.com manteniendo Copiar activo en segundo plano.", "#sec-own-props"],
@@ -1356,27 +1361,31 @@ function getReferenceSections(lang) {
     {
       id: "sec-dates",
       title: L("Change dates, 2-night blocks & automatic country holidays", "Cambiar fechas, bloques 2N y festivos automáticos por país"),
-      lead: L("Update every tab in a zone safely while spotting high-demand holiday dates.", "Actualiza todas las pestañas de una zona mientras identificas fechas festivas de alta demanda."),
+      lead: L("Change dates for 1 night (1N) or 2-night blocks (2N) safely while spotting high-demand holidays. Note: 2N stays normally cost the same or less per night than 1N—never more.", "Permite cambiar las fechas para 1 noche (1N) o bloques de 2 noches (2N) e identificar días festivos. Ten en cuenta que 2N suele costar igual o menos por noche que 1N, nunca más."),
       synonyms: L("dates calendar blocks holidays country next day previous past today hotkeys shortcuts sun moon eclipse 24h scan", "fechas calendario bloques festivos pais siguiente noche anterior pasado hoy atajos teclado sol luna eclipse 24h escaneo"),
       build: () => [
         buildTable(
           [L("Action", "Qué hago"), L("Result", "Qué ocurre")],
           isEn
             ? [
-                ["Compact Navigation & Blocks card (2 rows)", "Row 1 combines ◀ (−1N), interactive date trigger, ▶ (+1N) and 1N/2N switch; Row 2 provides ◀/▶ block shifts and direct Sun/Mon → Fri/Sat chips (saves compact vertical space)."],
-                ["Continuous progress loader bar", "Maintains fluid loading animation without freezing until all waking or cascading tabs settle (respects reduced motion)."],
+                ["What 1N and 2N mean", "1N = 1-night search. 2N = 2-night block search (for example Fri–Sun). Two-night stays are normally equal to or cheaper per night than 1 night—never more expensive."],
+                ["Compact Navigation & Blocks card (2 rows)", "Row 1 combines ◀ (−1N), interactive date trigger, ▶ (+1N) and 1N/2N switch; Row 2 provides ◀/▶ block shifts and direct Sun/Mon → Fri/Sat chips."],
+                ["Slow Booking.com / VPN notice", "If a tab takes longer than 22 s to load, the progress bar shows a gentle notice explaining it is waiting for Booking.com or your VPN without cutting your tabs."],
+                ["Continuous progress loader bar", "Maintains fluid loading animation without freezing until all waking or updating tabs settle (respects reduced motion)."],
                 ["Interactive monthly calendar (Sun/Moon/Eclipse 24h)", "Click a day and press ⚡ 1N / ⚡ 2N, double-click for 1N, or pick 2 consecutive days for 2N. Subtle icons mark dates scanned within the last 24 h per zone: Sun (1N), Moon (2N) or Eclipse (1N+2N)."],
                 ["Holiday static banner, notice & toolbar badge", "Automatically detects your Booking.com search country to mark global and national holidays. On holiday dates, shows a clean top summary bar (never covers listings), on-screen notice, amber toolbar badge and holiday cursor."],
                 ["Preventive 2N → 1N grace window (3.5 s)", "If you are browsing in 2-night mode and accidentally press a 1-night shortcut, waits 3.5 s before loading any tab (hover pauses countdown; Esc cancels or click «Advance in 2N»)."],
-                ["Adaptive anti-block pacing", "Zero delay at normal pace; automatically applies a live countdown pause and slower cadence when chaining rapid date shifts or after a Booking.com page error."]
+                ["Adaptive anti-block pacing", "Booking.com may block rapid browsing with a CAPTCHA or security check. At normal pace there is zero delay; when chaining searches quickly or after a page error, short automatic pauses protect your session."]
               ]
             : [
-                ["Tarjeta compacta Navegación y Bloques (2 filas)", "La fila 1 reúne ◀ (−1N), calendario interactivo, ▶ (+1N) y conmutador 1N/2N; la fila 2 agrupa ◀/▶ de bloques y los 4 chips Dom/Lun → Vie/Sáb (ahorra espacio vertical)."],
+                ["Qué significan 1N y 2N", "1N = búsqueda de 1 noche. 2N = búsqueda en bloques de 2 noches (por ejemplo vie–dom). Normalmente las 2 noches cuestan igual o menos por noche que 1 noche, nunca más."],
+                ["Tarjeta compacta Navegación y Bloques (2 filas)", "La fila 1 reúne ◀ (−1N), calendario interactivo, ▶ (+1N) y conmutador 1N/2N; la fila 2 agrupa ◀/▶ de bloques y los 4 chips Dom/Lun → Vie/Sáb."],
+                ["Aviso de Booking.com o VPN lento", "Si una pestaña tarda más de 22 s en responder, la barra de progreso avisa con calma de que sigue esperando a Booking o a tu VPN sin cortar ninguna pestaña."],
                 ["Barra de progreso continua al cargar", "Mantiene la animación de progreso fluida sin detenerse hasta que terminan de despertar o actualizarse todas las pestañas (respeta movimiento reducido)."],
                 ["Calendario mensual interactivo (Sol/Luna/Eclipse 24h)", "Pulsa un día y usa ⚡ 1N / ⚡ 2N, doble clic para 1N, o 2 días consecutivos para 2N. Iconos discretos marcan fechas escaneadas en las últimas 24 h por zona: Sol (1N), Luna (2N) o Eclipse (1N+2N)."],
                 ["Banner festivo, aviso e insignia dorada", "Detecta automáticamente el país de búsqueda para marcar festivos globales y nacionales. En días feriados muestra una barra superior (sin tapar tarjetas, con resumen propio vs. competencia), aviso directo en pantalla, insignia dorada y cursor festivo."],
                 ["Ventana preventiva 2N → 1N (3,5 s)", "Si navegas en modo 2 noches y pulsas por error un atajo de 1 noche, espera 3,5 s antes de cargar ninguna pestaña (pasar el cursor pausa el contador; Esc cancela o pulsa «Avanzar en 2N»)."],
-                ["Freno adaptativo anti-bloqueo", "Cero demora en ritmo normal; aplica pausa con cuenta atrás en vivo y mayor margen si encadenas saltos muy rápido o tras un error de Booking.com."]
+                ["Freno adaptativo anti-bloqueo", "Booking.com puede bloquear la navegación con un CAPTCHA o sistema de seguridad si lanzas búsquedas demasiado rápido. A ritmo normal no añade espera; si encadenas saltos seguidos o aparece un error, retrasa ligeramente las búsquedas para proteger tu sesión."]
               ]
         )
       ]
@@ -1384,7 +1393,7 @@ function getReferenceSections(lang) {
     {
       id: "sec-group-health",
       title: L("Keep groups tidy (Equalize, Unify, Sort, Complete, Adjust, Merge & Sleep mode)", "Mantener el grupo ordenado (Igualar, Unificar, Ordenar, Completar, Ajustar, Fusionar y Modo descanso)"),
-      lead: L("1-click maintenance tools that fix tab drift, duplicates, missing guest steps and permissions.", "Herramientas en 1 clic para reparar desfases, destinos desviados, duplicados, permisos y descanso."),
+      lead: L("If you manually change filters, dates, or the search location on a tab, PriceRadar Pro detects it and suggests 1-click fixes so everything keeps working smoothly.", "Si al buscar de forma manual cambias los filtros, las fechas o la zona en una pestaña, el plugin detecta el cambio y te sugiere cómo corregirlo en 1 clic para que todo siga funcionando de forma fluida."),
       synonyms: L("equalize unify sort complete ladder adjust merge close keep duplicates wake refresh always allow sleep zzz 30s laptop pomodoro", "igualar unificar ordenar completar escalera ajustar fusionar conservar cerrar duplicados despertar refrescar permitir siempre dormir modo descanso zzz 30s laptop pomodoro"),
       build: () => [
         buildTable(
@@ -1394,11 +1403,11 @@ function getReferenceSections(lang) {
                 ["Equalize", "Appears when tabs inside a group drifted onto different dates. Synchronizes out-of-sync tabs to the main date."],
                 ["Unify", "Appears when tabs point to a different city or area. Moves them back to the main destination while keeping dates and guest counts."],
                 ["Sort (Max → 2p)", "Reorders your group tabs cleanly from highest guest capacity down to 2 adults so Excel columns always line up."],
-                ["Complete (Guest-count order)", "Creates any missing intermediate guest-count tabs (Gaps) automatically—either sleeping (0 RAM) or woken one by one."],
+                ["Complete (Guest-count order)", "If you close a tab by mistake, PriceRadar Pro spots it and offers to open the missing ones automatically—for example, if your property sleeps up to 9 guests and only the 9-guest tab is open, it suggests opening 8p through 2p (kept paused to avoid excessive RAM usage, or woken one by one)."],
                 ["Adjust (Excess Pax & Duplicates)", "Appears if open tabs exceed your configured Pax max (close excess tabs) or when duplicate occupancy tabs exist (close duplicates or convert them with «🛠️ Adjust» into missing steps)."],
                 ["Alert Deck pagination (1/2 ▸)", "When multiple group health alerts appear simultaneously, click 1/2 ▸ on the banner to cycle cleanly through each prioritized fix."],
                 ["Merge / Keep / Close duplicates", "Detects duplicated Firefox Tab Groups with the same zone name: Merge combines unique tabs into the largest group, Close removes copies, or Keep dismisses the alert."],
-                ["Wake & Refresh", "Wake loads sleeping (0 RAM) tabs 2 at a time; Refresh reloads open tabs progressively to fetch fresh Booking.com prices without changing dates."],
+                ["Wake & Refresh", "Wake loads paused tabs 2 at a time (saving memory until needed); Refresh reloads open tabs progressively to fetch fresh Booking.com prices without changing dates."],
                 ["«Always allow» permission", "One-time host permission banner for www.booking.com so overlays and background rate reading work automatically."],
                 ["Sleep Mode (Zzz), wake-up animation & 30 s mini-games", "Clicking ⏻ cleans Booking.com completely (0 CPU) and switches the badge to Zzz. Turning it back on plays a ~2.5 s animation opening Booking.com on the laptop (click the scene to skip). In Sleep Mode, clicking the laptop launches a 30 s mini-game («Jump the Calendar» or «Tidy the Desk» with full keyboard Arrow/Space/1–4 support, «🔇/🔊» audio toggle, «🔀» switch, max 3 rounds every 30 min)."]
               ]
@@ -1406,11 +1415,11 @@ function getReferenceSections(lang) {
                 ["Igualar", "Aparece si alguna pestaña del grupo quedó en una fecha distinta. Sincroniza las pestañas desfasadas con la fecha principal."],
                 ["Unificar", "Aparece si alguna pestaña busca en otra ciudad o zona. La devuelve al destino principal manteniendo sus fechas y huéspedes."],
                 ["Ordenar (Max → 2p)", "Reordena las pestañas del grupo de mayor a menor ocupación para que las columnas copiadas a Excel coincidan siempre."],
-                ["Completar (Capacidades faltantes)", "Crea automáticamente las pestañas intermedias que faltan (Huecos), dormidas (0 RAM) o despertándolas de una en una."],
+                ["Completar (Capacidades faltantes)", "Si cierras una pestaña por error, el plugin lo detecta y abre las faltantes automáticamente: por ejemplo, si el alojamiento admite 9 personas y solo tienes abierta la pestaña de 9, te sugerirá abrir las restantes (8p a 2p), ahorrándote tiempo y dejándolas en pausa para evitar un consumo excesivo de RAM."],
                 ["Ajustar (Pax excedente y duplicadas)", "Aparece si hay pestañas por encima de tu Pax máximo (cierra sobrantes) o si hay ocupaciones repetidas (ciérralas o conviértelas con «🛠️ Ajustar» en capacidades faltantes)."],
                 ["Paginación de alertas (1/2 ▸)", "Cuando coinciden varios avisos de salud del grupo, pulsa 1/2 ▸ en el banner para recorrer cada reparación priorizada."],
                 ["Fusionar / Conservar / Cerrar duplicados", "Detecta grupos duplicados con el mismo nombre en Firefox: Fusionar reúne las pestañas únicas en el grupo mayor, Cerrar dup. elimina copias y Conservar descarta el aviso."],
-                ["Despertar y Refrescar", "Despertar carga pestañas dormidas (0 RAM) de 2 en 2; Refrescar recarga las pestañas activas progresivamente para obtener precios recientes sin cambiar la fecha."],
+                ["Despertar y Refrescar", "Despertar carga las pestañas en pausa de 2 en 2 (evitando un consumo excesivo de memoria antes de usarlas); Refrescar recarga las pestañas activas progresivamente para obtener precios recientes sin cambiar la fecha."],
                 ["Permiso «Permitir siempre»", "Autorización única sobre www.booking.com para que el resaltado y la lectura de tarifas funcionen automáticamente."],
                 ["Modo descanso (Zzz), animación y minijuegos 30 s", "Al pulsar ⏻, Booking.com queda limpio (0 CPU) y el icono muestra Zzz. Al encenderlo verás ~2,5 s abriendo Booking.com en la laptop (clic en la escena para continuar antes). En descanso, pulsar la laptop abre un minijuego de 30 s («Salta el Calendario» u «Ordena el Escritorio», jugables también con teclado Flechas/Espacio/1–4, botón «🔇/🔊» de audio y «🔀» para cambiar, máx. 3 rondas cada 30 min)."]
               ]
@@ -1446,7 +1455,7 @@ function getReferenceSections(lang) {
                 ["👁️ View (Column Preview & Competitor Inspector)", "Opens a compact table inside Control showing Pax, rate and text status (Keep / Update) before you paste. Click any row to expand the Competitor Inspector, see the exact reasoning tags, top competitors used, and exclude outliers in 1 click."],
                 ["Black «Update» vs Bold Green «Keep»", "Regular black marks a rate to change; bold green means every visible own listing at that occupancy already matches the suggested price."],
                 ["Global copy (Alt+Shift+C), 1-click badge & Auto-copy", "Copy rates without opening Popup (Night 1 → 2 s → Night 2 for 90 s in 2N), or click the suggested-price badge directly on any Booking.com card to copy that single rate. Turn on «Auto: ON» to auto-copy after every date shift, or press Alt+Shift+N to replay the last on-screen notice."],
-                ["0-RAM practical copy & Ignored Pax", "Sleeping tabs with fresh cache for the active date, currency and zone rule are copied directly without waking them. Ignored Pax (or 🎯 Only Xp) are omitted cleanly from both cascades and the copied column."],
+                ["Cached Copy (without waking tabs) & Ignored Pax", "Paused tabs with fresh data for the active date, currency and zone rule are copied directly without waking them. Ignored Pax (or 🎯 Only Xp) are omitted cleanly from both updates and the copied column."],
                 ["Decimal separator & 3-state 1N Cap (OFF / Smart / Strict)", "Choose Auto (ES comma / EN dot), comma or dot when copying rates. In 2N stays, toggle 1N Cap (Off / Smart / Strict) inside 👁️ View with night-level rebalancing, 🔒 #2/#3 Rank Guard badges and cross-date anomaly alerts."],
                 ["Property selector & partial-gap smoothing notice", "Property selector is hidden when rules match cleanly. If a competitor charges the exact same price across a partial-competitor gap, a pill on the card ribbon and 👁️ View warns you that safety smoothing prevented an excessive drop."]
               ]
@@ -1455,7 +1464,7 @@ function getReferenceSections(lang) {
                 ["👁️ Ver (Vista previa e Inspector de competidores)", "Despliega una mini-tabla dentro de Control con Pax, tarifa y estado en texto (Mantener / Actualizar) antes de pegar. Pulsa cualquier fila para abrir el Inspector de competidores, ver por qué se sugiere ese precio y excluir competidores en 1 clic."],
                 ["Negro «Actualizar» vs Verde negrita «Mantener»", "Negro normal indica tarifa nueva a aplicar; verde negrita confirma que todos tus alojamientos visibles en esa ocupación ya tienen ese precio exacto."],
                 ["Atajo Alt+Shift+C, clic en precio, Auto-copiar y Alt+Shift+N", "Copia precios sin abrir el Popup (Noche 1 → 2 s → Noche 2 durante 90 s en 2N), o haz clic directo en el precio sugerido sobre cualquier tarjeta en Booking.com. Activa «⚡ Auto: ON» para auto-copiar tras cada salto y usa Alt+Shift+N para repetir el último aviso."],
-                ["Copiado práctico 0 RAM e Ignorar Pax", "Las pestañas dormidas con datos vigentes para la misma fecha, divisa y regla se copian al instante sin despertarlas. Las capacidades en Ignorar Pax (o 🎯 Solo Xp) se omiten tanto al navegar como en la columna copiada."],
+                ["Copiado desde pestañas en pausa e Ignorar Pax", "Las pestañas en pausa con datos vigentes para la misma fecha, divisa y regla se copian al instante sin despertarlas. Las capacidades en Ignorar Pax (o 🎯 Solo Xp) se omiten tanto al navegar como en la columna copiada."],
                 ["Separador decimal y Tope 1N en 3 estados (OFF / Inteligente / Estricto)", "Elige Auto (coma ES / punto EN), coma o punto al copiar tarifas. En estancias 2N alterna Tope 1N (Apagado / Inteligente / Estricto) desde 👁️ Ver con reequilibrio por noche, insignias 🔒 #2/#3 y detección de anomalías."],
                 ["Selector de alojamiento y aviso por hueco parcial", "El selector se oculta cuando todos comparten reglas. Si un competidor repite tarifa exacta tras un hueco parcial sin competencia, verás un aviso en su cinta y en 👁️ Ver confirmando el ajuste de seguridad."]
               ]
@@ -1494,7 +1503,7 @@ function getReferenceSections(lang) {
           [L("Feature", "Función"), L("What it does", "Qué hace")],
           isEn
             ? [
-                ["1-Click Tagging", "Toggle it on in Control, click your listings directly on Booking.com to add/remove them, then click «Finish» on the floating button."],
+                ["Mark my listings", "Toggle it on in Control, click your listings directly on Booking.com to add/remove them, then click «Finish» on the floating button."],
                 ["Brand Patterns & Proactive Alerts", "Save your company prefixes in Own. Unregistered listings matching them show a «Possible own» banner and trigger proactive on-page/desktop alerts with 1-click Add or Dismiss."],
                 ["Nearby / Outside zone listings", "Own properties shown below Booking.com's «outside searched area» divider are tagged with a quick zone picker so you can assign them to their true zone."],
                 ["Own-listing availability & 🔎 Listing check", "Checks whether your own listings show up across your open tabs (Available, Minimum stay, Unavailable, or hidden by filters). Click «🔎 Listing» to confirm directly on Booking.com and get instant confirmation («Unavailable» / «Available» / min. stay) on the page, in the 🔔 bell, and in the Popup."],
@@ -1502,7 +1511,7 @@ function getReferenceSections(lang) {
                 ["Global Keywords, Visual Picker (🎯) & Clean Mode", "Highlight words or multi-node controls like «Sort by: Price (lowest first)» across Booking.com, or toggle «🎯 Pick on Booking» to capture phrases directly by hovering/clicking or selecting text. Unchecking «Highlight own» enables Clean Mode while keeping Copy active."]
               ]
             : [
-                ["Marcado 1-Clic", "Actívalo en Control, pulsa tus tarjetas directamente en Booking.com para añadir o quitar propios y pulsa «Finalizar» en el botón flotante."],
+                ["Marcar propios", "Actívalo en Control, pulsa tus tarjetas directamente en Booking.com para añadir o quitar propios y pulsa «Finalizar» en el botón flotante."],
                 ["Patrones de Marca y Aviso Proactivo", "Guarda el nombre de tu marca en Propios. Los anuncios coincidentes aún no registrados muestran «Posible propio» y lanzan un aviso proactivo con añadir o descartar en 1 clic."],
                 ["Zonas cercanas / Fuera de zona", "Los alojamientos propios bajo el separador «fuera de la zona buscada» muestran un selector rápido para asignarlos a su zona real."],
                 ["Disponibilidad de propios y botón 🔎 Ficha", "Revisa si tus alojamientos aparecen en tus pestañas abiertas (Disponible, Estancia mínima, Sin disponibilidad o filtrados). Pulsa «🔎 Ficha» para confirmarlo en su página de Booking.com y recibir confirmación inmediata («No disponible», «Disponible» o estancia mínima) en la ficha, la campana 🔔 y el Popup."],
@@ -1537,7 +1546,7 @@ function getReferenceSections(lang) {
                 ["Floor rates (Min Pax 2 & Pax 3+ ladder)", "Base nightly floor for Pax 2, auto-incrementing +1/adult up to Pax 6 and flat for Pax 7+ by default—or customized with syntax like «3p: 52, 6p: 60» (monotonically non-decreasing). Suggestions never go below your floor."],
                 ["Pax max", "Highest occupancy supported by each property; skips irrelevant tabs and prompts a 1-click upgrade if Booking.com shows the listing for more guests."],
                 ["Reference competitor color & 1-click #1/#2/#3", "Customizes 🎯 REF. PRICE color and subtly tags alternative profitable competitors (🥇 #1, 🥈 #2, 🥉 #3) with «Use #1/#2/#3» buttons so you can switch or restore #1 in 1 click."],
-                ["Ignored competitors per zone (🚫)", "Exclude non-comparable listings (e.g. tents, hostels) from price calculation in 1 click via 🚫 on #1/#2/#3 ribbons or 1-Click Tagging; restore anytime with «↩️ Unignore» or from Own / Catalog."],
+                ["Ignored competitors per zone (🚫)", "Exclude non-comparable listings (e.g. tents, hostels) from price calculation in 1 click via 🚫 on #1/#2/#3 ribbons or Mark my listings; restore anytime with «↩️ Unignore» or from Own / Catalog."],
                 ["Toggle chips & Ctrl+Z in rules", "Click active blue Pax chips to remove them (switching to cascade) or inactive chips to add them; press Ctrl+Z inside rule fields or globally after saving to undo."],
                 ["Automatic cascade derivation (🔎 5p→2p) & 📈 Est.", `If upper occupancies lack local competitors (e.g. 8p has 0 local results), the engine extrapolates safely from your lower local Pax slope (+25% cap, tagged 📈 Est. in 👁️ View) without crushing lower tiers; steps strictly below minCompPax (5p→2p) derive automatically (−1 / −2 / −5) or load on demand via 🔎 5p→2p.`],
                 ["Quick numerical example", `Competitor #1 = ${formatMoneyAmount(110, cachedGuideCurrency)} · Margin = −${formatMoneyAmount(1, cachedGuideCurrency)} · Floor = ${formatMoneyAmount(60, cachedGuideCurrency)} → Suggested rate = ${formatMoneyAmount(109, cachedGuideCurrency)} (if competitor drops to ${formatMoneyAmount(58, cachedGuideCurrency)}, the floor protects you at ${formatMoneyAmount(60, cachedGuideCurrency)}).`]
@@ -1558,7 +1567,7 @@ function getReferenceSections(lang) {
                 ["Mínimos Pax 2 y escala Pax 3+", `Precio mínimo base para 2 personas con subida automática de +${formatMoneyAmount(1, cachedGuideCurrency)}/adulto hasta 6 personas y plano en 7+ por defecto, o personalizable con «3p: 52, 6p: 60» (siempre igual o mayor al anterior). Las sugerencias nunca bajan de ese mínimo.`],
                 ["Pax máximo", "Capacidad máxima de cada alojamiento; evita sugerir en pestañas superiores y avisa en 1 clic si aparece visible en un Pax mayor."],
                 ["Color de referencia y botones Usar #1 / #2 / #3", "Personaliza el color de 🎯 REF. PRECIO y destaca sutilmente a los competidores alternativos (🥇 #1, 🥈 #2, 🥉 #3) con botón 1-clic «Usar #1/#2/#3» para cambiar o recuperar #1 sin perder referencias."],
-                ["Competidores ignorados por zona (🚫)", "Excluye alojamientos no comparables (p. ej. tiendas de campaña o campings) del cálculo de precios en 1 clic pulsando 🚫 en #1/#2/#3 o en Marcado 1-Clic; restáuralos cuando quieras con «↩️ Dejar de ignorar» o desde Propios / Catálogo."],
+                ["Competidores ignorados por zona (🚫)", "Excluye alojamientos no comparables (p. ej. tiendas de campaña o campings) del cálculo de precios en 1 clic pulsando 🚫 en #1/#2/#3 o en Marcar propios; restáuralos cuando quieras con «↩️ Dejar de ignorar» o desde Propios / Catálogo."],
                 ["Chips Toggle y Ctrl+Z en reglas", "Toca un chip azul activo para quitarlo de las restricciones o uno inactivo para añadirlo; usa Ctrl+Z dentro del campo o en el Popup tras guardar para deshacer."],
                 ["Derivación automática en cascada (🔎 5p→2p)", `Si defines margen a partir de ocupaciones altas (ej. 6–10p: −${formatMoneyAmount(10, cachedGuideCurrency)}), las capacidades inferiores (5p→2p) se calculan automáticamente (restando −1 / −2 / −5 en cada una) sin abrir sus pestañas, o puedes cargarlas manualmente con el botón 🔎 5p→2p.`],
                 ["Ejemplo numérico rápido", `Competidor #1 = ${formatMoneyAmount(110, cachedGuideCurrency)} · Margen = −${formatMoneyAmount(1, cachedGuideCurrency)} · Tarifa suelo = ${formatMoneyAmount(60, cachedGuideCurrency)} → Precio sugerido = ${formatMoneyAmount(109, cachedGuideCurrency)} (si el competidor baja a ${formatMoneyAmount(58, cachedGuideCurrency)}, la tarifa suelo te protege en ${formatMoneyAmount(60, cachedGuideCurrency)}).`]
@@ -1579,22 +1588,22 @@ function getReferenceSections(lang) {
           [L("Manager tool", "Herramienta del Gestor"), L("What it does", "Para qué sirve")],
           isEn
             ? [
-                ["Restore from Backup (Compare Changes) & Drag & Drop", "Loads or drops any .JSON backup (plain or encrypted), compares against open Firefox groups, lets you check/uncheck items and either Restore in 0 RAM or Save to Local Vault only (0 open tabs)."],
+                ["Restore from Backup (Compare Changes) & Drag & Drop", "Loads or drops any .JSON backup (plain or encrypted), compares against open Firefox groups, lets you check/uncheck items and either Restore paused (to avoid excessive RAM usage) or Save to Local Vault only (0 open tabs)."],
                 ["Recover closed groups (recovery.jsonlz4)", "Decompresses Firefox's session backup locally (drag & drop supported) with step-by-step path copy tabs for Windows, macOS and Linux."],
                 ["Vault filters with live counters & search", "Press '/' to focus search, filter by All / Pending / Restored / Gaps / Destination with live counters, check storage quota, select visible groups and restore/export/delete in bulk."],
                 ["Above-the-fold Catalog («➕ New property» & KPIs)", "Keeps your property cards visible at the top behind clickable KPI chips and a collapsible «➕ New property» form + collapsible currency/decimal/reference color bar; also includes 1-click «Apply rule to zone»."],
                 ["Edit group & Danger Zone", "Edit a group's name, color or search destination via the ⋯ menu (migrates zone rules & ignored competitors automatically). «Delete All» is isolated inside the folded Danger Zone at the bottom and always saves an Undo snapshot first."],
                 ["Audit: Filters, ×N grouping & .LOG export", "Filters events (All, Warnings/Errors, Cascade, UI, Vault), collapses repeated consecutive entries with ×N badges and exports full or anonymized logs."],
-                ["Stats: 3 Categories, Booking Speed & Explained Report", "100% local daily tracker split across Searches, Configuration, and Rest/Mini-games (5-min inactivity cutoff) with Today / 7d / 30d / Month / All, exact date picker, zone filter, per-tab Booking.com / network speed indicator, plain-language summary report (copyable), clickable rows, and formula-safe CSV export."]
+                ["Stats: 3 Categories, Date Range, Booking Speed & Explained Report", "100% local daily tracker split across Searches, Configuration, and Rest/Mini-games (5-min inactivity cutoff) with Today / 7d / 30d / Month / All, validated From–To date range (e.g. 17/12/2026 to 24/12/2026), Activity Calendar showing only active days, zone filter, per-tab Booking.com / network speed indicator, cols/h pace, plain-language summary report (copyable), clickable rows, and formula-safe CSV export."]
               ]
             : [
-                ["Restaurar respaldo (Comparar cambios) y Drag & Drop", "Carga o arrastra archivos .JSON (normales o cifrados), compara con tus grupos abiertos y permite Restaurar en 0 RAM o Guardar solo en bóveda (0 pestañas abiertas)."],
+                ["Restaurar respaldo (Comparar cambios) y Drag & Drop", "Carga o arrastra archivos .JSON (normales o cifrados), compara con tus grupos abiertos y permite Restaurar en pausa (para evitar un consumo excesivo de RAM) o Guardar solo en bóveda (0 pestañas abiertas)."],
                 ["Recuperar cerrados (recovery.jsonlz4)", "Descomprime localmente la sesión de Firefox (admite arrastrar el archivo) con pestañas de ruta y copiado directo para Windows, macOS y Linux."],
                 ["Filtros con contador, búsqueda y cuota", "Pulsa '/' para buscar por nombre, filtra por Todos / Pendientes / Restaurados / Huecos / Destino con contadores en vivo, vigila la cuota, selecciona visibles y opera en bloque."],
                 ["Catálogo visible arriba («➕ Nuevo alojamiento» y KPIs)", "Prioriza tus tarjetas arriba con chips KPI clicables, formulario colapsable «➕ Nuevo alojamiento» y barra plegable de divisa/decimal/color; además aplica regla a toda la zona en 1 clic."],
                 ["Editar grupo y Zona de peligro", "Cambia nombre, destino o color desde el menú ⋯ (migra automáticamente reglas de zona e ignorados). «Eliminar Todo» está aislado en la Zona de peligro plegada y siempre crea antes una copia en Deshacer."],
                 ["Auditoría: Filtros, ×N y descarga .LOG", "Filtra eventos (Todos, Avisos/Errores, Cascada, UI, Bóveda), agrupa repeticiones seguidas con ×N y descarga bitácora completa o anonimizada."],
-                ["Estadísticas: 3 Categorías, Velocidad Booking e Informe", "Registro 100 % local separado en Búsquedas, Configuración y Descanso/Juegos (inactividad tras 5 min) con filtros Hoy / 7d / 30d / Mes / Todo, fecha exacta y zona, semáforo de velocidad por pestaña de Booking.com/red, resumen explicado en lenguaje natural (copiable), filas clicables y exportación CSV protegida."]
+                ["Estadísticas: 3 Categorías, Rango, Velocidad Booking e Informe", "Registro 100 % local separado en Búsquedas, Configuración y Descanso/Juegos (inactividad tras 5 min) con filtros Hoy / 7d / 30d / Mes / Todo, rango Desde–Hasta validado (ej. 17/12/2026 al 24/12/2026), Calendario de actividad (solo permite elegir días con actividad), filtro por zona, semáforo de velocidad por pestaña de Booking.com/red, ritmo (cols/h), resumen explicado en lenguaje natural (copiable), filas clicables y exportación CSV protegida."]
               ]
         )
       ]
@@ -1670,13 +1679,13 @@ function getReferenceSections(lang) {
             ? [
                 ["Do I need a Booking.com account?", "No. PriceRadar Pro only reads the public search pages already open in your Firefox tabs."],
                 ["Is any data sent to external servers?", "Never. 100% of your groups, floor rates, holidays, logs and password-protected backups stay locally inside Firefox (zero telemetry)."],
-                ["What happens when I close Firefox?", "Saved groups remain in your Local Vault and can be restored suspended (0 RAM) in 1 click, or recovered from recovery.jsonlz4."],
+                ["What happens when I close Firefox?", "Saved groups remain in your Local Vault and can be restored paused (avoiding excessive RAM usage) in 1 click, or recovered from recovery.jsonlz4."],
                 ["Technical specs & legal notice", "Built for Firefox 142+ (Manifest V3), collects zero data, GNU GPLv3 license, no external libraries, and strict local-only security. Independent tool by Atato—not affiliated with or endorsed by Booking.com."]
               ]
             : [
                 ["¿Necesito cuenta de Booking.com?", "No. Precios Radar Pro solo lee las páginas públicas de búsqueda ya abiertas en tus pestañas de Firefox."],
                 ["¿Se envía algún dato a un servidor?", "Nunca. El 100 % de tus grupos, precios, festivos, bitácoras y respaldos cifrados permanecen localmente en Firefox (sin telemetría)."],
-                ["¿Qué pasa si cierro Firefox?", "Tus grupos siguen en la Bóveda Local para reabrirse en 0 RAM en 1 clic, o puedes extraerlos desde recovery.jsonlz4."],
+                ["¿Qué pasa si cierro Firefox?", "Tus grupos siguen en la Bóveda Local para reabrirse en pausa (evitando un consumo excesivo de RAM) en 1 clic, o puedes extraerlos desde recovery.jsonlz4."],
                 ["Ficha técnica y aviso legal", "Creada para Firefox 142+ (Manifest V3), no recopila datos, licencia GNU GPLv3, cero librerías externas y seguridad solo local. Herramienta independiente creada por Atato, no afiliada ni respaldada por Booking.com."]
               ]
         )

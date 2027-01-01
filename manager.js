@@ -5175,7 +5175,17 @@ const mgrStatsDaysBody = document.getElementById("mgrStatsDaysBody");
 const btnMgrExportStatsCsv = document.getElementById("btnMgrExportStatsCsv");
 const btnMgrResetWorkStats = document.getElementById("btnMgrResetWorkStats");
 const mgrStatsPeriodBtns = document.querySelectorAll(".mgr-stats-period-btn");
-const mgrStatsDateInput = document.getElementById("mgrStatsDateInput");
+const mgrStatsDateFrom = document.getElementById("mgrStatsDateFrom");
+const mgrStatsDateTo = document.getElementById("mgrStatsDateTo");
+const mgrStatsRangeError = document.getElementById("mgrStatsRangeError");
+const btnMgrStatsCalToggle = document.getElementById("btnMgrStatsCalToggle");
+const mgrStatsCalPanel = document.getElementById("mgrStatsCalPanel");
+const btnMgrStatsCalPrev = document.getElementById("btnMgrStatsCalPrev");
+const btnMgrStatsCalNext = document.getElementById("btnMgrStatsCalNext");
+const mgrStatsCalMonthLabel = document.getElementById("mgrStatsCalMonthLabel");
+const mgrStatsCalWeekdays = document.getElementById("mgrStatsCalWeekdays");
+const mgrStatsCalGrid = document.getElementById("mgrStatsCalGrid");
+const mgrStatsCalHint = document.getElementById("mgrStatsCalHint");
 const btnMgrStatsDateToday = document.getElementById("btnMgrStatsDateToday");
 const btnMgrStatsDateYesterday = document.getElementById("btnMgrStatsDateYesterday");
 const btnMgrStatsDateClear = document.getElementById("btnMgrStatsDateClear");
@@ -5184,9 +5194,14 @@ const mgrStatsZoneSearch = document.getElementById("mgrStatsZoneSearch");
 const mgrStatsActiveFiltersBar = document.getElementById("mgrStatsActiveFiltersBar");
 
 let activeMgrStatsPeriod = "today";
-let activeMgrStatsSpecificDate = "";
+let activeMgrStatsDateFrom = "";
+let activeMgrStatsDateTo = "";
 let activeMgrStatsZoneKey = "ALL";
 let activeMgrStatsZoneQuery = "";
+let statsCalViewYear = new Date().getFullYear();
+let statsCalViewMonth = new Date().getMonth();
+let statsCalPendingStart = "";
+let lastStatsActivityByDate = Object.create(null);
 
 function appendEmptyStatsRow(tbody, colSpan, msgText) {
   if (!tbody) return;
@@ -5216,10 +5231,96 @@ function getYesterdayLocalDateIso() {
   return getLocalDateKeyFromMs(d.getTime());
 }
 
+function setStatsRangeFeedback(message = "", isError = false) {
+  if (!mgrStatsRangeError) return;
+  if (!message) {
+    mgrStatsRangeError.textContent = "";
+    mgrStatsRangeError.classList.add("hidden");
+    mgrStatsRangeError.classList.remove("is-error");
+    return;
+  }
+  mgrStatsRangeError.textContent = message;
+  mgrStatsRangeError.classList.remove("hidden");
+  mgrStatsRangeError.classList.toggle("is-error", Boolean(isError));
+}
+
+function renderStatsActivityCalendar(activityByDate, lang = getResolvedUiLang()) {
+  if (!mgrStatsCalPanel || !mgrStatsCalGrid || !mgrStatsCalMonthLabel || !mgrStatsCalWeekdays) return;
+  const isEn = lang === "en";
+  const monthDate = new Date(statsCalViewYear, statsCalViewMonth, 1);
+  try {
+    mgrStatsCalMonthLabel.textContent = new Intl.DateTimeFormat(isEn ? "en-US" : "es-ES", { month: "long", year: "numeric" }).format(monthDate);
+  } catch {
+    mgrStatsCalMonthLabel.textContent = `${statsCalViewYear}-${String(statsCalViewMonth + 1).padStart(2, "0")}`;
+  }
+  const weekdays = isEn ? ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] : ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"];
+  mgrStatsCalWeekdays.replaceChildren();
+  for (const w of weekdays) {
+    const s = document.createElement("span");
+    s.textContent = w;
+    mgrStatsCalWeekdays.appendChild(s);
+  }
+  mgrStatsCalGrid.replaceChildren();
+  const firstDayJs = new Date(statsCalViewYear, statsCalViewMonth, 1).getDay();
+  const leadingBlanks = (firstDayJs + 6) % 7;
+  const daysInMonth = new Date(statsCalViewYear, statsCalViewMonth + 1, 0).getDate();
+  for (let i = 0; i < leadingBlanks; i++) {
+    const blank = document.createElement("span");
+    blank.className = "mgr-stats-cal-day is-empty";
+    mgrStatsCalGrid.appendChild(blank);
+  }
+  const actMap = activityByDate || {};
+  const todayIso = getLocalDateKeyFromMs();
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = `${statsCalViewYear}-${String(statsCalViewMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const info = actMap[iso] || null;
+    const isActiveDay = Boolean(info && iso <= todayIso);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = String(d);
+    const classes = ["mgr-stats-cal-day"];
+    if (isActiveDay) {
+      classes.push("is-has-activity");
+      const durTxt = formatDurationShort(info.activeSec || 0, lang);
+      btn.title = `${formatIsoDateDisplay(iso, lang)} · ${info.searches || 0} ${isEn ? "searches" : "búsquedas"} · ${durTxt}`;
+      if (activeMgrStatsDateFrom && activeMgrStatsDateTo) {
+        if (iso === activeMgrStatsDateFrom || iso === activeMgrStatsDateTo) classes.push("is-range-edge");
+        else if (iso > activeMgrStatsDateFrom && iso < activeMgrStatsDateTo) classes.push("is-in-range");
+      }
+      btn.addEventListener("click", () => {
+        if (!statsCalPendingStart) {
+          statsCalPendingStart = iso;
+          activeMgrStatsDateFrom = iso;
+          activeMgrStatsDateTo = iso;
+        } else {
+          const [startIso, endIso] = statsCalPendingStart <= iso ? [statsCalPendingStart, iso] : [iso, statsCalPendingStart];
+          activeMgrStatsDateFrom = startIso;
+          activeMgrStatsDateTo = endIso;
+          statsCalPendingStart = "";
+        }
+        setStatsRangeFeedback("");
+        renderManagerWorkStats();
+      });
+    } else {
+      classes.push("is-no-activity");
+      btn.disabled = true;
+      btn.title = isEn ? `${formatIsoDateDisplay(iso, lang)} · No activity` : `${formatIsoDateDisplay(iso, lang)} · Sin actividad`;
+    }
+    btn.className = classes.join(" ");
+    mgrStatsCalGrid.appendChild(btn);
+  }
+  if (mgrStatsCalHint) {
+    mgrStatsCalHint.textContent = statsCalPendingStart
+      ? t("statsCalRangeHint", `Inicio: ${formatIsoDateDisplay(statsCalPendingStart, lang)} · elige otro día con actividad para cerrar el rango.`, { date: formatIsoDateDisplay(statsCalPendingStart, lang) })
+      : t("statsCalLegendActive", "🟢 Días con actividad (los vacíos no se pueden elegir). Clic en 1 día o en 2 para crear un rango.");
+  }
+}
+
 function buildCurrentStatsFilterOpts() {
   return {
     period: activeMgrStatsPeriod || "today",
-    specificDate: activeMgrStatsSpecificDate || "",
+    dateFrom: activeMgrStatsDateFrom || "",
+    dateTo: activeMgrStatsDateTo || "",
     zoneKey: activeMgrStatsZoneKey || "ALL"
   };
 }
@@ -5228,11 +5329,17 @@ function renderActiveStatsFilterChips(agg, lang) {
   if (!mgrStatsActiveFiltersBar) return;
   mgrStatsActiveFiltersBar.replaceChildren();
   const chips = [];
-  if (agg.specificDate) {
+  if (agg.dateFrom && agg.dateTo) {
+    const lbl = agg.dateFrom === agg.dateTo
+      ? `📅 ${formatIsoDateDisplay(agg.dateFrom, lang)} ✕`
+      : `📅 ${formatIsoDateDisplay(agg.dateFrom, lang)} → ${formatIsoDateDisplay(agg.dateTo, lang)} ✕`;
     chips.push({
-      label: `📅 ${agg.specificDate} ✕`,
+      label: lbl,
       onRemove: () => {
-        activeMgrStatsSpecificDate = "";
+        activeMgrStatsDateFrom = "";
+        activeMgrStatsDateTo = "";
+        statsCalPendingStart = "";
+        setStatsRangeFeedback("");
         renderManagerWorkStats();
       }
     });
@@ -5273,10 +5380,13 @@ function renderActiveStatsFilterChips(agg, lang) {
     clrBtn.style.padding = "3px 8px";
     clrBtn.textContent = t("statsBtnClearFilters", "Limpiar filtros");
     clrBtn.addEventListener("click", () => {
-      activeMgrStatsSpecificDate = "";
+      activeMgrStatsDateFrom = "";
+      activeMgrStatsDateTo = "";
+      statsCalPendingStart = "";
       activeMgrStatsZoneKey = "ALL";
       activeMgrStatsZoneQuery = "";
       if (mgrStatsZoneSearch) mgrStatsZoneSearch.value = "";
+      setStatsRangeFeedback("");
       renderManagerWorkStats("today");
     });
     mgrStatsActiveFiltersBar.appendChild(clrBtn);
@@ -5287,17 +5397,23 @@ async function renderManagerWorkStats(periodOverride = undefined) {
   if (typeof periodOverride === "string" && periodOverride) {
     activeMgrStatsPeriod = periodOverride;
   }
+  const hasRange = Boolean(activeMgrStatsDateFrom && activeMgrStatsDateTo);
   mgrStatsPeriodBtns.forEach(b => {
-    const isAct = !activeMgrStatsSpecificDate && b.dataset.period === activeMgrStatsPeriod;
+    const isAct = !hasRange && b.dataset.period === activeMgrStatsPeriod;
     b.classList.toggle("active", isAct);
     b.setAttribute("aria-pressed", String(isAct));
   });
-  if (mgrStatsDateInput) {
-    mgrStatsDateInput.value = activeMgrStatsSpecificDate || "";
-    mgrStatsDateInput.max = getLocalDateKeyFromMs();
+  const todayIsoNow = getLocalDateKeyFromMs();
+  if (mgrStatsDateFrom) {
+    mgrStatsDateFrom.value = activeMgrStatsDateFrom || "";
+    mgrStatsDateFrom.max = todayIsoNow;
+  }
+  if (mgrStatsDateTo) {
+    mgrStatsDateTo.value = activeMgrStatsDateTo || "";
+    mgrStatsDateTo.max = todayIsoNow;
   }
   if (btnMgrStatsDateClear) {
-    btnMgrStatsDateClear.classList.toggle("hidden", !activeMgrStatsSpecificDate);
+    btnMgrStatsDateClear.classList.toggle("hidden", !hasRange);
   }
 
   try {
@@ -5311,9 +5427,23 @@ async function renderManagerWorkStats(periodOverride = undefined) {
 
     const filterOpts = buildCurrentStatsFilterOpts();
     const agg = aggregateWorkStatsForPeriod(rawState, filterOpts);
+    lastStatsActivityByDate = agg.activityByDate || Object.create(null);
 
-    if (mgrStatsDateInput && Array.isArray(agg.availableDates) && agg.availableDates.length > 0) {
-      mgrStatsDateInput.min = agg.availableDates[agg.availableDates.length - 1];
+    if (Array.isArray(agg.availableDates) && agg.availableDates.length > 0) {
+      const oldestIso = agg.availableDates[agg.availableDates.length - 1];
+      if (mgrStatsDateFrom) mgrStatsDateFrom.min = oldestIso;
+      if (mgrStatsDateTo) mgrStatsDateTo.min = oldestIso;
+    }
+    if (hasRange && agg.activeDaysCount === 0) {
+      setStatsRangeFeedback(
+        t("statsRangeWarnNoActivity", "ℹ️ No hay días con actividad en ese rango. Abre el calendario para ver los días marcados en verde."),
+        false
+      );
+    } else if (mgrStatsRangeError && !mgrStatsRangeError.classList.contains("is-error")) {
+      setStatsRangeFeedback("");
+    }
+    if (mgrStatsCalPanel && !mgrStatsCalPanel.classList.contains("hidden")) {
+      renderStatsActivityCalendar(lastStatsActivityByDate, lang);
     }
 
     if (mgrStatsZoneSelect) {
@@ -5492,13 +5622,22 @@ async function renderManagerWorkStats(periodOverride = undefined) {
           tdDate.style.padding = "6px 4px";
           const dBtn = document.createElement("button");
           dBtn.type = "button";
-          dBtn.className = `stats-row-link${activeMgrStatsSpecificDate === d.dateKey ? " is-active" : ""}`;
-          dBtn.textContent = d.dateKey;
-          dBtn.title = activeMgrStatsSpecificDate === d.dateKey
+          const isSingleDayActive = activeMgrStatsDateFrom === d.dateKey && activeMgrStatsDateTo === d.dateKey;
+          dBtn.className = `stats-row-link${isSingleDayActive ? " is-active" : ""}`;
+          dBtn.textContent = formatIsoDateDisplay(d.dateKey, lang);
+          dBtn.title = isSingleDayActive
             ? t("statsDateClickClear", "Clic para volver al periodo")
             : t("statsDateClickFilter", "Clic para ver solo este día");
           dBtn.addEventListener("click", () => {
-            activeMgrStatsSpecificDate = activeMgrStatsSpecificDate === d.dateKey ? "" : d.dateKey;
+            if (isSingleDayActive) {
+              activeMgrStatsDateFrom = "";
+              activeMgrStatsDateTo = "";
+            } else {
+              activeMgrStatsDateFrom = d.dateKey;
+              activeMgrStatsDateTo = d.dateKey;
+            }
+            statsCalPendingStart = "";
+            setStatsRangeFeedback("");
             renderManagerWorkStats();
           });
           tdDate.appendChild(dBtn);
@@ -5520,36 +5659,106 @@ async function renderManagerWorkStats(periodOverride = undefined) {
 
 mgrStatsPeriodBtns.forEach(btn => {
   btn.addEventListener("click", () => {
-    activeMgrStatsSpecificDate = "";
+    activeMgrStatsDateFrom = "";
+    activeMgrStatsDateTo = "";
+    statsCalPendingStart = "";
+    setStatsRangeFeedback("");
     renderManagerWorkStats(btn.dataset.period || "today");
   });
 });
 
-if (mgrStatsDateInput) {
-  mgrStatsDateInput.addEventListener("change", () => {
-    const val = String(mgrStatsDateInput.value || "").trim();
-    activeMgrStatsSpecificDate = isValidIsoDateStr(val) ? val : "";
-    renderManagerWorkStats();
+function handleStatsRangeInputChange() {
+  const fromVal = String(mgrStatsDateFrom?.value || "").trim();
+  const toVal = String(mgrStatsDateTo?.value || "").trim();
+  const check = validateStatsDateRange(fromVal, toVal, getLocalDateKeyFromMs());
+  if (!check.ok) {
+    if (check.errorCode === "future_date") {
+      setStatsRangeFeedback(t("statsRangeErrFuture", "⚠️ No puedes elegir fechas futuras."), true);
+    } else if (check.errorCode === "inverted_range") {
+      setStatsRangeFeedback(t("statsRangeErrInverted", "⚠️ La fecha inicial no puede ser posterior a la fecha final."), true);
+    } else {
+      setStatsRangeFeedback(t("statsRangeErrInvalid", "⚠️ Revisa el formato de las fechas introducidas."), true);
+    }
+    return;
+  }
+  activeMgrStatsDateFrom = check.dateFrom;
+  activeMgrStatsDateTo = check.dateTo;
+  statsCalPendingStart = "";
+  setStatsRangeFeedback("");
+  if (activeMgrStatsDateFrom) {
+    const [yy, mm] = activeMgrStatsDateFrom.split("-").map(Number);
+    if (yy && mm) {
+      statsCalViewYear = yy;
+      statsCalViewMonth = mm - 1;
+    }
+  }
+  renderManagerWorkStats();
+}
+
+if (mgrStatsDateFrom) mgrStatsDateFrom.addEventListener("change", handleStatsRangeInputChange);
+if (mgrStatsDateTo) mgrStatsDateTo.addEventListener("change", handleStatsRangeInputChange);
+
+if (btnMgrStatsCalToggle && mgrStatsCalPanel) {
+  btnMgrStatsCalToggle.addEventListener("click", () => {
+    const willOpen = mgrStatsCalPanel.classList.contains("hidden");
+    mgrStatsCalPanel.classList.toggle("hidden", !willOpen);
+    btnMgrStatsCalToggle.setAttribute("aria-expanded", String(willOpen));
+    if (willOpen) {
+      const anchorIso = activeMgrStatsDateTo || activeMgrStatsDateFrom || getLocalDateKeyFromMs();
+      const [yy, mm] = anchorIso.split("-").map(Number);
+      if (yy && mm) {
+        statsCalViewYear = yy;
+        statsCalViewMonth = mm - 1;
+      }
+      renderStatsActivityCalendar(lastStatsActivityByDate, getResolvedUiLang());
+    }
+  });
+}
+
+if (btnMgrStatsCalPrev) {
+  btnMgrStatsCalPrev.addEventListener("click", () => {
+    statsCalViewMonth -= 1;
+    if (statsCalViewMonth < 0) { statsCalViewMonth = 11; statsCalViewYear -= 1; }
+    renderStatsActivityCalendar(lastStatsActivityByDate, getResolvedUiLang());
+  });
+}
+
+if (btnMgrStatsCalNext) {
+  btnMgrStatsCalNext.addEventListener("click", () => {
+    statsCalViewMonth += 1;
+    if (statsCalViewMonth > 11) { statsCalViewMonth = 0; statsCalViewYear += 1; }
+    renderStatsActivityCalendar(lastStatsActivityByDate, getResolvedUiLang());
   });
 }
 
 if (btnMgrStatsDateToday) {
   btnMgrStatsDateToday.addEventListener("click", () => {
-    activeMgrStatsSpecificDate = getLocalDateKeyFromMs();
+    const td = getLocalDateKeyFromMs();
+    activeMgrStatsDateFrom = td;
+    activeMgrStatsDateTo = td;
+    statsCalPendingStart = "";
+    setStatsRangeFeedback("");
     renderManagerWorkStats();
   });
 }
 
 if (btnMgrStatsDateYesterday) {
   btnMgrStatsDateYesterday.addEventListener("click", () => {
-    activeMgrStatsSpecificDate = getYesterdayLocalDateIso();
+    const yd = getYesterdayLocalDateIso();
+    activeMgrStatsDateFrom = yd;
+    activeMgrStatsDateTo = yd;
+    statsCalPendingStart = "";
+    setStatsRangeFeedback("");
     renderManagerWorkStats();
   });
 }
 
 if (btnMgrStatsDateClear) {
   btnMgrStatsDateClear.addEventListener("click", () => {
-    activeMgrStatsSpecificDate = "";
+    activeMgrStatsDateFrom = "";
+    activeMgrStatsDateTo = "";
+    statsCalPendingStart = "";
+    setStatsRangeFeedback("");
     renderManagerWorkStats();
   });
 }
@@ -5601,7 +5810,9 @@ if (btnMgrExportStatsCsv) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      const dateSlug = activeMgrStatsSpecificDate || `${getLocalDateKeyFromMs()}-${activeMgrStatsPeriod}`;
+      const dateSlug = (activeMgrStatsDateFrom && activeMgrStatsDateTo)
+        ? (activeMgrStatsDateFrom === activeMgrStatsDateTo ? activeMgrStatsDateFrom : `${activeMgrStatsDateFrom}_a_${activeMgrStatsDateTo}`)
+        : `${getLocalDateKeyFromMs()}-${activeMgrStatsPeriod}`;
       const zSlug = agg.zoneKey ? `-${agg.zoneKey.replace(/[^a-z0-9_-]+/gi, "-")}` : "";
       a.download = `priceradar-pro-stats-${dateSlug}${zSlug}.csv`;
       document.body.appendChild(a);
@@ -5625,7 +5836,10 @@ if (btnMgrResetWorkStats) {
       async () => {
         const res = await safeBgSendMessage({ action: "clearWorkStats" });
         if (res && res.ok) {
-          activeMgrStatsSpecificDate = "";
+          activeMgrStatsDateFrom = "";
+          activeMgrStatsDateTo = "";
+          statsCalPendingStart = "";
+          setStatsRangeFeedback("");
           activeMgrStatsZoneKey = "ALL";
           activeMgrStatsZoneQuery = "";
           if (mgrStatsZoneSearch) mgrStatsZoneSearch.value = "";
