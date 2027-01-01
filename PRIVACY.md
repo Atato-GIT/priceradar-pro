@@ -1,9 +1,9 @@
 # Privacy Policy / Política de Privacidad — PriceRadar Pro (Precios Radar Pro)
 
-**Last updated / Última actualización:** December 2026  
+**Last updated / Última actualización:** January 2027 / Enero 2027  
 **Developer / Desarrollador:** Atato  
 **Gecko Add-on ID:** `priceradar-pro@atato.dev`  
-**Version / Versión:** 1.1.0 Beta 2 (`1.0.99.2`)
+**Version / Versión:** 1.1.0
 
 ---
 
@@ -19,6 +19,7 @@ To provide its productivity features, the extension stores only user-configured 
 - Saved Tab Group snapshots and URLs from public Booking.com search pages (`searchresults*.html`) that you explicitly save into your Local Vault (`savedGroupsVault`).
 - Your custom list of properties (name, URL slug, optional nearby-radius preference in km, break-reminder preference `restReminderEnabled`/`restReminderMinutes`, and user-defined pricing floor rules/holidays in `propertiesCatalog`).
 - Local work productivity statistics (`brpWorkStatsDaily`: daily and per-zone active work time, search/copy counters, and cascade load durations) and your daily zone selection plan (`brpDailyZonePlan`: which zones are marked Pending vs Free today and the previous workday's selection).
+- Monthly welcome state (`brpMonthlyWelcomeState`: stores only the `YYYY-MM` key, timestamp, and activity bucket of the last once-per-month local welcome greeting shown).
 - Reversible local Undo/Redo snapshots (`brpUndoSnapshots`, `brpRedoSnapshots`) and optional local mini-game scores for Sleep Mode (`brpMiniGame*`).
 - UI & workspace preferences (`uiLanguage`, `themeConfig`, `extensionEnabled`, `extensionMeta`, `pendingUpdateNotice`, `selectedGroupId`, `syncState`, `autoCopyAfterCascade`, `copy1NCapMode`, `keptExcessPaxMap`, `zoneCountryCache`, `lastBackupExportAt`, `backupReminderDismissedAt`, `backupReminderEnabled`, Help Center progress, and `brpNotifHistory`).
 - Local diagnostic and performance audit log (`perfLogs`), with optional one-click anonymized export (replacing zone, property, and file names with generic tokens).
@@ -53,6 +54,7 @@ Para ofrecer sus funciones de productividad, la extensión guarda únicamente da
 - Instantáneas y URLs de Grupos de Pestañas procedentes de búsquedas públicas de Booking.com (`searchresults*.html`) que guardes explícitamente en tu Bóveda Local (`savedGroupsVault`).
 - Tu catálogo de alojamientos propios (nombre, identificador de URL, preferencia opcional de radio cercano en km, recordatorio de descanso `restReminderEnabled`/`restReminderMinutes` y reglas de precio suelo / festivos definidos por ti en `propertiesCatalog`).
 - Estadísticas locales de trabajo (`brpWorkStatsDaily`: tiempo activo diario y por zona, contadores de búsquedas/copias y duración de cargas en cascada) y plan diario de zonas (`brpDailyZonePlan`: zonas marcadas como Pendiente o Libre hoy y selección de la jornada anterior).
+- Estado de bienvenida mensual (`brpMonthlyWelcomeState`: guarda únicamente el mes `YYYY-MM`, fecha y tipo de actividad del último saludo local mostrado una vez al mes).
 - Instantáneas locales reversibles de Deshacer/Rehacer (`brpUndoSnapshots`, `brpRedoSnapshots`) y puntuaciones opcionales locales de los minijuegos en Modo Descanso (`brpMiniGame*`).
 - Preferencias de interfaz y espacio de trabajo (`uiLanguage`, `themeConfig`, `extensionEnabled`, `extensionMeta`, `pendingUpdateNotice`, `selectedGroupId`, `syncState`, `autoCopyAfterCascade`, `copy1NCapMode`, `keptExcessPaxMap`, `zoneCountryCache`, `lastBackupExportAt`, `backupReminderDismissedAt`, `backupReminderEnabled`, progreso del Centro de Ayuda y `brpNotifHistory`).
 - Bitácora local de diagnóstico y rendimiento (`perfLogs`), con exportación anonimizada opcional en 1 clic (sustituyendo nombres de zonas, alojamientos y archivos por tokens genéricos).

@@ -2,8 +2,9 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Precios Radar Pro v1.1.0-beta.2 — Gestor de Zonas y Catálogo</title>
+  <title>Precios Radar Pro v1.1.0 — Gestor de Zonas y Catálogo</title>
   <style>
+    html { scroll-padding-top: 72px; }
     :root {
       --bg-dark: #0d1117;
       --bg-panel: #161b22;
@@ -310,6 +311,57 @@
       flex-shrink: 0;
     }
     .alert-banner-close:hover { opacity: 1; }
+    .mgr-monthly-welcome {
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(227, 179, 65, 0.55);
+      background: linear-gradient(135deg, rgba(210, 153, 34, 0.14), rgba(88, 166, 255, 0.08));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    }
+    .mgr-monthly-welcome-copy {
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+    .mgr-monthly-welcome-hdr {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+    .mgr-monthly-welcome-badge {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(210, 153, 34, 0.2);
+      border: 1px solid rgba(227, 179, 65, 0.45);
+      color: var(--warning-text);
+    }
+    .mgr-monthly-welcome-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .mgr-monthly-welcome-body {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-main);
+    }
+    .mgr-monthly-welcome-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
     .vault-card.is-restored {
       border-color: rgba(46, 160, 67, 0.5);
     }
@@ -2082,7 +2134,7 @@
         </svg>
         <div>
           <h1 data-i18n="mgrTopTitle">Precios Radar Pro — Gestor de Bóveda y Restauración</h1>
-          <span style="font-size: 12px; color: var(--text-muted);" data-i18n="mgrTopSubtitle">Desarrollado por Atato | Ventana persistente inmune a cierres de foco</span>
+          <span style="font-size: 12px; color: var(--text-muted);" data-i18n="mgrTopSubtitle">Creado por Atato · Tus zonas, alojamientos y estadísticas en un solo lugar</span>
         </div>
       </div>
       <div class="mgr-top-right">
@@ -2092,7 +2144,7 @@
           <button type="button" class="mgr-lang-btn" data-lang="en">🇬🇧 EN</button>
         </div>
         <button type="button" id="btnMgrOpenGuide" class="btn" style="padding: 4px 10px; font-size: 11.5px;" data-i18n="mgrBtnGuide" data-i18n-title="mgrBtnGuideTitle" title="Abrir el Centro de Ayuda de Precios Radar Pro">📖 Ayuda</button>
-        <span class="badge" id="mgrVersionBadge">v1.1.0-beta.2</span>
+        <span class="badge" id="mgrVersionBadge">v1.1.0</span>
       </div>
     </header>
 
@@ -2134,6 +2186,21 @@
       <button type="button" id="btnCloseManagerAlert" class="alert-banner-close" data-i18n-aria-label="btnCloseAria" aria-label="Cerrar">×</button>
     </div>
 
+    <!-- BIENVENIDA DE INICIO DE MES (1 VEZ POR MES, 100 % LOCAL) -->
+    <div id="mgrMonthlyWelcomeBanner" class="mgr-monthly-welcome hidden" role="status" aria-live="polite" data-i18n-aria-label="monthlyWelcomeAria" aria-label="Bienvenida de inicio de mes">
+      <div class="mgr-monthly-welcome-copy">
+        <div class="mgr-monthly-welcome-hdr">
+          <span class="mgr-monthly-welcome-badge" data-i18n="monthlyWelcomeBadge">Nuevo mes</span>
+          <span id="mgrMonthlyWelcomeTitle" class="mgr-monthly-welcome-title"></span>
+        </div>
+        <p id="mgrMonthlyWelcomeBody" class="mgr-monthly-welcome-body"></p>
+      </div>
+      <div class="mgr-monthly-welcome-actions">
+        <button type="button" id="btnMgrMonthlyWelcomeDismiss" class="btn primary" style="padding: 6px 12px; font-size: 12px;" data-i18n="monthlyWelcomeDismissBtn">¡A por el mes!</button>
+        <button type="button" id="btnMgrMonthlyWelcomeClose" class="alert-banner-close" data-i18n-aria-label="btnCloseAria" aria-label="Cerrar">×</button>
+      </div>
+    </div>
+
     <!-- BANNER DE PERMISO PERMANENTE EN WWW.BOOKING.COM (FIREFOX MV3) -->
     <div id="mgrHostPermBanner" class="alert-banner hidden" role="alert" style="background: var(--warning-bg); border-color: var(--warning); color: var(--warning-text); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
       <span data-i18n="permBannerText">🔓 Falta permiso permanente en www.booking.com para resaltar automáticamente al cargar</span>
@@ -2148,7 +2215,7 @@
         <span id="mgrTabCountVault" class="mgr-tab-count">0</span>
       </button>
       <button type="button" id="mgrTabBtnCatalog" class="mgr-tab-btn" data-mgr-tab="mgrTabPaneCatalog" role="tab" aria-selected="false" aria-controls="mgrTabPaneCatalog" tabindex="-1">
-        <span data-i18n="mgrTabCatalog">⭐ Catálogo y Keywords</span>
+        <span data-i18n="mgrTabCatalog">⭐ Propios y Palabras clave</span>
         <span id="mgrTabCountCatalog" class="mgr-tab-count">0</span>
       </button>
       <button type="button" id="mgrTabBtnLogs" class="mgr-tab-btn" data-mgr-tab="mgrTabPaneLogs" role="tab" aria-selected="false" aria-controls="mgrTabPaneLogs" tabindex="-1">
@@ -2226,7 +2293,7 @@
           <h2 style="margin: 0;" data-i18n="mgrSec2Title">2. Restaurar desde un respaldo (Comparar cambios)</h2>
           <button type="button" class="mgr-help-q-btn" data-guide-hash="#sec-manager-map" data-i18n-title="btnContextHelpTitle" data-i18n-aria-label="btnContextHelpTitle" title="Abrir ayuda contextual en el Centro de Ayuda">?</button>
         </div>
-        <p data-i18n="mgrSec2Desc">Selecciona tu archivo .json. El motor comparará tus grupos actuales contra el respaldo: creará solo los grupos nuevos y añadirá únicamente las pestañas nuevas en modo suspendido (0 RAM).</p>
+        <p data-i18n="mgrSec2Desc">Selecciona tu archivo .json. Comparará tus grupos actuales con el respaldo: creará solo los grupos nuevos y añadirá únicamente las pestañas faltantes en pausa para ahorrar memoria.</p>
 
         <label class="file-drop-btn dashed" for="fileRestoreJsonInput" data-i18n="mgrBtnSelectJson">
           📂 Seleccionar Archivo de Respaldo .JSON y Analizar Diferencias
@@ -2256,7 +2323,7 @@
           </label>
           <div style="display: flex; flex-direction: column; gap: 8px;">
             <button type="button" id="btnExecuteRestore" class="btn primary" style="width: 100%;" data-i18n="mgrBtnRestoreSelected">
-              ⚡ Restaurar Seleccionados en Firefox (Modo Suspendido 0 RAM)
+              ⚡ Restaurar Seleccionados en Firefox (en pausa)
             </button>
             <button type="button" id="btnExecuteVaultOnly" class="btn" style="width: 100%;" data-i18n="mgrBtnSaveVaultOnly">
               📥 Guardar Seleccionados Solo en Bóveda Local (0 Pestañas en Barra)
@@ -2340,7 +2407,7 @@
     <div id="catalogSectionPanel" class="panel" style="margin-top: 0;">
       <div class="vault-header" style="flex-wrap: wrap; gap: 10px;">
         <div>
-          <h2 style="margin-bottom: 2px;"><span data-i18n="mgrSec4CatalogTitle">4. Catálogo de Alojamientos Propios y Palabras Clave (Highlight)</span> (<span id="catalogCountLabel">0</span>)</h2>
+          <h2 style="margin-bottom: 2px;"><span data-i18n="mgrSec4CatalogTitle">4. Alojamientos Propios y Palabras Clave</span> (<span id="catalogCountLabel">0</span>)</h2>
           <span id="mgrSec4CatalogDescEl" style="font-size: 12px; color: var(--text-muted);">Vincula tus alojamientos a cada grupo/zona (Pax 2: 50 € por defecto) y añade palabras clave globales para resaltar en Booking.com.</span>
         </div>
         <div class="catalog-toggles-row">
@@ -2387,7 +2454,7 @@
               <input type="checkbox" id="chkMgrCopyGreen" checked>
               <span data-i18n="mgrToggleCopyGreen">🎨 Pegar en verde (Excel/Calc) cuando el precio recomendado coincide con el publicado</span>
             </label>
-            <label class="catalog-toggle-label" data-i18n-title="helpTipSmoothFlatComp" title="Si el mismo competidor lidera varias capacidades al mismo precio, aplica escalón progresivo -1 automáticamente.">
+            <label class="catalog-toggle-label" data-i18n-title="helpTipSmoothFlatComp" title="Si el mismo competidor lidera varias capacidades al mismo precio, aplica un ajuste progresivo de -1 automáticamente.">
               <input type="checkbox" id="chkMgrSmoothFlatComp" checked>
               <span data-i18n="lblToggleSmoothFlatComp">🛡️ Suavizar tarifa plana multi-Pax (-1)</span>
             </label>
@@ -2673,7 +2740,7 @@
           </div>
           <div style="flex: 0 1 135px;">
             <label class="mgr-field-label" for="zoneRuleCascadeStepInput" data-i18n="mgrLblCascadeStep">Paso cascada (↓)</label>
-            <input type="number" id="zoneRuleCascadeStepInput" class="mgr-text-input" min="0.5" max="500" step="0.5" value="1" style="margin-bottom: 0;" data-i18n-title="popupCascadeStepTitle" title="Resta aplicada en cada escalón derivado (ej. 1 → 4p=5p-1, 3p=4p-1, 2p=3p-1)">
+            <input type="number" id="zoneRuleCascadeStepInput" class="mgr-text-input" min="0.5" max="500" step="0.5" value="1" style="margin-bottom: 0;" data-i18n-title="popupCascadeStepTitle" title="Resta aplicada en cada capacidad inferior (ej. 1 → 4p=5p-1, 3p=4p-1, 2p=3p-1)">
           </div>
         </div>
         <div class="ladder-preview-bar" style="margin-top: 6px;">
@@ -2949,7 +3016,7 @@
   </div>
 
   <footer class="mgr-legal-footer" data-i18n="mgrLegalFooter">
-    Precios Radar Pro v1.1.0-beta.2 — Herramienta independiente creada por Atato (100 % local, sin seguimiento ni envío de datos). No afiliada a Booking.com.
+    Precios Radar Pro v1.1.0 — Herramienta independiente creada por Atato (100 % local, sin seguimiento ni envío de datos). No afiliada a Booking.com.
   </footer>
 
   <script src="shared.js"></script>

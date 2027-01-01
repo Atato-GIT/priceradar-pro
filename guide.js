@@ -1,4 +1,4 @@
-// PriceRadar Pro / Precios Radar Pro v1.1.0-beta.2 - Interactive Help Center (Pure DOM API, Full ARIA, 100% Feature Coverage, ES/EN) by Atato
+// PriceRadar Pro / Precios Radar Pro v1.1.0 - Interactive Help Center (Pure DOM API, Full ARIA, 100% Feature Coverage, ES/EN) by Atato
 
 const guideTasksGrid = document.getElementById("guideTasksGrid");
 const secWizardEl = document.getElementById("sec-wizard");
@@ -1594,7 +1594,7 @@ function getReferenceSections(lang) {
                 ["Above-the-fold Catalog («➕ New property» & KPIs)", "Keeps your property cards visible at the top behind clickable KPI chips and a collapsible «➕ New property» form + collapsible currency/decimal/reference color bar; also includes 1-click «Apply rule to zone»."],
                 ["Edit group & Danger Zone", "Edit a group's name, color or search destination via the ⋯ menu (migrates zone rules & ignored competitors automatically). «Delete All» is isolated inside the folded Danger Zone at the bottom and always saves an Undo snapshot first."],
                 ["Audit: Filters, ×N grouping & .LOG export", "Filters events (All, Warnings/Errors, Cascade, UI, Vault), collapses repeated consecutive entries with ×N badges and exports full or anonymized logs."],
-                ["Stats: 3 Categories, Date Range, Booking Speed & Explained Report", "100% local daily tracker split across Searches, Configuration, and Rest/Mini-games (5-min inactivity cutoff) with Today / 7d / 30d / Month / All, validated From–To date range (e.g. 17/12/2026 to 24/12/2026), Activity Calendar showing only active days, zone filter, per-tab Booking.com / network speed indicator, cols/h pace, plain-language summary report (copyable), clickable rows, and formula-safe CSV export."]
+                ["Stats: 3 Categories, Date Range, Booking Speed & Explained Report", "100% local daily tracker split across Searches, Configuration, and Rest/Mini-games (5-min inactivity cutoff) with Today / 7d / 30d / Month / All, validated From–To date range (e.g. 17/12/2026 to 24/12/2026), Activity Calendar showing only active days, zone filter, per-tab Booking.com / network speed indicator, cols/h pace, plain-language summary report (copyable), clickable rows, formula-safe CSV export, and a cheerful once-per-month welcome greeting tailored to your recent pace (96 local messages)."]
               ]
             : [
                 ["Restaurar respaldo (Comparar cambios) y Drag & Drop", "Carga o arrastra archivos .JSON (normales o cifrados), compara con tus grupos abiertos y permite Restaurar en pausa (para evitar un consumo excesivo de RAM) o Guardar solo en bóveda (0 pestañas abiertas)."],
@@ -1603,7 +1603,7 @@ function getReferenceSections(lang) {
                 ["Catálogo visible arriba («➕ Nuevo alojamiento» y KPIs)", "Prioriza tus tarjetas arriba con chips KPI clicables, formulario colapsable «➕ Nuevo alojamiento» y barra plegable de divisa/decimal/color; además aplica regla a toda la zona en 1 clic."],
                 ["Editar grupo y Zona de peligro", "Cambia nombre, destino o color desde el menú ⋯ (migra automáticamente reglas de zona e ignorados). «Eliminar Todo» está aislado en la Zona de peligro plegada y siempre crea antes una copia en Deshacer."],
                 ["Auditoría: Filtros, ×N y descarga .LOG", "Filtra eventos (Todos, Avisos/Errores, Cascada, UI, Bóveda), agrupa repeticiones seguidas con ×N y descarga bitácora completa o anonimizada."],
-                ["Estadísticas: 3 Categorías, Rango, Velocidad Booking e Informe", "Registro 100 % local separado en Búsquedas, Configuración y Descanso/Juegos (inactividad tras 5 min) con filtros Hoy / 7d / 30d / Mes / Todo, rango Desde–Hasta validado (ej. 17/12/2026 al 24/12/2026), Calendario de actividad (solo permite elegir días con actividad), filtro por zona, semáforo de velocidad por pestaña de Booking.com/red, ritmo (cols/h), resumen explicado en lenguaje natural (copiable), filas clicables y exportación CSV protegida."]
+                ["Estadísticas: 3 Categorías, Rango, Velocidad Booking e Informe", "Registro 100 % local separado en Búsquedas, Configuración y Descanso/Juegos (inactividad tras 5 min) con filtros Hoy / 7d / 30d / Mes / Todo, rango Desde–Hasta validado (ej. 17/12/2026 al 24/12/2026), Calendario de actividad (solo permite elegir días con actividad), filtro por zona, semáforo de velocidad por pestaña de Booking.com/red, ritmo (cols/h), resumen explicado en lenguaje natural (copiable), filas clicables, exportación CSV protegida y un saludo mensual único adaptado a tu ritmo reciente (96 mensajes locales)."]
               ]
         )
       ]

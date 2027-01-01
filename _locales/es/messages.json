@@ -72,7 +72,7 @@
     "message": "⚡ Despertar ({count})"
   },
   "btnWakeTitle": {
-    "message": "Despertar escalonadamente las pestañas suspendidas y ubicar en la 1ra pestaña"
+    "message": "Abrir poco a poco las pestañas en pausa y situarte en la primera"
   },
   "syncHealthWarn": {
     "message": "⚠️ {count} pestaña(s) con fecha distinta"
@@ -291,7 +291,7 @@
     "message": "✅ Copia actualizada [{time}]: {count} grupos ({tabs} pestañas) guardados."
   },
   "bannerRestoringGroup": {
-    "message": "⏳ Restaurando grupo contraído en Firefox (0 RAM)..."
+    "message": "⏳ Restaurando grupo contraído en Firefox (en pausa)..."
   },
   "bannerOpeningGroup": {
     "message": "⏳ Abriendo y desplegando grupo en Firefox..."
@@ -534,13 +534,13 @@
     "message": "💾 Guardar cambios"
   },
   "mgrPageTitle": {
-    "message": "Precios Radar Pro v1.1.0-beta.2 — Gestor de Zonas y Catálogo"
+    "message": "Precios Radar Pro v1.1.0 — Gestor de Zonas y Catálogo"
   },
   "mgrTopTitle": {
     "message": "Precios Radar Pro — Gestor de Zonas y Copias"
   },
   "mgrTopSubtitle": {
-    "message": "Desarrollado por Atato | Ventana persistente inmune a cierres de foco"
+    "message": "Creado por Atato · Tus zonas, alojamientos y estadísticas en un solo lugar"
   },
   "mgrSec1Title": {
     "message": "1. Respaldar Grupos (Abiertos y Cerrados)"
@@ -576,7 +576,7 @@
     "message": "2. Restaurar desde un respaldo (Comparar cambios)"
   },
   "mgrSec2Desc": {
-    "message": "Selecciona tu archivo .json. El motor comparará tus grupos actuales contra el respaldo: creará solo los grupos nuevos y añadirá únicamente las pestañas nuevas en modo suspendido (0 RAM)."
+    "message": "Selecciona tu archivo .json. Comparará tus grupos actuales con el respaldo: creará solo los grupos nuevos y añadirá únicamente las pestañas faltantes en pausa para ahorrar memoria."
   },
   "mgrBtnSelectJson": {
     "message": "📂 Seleccionar Archivo de Respaldo .JSON y Analizar Diferencias"
@@ -591,7 +591,7 @@
     "message": "⬜ Desmarcar"
   },
   "mgrBtnRestoreSelected": {
-    "message": "⚡ Restaurar Seleccionados en Firefox (Modo Suspendido 0 RAM)"
+    "message": "⚡ Restaurar Seleccionados en Firefox (en pausa)"
   },
   "mgrBtnSaveVaultOnly": {
     "message": "📥 Guardar Seleccionados Solo en Bóveda Local (0 Pestañas en Barra)"
@@ -675,7 +675,7 @@
     "message": "Lista vaciada correctamente. Puedes guardar tus grupos abiertos o importar una copia .json cuando quieras."
   },
   "mgrSec4CatalogTitle": {
-    "message": "4. Catálogo de Alojamientos Propios y Palabras Clave (Highlight)"
+    "message": "4. Alojamientos Propios y Palabras Clave"
   },
   "mgrSec4CatalogDesc": {
     "message": "Vincula tus alojamientos a cada grupo/zona (Pax 2: {rate50} por defecto) y añade palabras clave globales para resaltar en Booking.com."
@@ -810,7 +810,7 @@
     "message": "⚠️ Selecciona al menos 1 grupo nuevo o modificado"
   },
   "diffBtnRestoreN": {
-    "message": "⚡ Restaurar {sel} de {avail} Disponibles en Firefox (0 RAM)"
+    "message": "⚡ Restaurar {sel} de {avail} Disponibles en Firefox (en pausa)"
   },
   "diffBtnVaultOnlyN": {
     "message": "📥 Guardar {sel} Seleccionados Solo en Bóveda (Sin Abrir en Barra)"
@@ -915,7 +915,7 @@
     "message": "💾 Bóveda y Respaldo"
   },
   "mgrTabCatalog": {
-    "message": "⭐ Catálogo y Keywords"
+    "message": "⭐ Propios y Palabras clave"
   },
   "mgrTabLogs": {
     "message": "🐛 Auditoría y Logs"
@@ -1014,7 +1014,7 @@
     "message": "✨ Completar ({count})"
   },
   "btnOccCompleteLiveTitle": {
-    "message": "Crea e inserta en orden las pestañas de adultos faltantes y las despierta escalonadamente sin cambiar tu pestaña actual"
+    "message": "Crea e inserta en orden las pestañas de adultos faltantes y las abre poco a poco sin salir de tu pestaña actual"
   },
   "mgrLiveGapBadge": {
     "message": "👥 En barra faltan: {missing}"
@@ -1032,10 +1032,10 @@
     "message": "✅ La escalera abierta de este grupo ya está completa."
   },
   "bgOccCompleting": {
-    "message": "Completando escalera en vivo (0 RAM)..."
+    "message": "Añadiendo capacidades faltantes en pausa..."
   },
   "bgOccCompletedLive": {
-    "message": "✨ Escalera completada en \"{title}\": +{count} pestaña(s) ({list}) en orden (0 RAM)."
+    "message": "✨ Capacidades completadas en \"{title}\": +{count} pestaña(s) ({list}) en orden y en pausa."
   },
   "mgrEditGroupNamePh": {
     "message": "Ej. Costa Norte"
@@ -1053,7 +1053,7 @@
     "message": "↺ Naranja"
   },
   "chkWakeNewTabs": {
-    "message": "⚡ Despertar las pestañas recién creadas (escalonado 350 ms)"
+    "message": "⚡ Abrir poco a poco las pestañas recién creadas (pausa de 350 ms)"
   },
   "bgOccCompletingAwake": {
     "message": "Completando y despertando escalera..."
@@ -1374,7 +1374,7 @@
     "message": "⚠️ Error de carga ({code}) en {count} pestaña(s) ({list}). Pulsa «🔄 Recargar» antes de copiar."
   },
   "btnReloadErrorTabsTitle": {
-    "message": "Recarga escalonadamente (1 a 1) la(s) pestaña(s) con error o en blanco ({list})"
+    "message": "Recarga una a una la(s) pestaña(s) con error o en blanco ({list})"
   },
   "popupPageErrorAlert": {
     "message": "⚠️ Error de servidor/página ({code}) en {list} — no se puede copiar hasta recargar."
@@ -1539,7 +1539,7 @@
     "message": "❌ {err} fallo(s) crítico(s) ({ok}/{total} OK · {ms} ms)"
   },
   "mgrLegalFooter": {
-    "message": "Precios Radar Pro v1.1.0-beta.2 — Herramienta independiente creada por Atato (100 % local, sin seguimiento ni envío de datos). No afiliada a Booking.com."
+    "message": "Precios Radar Pro v1.1.0 — Herramienta independiente creada por Atato (100 % local, sin seguimiento ni envío de datos). No afiliada a Booking.com."
   },
   "shaJsonSyntaxErr": {
     "message": "❌ Archivo corrupto o editado manualmente (estructura JSON dañada)."
@@ -1953,7 +1953,7 @@
     "message": "Abrir el Centro de Ayuda completo de Precios Radar Pro"
   },
   "guidePageTitle": {
-    "message": "Centro de Ayuda — Precios Radar Pro v1.1.0-beta.2"
+    "message": "Centro de Ayuda — Precios Radar Pro v1.1.0"
   },
   "guideSearchPh": {
     "message": "🔎 Buscar en la guía (ej. 2 noches, mínimos, copiar, contraseña, atajos)..."
@@ -2094,13 +2094,13 @@
     "message": "ℹ️ Copia manualmente esta ruta: {path}"
   },
   "mgrRestoringCollapsed": {
-    "message": "⏳ Restaurando grupo contraído en Firefox (0 RAM)..."
+    "message": "⏳ Restaurando grupo contraído en Firefox (en pausa)..."
   },
   "mgrOpeningGroup": {
     "message": "⏳ Abriendo y desplegando grupo en Firefox..."
   },
   "mgrRestoringSelected": {
-    "message": "⏳ Restaurando {count} grupos seleccionados en modo 0 RAM..."
+    "message": "⏳ Restaurando {count} grupos seleccionados en pausa..."
   },
   "mgrSyncingVault": {
     "message": "⏳ Sincronizando grupos abiertos con la bóveda local..."
@@ -2109,10 +2109,10 @@
     "message": "⏳ Descomprimiendo y analizando {file}..."
   },
   "mgrRestoringDiff": {
-    "message": "⏳ Restaurando {count} grupos nuevos/modificados en orden A → Z (0 RAM)..."
+    "message": "⏳ Restaurando {count} grupos nuevos o actualizados de la A a la Z (en pausa)..."
   },
   "mgrInjectingAll": {
-    "message": "⏳ Inyectando grupos pendientes de la bóveda en orden A → Z (0 RAM)..."
+    "message": "⏳ Abriendo grupos pendientes de la bóveda de la A a la Z (en pausa)..."
   },
   "mgrSavingVaultOnly": {
     "message": "⏳ Guardando {count} grupos en la Bóveda Local..."
@@ -2328,10 +2328,10 @@
     "message": "ℹ️ El grupo «{title}» ya estaba restaurado en Firefox ({count} pestañas) [{dur}]."
   },
   "bgVaultUpdatedCollapsed": {
-    "message": "✅ Grupo «{title}» actualizado y contraído (+{added} pestañas hibernadas en modo 0 RAM) [{dur}]."
+    "message": "✅ Grupo «{title}» actualizado y contraído (+{added} pestañas en pausa para ahorrar memoria) [{dur}]."
   },
   "bgVaultRestoredCollapsed": {
-    "message": "✅ Grupo «{title}» restaurado y contraído en Firefox ({count} pestañas hibernadas, 0 RAM) [{dur}]."
+    "message": "✅ Grupo «{title}» restaurado y contraído en Firefox ({count} pestañas en pausa para ahorrar memoria) [{dur}]."
   },
   "bgVaultOpenedExpanded": {
     "message": "📂 Grupo «{title}» abierto y desplegado en Firefox [{dur}]."
@@ -2355,13 +2355,13 @@
     "message": "No se encontró una URL base válida de Booking.com en el grupo."
   },
   "bgLadderNoNewSteps": {
-    "message": "ℹ️ No hubo nuevos escalones por añadir en «{title}»."
+    "message": "ℹ️ No faltaban capacidades por añadir en «{title}»."
   },
   "bgLadderGroupDone": {
     "message": "✨ Escalera completada en «{title}»: añadidos {steps} ({liveNote}) [{dur}]."
   },
   "bgLadderLiveInjected": {
-    "message": "{count} inyectadas en Firefox en 0 RAM"
+    "message": "{count} añadidas en Firefox en pausa"
   },
   "bgLadderVaultSaved": {
     "message": "guardados en bóveda"
@@ -3051,7 +3051,7 @@
     "message": "Despertar pestañas suspendidas"
   },
   "clV0711Badge": {
-    "message": "v1.1.0 Beta 2 — Plan diario, Inspector, Disponibilidad y Textos claros"
+    "message": "v1.1.0 — Plan diario, Inspector, Disponibilidad y Estadísticas"
   },
   "clV0711Item1": {
     "message": "Plan diario en Grupos (Libre / Pendiente / Hoy), salto rápido a la siguiente zona e informe diario con zonas actualizadas y pendientes."
@@ -3060,7 +3060,7 @@
     "message": "Inspector de competidores dentro de 👁️ Ver, aviso de disponibilidad de tus alojamientos con verificación en ficha (🔎 Ficha) y Auto-copiar al terminar."
   },
   "clV0711Item3": {
-    "message": "Más de 115 monedas de todo el mundo, recordatorio de descanso en 2 pasos, arranque instantáneo del Popup y textos simplificados en toda la extensión."
+    "message": "Más de 115 monedas, recordatorio de descanso en 2 pasos, rango y calendario en Estadísticas con informe explicado, bienvenida mensual (96 mensajes), arranque instantáneo y textos simplificados."
   },
   "colorBlue": {
     "message": "Azul"
@@ -3207,7 +3207,7 @@
     "message": "Filtrar catálogo por zona"
   },
   "mgrCompleteLadderBtnTitle": {
-    "message": "Crear dormidas (0 RAM) las pestañas de adultos que faltan ({missing})"
+    "message": "Crear en pausa para ahorrar memoria las pestañas de adultos que faltan ({missing})"
   },
   "mgrCustomMarginsAria": {
     "message": "Márgenes por Pax o rango"
@@ -3381,7 +3381,7 @@
     "message": "Inspector de competidores en 👁️ Ver, aviso de disponibilidad con verificación en ficha (🔎 Ficha) y Auto-copiar."
   },
   "updateBannerV0711Item3": {
-    "message": "Más de 115 monedas, recordatorio de descanso, apertura instantánea y textos más claros en toda la extensión."
+    "message": "Más de 115 monedas, rango y calendario en Estadísticas, bienvenida mensual, apertura instantánea y textos más claros."
   },
   "calQuickApply1N": {
     "message": "⚡ 1N ({d1})"
@@ -3420,7 +3420,7 @@
     "message": "Copiar enlace directo a esta sección"
   },
   "guideCopySyntaxLbl": {
-    "message": "Copiar sintaxis rápida:"
+    "message": "Ejemplos listos para copiar:"
   },
   "guideCopiedShort": {
     "message": "✓ Copiado"
@@ -3681,7 +3681,7 @@
     "message": "⚠️ 2N supera +{pct}% a 1N: recorte omitido por posible anomalía en 1N. Pulsa «Estricto» si quieres forzar el tope."
   },
   "copyPreviewCapOffWarnNote": {
-    "message": "⚠️ Tope 1N desactivado: la tarifa 2N supera a la referencia 1N en caché."
+    "message": "⚠️ Tope 1N desactivado: la tarifa 2N supera a la referencia guardada de 1 Noche."
   },
   "hudCapAutoTag": {
     "message": "🔒 Ajustado a 1N ({sum1n} vs 2N {raw2n})"
@@ -3915,13 +3915,13 @@
     "message": "Quitar este grupo de la lista de restauración"
   },
   "mgrRestoringSelectedBtn": {
-    "message": "⏳ Inyectando grupos seleccionados en Firefox (0 RAM)..."
+    "message": "⏳ Abriendo grupos seleccionados en Firefox (en pausa)..."
   },
   "mgrCatalogMergeTag": {
     "message": "Catálogo: {tag}"
   },
   "mgrRestoringPendingBtn": {
-    "message": "⏳ Restaurando pendientes (0 RAM)..."
+    "message": "⏳ Restaurando pendientes en pausa..."
   },
   "copyPreviewCapNightRebalanceBadge": {
     "message": "✅ 2N {raw2n} ≤ 1N {sum1n} · Noche {night}: {capRate}"
@@ -4107,10 +4107,10 @@
     "message": "Ignorar Pax:"
   },
   "popupCascadeStepAria": {
-    "message": "Paso de cascada por escalón derivado"
+    "message": "Ajuste progresivo por capacidad inferior"
   },
   "popupCascadeStepTitle": {
-    "message": "Resta aplicada en cada escalón derivado (ej. 1 → 4p=5p-1, 3p=4p-1, 2p=3p-1)"
+    "message": "Resta aplicada en cada capacidad inferior (ej. 1 → 4p=5p-1, 3p=4p-1, 2p=3p-1)"
   },
   "popupLblCascadeStep": {
     "message": "Cascada (-)"
@@ -4119,10 +4119,10 @@
     "message": "Cascada -{step}"
   },
   "popupRuleChipAutoCascadeStepTitle": {
-    "message": "Calcular {pax}p e inferiores automáticamente en cascada (-{step} por escalón) sin abrir sus pestañas"
+    "message": "Calcular {pax}p e inferiores automáticamente (-{step} por capacidad) sin abrir sus pestañas"
   },
   "popupRuleChipCascadeStepOptTitle": {
-    "message": "Restar {step} en cada escalón derivado"
+    "message": "Restar {step} en cada capacidad inferior"
   },
   "rulePreviewCascadeTag": {
     "message": "{range}: cascada -{step}"
@@ -4398,7 +4398,7 @@
     "message": "Al pegar en Excel/Calc pinta en verde los precios que no necesitan cambio frente al publicado."
   },
   "helpTipSmoothFlatComp": {
-    "message": "Si el mismo competidor lidera varias capacidades al mismo precio, aplica escalón progresivo -1 automáticamente."
+    "message": "Si el mismo competidor lidera varias capacidades al mismo precio, aplica un ajuste progresivo de -1 automáticamente."
   },
   "helpTipUseOrigPrice": {
     "message": "Calcula usando el precio tachado original en vez del precio final con descuento visible."
@@ -4515,7 +4515,7 @@
     "message": "⏭️ Sig: {zone}"
   },
   "dailyChecklistNextTitle": {
-    "message": "Abrir y enfocar la siguiente zona pendiente hoy («{zone}») e hibernar el grupo actual a 0 RAM"
+    "message": "Abrir y enfocar la siguiente zona pendiente hoy («{zone}») y poner en pausa el grupo actual para ahorrar memoria"
   },
   "dailyChecklistNextSimpleTitle": {
     "message": "Abrir y enfocar la siguiente zona pendiente hoy («{zone}»)"
@@ -4569,7 +4569,7 @@
     "message": "⏭️ Siguiente pendiente: {zone}"
   },
   "bgVaultJumpHibernated": {
-    "message": "⏭️ Saltaste a «{title}» (anterior «{prev}» hibernada a 0 RAM) [{dur}]."
+    "message": "⏭️ Saltaste a «{title}» (anterior «{prev}» en pausa para ahorrar memoria) [{dur}]."
   },
   "bannerJumpingNextZone": {
     "message": "⏳ Abriendo siguiente zona pendiente («{zone}»)..."
@@ -4764,10 +4764,10 @@
     "message": "✓ Restaurado"
   },
   "vaultRestorePendingTitle": {
-    "message": "Crea este grupo ({total} pestañas) en la barra de Firefox en modo dormido (0 RAM), sin cargar páginas todavía."
+    "message": "Crea este grupo ({total} pestañas) en la barra de Firefox en pausa para ahorrar memoria, sin cargar páginas todavía."
   },
   "vaultRestorePartialTitle": {
-    "message": "Faltan {missing} de {total} pestañas en tu grupo de Firefox. Haz clic para añadirlas en modo dormido (0 RAM)."
+    "message": "Faltan {missing} de {total} pestañas en tu grupo de Firefox. Haz clic para añadirlas en pausa para ahorrar memoria."
   },
   "vaultRestoreDoneTitle": {
     "message": "Grupo completo en tu barra de Firefox ({total} pestañas). Haz clic para ver detalle o usa ⋯ → 📂 Abrir para desplegarlo."
@@ -4900,5 +4900,14 @@
   },
   "statsRangeWarnNoActivity": {
     "message": "ℹ️ No hay días con actividad en ese rango. Abre el calendario para ver los días marcados en verde."
+  },
+  "monthlyWelcomeBadge": {
+    "message": "Nuevo mes"
+  },
+  "monthlyWelcomeDismissBtn": {
+    "message": "¡A por el mes!"
+  },
+  "monthlyWelcomeAria": {
+    "message": "Bienvenida de inicio de mes"
   }
 }

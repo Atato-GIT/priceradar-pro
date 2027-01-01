@@ -2539,7 +2539,9 @@
     html.brp-no-anim .popup-toast,
     html.brp-no-anim .sleep-quota-bubble,
     html.brp-no-anim .update-notice-card,
-    html.brp-no-anim .update-notice-card::before {
+    html.brp-no-anim .update-notice-card::before,
+    html.brp-no-anim .monthly-welcome-card,
+    html.brp-no-anim .monthly-welcome-card::before {
       animation: none !important;
       transform: none !important;
     }
@@ -3554,6 +3556,69 @@
       justify-content: flex-end;
       gap: 6px;
     }
+    .monthly-welcome-card {
+      position: relative;
+      overflow: hidden;
+      margin: 0 0 8px 0;
+      padding: 9px 10px 8px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(227, 179, 65, 0.55);
+      background: linear-gradient(135deg, rgba(210, 153, 34, 0.14), rgba(88, 166, 255, 0.08));
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+      animation: brpUpdateBannerIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .monthly-welcome-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      background: linear-gradient(90deg, #f59e0b, var(--blue-accent), #3fb950, #f59e0b);
+      background-size: 200% 100%;
+      animation: brpUpdateGlowSweep 3.2s linear 2;
+    }
+    .monthly-welcome-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .monthly-welcome-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .monthly-welcome-badge {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(210, 153, 34, 0.2);
+      border: 1px solid rgba(227, 179, 65, 0.45);
+      color: var(--warning-text, #e3b341);
+    }
+    .monthly-welcome-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .monthly-welcome-body {
+      margin: 0 0 7px 0;
+      font-size: 10.7px;
+      line-height: 1.45;
+      color: var(--text-main);
+    }
+    .monthly-welcome-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
     .popup-zone-rule-editor input,
     .popup-zone-rule-editor select {
       margin-bottom: 0;
@@ -4248,17 +4313,32 @@
   <!-- AVISO ANIMADO DE ACTUALIZACIÓN ("NOVEDADES") -->
   <div id="updateNoticeBanner" class="update-notice-card hidden" role="status" aria-live="polite">
     <div class="update-notice-hdr">
-      <span id="updateNoticeTitle" class="update-notice-title">✨ Actualizado a v1.1.0-beta.2</span>
+      <span id="updateNoticeTitle" class="update-notice-title">✨ Actualizado a v1.1.0</span>
       <button type="button" id="btnUpdateNoticeClose" class="btn-banner-close" data-i18n-aria-label="btnCloseAria" aria-label="Cerrar">×</button>
     </div>
     <ul class="update-notice-list">
       <li data-i18n="updateBannerV0711Item1">Plan diario de zonas (Libre / Pendiente / Hoy), salto rápido e informe diario con actualizadas y pendientes.</li>
       <li data-i18n="updateBannerV0711Item2">Inspector de competidores en 👁️ Ver, aviso de disponibilidad con verificación en ficha (🔎 Ficha) y Auto-copiar.</li>
-      <li data-i18n="updateBannerV0711Item3">Más de 115 monedas, recordatorio de descanso, apertura instantánea y textos más claros en toda la extensión.</li>
+      <li data-i18n="updateBannerV0711Item3">Más de 115 monedas, rango y calendario en Estadísticas, bienvenida mensual, apertura instantánea y textos más claros.</li>
     </ul>
     <div class="update-notice-actions">
       <button type="button" id="btnUpdateNoticeGuide" class="mini-btn" style="padding: 3px 8px; font-size: 10px;" data-i18n="btnOpenFullGuide">📖 Centro de Ayuda ↗</button>
       <button type="button" id="btnUpdateNoticeDismiss" class="mini-btn primary-rest" style="padding: 3px 10px; font-size: 10px;" data-i18n="btnUpdateGotIt">Entendido</button>
+    </div>
+  </div>
+
+  <!-- BIENVENIDA DE INICIO DE MES (1 VEZ POR MES, 100 % LOCAL) -->
+  <div id="monthlyWelcomeBanner" class="monthly-welcome-card hidden" role="status" aria-live="polite" data-i18n-aria-label="monthlyWelcomeAria" aria-label="Bienvenida de inicio de mes">
+    <div class="monthly-welcome-hdr">
+      <div class="monthly-welcome-title-wrap">
+        <span class="monthly-welcome-badge" data-i18n="monthlyWelcomeBadge">Nuevo mes</span>
+        <span id="monthlyWelcomeTitle" class="monthly-welcome-title"></span>
+      </div>
+      <button type="button" id="btnMonthlyWelcomeClose" class="btn-banner-close" data-i18n-aria-label="btnCloseAria" aria-label="Cerrar">×</button>
+    </div>
+    <p id="monthlyWelcomeBody" class="monthly-welcome-body"></p>
+    <div class="monthly-welcome-actions">
+      <button type="button" id="btnMonthlyWelcomeDismiss" class="mini-btn primary-rest" style="padding: 3px 10px; font-size: 10px;" data-i18n="monthlyWelcomeDismissBtn">¡A por el mes!</button>
     </div>
   </div>
 
@@ -4338,7 +4418,7 @@
         <span id="singleGroupName"></span>
       </div>
       <button type="button" id="btnRefreshGroup" data-i18n-aria-label="btnRefreshGroupAria" aria-label="Refrescar pestañas del grupo" class="btn-refresh-grp hidden" data-i18n-title="btnRefreshGroupTitle" title="Refresca progresivamente (máx. 2 en paralelo) todas las pestañas del grupo para asegurar los últimos precios disponibles sin cambiar de fecha">🔄</button>
-      <button type="button" id="btnWakeGroup" data-i18n-aria-label="btnWakeGroupAria" aria-label="Despertar pestañas suspendidas" class="btn-wake-grp hidden" data-i18n-title="btnWakeTitle" title="Despertar escalonadamente las pestañas suspendidas y ubicar en la 1ra pestaña">⚡ Despertar</button>
+      <button type="button" id="btnWakeGroup" data-i18n-aria-label="btnWakeGroupAria" aria-label="Despertar pestañas suspendidas" class="btn-wake-grp hidden" data-i18n-title="btnWakeTitle" title="Abrir poco a poco las pestañas en pausa y situarte en la primera">⚡ Despertar</button>
     </div>
     <div id="popupHolidayBanner" class="popup-holiday-pill hidden" role="status"></div>
     <div id="dailyChecklistBar" class="daily-checklist-bar hidden" role="status" aria-live="polite">
@@ -4370,7 +4450,7 @@
         <span id="occupancyHealthText"></span>
         <div class="occ-health-actions">
           <button type="button" id="btnFixOccupancyReorder" data-i18n-aria-label="btnOccReorderAria" aria-label="Reordenar escalera de ocupación" class="btn-occ-convert hidden" data-i18n-title="btnOccReorderTitle" title="Reordena automáticamente las pestañas del grupo de mayor a menor ocupación (ej. 10p → 2p)">🔃 Ordenar</button>
-          <button type="button" id="btnFixOccupancyComplete" data-i18n-aria-label="btnOccCompleteAria" aria-label="Completar escalones faltantes" class="btn-occ-convert hidden" data-i18n-title="btnOccCompleteLiveTitle" title="Crea e inserta en orden las pestañas de adultos faltantes y las despierta escalonadamente sin cambiar tu pestaña actual">✨ Completar</button>
+          <button type="button" id="btnFixOccupancyComplete" data-i18n-aria-label="btnOccCompleteAria" aria-label="Completar escalones faltantes" class="btn-occ-convert hidden" data-i18n-title="btnOccCompleteLiveTitle" title="Crea e inserta en orden las pestañas de adultos faltantes y las abre poco a poco sin salir de tu pestaña actual">✨ Completar</button>
           <button type="button" id="btnFixOccupancyConvert" data-i18n-aria-label="btnOccConvertAria" aria-label="Ajustar pestañas duplicadas" class="btn-occ-convert hidden" data-i18n-title="btnOccConvertTitle" title="Convierte la(s) pestaña(s) duplicada(s) al escalón de adultos faltante">🛠️ Ajustar</button>
           <button type="button" id="btnFixOccupancyClose" data-i18n-aria-label="btnOccCloseDupAria" aria-label="Cerrar pestañas duplicadas" class="btn-occ-close hidden" data-i18n-title="btnOccCloseDupShortTitle" title="Cerrar las pestañas con ocupación duplicada">🧹 Cerrar dup.</button>
         </div>
@@ -4517,7 +4597,7 @@
             </div>
             <div>
               <label for="popupZoneCascadeStepInput" style="margin-bottom: 2px;" data-i18n="popupLblCascadeStep">Cascada (-)</label>
-              <input type="number" id="popupZoneCascadeStepInput" min="0.5" max="500" step="0.5" value="1" data-i18n-title="popupCascadeStepTitle" data-i18n-aria-label="popupCascadeStepAria" title="Resta aplicada en cada escalón derivado (ej. 1 → 4p=5p-1, 3p=4p-1, 2p=3p-1)" aria-label="Paso de cascada por escalón derivado">
+              <input type="number" id="popupZoneCascadeStepInput" min="0.5" max="500" step="0.5" value="1" data-i18n-title="popupCascadeStepTitle" data-i18n-aria-label="popupCascadeStepAria" title="Resta aplicada en cada capacidad inferior (ej. 1 → 4p=5p-1, 3p=4p-1, 2p=3p-1)" aria-label="Ajuste progresivo por capacidad inferior">
             </div>
           </div>
           <div id="popupZoneRuleExamplesRow" class="rule-presets-row" data-i18n-aria-label="rulePresetsAria" aria-label="Rule syntax examples"></div>
@@ -4645,7 +4725,7 @@
               <input type="checkbox" id="chkPopupCopyGreen" checked>
               <span data-i18n="lblToggleCopyGreen">🎨 Pegar en verde precios sin cambio</span>
             </label>
-            <label class="popup-chk-row" style="margin-bottom: 0;" data-i18n-title="helpTipSmoothFlatComp" title="Si el mismo competidor lidera varias capacidades al mismo precio, aplica escalón progresivo -1 automáticamente.">
+            <label class="popup-chk-row" style="margin-bottom: 0;" data-i18n-title="helpTipSmoothFlatComp" title="Si el mismo competidor lidera varias capacidades al mismo precio, aplica un ajuste progresivo de -1 automáticamente.">
               <input type="checkbox" id="chkPopupSmoothFlatComp" checked>
               <span data-i18n="lblToggleSmoothFlatComp">🛡️ Suavizar tarifa plana multi-Pax (-1)</span>
             </label>
@@ -5092,11 +5172,11 @@
         <summary data-i18n="accRoadmap">🗺️ Roadmap y Changelog</summary>
         <div class="acc-body">
           <div class="ver-block">
-            <div class="ver-title"><span id="popupRoadmapCurVer">v1.1.0-beta.2</span><span data-i18n="clV0711Badge">v1.1.0 Beta 2 — Plan diario, Inspector, Disponibilidad y Textos claros</span></div>
+            <div class="ver-title"><span id="popupRoadmapCurVer">v1.1.0</span><span data-i18n="clV0711Badge">v1.1.0 — Plan diario, Inspector, Disponibilidad y Estadísticas</span></div>
             <ul class="ver-list">
               <li data-i18n="clV0711Item1">Plan diario en Grupos (Libre / Pendiente / Hoy), salto rápido a la siguiente zona e informe diario con zonas actualizadas y pendientes.</li>
               <li data-i18n="clV0711Item2">Inspector de competidores dentro de 👁️ Ver, aviso de disponibilidad de tus alojamientos con verificación en ficha (🔎 Ficha) y Auto-copiar al terminar.</li>
-              <li data-i18n="clV0711Item3">Más de 115 monedas de todo el mundo, recordatorio de descanso en 2 pasos, arranque instantáneo del Popup y textos simplificados en toda la extensión.</li>
+              <li data-i18n="clV0711Item3">Más de 115 monedas, recordatorio de descanso en 2 pasos, rango y calendario en Estadísticas con informe explicado, bienvenida mensual (96 mensajes), arranque instantáneo y textos simplificados.</li>
             </ul>
           </div>
           <div class="ver-block">

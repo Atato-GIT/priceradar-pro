@@ -1,8 +1,8 @@
-# Precios Radar Pro / PriceRadar Pro (`v1.1.0-beta.2`)
+# Precios Radar Pro / PriceRadar Pro (`v1.1.0`)
 
-**Firefox Add-ons (AMO — Public `v1.0.0`):** https://addons.mozilla.org/es-ES/firefox/addon/precios-radar-pro/  
+**Firefox Add-ons (AMO):** https://addons.mozilla.org/es-ES/firefox/addon/precios-radar-pro/  
 **Gecko Add-on ID:** `priceradar-pro@atato.dev`  
-**Manifest:** Manifest V3 (`version: "1.0.99.2"`, `version_name: "1.1.0 Beta 2"`, `strict_min_version: "142.0"`)  
+**Manifest:** Manifest V3 (`version: "1.1.0"`, `strict_min_version: "142.0"`)  
 **License:** [GNU General Public License v3.0 (GPL-3.0-or-later)](LICENSE)  
 **Privacy:** 100% local — zero telemetry, zero external requests (`connect-src 'self'`, `data_collection_permissions.required: ["none"]`). See [PRIVACY.md](PRIVACY.md).
 
@@ -22,8 +22,8 @@
 - **Disponibilidad de tus alojamientos y `🔎 Ficha`:** Mira de un vistazo si tus alojamientos aparecen disponibles o sin disponibilidad en la fecha elegida. Si hace falta, pulsa `🔎 Ficha` para confirmarlo directamente en su página de Booking.com y recibir confirmación inmediata (en la página, la campana `🔔` y notificación de escritorio opcional).
 - **Copiado rápido (manual o automático) a Excel / LibreOffice Calc:** Copia toda la columna con un botón, `Alt+Shift+C`, el botón `📋 Copiar ahora` o activando **Auto-copiar** al terminar de cargar.
 - **Resaltado claro en Booking.com:** Destaca tus alojamientos y frases clave directamente sobre Booking.com, con aviso si cambias filtros en una pestaña y sugerencia de propios si coinciden con tu marca.
-- **Copias de seguridad locales, monedas del mundo y bienestar (`ES/EN`):** Guarda y recupera tus grupos con contraseña opcional, consulta estadísticas locales exportables a CSV, elige entre más de 115 monedas por región, activa el recordatorio de descanso (juego 30 s → pausa de 15 min) y usa la guía paso a paso (`guide.html`).
-- **Apertura instantánea y textos simplificados (`v1.1.0-beta.2`):** Arranque rápido del Popup (`Stage 0 Fast-Path`) para mostrar la barra de carga al instante y redacción humanizada en toda la interfaz, alertas, ayuda y ficha de Firefox.
+- **Copias de seguridad locales, monedas del mundo y bienestar (`ES/EN`):** Guarda y recupera tus grupos con contraseña opcional, consulta estadísticas locales con **rango Desde–Hasta, calendario de actividad, velocidad de Booking.com/red e informe explicado** exportable a CSV, elige entre más de 115 monedas por región, activa el recordatorio de descanso (juego 30 s → pausa de 15 min), recibe un saludo mensual único adaptado a tu ritmo (96 mensajes locales) y usa la guía paso a paso (`guide.html`).
+- **Apertura instantánea, VPN resiliente y textos claros (`v1.1.0`):** Arranque rápido del Popup (`Stage 0 Fast-Path`) para mostrar la barra de carga al instante, recuperación automática de resaltados si Booking.com o tu VPN cargan lento, aviso discreto de red lenta y redacción humanizada en toda la interfaz, alertas, ayuda y ficha de Firefox.
 
 ---
 
@@ -39,8 +39,8 @@
 - **Own-listing availability & `🔎 Listing` check:** See at a glance if your own properties are available for the selected dates. Click `🔎 Listing` to verify directly on Booking.com and get instant confirmation on the page, in the `🔔` bell, and as an optional desktop notification.
 - **Fast Excel / LibreOffice Calc export (manual or auto):** Copy the full column via the button, `Alt+Shift+C`, the floating `📋 Copy now` button, or automatic **Auto-Copy** when loading finishes.
 - **Clear on-page highlights:** Highlight your own listings and chosen phrases directly on Booking.com, catch filter mismatches across tabs, and spot unregistered listings matching your brand name.
-- **Local backups, 115+ currencies & break reminder (`ES/EN`):** Save/restore Tab Groups with optional password protection, review local CSV-exportable stats, choose from 115+ currencies by region, use the 2-step break reminder (30s game → 15-min break), and explore the plain-language Help Center (`guide.html`).
-- **Instant startup & clearer copy (`v1.1.0-beta.2`):** Stage 0 Fast-Path shows the active loading bar immediately when opening the Popup, paired with simplified human-friendly copy across the UI, guide, and store listing.
+- **Local backups, 115+ currencies & break reminder (`ES/EN`):** Save/restore Tab Groups with optional password protection, review local CSV-exportable stats with a **validated From–To date range, active-day calendar, Booking.com/network speed health, and plain-language report**, choose from 115+ currencies by region, use the 2-step break reminder (30s game → 15-min break), enjoy a once-per-month welcome greeting tailored to your pace (96 local messages), and explore the plain-language Help Center (`guide.html`).
+- **Instant startup, resilient highlights & clearer copy (`v1.1.0`):** Stage 0 Fast-Path shows the active loading bar immediately when opening the Popup, auto-recovers own-listing highlights after slow VPN/Booking.com hydration, flags slow network loads softly, and ships human-friendly copy across the UI, guide, and store listing.
 
 ---
 
@@ -63,7 +63,7 @@
 2. Click **Load Temporary Add-on…** and select `manifest.json`.
 
 ### Build the `.xpi` package (20 files, zero build step / zero minification)
-Package these **20 exact files** into a ZIP renamed to `priceradar-pro-v1.1.0-beta.2.xpi` (or `priceradar-pro-v1.1.0.xpi` when promoting to stable):
+Package these **20 exact files** into a ZIP renamed to `priceradar-pro-v1.1.0.xpi`:
 
 - `manifest.json`, `LICENSE`
 - `shared.js`, `background.js`, `content.js`, `content.css`

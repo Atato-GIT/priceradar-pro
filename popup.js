@@ -1,4 +1,4 @@
-// PriceRadar Pro / Precios Radar Pro v1.0.0 - Popup Controller (DOM Calendar, Active Block Highlight, Sync Health Equalizer, Seasonal Icon & SHA-256) by Atato
+// PriceRadar Pro / Precios Radar Pro v1.1.0 - Popup Controller (DOM Calendar, Active Block Highlight, Sync Health Equalizer, Seasonal Icon & SHA-256) by Atato
 
 const groupSelect = document.getElementById("groupSelect");
 const statusDiv = document.getElementById("status");
@@ -4026,7 +4026,45 @@ const btnUpdateNoticeClose = document.getElementById("btnUpdateNoticeClose");
 const btnUpdateNoticeDismiss = document.getElementById("btnUpdateNoticeDismiss");
 const btnUpdateNoticeGuide = document.getElementById("btnUpdateNoticeGuide");
 const btnPreviewUpdateNotice = document.getElementById("btnPreviewUpdateNotice");
+const monthlyWelcomeBanner = document.getElementById("monthlyWelcomeBanner");
+const monthlyWelcomeTitle = document.getElementById("monthlyWelcomeTitle");
+const monthlyWelcomeBody = document.getElementById("monthlyWelcomeBody");
+const btnMonthlyWelcomeClose = document.getElementById("btnMonthlyWelcomeClose");
+const btnMonthlyWelcomeDismiss = document.getElementById("btnMonthlyWelcomeDismiss");
 const popupZoneRulePresetsRow = document.getElementById("popupZoneRulePresetsRow");
+
+function dismissMonthlyWelcomeCard() {
+  if (monthlyWelcomeBanner) monthlyWelcomeBanner.classList.add("hidden");
+}
+if (btnMonthlyWelcomeClose) btnMonthlyWelcomeClose.addEventListener("click", dismissMonthlyWelcomeCard);
+if (btnMonthlyWelcomeDismiss) btnMonthlyWelcomeDismiss.addEventListener("click", dismissMonthlyWelcomeCard);
+
+async function maybeShowMonthlyWelcome(stored) {
+  try {
+    if (!monthlyWelcomeBanner || !stored || stored.extensionEnabled === false || !stored.hasSeenOnboarding) return;
+    const st = await browser.storage.local.get([MONTHLY_WELCOME_KEY, WORK_STATS_KEY, NOTIF_HISTORY_KEY]);
+    if (!shouldShowMonthlyWelcome(st[MONTHLY_WELCOME_KEY])) return;
+    const msg = pickMonthlyWelcomeMessage(st[WORK_STATS_KEY], getResolvedUiLang());
+    const nextHist = appendNotificationHistoryEntry(st[NOTIF_HISTORY_KEY], {
+      kind: "info",
+      title: msg.title,
+      detail: msg.body,
+      zone: ""
+    });
+    await safeStorageSet({
+      [MONTHLY_WELCOME_KEY]: {
+        lastShownMonth: msg.monthKey,
+        shownAt: Date.now(),
+        bucket: msg.bucket
+      },
+      [NOTIF_HISTORY_KEY]: nextHist
+    });
+    if (monthlyWelcomeTitle) monthlyWelcomeTitle.textContent = msg.title;
+    if (monthlyWelcomeBody) monthlyWelcomeBody.textContent = msg.body;
+    monthlyWelcomeBanner.classList.remove("hidden");
+    if (typeof refreshPopupNotifBadge === "function") refreshPopupNotifBadge();
+  } catch {}
+}
 
 function showUpdateNoticeCard(noticeObj, isPreview = false) {
   if (!updateNoticeBanner) return;
@@ -4539,7 +4577,8 @@ async function initPopup() {
     refreshPopupPermissionsUI(),
     refreshPopupHeaderUndoUI(),
     syncBookingHostPermissionBanner(),
-    typeof refreshPopupNotifBadge === "function" ? refreshPopupNotifBadge() : Promise.resolve()
+    typeof refreshPopupNotifBadge === "function" ? refreshPopupNotifBadge() : Promise.resolve(),
+    maybeShowMonthlyWelcome(stored)
   ]);
   if (!didRenderFromGroups) {
     await renderPopupPropsView(stored.propertiesCatalog || null);

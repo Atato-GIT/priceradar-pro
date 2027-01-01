@@ -72,7 +72,7 @@
     "message": "⚡ Wake ({count})"
   },
   "btnWakeTitle": {
-    "message": "Stagger-wake suspended tabs and focus the 1st tab"
+    "message": "Gradually wake paused tabs and focus the 1st tab"
   },
   "syncHealthWarn": {
     "message": "⚠️ {count} tab(s) with different dates"
@@ -291,7 +291,7 @@
     "message": "✅ Backup updated [{time}]: {count} groups ({tabs} tabs) saved."
   },
   "bannerRestoringGroup": {
-    "message": "⏳ Restoring collapsed group in Firefox (0 RAM)..."
+    "message": "⏳ Restoring collapsed group in Firefox (paused)..."
   },
   "bannerOpeningGroup": {
     "message": "⏳ Opening and expanding group in Firefox..."
@@ -534,13 +534,13 @@
     "message": "💾 Save changes"
   },
   "mgrPageTitle": {
-    "message": "PriceRadar Pro v1.1.0-beta.2 — Zones & Catalog Manager"
+    "message": "PriceRadar Pro v1.1.0 — Zones & Catalog Manager"
   },
   "mgrTopTitle": {
     "message": "PriceRadar Pro — Zones & Backups Manager"
   },
   "mgrTopSubtitle": {
-    "message": "Created by Atato | Persistent pinned tab immune to popup focus loss"
+    "message": "Created by Atato · Your zones, listings, and stats in one place"
   },
   "mgrSec1Title": {
     "message": "1. Backup Groups (Open & Closed)"
@@ -576,7 +576,7 @@
     "message": "2. Restore from Backup (Compare Changes)"
   },
   "mgrSec2Desc": {
-    "message": "Select your .json file. The engine compares your current groups against the backup: it creates only new groups and appends only missing tabs in suspended mode (0 RAM)."
+    "message": "Select your .json file. It compares your current groups against the backup: it creates only new groups and adds only missing tabs paused to save memory."
   },
   "mgrBtnSelectJson": {
     "message": "📂 Select .JSON Backup File & Analyze Differences"
@@ -591,7 +591,7 @@
     "message": "⬜ Deselect"
   },
   "mgrBtnRestoreSelected": {
-    "message": "⚡ Restore Selected into Firefox (Suspended 0 RAM)"
+    "message": "⚡ Restore Selected into Firefox (paused)"
   },
   "mgrBtnSaveVaultOnly": {
     "message": "📥 Save Selected to Local Vault Only (0 Tabs Opened)"
@@ -675,7 +675,7 @@
     "message": "Saved list cleared. Save your open groups or import a .json backup anytime."
   },
   "mgrSec4CatalogTitle": {
-    "message": "4. Own Properties & Global Keywords Catalog (Highlight)"
+    "message": "4. Own Listings & Global Keywords"
   },
   "mgrSec4CatalogDesc": {
     "message": "Link your properties to each group/zone (Pax 2: {rate50} default) and add global keywords to highlight on Booking.com."
@@ -810,7 +810,7 @@
     "message": "⚠️ Select at least 1 new or updated group"
   },
   "diffBtnRestoreN": {
-    "message": "⚡ Restore {sel} of {avail} Available into Firefox (0 RAM)"
+    "message": "⚡ Restore {sel} of {avail} Available into Firefox (paused)"
   },
   "diffBtnVaultOnlyN": {
     "message": "📥 Save {sel} Selected to Local Vault Only (No Tabs Opened)"
@@ -915,7 +915,7 @@
     "message": "💾 Vault & Backup"
   },
   "mgrTabCatalog": {
-    "message": "⭐ Catalog & Keywords"
+    "message": "⭐ Listings & Keywords"
   },
   "mgrTabLogs": {
     "message": "🐛 Audit & Logs"
@@ -1014,7 +1014,7 @@
     "message": "✨ Complete ({count})"
   },
   "btnOccCompleteLiveTitle": {
-    "message": "Create and insert missing adult tiers in order and wake them staggered without leaving your current tab"
+    "message": "Create and insert missing adult tiers in order and wake them gradually without leaving your current tab"
   },
   "mgrLiveGapBadge": {
     "message": "👥 Open tabs missing: {missing}"
@@ -1032,10 +1032,10 @@
     "message": "✅ This group's open occupancy ladder is already complete."
   },
   "bgOccCompleting": {
-    "message": "Completing live ladder (0 RAM)..."
+    "message": "Adding missing guest tiers (paused)..."
   },
   "bgOccCompletedLive": {
-    "message": "✨ Live ladder completed in \"{title}\": +{count} tab(s) ({list}) in order (0 RAM)."
+    "message": "✨ Guest tiers completed in \"{title}\": +{count} tab(s) ({list}) in order (paused)."
   },
   "mgrEditGroupNamePh": {
     "message": "e.g. North Coast"
@@ -1053,7 +1053,7 @@
     "message": "↺ Orange"
   },
   "chkWakeNewTabs": {
-    "message": "⚡ Wake newly created tabs automatically (staggered 350 ms)"
+    "message": "⚡ Gradually wake newly created tabs (350 ms spacing)"
   },
   "bgOccCompletingAwake": {
     "message": "Completing & waking ladder tabs..."
@@ -1539,7 +1539,7 @@
     "message": "❌ {err} critical failure(s) ({ok}/{total} OK · {ms} ms)"
   },
   "mgrLegalFooter": {
-    "message": "PriceRadar Pro v1.1.0-beta.2 — Independent tool created by Atato (100% local, zero tracking or data sent). Not affiliated with Booking.com."
+    "message": "PriceRadar Pro v1.1.0 — Independent tool created by Atato (100% local, zero tracking or data sent). Not affiliated with Booking.com."
   },
   "shaJsonSyntaxErr": {
     "message": "❌ Corrupted or manually edited file (broken JSON structure)."
@@ -1953,7 +1953,7 @@
     "message": "Open the complete PriceRadar Pro Help Center"
   },
   "guidePageTitle": {
-    "message": "Help Center — PriceRadar Pro v1.1.0-beta.2"
+    "message": "Help Center — PriceRadar Pro v1.1.0"
   },
   "guideSearchPh": {
     "message": "🔎 Search the guide (e.g. 2 nights, floors, copy, password, shortcuts)..."
@@ -2094,13 +2094,13 @@
     "message": "ℹ️ Copy this path manually: {path}"
   },
   "mgrRestoringCollapsed": {
-    "message": "⏳ Restoring collapsed group in Firefox (0 RAM)..."
+    "message": "⏳ Restoring collapsed group in Firefox (paused)..."
   },
   "mgrOpeningGroup": {
     "message": "⏳ Opening and expanding group in Firefox..."
   },
   "mgrRestoringSelected": {
-    "message": "⏳ Restoring {count} selected groups in 0 RAM mode..."
+    "message": "⏳ Restoring {count} selected groups (paused)..."
   },
   "mgrSyncingVault": {
     "message": "⏳ Syncing open groups with the local vault..."
@@ -2109,10 +2109,10 @@
     "message": "⏳ Decompressing and analyzing {file}..."
   },
   "mgrRestoringDiff": {
-    "message": "⏳ Restoring {count} new/updated groups A → Z (0 RAM)..."
+    "message": "⏳ Restoring {count} new or updated groups A → Z (paused)..."
   },
   "mgrInjectingAll": {
-    "message": "⏳ Injecting pending vault groups A → Z (0 RAM)..."
+    "message": "⏳ Opening pending vault groups A → Z (paused)..."
   },
   "mgrSavingVaultOnly": {
     "message": "⏳ Saving {count} groups to Local Vault..."
@@ -2328,10 +2328,10 @@
     "message": "ℹ️ Group «{title}» was already restored in Firefox ({count} tabs) [{dur}]."
   },
   "bgVaultUpdatedCollapsed": {
-    "message": "✅ Group «{title}» updated & collapsed (+{added} suspended tabs, 0 RAM) [{dur}]."
+    "message": "✅ Group «{title}» updated & collapsed (+{added} tabs paused to save memory) [{dur}]."
   },
   "bgVaultRestoredCollapsed": {
-    "message": "✅ Group «{title}» restored & collapsed in Firefox ({count} suspended tabs, 0 RAM) [{dur}]."
+    "message": "✅ Group «{title}» restored & collapsed in Firefox ({count} tabs paused to save memory) [{dur}]."
   },
   "bgVaultOpenedExpanded": {
     "message": "📂 Group «{title}» opened & expanded in Firefox [{dur}]."
@@ -2355,13 +2355,13 @@
     "message": "No valid Booking.com base URL found in this group."
   },
   "bgLadderNoNewSteps": {
-    "message": "ℹ️ No new occupancy steps needed in «{title}»."
+    "message": "ℹ️ No missing guest tiers needed in «{title}»."
   },
   "bgLadderGroupDone": {
     "message": "✨ Ladder completed in «{title}»: added {steps} ({liveNote}) [{dur}]."
   },
   "bgLadderLiveInjected": {
-    "message": "{count} injected live in Firefox (0 RAM)"
+    "message": "{count} added live in Firefox (paused)"
   },
   "bgLadderVaultSaved": {
     "message": "saved in vault"
@@ -3051,7 +3051,7 @@
     "message": "Wake suspended tabs"
   },
   "clV0711Badge": {
-    "message": "v1.1.0 Beta 2 — Daily Plan, Inspector, Availability & Clearer Copy"
+    "message": "v1.1.0 — Daily Plan, Inspector, Availability & Stats"
   },
   "clV0711Item1": {
     "message": "Daily zone plan in Groups (Free / Pending / Today), 1-click jump to the next zone, and daily report with updated and pending lists."
@@ -3060,7 +3060,7 @@
     "message": "Competitor inspector inside 👁️ View, own-listing availability alerts with 1-click listing verification (🔎 Listing), and Auto-Copy when ready."
   },
   "clV0711Item3": {
-    "message": "115+ world currencies, 2-step break reminder, instant Popup startup, and simpler, clearer wording across the entire extension."
+    "message": "115+ currencies, 2-step break reminder, stats date range & activity calendar with explained report, monthly welcome (96 messages), instant startup, and clearer copy."
   },
   "colorBlue": {
     "message": "Blue"
@@ -3207,7 +3207,7 @@
     "message": "Filter catalog by zone"
   },
   "mgrCompleteLadderBtnTitle": {
-    "message": "Create missing guest-count tabs sleeping in 0 RAM ({missing})"
+    "message": "Create missing guest-count tabs paused to save memory ({missing})"
   },
   "mgrCustomMarginsAria": {
     "message": "Margins per Pax or range"
@@ -3381,7 +3381,7 @@
     "message": "Competitor inspector in 👁️ View, availability alerts with 1-click listing check (🔎 Listing), and Auto-Copy."
   },
   "updateBannerV0711Item3": {
-    "message": "115+ world currencies, break reminder, instant startup, and clearer wording across the extension."
+    "message": "115+ currencies, stats date range & activity calendar, monthly welcome, instant startup, and clearer wording."
   },
   "calQuickApply1N": {
     "message": "⚡ 1N ({d1})"
@@ -3420,7 +3420,7 @@
     "message": "Copy direct link to this section"
   },
   "guideCopySyntaxLbl": {
-    "message": "Quick copy syntax:"
+    "message": "Ready-to-copy examples:"
   },
   "guideCopiedShort": {
     "message": "✓ Copied"
@@ -3681,7 +3681,7 @@
     "message": "⚠️ 2N is +{pct}% above 1N: cap skipped due to possible 1N anomaly. Switch to Strict to force cap."
   },
   "copyPreviewCapOffWarnNote": {
-    "message": "⚠️ 1N Cap is OFF: the 2N rate exceeds the cached 1N baseline."
+    "message": "⚠️ 1N Cap is OFF: the 2N rate exceeds the saved 1-night reference."
   },
   "hudCapAutoTag": {
     "message": "🔒 Adjusted to 1N ({sum1n} vs 2N {raw2n})"
@@ -3915,13 +3915,13 @@
     "message": "Remove this group from the restore list"
   },
   "mgrRestoringSelectedBtn": {
-    "message": "⏳ Injecting selected groups in Firefox (0 RAM)..."
+    "message": "⏳ Opening selected groups in Firefox (paused)..."
   },
   "mgrCatalogMergeTag": {
     "message": "Catalog: {tag}"
   },
   "mgrRestoringPendingBtn": {
-    "message": "⏳ Restoring pending groups (0 RAM)..."
+    "message": "⏳ Restoring pending groups (paused)..."
   },
   "copyPreviewCapNightRebalanceBadge": {
     "message": "✅ 2N {raw2n} ≤ 1N {sum1n} · Night {night}: {capRate}"
@@ -4107,10 +4107,10 @@
     "message": "Ignore Pax:"
   },
   "popupCascadeStepAria": {
-    "message": "Cascade step per derived occupancy"
+    "message": "Progressive step per lower capacity"
   },
   "popupCascadeStepTitle": {
-    "message": "Subtraction applied to each derived occupancy step (e.g. 1 → 4p=5p-1, 3p=4p-1, 2p=3p-1)"
+    "message": "Subtraction applied to each lower guest capacity (e.g. 1 → 4p=5p-1, 3p=4p-1, 2p=3p-1)"
   },
   "popupLblCascadeStep": {
     "message": "Cascade (-)"
@@ -4119,10 +4119,10 @@
     "message": "Cascade -{step}"
   },
   "popupRuleChipAutoCascadeStepTitle": {
-    "message": "Auto-derive {pax}p and lower steps in cascade (-{step} per step) without opening their tabs"
+    "message": "Auto-derive {pax}p and lower capacities (-{step} per capacity) without opening their tabs"
   },
   "popupRuleChipCascadeStepOptTitle": {
-    "message": "Subtract {step} at each derived occupancy step"
+    "message": "Subtract {step} at each lower capacity"
   },
   "rulePreviewCascadeTag": {
     "message": "{range}: cascade -{step}"
@@ -4398,7 +4398,7 @@
     "message": "Highlights unchanged prices in green when pasting into Excel/Calc."
   },
   "helpTipSmoothFlatComp": {
-    "message": "When one competitor leads multiple occupancies at the same price, smoothly steps down by -1."
+    "message": "When one competitor leads multiple capacities at the same price, smoothly steps down by -1."
   },
   "helpTipUseOrigPrice": {
     "message": "Uses the original strikethrough price instead of the final discounted price."
@@ -4515,7 +4515,7 @@
     "message": "⏭️ Next: {zone}"
   },
   "dailyChecklistNextTitle": {
-    "message": "Open and focus the next pending zone today (\"{zone}\") and hibernate the current group to 0 RAM"
+    "message": "Open and focus the next pending zone today (\"{zone}\") and pause the current group to save memory"
   },
   "dailyChecklistNextSimpleTitle": {
     "message": "Open and focus the next pending zone today (\"{zone}\")"
@@ -4569,7 +4569,7 @@
     "message": "⏭️ Next pending: {zone}"
   },
   "bgVaultJumpHibernated": {
-    "message": "⏭️ Jumped to \"{title}\" (previous \"{prev}\" hibernated to 0 RAM) [{dur}]."
+    "message": "⏭️ Jumped to \"{title}\" (previous \"{prev}\" paused to save memory) [{dur}]."
   },
   "bannerJumpingNextZone": {
     "message": "⏳ Opening next pending zone (\"{zone}\")..."
@@ -4764,10 +4764,10 @@
     "message": "✓ Restored"
   },
   "vaultRestorePendingTitle": {
-    "message": "Creates this group ({total} tabs) in the Firefox tab bar in sleeping mode (0 RAM), without loading pages yet."
+    "message": "Creates this group ({total} tabs) in the Firefox tab bar paused to save memory, without loading pages yet."
   },
   "vaultRestorePartialTitle": {
-    "message": "Missing {missing} of {total} tabs in your Firefox group. Click to add them in sleeping mode (0 RAM)."
+    "message": "Missing {missing} of {total} tabs in your Firefox group. Click to add them paused to save memory."
   },
   "vaultRestoreDoneTitle": {
     "message": "Full group already in your Firefox tab bar ({total} tabs). Click for details or use ⋯ → 📂 Open to expand it."
@@ -4900,5 +4900,14 @@
   },
   "statsRangeWarnNoActivity": {
     "message": "ℹ️ No active days in that range. Open the calendar to see days highlighted in green."
+  },
+  "monthlyWelcomeBadge": {
+    "message": "New month"
+  },
+  "monthlyWelcomeDismissBtn": {
+    "message": "Let's go!"
+  },
+  "monthlyWelcomeAria": {
+    "message": "Monthly welcome message"
   }
 }

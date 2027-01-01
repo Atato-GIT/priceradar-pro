@@ -1,12 +1,12 @@
-// PriceRadar Pro / Precios Radar Pro v1.1.0-beta.2 - Shared Security, URL Sanitizer, Seasonal Icons, SHA-256, WCAG 2.1 AA & Centralized IPC Logger by Atato
+// PriceRadar Pro / Precios Radar Pro v1.1.0 - Shared Security, URL Sanitizer, Seasonal Icons, SHA-256, WCAG 2.1 AA & Centralized IPC Logger by Atato
 
 const APP_DISPLAY_VERSION = (() => {
   try {
     const m = typeof browser !== "undefined" && browser?.runtime?.getManifest ? browser.runtime.getManifest() : null;
     const raw = m && (m.version_name || m.version) ? String(m.version_name || m.version).trim() : "";
-    return raw ? (/^v/i.test(raw) ? raw : `v${raw}`) : "v1.1.0-beta.2";
+    return raw ? (/^v/i.test(raw) ? raw : `v${raw}`) : "v1.1.0";
   } catch {
-    return "v1.1.0-beta.2";
+    return "v1.1.0";
   }
 })();
 const MAX_JSON_FILE_BYTES = 4 * 1024 * 1024;   // Límite seguro de 4 MB para respaldos .json
@@ -6813,4 +6813,553 @@ function buildWorkStatsCsv(aggData, lang = "es") {
   }
 
   return "\uFEFF" + lines.join("\r\n");
+}
+
+// ============================================================================
+// BIENVENIDA DE INICIO DE MES (1 VEZ POR MES · 96 MENSAJES ES + 96 EN)
+// ============================================================================
+const MONTHLY_WELCOME_KEY = "brpMonthlyWelcomeState";
+const MONTHLY_WELCOME_BUCKETS = ["yesterday_busy", "week_busy", "yesterday_rest", "balanced_cheerful"];
+
+const MONTHLY_WELCOME_MONTH_NAMES = {
+  es: {
+    1: "Enero", 2: "Febrero", 3: "Marzo", 4: "Abril",
+    5: "Mayo", 6: "Junio", 7: "Julio", 8: "Agosto",
+    9: "Septiembre", 10: "Octubre", 11: "Noviembre", 12: "Diciembre"
+  },
+  en: {
+    1: "January", 2: "February", 3: "March", 4: "April",
+    5: "May", 6: "June", 7: "July", 8: "August",
+    9: "September", 10: "October", 11: "November", 12: "December"
+  }
+};
+
+const MONTHLY_WELCOME_TITLE_EMOJI = {
+  1: "🥂", 2: "🎭", 3: "🌱", 4: "🌤️", 5: "🌼", 6: "☀️",
+  7: "🏖️", 8: "🍉", 9: "🍂", 10: "🎃", 11: "🍁", 12: "🎄"
+};
+
+// 12 meses × 4 estados de actividad × 2 variaciones = 96 mensajes únicos por idioma (ES y EN)
+const MONTHLY_WELCOME_MESSAGES = {
+  es: {
+    1: {
+      yesterday_busy: [
+        "🥂 ¡Feliz Año Nuevo! Ayer cerraste a todo ritmo; hoy toca empezar enero con calma, café en mano y un merecido respiro.",
+        "🎉 ¡Bienvenido a enero! Con el maratón que te pegaste ayer, tus tarifas pueden esperar unos minutos mientras celebras el buen trabajo."
+      ],
+      week_busy: [
+        "✨ ¡Feliz Año Nuevo! Vienes de una semana muy intensa y lo estás haciendo genial. Sigue así, pero recuerda brindarte pausas.",
+        "🎆 ¡Arranca enero! Tu última semana fue digna de aplauso: qué constancia. Un paso a la vez este nuevo año."
+      ],
+      yesterday_rest: [
+        "🥳 ¡Feliz Año Nuevo! Qué bueno descansar antes de iniciar enero; hoy las tarifas salen con la mente despejada.",
+        "🌟 ¡Hola, enero! Desconectar ayer fue un acierto total. Empiezas el año con baterías al 100 %."
+      ],
+      balanced_cheerful: [
+        "🥂 ¡Feliz Año Nuevo! Que enero traiga buenas reservas, pocos imprevistos y cero peleas con el Excel.",
+        "🎊 ¡Estrenando enero! Primer objetivo del año: buenos precios, buen humor y café siempre caliente."
+      ]
+    },
+    2: {
+      yesterday_busy: [
+        "🎭 ¡Bienvenido a febrero! Ayer le diste durísimo; hoy ve a tu ritmo y que el descanso sea parte del plan.",
+        "🏖️ ¡Hola, febrero! Tras la jornada intensa de ayer, te mereces una pausa. Ojalá pronto caiga una escapada de playa o carnavales."
+      ],
+      week_busy: [
+        "🎉 ¡Arranca febrero! Vienes de una semana muy movida y lo estás haciendo muy bien. Sigue así y date un gusto en carnavales.",
+        "🌊 ¡Feliz febrero! Qué semana tan productiva te marcaste. Respira hondo, que la constancia ya está dando frutos."
+      ],
+      yesterday_rest: [
+        "😎 ¡Bienvenido a febrero! Qué bien sienta descansar antes de abrir el mes. Mes corto, energía de sobra.",
+        "🏖️ ¡Hola, febrero! Se nota ese respiro previo. ¡Ojalá puedas disfrutar de la playa o de unos buenos carnavales!"
+      ],
+      balanced_cheerful: [
+        "🎭 ¡Llegó febrero! El mes más corto del año, así que a aprovechar sus escapadas, sus carnavales y las buenas tarifas.",
+        "💛 ¡Hola, febrero! Que este mes traiga ocupación alegre, clientes simpáticos y algún ratito libre frente al mar."
+      ]
+    },
+    3: {
+      yesterday_busy: [
+        "🌱 ¡Bienvenido a marzo! Ayer te dejaste la piel en las búsquedas; hoy tómatelo suave y deja que la primavera te dé aire.",
+        "🌸 ¡Arranca marzo! Después del ritmo de ayer, un respiro viene de maravilla antes de revisar la nueva tanda de fechas."
+      ],
+      week_busy: [
+        "🌼 ¡Feliz marzo! Qué semanaza llevas: lo estás haciendo muy bien, sigue así pero cuida también tus descansos.",
+        "☀️ ¡Hola, marzo! Tu constancia de los últimos días es de diez. Ya se siente el buen tiempo y tu ritmo lo acompaña."
+      ],
+      yesterday_rest: [
+        "🌿 ¡Bienvenido a marzo! Qué buena idea descansar ayer antes de empezar el mes. Así da gusto abrir el panel.",
+        "🦋 ¡Arranca marzo! Con la pausa de ayer entras fresquísimo para planificar la primavera con buen ojo."
+      ],
+      balanced_cheerful: [
+        "🌷 ¡Llegó marzo! Florecen las escapadas y ojalá florezcan también las reservas sin necesidad de trasnochar.",
+        "😄 ¡Hola, marzo! Cambia la estación, suben las ganas de viajar y tú ya llevas ventaja teniendo todo ordenado."
+      ]
+    },
+    4: {
+      yesterday_busy: [
+        "🌤️ ¡Bienvenido a abril! Ayer cerraste con una jornada potente; hoy respira hondo y ve sin prisas.",
+        "🐣 ¡Arranca abril! Si ayer fue día de mucha faena, hoy tienes permiso oficial para estirar las piernas y tomar algo rico."
+      ],
+      week_busy: [
+        "🌸 ¡Feliz abril! Llevas una semana muy intensa y lo estás haciendo excelente. Sigue así, y si toca Semana Santa o escapada, disfrútala.",
+        "💪 ¡Hola, abril! Qué ritmo tan sólido trajiste esta última semana. Que el esfuerzo te deje pronto un buen premio y descanso."
+      ],
+      yesterday_rest: [
+        "☁️ ¡Bienvenido a abril! Qué gusto arrancar el mes después de un día tranquilo. Mente clara, decisiones fáciles.",
+        "🍵 ¡Arranca abril! Ayer tocaste pausa y hoy seguro que ves las tarifas con mucha más frescura."
+      ],
+      balanced_cheerful: [
+        "🌦️ ¡Llegó abril! Dicen que «en abril, aguas mil», pero ojalá para tus alojamientos sean mil reservas bien pagadas.",
+        "😄 ¡Hola, abril! Entre días de sol y escapadas, que este mes te salga redondo y muy entretenido."
+      ]
+    },
+    5: {
+      yesterday_busy: [
+        "🌼 ¡Bienvenido a mayo! Ayer fue un día de mucho movimiento; hoy arranca despacito y cuida esa energía.",
+        "☀️ ¡Arranca mayo! Gran trabajo el de ayer, aunque seguro que hoy agradeces un café largo antes de empezar."
+      ],
+      week_busy: [
+        "🌻 ¡Feliz mayo! Vienes de una semana súper activa y lo estás haciendo muy bien. Sigue así, vas con viento a favor.",
+        "🏆 ¡Hola, mayo! Qué semana tan completa te has marcado. Que los puentes y el buen tiempo te devuelvan ese esfuerzo."
+      ],
+      yesterday_rest: [
+        "🐝 ¡Bienvenido a mayo! Qué acierto descansar antes de abrir este mes. Todo listo para aprovechar el buen tiempo.",
+        "🌿 ¡Arranca mayo! Entrar descansado a un mes lleno de escapadas es jugar con ventaja."
+      ],
+      balanced_cheerful: [
+        "🌸 ¡Llegó mayo! Días largos, terrazas abiertas y viajeros buscando sol. ¡A disfrutar del mes!",
+        "😜 ¡Hola, mayo! Que suban las ganas de puente y que las tarifas se ajusten casi solas."
+      ]
+    },
+    6: {
+      yesterday_busy: [
+        "☀️ ¡Bienvenido a junio! Ayer le metiste un buen empujón; hoy empieza tranquilo, que el verano es largo.",
+        "🍦 ¡Arranca junio! Tras el sprint de ayer, merece la pena respirar antes de entrar en modo verano."
+      ],
+      week_busy: [
+        "🔥 ¡Feliz junio! Qué semana tan movida sacaste adelante. Lo estás haciendo genial, sigue así sin olvidarte de descansar.",
+        "🌴 ¡Hola, junio! Tu constancia de la semana pasada brilla más que el sol de mediodía. ¡Buen arranque de temporada!"
+      ],
+      yesterday_rest: [
+        "😎 ¡Bienvenido a junio! Qué bien sentó descansar ayer antes de recibir el verano. Ahora sí, con energía renovada.",
+        "🍹 ¡Arranca junio! Pausa hecha, sol asomando y calendario listo. Un plan difícil de mejorar."
+      ],
+      balanced_cheerful: [
+        "🌞 ¡Llegó junio! Oficialmente empieza la temporada de sandalias, helados y revisar precios de verano con calma.",
+        "😄 ¡Hola, junio! Ojalá este mes te deje tantos buenos ratos al aire libre como reservas confirmadas."
+      ]
+    },
+    7: {
+      yesterday_busy: [
+        "🏖️ ¡Bienvenido a julio! Ayer trabajaste a tope; hoy hidrátate bien, ve con calma y date un descanso real.",
+        "🧊 ¡Arranca julio! Después de la maratón de ayer, toca recordar que un buen café frío también es productividad."
+      ],
+      week_busy: [
+        "🌊 ¡Feliz julio! Vienes de una semana muy fuerte y lo estás haciendo de diez. Sigue así, ¡menudo ritmo de temporada alta!",
+        "🏆 ¡Hola, julio! Una semana entera dándolo todo merece aplauso. Recuerda bajar el ritmo cuando el cuerpo lo pida."
+      ],
+      yesterday_rest: [
+        "🕶️ ¡Bienvenido a julio! Qué lujo empezar un mes de verano después de descansar ayer. Vas imparable y fresco.",
+        "🍉 ¡Arranca julio! Desconectar ayer te vino de perlas. Hoy te esperan buenas vibras y cero agobios."
+      ],
+      balanced_cheerful: [
+        "🏖️ ¡Llegó julio! Temporada alta, sol a tope y viajeros buscando playa: ¡que te salga un mes refrescante y rentable!",
+        "😜 ¡Hola, julio! Si hoy hace calor, al menos que tus precios estén bien fresquitos frente a la competencia."
+      ]
+    },
+    8: {
+      yesterday_busy: [
+        "🍉 ¡Bienvenido a agosto! Ayer estuviste súper ocupado; hoy tómate un respiro extra antes de seguir ajustando fechas.",
+        "🌅 ¡Arranca agosto! Con el esfuerzo de ayer, hoy mereces un ritmo más playero y cero prisas."
+      ],
+      week_busy: [
+        "🏝️ ¡Feliz agosto! Qué semana tan exigente has llevado y qué bien la estás sacando. Sigue así y date un buen premio al terminar.",
+        "☀️ ¡Hola, agosto! En pleno verano y tú con esa constancia de campeón. ¡No olvides disfrutar también tú del mes!"
+      ],
+      yesterday_rest: [
+        "🩴 ¡Bienvenido a agosto! Qué maravilla descansar ayer antes de encarar el mes estrella del verano.",
+        "🍹 ¡Arranca agosto! Llegas con las pilas cargadas y la cabeza despejada. ¡Ojalá también te caiga un ratito de playa!"
+      ],
+      balanced_cheerful: [
+        "🏖️ ¡Llegó agosto! Que suba la ocupación como sube el termómetro, pero sin que se nos derrita el café.",
+        "😄 ¡Hola, agosto! Mitad de verano, buenas vibras y ojalá un montón de tardes libres con brisa fresca."
+      ]
+    },
+    9: {
+      yesterday_busy: [
+        "🍂 ¡Bienvenido a septiembre! Ayer cerraste agosto con mucho trabajo; hoy entra suave a la nueva etapa.",
+        "☕ ¡Arranca septiembre! Tras la tralla de ayer, date un margen antes de retomar la rutina de tarifas."
+      ],
+      week_busy: [
+        "📚 ¡Feliz septiembre! Vienes de una semana intensa y lo estás haciendo muy bien. Sigue así, la constancia siempre paga.",
+        "🚀 ¡Hola, septiembre! Qué manera tan sólida de llegar al nuevo curso. Mantén ese ritmo… y también tus pausas."
+      ],
+      yesterday_rest: [
+        "🌤️ ¡Bienvenido a septiembre! Qué gusto volver con un día de descanso previo. Se nota que las ideas fluyen mejor.",
+        "🎒 ¡Arranca septiembre! Energías renovadas, escritorio limpio y todo listo para un mes muy equilibrado."
+      ],
+      balanced_cheerful: [
+        "🍁 ¡Llegó septiembre! El verdadero «año nuevo» para muchos: nuevos planes, buenas escapadas y cero drama.",
+        "😄 ¡Hola, septiembre! Menos calor, viajeros tranquilos y un buen café que vuelve a apetecer calentito."
+      ]
+    },
+    10: {
+      yesterday_busy: [
+        "🎃 ¡Bienvenido a octubre! Ayer fue una jornada intensa; hoy arranca sin sustos y a paso tranquilo.",
+        "🍵 ¡Arranca octubre! Después del esfuerzo de ayer, hoy toca mimarse un poco y disfrutar el inicio de mes."
+      ],
+      week_busy: [
+        "🍁 ¡Feliz octubre! Qué semanón te marcaste: lo estás haciendo genial. Sigue así y ve a por un octubre redondo.",
+        "🔥 ¡Hola, octubre! Tu ritmo de estos días no da miedo, da admiración. Recuerda reservar huecos para descansar."
+      ],
+      yesterday_rest: [
+        "🌙 ¡Bienvenido a octubre! Qué buena pausa te diste ayer. Arrancas este mes de otoño con total claridad.",
+        "🧣 ¡Arranca octubre! Descansar antes de empezar siempre es buena estrategia. Hoy todo sale más fácil."
+      ],
+      balanced_cheerful: [
+        "🎃 ¡Llegó octubre! Esperemos que los únicos sustos del mes sean por Halloween y nunca por olvidar guardar una copia.",
+        "🍂 ¡Hola, octubre! Tarde fresca, puentes a la vista y buen momento para escapadas rurales."
+      ]
+    },
+    11: {
+      yesterday_busy: [
+        "🍁 ¡Bienvenido a noviembre! Ayer estuviste muy atareado; hoy respira hondo y ve paso a paso.",
+        "☕ ¡Arranca noviembre! Qué buen cierre de mes hiciste ayer. Hoy toca chocolate caliente, calma y buen ritmo."
+      ],
+      week_busy: [
+        "💪 ¡Feliz noviembre! Vienes de una semana muy trabajada y lo estás haciendo fenomenal. Sigue así, la recta final del año ya se ve.",
+        "⭐ ¡Hola, noviembre! Tu constancia de los últimos días habla sola. Buen momento para seguir afinando con cabeza fría."
+      ],
+      yesterday_rest: [
+        "🌧️ ¡Bienvenido a noviembre! Qué acierto descansar ayer antes de empezar el mes. Así da gusto trabajar.",
+        "🛋️ ¡Arranca noviembre! Llegas fresquito a uno de los meses más estratégicos del año. ¡A por ello!"
+      ],
+      balanced_cheerful: [
+        "🍂 ¡Llegó noviembre! Temporada tranquila para pensar en grande, ajustar con calma y disfrutar de una buena manta.",
+        "😄 ¡Hola, noviembre! Que no te despisten las nubes: un buen puente de noviembre vale oro."
+      ]
+    },
+    12: {
+      yesterday_busy: [
+        "🎄 ¡Bienvenido a diciembre! Ayer diste el máximo; hoy empieza el último mes del año con calma y una sonrisa.",
+        "🎁 ¡Arranca diciembre! Tras la intensidad de ayer, te ganaste un buen descanso y algo dulce para celebrar."
+      ],
+      week_busy: [
+        "✨ ¡Feliz diciembre! Vienes de una semana muy exigente y lo estás haciendo increíble. Sigue así para cerrar el año por todo lo alto.",
+        "🥂 ¡Hola, diciembre! Qué cierre de año tan constante llevas. Recuerda guardar tiempo para familia, amigos y celebrar."
+      ],
+      yesterday_rest: [
+        "❄️ ¡Bienvenido a diciembre! Qué buena recarga hiciste ayer antes del último capítulo del año. ¡Energía al máximo!",
+        "🎅 ¡Arranca diciembre! Llegas descansado a la época más alegre del calendario. Que sea un mes inolvidable."
+      ],
+      balanced_cheerful: [
+        "🎄 ¡Llegó diciembre! Luces, sobremesas largas y cierre de año en marcha. ¡Que venga cargado de alegría y buenas reservas!",
+        "😄 ¡Hola, diciembre! Prometemos no cantarte villancicos… pero sí ayudarte a cerrar el año con tus precios en orden."
+      ]
+    }
+  },
+  en: {
+    1: {
+      yesterday_busy: [
+        "🥂 Happy New Year! You closed yesterday at full speed—start January gently with a warm cup and a well-earned breather.",
+        "🎉 Welcome to January! After yesterday's sprint, your rates can wait a moment while you celebrate a strong finish."
+      ],
+      week_busy: [
+        "✨ Happy New Year! You're coming off a very busy week and doing an awesome job. Keep it up—and remember to take breaks.",
+        "🎆 Hello, January! Your consistency over the past week deserves applause. One steady step at a time this year."
+      ],
+      yesterday_rest: [
+        "🥳 Happy New Year! Taking yesterday off before starting January was a great move—sharp mind, fresh year.",
+        "🌟 Welcome to January! You kicked off the year recharged and ready to roll at 100%."
+      ],
+      balanced_cheerful: [
+        "🥂 Happy New Year! Wishing you smooth bookings, calm days, and zero spreadsheet headaches this January.",
+        "🎊 Hello, January! First resolution of the year: smart prices, good vibes, and coffee that stays hot."
+      ]
+    },
+    2: {
+      yesterday_busy: [
+        "🎭 Welcome to February! You put in serious effort yesterday—ease in today and let rest be part of the plan.",
+        "🏖️ Hello, February! After yesterday's busy run, you deserve a breather. Hope a beach trip or carnival break is in sight."
+      ],
+      week_busy: [
+        "🎉 Happy February! What a busy week you've just powered through—you're doing great. Keep going and treat yourself this carnival season.",
+        "🌊 Hello, February! Your consistency lately is impressive. Take a deep breath; your steady work is paying off."
+      ],
+      yesterday_rest: [
+        "😎 Welcome to February! Resting before opening a fresh month feels so good. Shortest month, plenty of energy.",
+        "🏖️ Hello, February! That breather shows. Hope you get to enjoy some beach time or carnival fun!"
+      ],
+      balanced_cheerful: [
+        "🎭 February is here! Short, sweet, and full of getaways—may it bring happy guests and great rates.",
+        "💛 Hello, February! Wishing you upbeat occupancy, kind travelers, and a relaxing moment by the sea."
+      ]
+    },
+    3: {
+      yesterday_busy: [
+        "🌱 Welcome to March! You gave it your all yesterday—take today gently and let spring energy carry you.",
+        "🌸 Hello, March! After yesterday's pace, a quick pause before diving into new dates will feel great."
+      ],
+      week_busy: [
+        "🌼 Happy March! You've had a packed week and you're crushing it. Keep it up, and protect your break time too.",
+        "☀️ Hello, March! Ten out of ten for consistency this past week. Spring is coming and your momentum matches it."
+      ],
+      yesterday_rest: [
+        "🌿 Welcome to March! Resting yesterday before kicking off the month was spot on. Great way to open the panel.",
+        "🦋 Hello, March! Coming in fresh makes spring planning faster and much lighter."
+      ],
+      balanced_cheerful: [
+        "🌷 March has arrived! Trips are blooming—here's to great bookings without late nights.",
+        "😄 Hello, March! The season shifts, travel picks up, and everything is already neat and ready."
+      ]
+    },
+    4: {
+      yesterday_busy: [
+        "🌤️ Welcome to April! Yesterday was a big push—breathe easy and start this month at your own pace.",
+        "🐣 Hello, April! After yesterday's workload, consider yourself officially approved for a proper stretch and a treat."
+      ],
+      week_busy: [
+        "🌸 Happy April! You're coming off an intense week and doing wonderfully. Keep it up—and enjoy any spring break ahead.",
+        "💪 Hello, April! Solid rhythm all week long. May all that effort turn into smooth stays and downtime soon."
+      ],
+      yesterday_rest: [
+        "☁️ Welcome to April! Nothing beats opening a new month after a quiet day off. Clear head, easy calls.",
+        "🍵 Hello, April! Pausing yesterday keeps today's pricing choices crisp and calm."
+      ],
+      balanced_cheerful: [
+        "🌦️ April is here! Forget showers—may this month bring a steady stream of well-priced bookings.",
+        "😄 Hello, April! Sunny afternoons, weekend getaways, and a smooth, cheerful month ahead."
+      ]
+    },
+    5: {
+      yesterday_busy: [
+        "🌼 Welcome to May! Yesterday kept you super busy—ease in softly and save your energy for the bright days ahead.",
+        "☀️ Hello, May! Great effort yesterday; a slow morning coffee sounds well deserved before you begin."
+      ],
+      week_busy: [
+        "🌻 Happy May! You've had a super active week and you're doing great. Keep riding that momentum!",
+        "🏆 Hello, May! Impressive consistency all week. May warm weather and long weekends reward your hard work."
+      ],
+      yesterday_rest: [
+        "🐝 Welcome to May! Resting before starting the month was a smart move. Ready to enjoy the warm stretch ahead.",
+        "🌿 Hello, May! Starting refreshed in a getaway-packed month is always a head start."
+      ],
+      balanced_cheerful: [
+        "🌸 May is here! Longer days, open patios, and travelers chasing sunshine—enjoy the ride!",
+        "😜 Hello, May! Here's to fun weekends and rates that practically tune themselves."
+      ]
+    },
+    6: {
+      yesterday_busy: [
+        "☀️ Welcome to June! You pushed hard yesterday—start smooth, because summer is a marathon, not a sprint.",
+        "🍦 Hello, June! After yesterday's busy stretch, take a moment to catch your breath before summer kicks in."
+      ],
+      week_busy: [
+        "🔥 Happy June! You powered through a busy week and nailed it. Keep going—just don't skip your breaks.",
+        "🌴 Hello, June! Your consistency this past week shines brighter than the midday sun. Great start to the season!"
+      ],
+      yesterday_rest: [
+        "😎 Welcome to June! Resting yesterday before summer kicked off felt great. Fresh energy unlocked.",
+        "🍹 Hello, June! Batteries charged, sunshine peeking through, calendar ready. Hard to beat that setup."
+      ],
+      balanced_cheerful: [
+        "🌞 June is here! Officially sandal season, ice cream season, and calm summer pricing season.",
+        "😄 Hello, June! Wishing you as many happy hours outdoors as confirmed bookings."
+      ]
+    },
+    7: {
+      yesterday_busy: [
+        "🏖️ Welcome to July! You worked hard yesterday—hydrate, take it steady, and carve out a real break today.",
+        "🧊 Hello, July! After yesterday's run, friendly reminder that an iced coffee counts as productivity."
+      ],
+      week_busy: [
+        "🌊 Happy July! What a strong week—you're doing amazing. Peak-season stamina right there!",
+        "🏆 Hello, July! A full week of great focus deserves a cheer. Slow down whenever you need a breather."
+      ],
+      yesterday_rest: [
+        "🕶️ Welcome to July! Starting peak summer after a restful day yesterday is pure gold.",
+        "🍉 Hello, July! Disconnecting yesterday paid off. Good vibes and calm clicks ahead."
+      ],
+      balanced_cheerful: [
+        "🏖️ July is here! High season, bright skies, and beach-bound guests—may it be breezy and profitable!",
+        "😜 Hello, July! If it's hot outside, at least your rates can stay crisp against the competition."
+      ]
+    },
+    8: {
+      yesterday_busy: [
+        "🍉 Welcome to August! Yesterday was packed—give yourself an extra breather before jumping into dates.",
+        "🌅 Hello, August! After yesterday's hard work, you earned a slower, beachier pace today."
+      ],
+      week_busy: [
+        "🏝️ Happy August! You handled a demanding week like a pro. Keep going—and reward yourself when you wrap up.",
+        "☀️ Hello, August! Peak summer and still showing champion-level consistency. Don't forget to enjoy the month too!"
+      ],
+      yesterday_rest: [
+        "🩴 Welcome to August! How nice to take yesterday easy before starting summer's headline month.",
+        "🍹 Hello, August! Fully charged and clear-headed—hope you sneak in some beach time too!"
+      ],
+      balanced_cheerful: [
+        "🏖️ August is here! May occupancy rise like the temperature, without melting anyone's coffee.",
+        "😄 Hello, August! Mid-summer vibes, smooth mornings, and hopefully plenty of breezy afternoons off."
+      ]
+    },
+    9: {
+      yesterday_busy: [
+        "🍂 Welcome to September! You wrapped up August strong yesterday—ease gently into the new chapter.",
+        "☕ Hello, September! After yesterday's push, take a quiet beat before shifting back into routine."
+      ],
+      week_busy: [
+        "📚 Happy September! Coming off a busy week and doing awesome. Keep it up—consistency always wins.",
+        "🚀 Hello, September! What a solid way to roll into the new season. Protect those breaks along the way."
+      ],
+      yesterday_rest: [
+        "🌤️ Welcome to September! Starting after a restful day makes fresh ideas flow effortlessly.",
+        "🎒 Hello, September! Rested mind, tidy workspace, and a balanced month ready to unfold."
+      ],
+      balanced_cheerful: [
+        "🍁 September is here! The real fresh start for many—new plans, smooth getaways, and zero drama.",
+        "😄 Hello, September! Cooler air, relaxed travelers, and hot coffee finally sounds great again."
+      ]
+    },
+    10: {
+      yesterday_busy: [
+        "🎃 Welcome to October! Yesterday was intense—start gently today with zero scares.",
+        "🍵 Hello, October! After yesterday's effort, treat yourself to a cozy start to the month."
+      ],
+      week_busy: [
+        "🍁 Happy October! Big week behind you and you're doing great. Keep going for an awesome October!",
+        "🔥 Hello, October! Your recent pace isn't spooky—it's inspiring. Save a few slots for proper rest."
+      ],
+      yesterday_rest: [
+        "🌙 Welcome to October! Smart pause yesterday. You step into autumn crystal clear.",
+        "🧣 Hello, October! Resting before starting always works. Everything feels smoother today."
+      ],
+      balanced_cheerful: [
+        "🎃 October is here! May the only scares this month be Halloween costumes—never a forgotten backup.",
+        "🍂 Hello, October! Crisp afternoons, autumn escapes, and cozy stays ahead."
+      ]
+    },
+    11: {
+      yesterday_busy: [
+        "🍁 Welcome to November! Yesterday was busy—take a deep breath and roll through today step by step.",
+        "☕ Hello, November! Strong finish yesterday. Hot chocolate, calm focus, and steady pace today."
+      ],
+      week_busy: [
+        "💪 Happy November! Coming off a super productive week—you're doing brilliantly. The home stretch of the year is in sight!",
+        "⭐ Hello, November! Your consistency speaks for itself. Great moment to keep fine-tuning with a cool head."
+      ],
+      yesterday_rest: [
+        "🌧️ Welcome to November! Resting yesterday before kicking off the month was a great call.",
+        "🛋️ Hello, November! Stepping fresh into one of the most strategic months of the year—let's go!"
+      ],
+      balanced_cheerful: [
+        "🍂 November is here! A calm season to think ahead, plan smart, and enjoy a cozy blanket.",
+        "😄 Hello, November! Don't mind the clouds—a good autumn long weekend is pure gold."
+      ]
+    },
+    12: {
+      yesterday_busy: [
+        "🎄 Welcome to December! You gave it your best yesterday—kick off the year's final month gently with a smile.",
+        "🎁 Hello, December! After yesterday's busy day, you've earned some downtime and something sweet."
+      ],
+      week_busy: [
+        "✨ Happy December! Tough week behind you and you're shining. Keep it up and finish the year on a high note!",
+        "🥂 Hello, December! What a consistent year-end run. Save plenty of room for loved ones and celebrating."
+      ],
+      yesterday_rest: [
+        "❄️ Welcome to December! Great recharge yesterday before the final chapter of the year.",
+        "🎅 Hello, December! Stepping rested into the jolliest stretch of the calendar—make it memorable!"
+      ],
+      balanced_cheerful: [
+        "🎄 December is here! Twinkling lights, warm meals, and year-end joy—here's to great stays too!",
+        "😄 Hello, December! We promise zero carols… just neat, well-tuned rates to close out the year."
+      ]
+    }
+  }
+};
+
+function getLocalMonthKey(nowMs = Date.now()) {
+  const d = new Date(Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now());
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function getLocalYesterdayIso(nowMs = Date.now()) {
+  const d = new Date(Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now());
+  const y = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+  return `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, "0")}-${String(y.getDate()).padStart(2, "0")}`;
+}
+
+function shouldShowMonthlyWelcome(welcomeState, nowMs = Date.now()) {
+  const curMonth = getLocalMonthKey(nowMs);
+  if (!welcomeState || typeof welcomeState !== "object") return true;
+  return String(welcomeState.lastShownMonth || "") !== curMonth;
+}
+
+function classifyMonthlyWelcomeBucket(rawStats, nowMs = Date.now()) {
+  const norm = normalizeWorkStatsState(rawStats);
+  const daysMap = norm && norm.days && typeof norm.days === "object" ? norm.days : {};
+  const recordedKeys = Object.keys(daysMap);
+
+  const yIso = getLocalYesterdayIso(nowMs);
+  const yDay = daysMap[yIso] || null;
+  const yActiveSec = Number(yDay?.activeSec) || 0;
+  const ySearches = Number(yDay?.searches) || 0;
+  const yCopies = Number(yDay?.copies) || 0;
+
+  if (yActiveSec >= 5400 || ySearches >= 25 || yCopies >= 40) {
+    return "yesterday_busy";
+  }
+
+  const base = new Date(Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now());
+  let activeDaysCount = 0;
+  let totalActiveSec = 0;
+  let totalSearches = 0;
+  for (let offset = 1; offset <= 7; offset++) {
+    const dt = new Date(base.getFullYear(), base.getMonth(), base.getDate() - offset);
+    const k = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    const rec = daysMap[k];
+    if (!rec) continue;
+    const sec = Number(rec.activeSec) || 0;
+    const srch = Number(rec.searches) || 0;
+    const cps = Number(rec.copies) || 0;
+    if (sec > 0 || srch > 0 || cps > 0) activeDaysCount++;
+    totalActiveSec += sec;
+    totalSearches += srch;
+  }
+
+  if (activeDaysCount >= 5 || totalActiveSec >= 21600 || totalSearches >= 120) {
+    return "week_busy";
+  }
+
+  if (yActiveSec === 0 && ySearches === 0 && yCopies === 0 && recordedKeys.length > 0) {
+    return "yesterday_rest";
+  }
+
+  return "balanced_cheerful";
+}
+
+function pickMonthlyWelcomeMessage(rawStats, lang = "es", nowMs = null, randomFn = null) {
+  const safeLang = String(lang || "es").toLowerCase().startsWith("en") ? "en" : "es";
+  const effectiveNowMs = (nowMs !== null && Number.isFinite(Number(nowMs))) ? Number(nowMs) : Date.now();
+  const d = new Date(effectiveNowMs);
+  const monthNum = d.getMonth() + 1;
+  const monthKey = getLocalMonthKey(effectiveNowMs);
+  const bucket = classifyMonthlyWelcomeBucket(rawStats, effectiveNowMs);
+  const rRaw = typeof randomFn === "function" ? Number(randomFn()) : Math.random();
+  const rSafe = Number.isFinite(rRaw) ? Math.max(0, Math.min(0.999999, rRaw)) : 0;
+  const variantIdx = Math.floor(rSafe * 2);
+
+  const monthNames = MONTHLY_WELCOME_MONTH_NAMES[safeLang];
+  const monthName = monthNames[monthNum] || monthNames[1];
+  const emoji = MONTHLY_WELCOME_TITLE_EMOJI[monthNum] || "✨";
+  const pool = MONTHLY_WELCOME_MESSAGES[safeLang][monthNum]?.[bucket]
+    || MONTHLY_WELCOME_MESSAGES[safeLang][1].balanced_cheerful;
+  const body = pool[variantIdx] || pool[0];
+
+  const title = safeLang === "en"
+    ? (monthNum === 1 ? `${emoji} Happy New Year — ${monthName}!` : `${emoji} Welcome to ${monthName}!`)
+    : (monthNum === 1 ? `${emoji} ¡Feliz Año Nuevo — ${monthName}!` : `${emoji} ¡Bienvenido a ${monthName}!`);
+
+  return { monthKey, monthNum, bucket, variantIdx, title, body };
 }

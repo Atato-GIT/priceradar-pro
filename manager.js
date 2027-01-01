@@ -1,4 +1,4 @@
-// PriceRadar Pro / Precios Radar Pro v1.0.0 - Dedicated Backup, SHA-256 Integrity, Occupancy Ladder Verifier & Checkable Vault Manager by Atato
+// PriceRadar Pro / Precios Radar Pro v1.1.0 - Dedicated Backup, SHA-256 Integrity, Occupancy Ladder Verifier & Checkable Vault Manager by Atato
 
 const managerAlert = document.getElementById("managerAlert");
 const managerAlertText = document.getElementById("managerAlertText");
@@ -5938,6 +5938,45 @@ if (btnMgrReminderSnooze) {
   });
 }
 
+async function maybeShowManagerMonthlyWelcome() {
+  try {
+    const banner = document.getElementById("mgrMonthlyWelcomeBanner");
+    if (!banner) return;
+    const st = await browser.storage.local.get(["extensionEnabled", MONTHLY_WELCOME_KEY, WORK_STATS_KEY, NOTIF_HISTORY_KEY]);
+    if (st.extensionEnabled === false) return;
+    if (!shouldShowMonthlyWelcome(st[MONTHLY_WELCOME_KEY])) return;
+    const msg = pickMonthlyWelcomeMessage(st[WORK_STATS_KEY], getResolvedUiLang());
+    const nextHist = appendNotificationHistoryEntry(st[NOTIF_HISTORY_KEY], {
+      kind: "info",
+      title: msg.title,
+      detail: msg.body,
+      zone: ""
+    });
+    await safeStorageSet({
+      [MONTHLY_WELCOME_KEY]: {
+        lastShownMonth: msg.monthKey,
+        shownAt: Date.now(),
+        bucket: msg.bucket
+      },
+      [NOTIF_HISTORY_KEY]: nextHist
+    });
+    const titleEl = document.getElementById("mgrMonthlyWelcomeTitle");
+    const bodyEl = document.getElementById("mgrMonthlyWelcomeBody");
+    if (titleEl) titleEl.textContent = msg.title;
+    if (bodyEl) bodyEl.textContent = msg.body;
+    banner.classList.remove("hidden");
+  } catch {}
+}
+
+const btnMgrMonthlyWelcomeClose = document.getElementById("btnMgrMonthlyWelcomeClose");
+const btnMgrMonthlyWelcomeDismiss = document.getElementById("btnMgrMonthlyWelcomeDismiss");
+const hideMgrMonthlyWelcome = () => {
+  const b = document.getElementById("mgrMonthlyWelcomeBanner");
+  if (b) b.classList.add("hidden");
+};
+if (btnMgrMonthlyWelcomeClose) btnMgrMonthlyWelcomeClose.addEventListener("click", hideMgrMonthlyWelcome);
+if (btnMgrMonthlyWelcomeDismiss) btnMgrMonthlyWelcomeDismiss.addEventListener("click", hideMgrMonthlyWelcome);
+
 (async () => {
   await initI18nLanguage();
   applyI18nToDOM(document);
@@ -5958,6 +5997,7 @@ if (btnMgrReminderSnooze) {
   await refreshUndoButtonUI();
   await refreshManagerBackupReminder();
   await syncManagerLogsCounterOnly();
+  await maybeShowManagerMonthlyWelcome();
 })();
 
 if (window.matchMedia) {

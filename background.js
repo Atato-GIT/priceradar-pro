@@ -1,4 +1,4 @@
-// PriceRadar Pro / Precios Radar Pro v1.0.0 - Background Engine, Unified Mutex Lock, Non-Destructive Vault Merge, Quota Guard & Boot Sync Recovery by Atato
+// PriceRadar Pro / Precios Radar Pro v1.1.0 - Background Engine, Unified Mutex Lock, Non-Destructive Vault Merge, Quota Guard & Boot Sync Recovery by Atato
 globalThis.__IS_BACKGROUND_CONTEXT__ = true;
 
 let cancelRequested = false;

@@ -1,4 +1,4 @@
-// PriceRadar Pro / Precios Radar Pro v1.0.0 - Per-Night Margin Scaling, 1-Click Price Copy, Zone Rules Inheritance & Distinct Ignored Cards by Atato
+// PriceRadar Pro / Precios Radar Pro v1.1.0 - Per-Night Margin Scaling, 1-Click Price Copy, Zone Rules Inheritance & Distinct Ignored Cards by Atato
 
 (() => {
   "use strict";
